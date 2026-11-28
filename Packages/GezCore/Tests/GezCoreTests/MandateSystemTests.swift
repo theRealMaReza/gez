@@ -249,15 +249,12 @@ struct MandateSystemTests {
 
     @Test("Mandate system is deterministic over 24 months and survives save/load round-trip")
     func determinismAndSaveRoundTrip() throws {
-        let base = Scenario1453.makeWorld()
-        var simA = Simulation(world: base, seed: 20801)
-        var simB = Simulation(world: base, seed: 20801)
+        let simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20801)
+        let simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20801)
 
         // 24 months determinism.
-        for _ in 0..<(365 * 2) {
-            simA.stepDay()
-            simB.stepDay()
-        }
+        simA.advance(days: 730)
+        simB.advance(days: 730)
         #expect(simA.world.rulings == simB.world.rulings)
 
         let mandate = RulingEngine.value(simA.world, "mandate", "mandate")
@@ -267,13 +264,11 @@ struct MandateSystemTests {
         let snap = SaveSnapshot(capturing: simA)
         let data = try JSONEncoder().encode(snap)
         let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
-        var restored = decoded.restore()
+        let restored = try decoded.restore()
         #expect(restored.world.rulings == simA.world.rulings)
 
-        for _ in 0..<60 {
-            simA.stepDay()
-            restored.stepDay()
-        }
+        simA.advance(days: 60)
+        restored.advance(days: 60)
         #expect(restored.world.rulings == simA.world.rulings)
     }
 }
