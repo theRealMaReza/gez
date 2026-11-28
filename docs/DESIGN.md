@@ -798,6 +798,46 @@ royal elections, kurultai, mandala rings.
     Rising in Kaga* (1488+), *Gekokujō* (shugo military empowerment vs.
     Bakufu authority), and *Tenka Tōitsu* (pacification event ending
     `sengoku_active` once Kyoto is secure and authority reaches 60+).
+- **Mandate of Heaven & Tributary Order (`mandate`):**
+  - **1453 membership (`data/rulings/systems/mandate.txt`):** 17 countries
+    across 141 Celestial Empire provinces — Son of Heaven `MNG` (Jingtai
+    Emperor in Beijing), 12 `tributary` realms (`JOS`, `RYU`, `CHL`, `KDL`,
+    `URI`, `JZH`, `HXI`, `MOG`, `DAI`, `AYU`, `CHA`, `MLC`), 3 Southwest
+    `tusi` vassals (`LIJ`, `BOZ`, `SHX`), and the active Japanese Shogun
+    (`ASH`) as the `kanhe_partner` (tally-trade mission partner, not a
+    political subject).
+  - **Values & role effects:** `mandate` starts shaken at 45 (0–100) after
+    the 1449 Tumu Crisis; per-member `tribute_loyalty` (0–100). `tributary`
+    realms get +6% trade and +4% learning; `tusi` get +10% fort defence and
+    +8% levy size; `kanhe_partner` gets +8% trade and +3% learning (paused
+    during Sengoku chaos or Ningbo disputes); the Son of Heaven gets +8%
+    manpower, +5% tax, plus up to +12% crown power, +20 vassal opinion,
+    +10% tax, and -10% stability cost scaled by `mandate / 100`.
+  - **Owner's design choices (28 Nov 2026):**
+    - *Full dynastic cycle & usurpation:* High Mandate (`>= 60`) grants
+      Celestial Zenith bonuses; low Mandate (`< 40`) triggers a Dynastic
+      Crisis (`mandate_crisis`: unrest, tax/stability/army penalties) and an
+      "Unguarded Northern Frontier" penalty (`unguarded_frontier`) if a
+      non-tributary steppe/Jurchen neighbour holds 15+ provinces. A
+      neighbouring East Asian or steppe power that takes Beijing can claim
+      the Mandate as the new Son of Heaven; unified Jurchens (`JZH`, `HXI`,
+      `WJR`) holding Beijing, Hetu Ala, Shenyang, and Ula can form the
+      **Qing Dynasty (`QNG`)** (`data/rulings/formables/03_china.txt`).
+    - *Tributary exchange & Shogunate Kanhe tie-in:* Tributaries pay a small
+      yearly tribute gift to the Son of Heaven in exchange for defensive
+      protection against non-tributary attackers plus trade/learning bonuses.
+      The `kanhe_partner` role tracks the active leader of the `shogunate`
+      system through `RulingEngine` state, sending periodic tally-trade
+      missions for shared trade profit and Mandate while pausing during
+      `shogunate:sengoku_active` or Ningbo disputes (`kanhe_suspended`).
+    - *1449 Tumu Crisis aftermath & historical events:* Ming starts in 1453
+      with `tumu_aftermath` active (shaken Mandate at 45, military recovery
+      penalty, Oirat frontier pressure), cleared by Great Wall
+      reconstruction or restoring Mandate to 65+. Historical events cover
+      Esen Taishi's threat, the 1457 *Duomen* Restoration coup, Great Wall
+      reconstruction, *Haijin* Maritime Ban, Prince of Ning's ambition,
+      Southwest *Tusi* autonomy, the Ningbo *Kanhe* Incident, and Yellow
+      River floods.
 
 ## AI Behaviour Setting (Phase 15)
 

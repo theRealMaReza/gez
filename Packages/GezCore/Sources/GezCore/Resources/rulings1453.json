@@ -354,6 +354,280 @@
       ]
     },
     {
+      "key": "mandate",
+      "name": "Mandate of Heaven",
+      "leader": "MNG",
+      "roles": [
+        {
+          "role": "tributary",
+          "tags": [
+            "JOS",
+            "RYU",
+            "CHL",
+            "KDL",
+            "URI",
+            "JZH",
+            "HXI",
+            "MOG",
+            "DAI",
+            "AYU",
+            "CHA",
+            "MLC"
+          ]
+        },
+        {
+          "role": "tusi",
+          "tags": [
+            "LIJ",
+            "BOZ",
+            "SHX"
+          ]
+        },
+        {
+          "role": "kanhe_partner",
+          "tags": [
+            "ASH"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "mandate",
+          "value": 45,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [
+        {
+          "key": "crisis_threshold",
+          "value": 40
+        },
+        {
+          "key": "high_threshold",
+          "value": 60
+        },
+        {
+          "key": "unguarded_min_provs",
+          "value": 15
+        },
+        {
+          "key": "usurp_mandate",
+          "value": 50
+        },
+        {
+          "key": "tribute_gold_rate",
+          "value": 0.04
+        },
+        {
+          "key": "kanhe_gold",
+          "value": 25
+        }
+      ],
+      "provinces": [
+        1419,
+        1420,
+        1421,
+        1422,
+        1423,
+        1424,
+        1425,
+        1426,
+        1427,
+        1428,
+        1429,
+        1430,
+        1431,
+        1432,
+        1433,
+        1434,
+        1435,
+        1436,
+        1437,
+        1438,
+        1439,
+        1440,
+        1441,
+        1442,
+        1443,
+        1444,
+        1445,
+        1446,
+        1447,
+        1448,
+        1449,
+        1450,
+        1451,
+        1452,
+        1453,
+        1454,
+        1455,
+        1456,
+        1457,
+        1458,
+        1459,
+        1460,
+        1461,
+        1462,
+        1463,
+        1464,
+        1465,
+        1466,
+        1467,
+        1468,
+        1469,
+        1470,
+        1471,
+        1472,
+        1473,
+        1474,
+        1475,
+        1476,
+        1477,
+        1478,
+        1479,
+        1480,
+        1481,
+        1482,
+        1483,
+        1484,
+        1485,
+        1486,
+        1487,
+        1488,
+        1489,
+        1490,
+        1491,
+        1492,
+        1493,
+        1494,
+        1495,
+        1496,
+        1497,
+        1498,
+        1499,
+        1500,
+        1501,
+        1502,
+        1503,
+        1504,
+        1505,
+        1506,
+        1507,
+        1508,
+        1509,
+        1510,
+        1511,
+        1512,
+        1513,
+        1514,
+        1515,
+        1516,
+        1517,
+        1518,
+        1519,
+        1520,
+        1521,
+        1522,
+        1523,
+        1524,
+        1525,
+        1526,
+        1527,
+        1528,
+        1529,
+        1530,
+        1531,
+        1532,
+        1533,
+        1534,
+        1535,
+        1536,
+        1537,
+        1538,
+        1539,
+        1540,
+        1541,
+        1542,
+        1543,
+        1544,
+        1545,
+        1546,
+        1547,
+        1548,
+        1551,
+        1552,
+        1553,
+        1554,
+        1555,
+        1556,
+        1673,
+        1707,
+        1549,
+        1550,
+        1557
+      ],
+      "roleNames": [
+        "tributary",
+        "tusi",
+        "kanhe_partner"
+      ],
+      "valueNames": [
+        "mandate"
+      ],
+      "countryValueNames": [
+        "tribute_loyalty"
+      ],
+      "countryLimits": [
+        {
+          "key": "tribute_loyalty",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "tributary",
+          "mods": {
+            "learning": 0.04,
+            "trade": 0.06
+          }
+        },
+        {
+          "role": "tusi",
+          "mods": {
+            "fort_defence": 0.1,
+            "levy_size": 0.08
+          }
+        },
+        {
+          "role": "kanhe_partner",
+          "mods": {
+            "learning": 0.03,
+            "trade": 0.08
+          }
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "manpower": 0.08,
+            "tax": 0.05
+          }
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "crown_power": 0.12,
+            "stability_cost": -0.1,
+            "tax": 0.1,
+            "vassal_opinion": 20
+          },
+          "scaleBy": "mandate",
+          "divisor": 100
+        }
+      ]
+    },
+    {
       "key": "shogunate",
       "name": "Japanese Shogunate",
       "leader": "ASH",
@@ -685,6 +959,78 @@
         }
       ],
       "missionTree": "japan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "QNG",
+      "name": "Qing Dynasty",
+      "text": "The Jurchen banners have united Manchuria and ridden through the Shanhai Pass into Beijing. With the Dragon Throne in our grasp, shall we proclaim the Great Qing Dynasty and claim the Mandate of Heaven?",
+      "color": [
+        215,
+        170,
+        45
+      ],
+      "shield": "QNG",
+      "eligible": [
+        "JZH",
+        "HXI",
+        "WJR"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Beijing",
+          "int": 1419
+        },
+        {
+          "kind": "owns",
+          "str": "Hetu Ala",
+          "int": 1748
+        },
+        {
+          "kind": "owns",
+          "str": "Shenyang",
+          "int": 1462
+        },
+        {
+          "kind": "owns",
+          "str": "Ula",
+          "int": 1754
+        },
+        {
+          "kind": "not_formed",
+          "str": "QNG"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_set_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_set_value",
+          "str": "mandate",
+          "str2": "mandate",
+          "num": 60.0
+        },
+        {
+          "kind": "ruling_clear_flag",
+          "str": "mandate",
+          "str2": "tumu_aftermath"
+        }
+      ],
+      "missionTree": "qing",
       "ai": true,
       "unique": true
     }

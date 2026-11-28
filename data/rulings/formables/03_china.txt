@@ -1,0 +1,26 @@
+# Formable nations: China and Manchuria (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+formable QNG
+name = Qing Dynasty
+text = The Jurchen banners have united Manchuria and ridden through the Shanhai Pass into Beijing. With the Dragon Throne in our grasp, shall we proclaim the Great Qing Dynasty and claim the Mandate of Heaven?
+color = 215 170 45
+shield = QNG
+eligible = JZH, HXI, WJR
+government = monarchy
+mission_tree = qing
+ai = true
+unique = true
+trigger:
+  owns = Beijing
+  owns = Hetu Ala
+  owns = Shenyang
+  owns = Ula
+  not_formed = QNG
+effect:
+  prestige = 30
+  stability = 1
+  ruling_set_leader = mandate
+  ruling_set_value = mandate:mandate:60
+  ruling_clear_flag = mandate:tumu_aftermath

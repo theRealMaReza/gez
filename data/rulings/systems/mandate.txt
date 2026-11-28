@@ -1,0 +1,62 @@
+# Mandate of Heaven and the East Asian Tributary Order on 30 May 1453 (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+system mandate
+name = Mandate of Heaven
+
+# Jingtai Emperor (Zhu Qiyu) holds the Dragon Throne in Beijing after the 1449 Tumu Crisis.
+leader = MNG
+
+roles = tributary, tusi, kanhe_partner
+
+# The 12 historical tributaries on the 1453 map (PR #44, #46, #48, #58-#60):
+# Joseon, Ryukyu, Cheli, Kara Del (Hami), Uriankhai, Jianzhou & Haixi Jurchens,
+# Mong Mao, Dai Viet, Ayutthaya, Champa, and Malacca.
+role tributary = JOS, RYU, CHL, KDL, URI, JZH, HXI, MOG, DAI, AYU, CHA, MLC
+
+# The 3 Southwest Tusi chieftaincies (Ming vassals in Yunnan/Guizhou).
+role tusi = LIJ, BOZ, SHX
+
+# The Ashikaga Shogunate sends Kanhe tally-trade tribute missions to Ming
+# (tied dynamically to the active leader of the `shogunate` system).
+role kanhe_partner = ASH
+
+# Heaven's Mandate (0..100), starting shaken at 45 after the 1449 Tumu Crisis.
+# Drops below 40 trigger a Dynastic Crisis; 60+ marks Celestial Zenith.
+value mandate = 45 | 0..100
+
+# Per-member tributary loyalty / standing with the Son of Heaven (0..100).
+country_value tribute_loyalty = 0..100
+
+# Fixed constants for MandateSystem.
+param crisis_threshold = 40
+param high_threshold = 60
+param unguarded_min_provs = 15
+param usurp_mandate = 50
+param tribute_gold_rate = 0.04
+param kanhe_gold = 25
+
+# Celestial Empire core provinces (141 provinces held by Ming and its 3 Southwest Tusi in May 1453).
+provinces = Beijing, Baoding, Zhending, Hejian, Shunde, Guangping, Daming, Yongping, Xuanfu, Tianjin
+provinces = Jinan, Qingzhou, Dengzhou, Laizhou, Yanzhou, Dongchang, Taiyuan, Datong, Pingyang, Luan
+provinces = Fenzhou, Kaifeng, Luoyang, Nanyang, Guide, Runing, Huaiqing, Zhangde, Xi'an, Yan'an
+provinces = Hanzhong, Fengxiang, Pingliang, Gongchang, Qingyang, Yulin, Lanzhou, Liangzhou, Zhangye, Gaotai
+provinces = Jiuquan, Ningxia, Liaoyang, Shenyang, Guangning, Jinzhou, Gaizhou, Lushun, Tieling, Nanjing
+provinces = Suzhou, Songjiang, Changzhou, Zhenjiang, Yangzhou, Huaian, Fengyang, Luzhou, Anqing, Shexian
+provinces = Ningguo, Xuzhou, Hangzhou, Ningbo, Shaoxing, Jiaxing, Huzhou, Wenzhou, Taizhou, Jinhua
+provinces = Quzhou, Lishui, Nanchang, Jiujiang, Raozhou, Guangxin, Linchuan, Jian, Ganzhou, Yuanzhou
+provinces = Nanan, Fuzhou, Quanzhou, Zhangzhou, Jianning, Yanping, Tingzhou, Shaowu, Wuchang, Jingzhou
+provinces = Xiangyang, Huangzhou, Dean, Shinan, Changsha, Yuezhou, Changde, Hengzhou, Yongzhou, Chenzhou
+provinces = Baoqing, Chengdu, Chongqing, Baoning, Shunqing, Yibin, Kuizhou, Jiading, Yazhou, Jianchang
+provinces = Songpan, Guangzhou, Chaozhou, Shaozhou, Huizhou, Zhaoqing, Gaozhou, Leizhou, Qiongzhou, Guilin
+provinces = Liuzhou, Nanning, Wuzhou, Xunzhou, Qingyuan, Taiping, Guiyang, Zhenyuan, Sinan, Liping
+provinces = Kunming, Dali, Chuxiong, Qujing, Linan, Yongchang, Yumen, Xining, Bozhou, Shuixi
+provinces = Lijiang
+
+# Role effects.
+effect tributary: trade=0.06, learning=0.04
+effect tusi: fort_defence=0.10, levy_size=0.08
+effect kanhe_partner: trade=0.08, learning=0.03
+effect leader: manpower=0.08, tax=0.05
+effect leader scaled mandate/100: crown_power=0.12, vassal_opinion=20, tax=0.10, stability_cost=-0.10
