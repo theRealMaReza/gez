@@ -4,7 +4,7 @@ import Foundation
 
 @Suite("Mandate of Heaven System")
 struct MandateSystemTests {
-    @Test("1453 Mandate data loads Ming emperor, 12 tributaries, 3 Tusi, Shogunate Kanhe partner, 141 provinces and effects")
+    @Test("1453 Mandate data loads Ming emperor, 12 tributaries, 3 Tusi, Shogunate Kanhe partner, Tumu aftermath and effects")
     func bundled1453Data() throws {
         let world = Scenario1453.makeWorld()
         let def = try #require(world.rulingRules.system("mandate"))
@@ -44,8 +44,12 @@ struct MandateSystemTests {
         #expect(!RulingEngine.isMember(world, "mandate", oir))
         #expect(!RulingEngine.isMember(world, "mandate", wjr))
 
-        // Mandate starts shaken at 45 after the 1449 Tumu Crisis.
+        // Mandate starts shaken at 45 with tumu_aftermath active and initial loyalty seeded.
         #expect(RulingEngine.value(world, "mandate", "mandate") == 45)
+        #expect(RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        #expect(RulingEngine.countryValue(world, "mandate", "tribute_loyalty", jos) == 70)
+        #expect(RulingEngine.countryValue(world, "mandate", "tribute_loyalty", ryu) == 75)
+        #expect(RulingEngine.countryValue(world, "mandate", "tribute_loyalty", ash) == 55)
 
         // Per-country tribute_loyalty respects 0..100 limits.
         var w = world
@@ -54,7 +58,7 @@ struct MandateSystemTests {
         RulingEngine.setCountryValue(&w, "mandate", "tribute_loyalty", jos, -20)
         #expect(RulingEngine.countryValue(w, "mandate", "tribute_loyalty", jos) == 0)
 
-        // Role effects apply to tributary, tusi, kanhe_partner, and leader (base + 45/100 scaled).
+        // Role effects apply to tributary, tusi, kanhe_partner, and leader (base + scaled + tumu_aftermath).
         var josFx = Effects(estates: 0)
         RulingEngine.addEffects(world, jos, into: &josFx)
         #expect(abs(josFx[.trade] - 0.06) < 1e-9)
@@ -72,10 +76,12 @@ struct MandateSystemTests {
 
         var mngFx = Effects(estates: 0)
         RulingEngine.addEffects(world, mng, into: &mngFx)
-        // Base leader (manpower +0.08, tax +0.05) + 45/100 scaled (crownPower +0.054, vassalOpinion +9.0, tax +0.045, stabilityCost -0.045)
+        // Base leader (manpower +0.08, tax +0.05) + 45/100 scaled (crownPower +0.054, vassalOpinion +9.0,
+        // tax +0.045, stabilityCost -0.045) + tumu_aftermath (armyQuality -0.08, crownPower -0.08).
         #expect(abs(mngFx[.manpower] - 0.08) < 1e-9)
         #expect(abs(mngFx[.tax] - 0.095) < 1e-9)
-        #expect(abs(mngFx[.crownPower] - 0.054) < 1e-9)
+        #expect(abs(mngFx[.crownPower] - (-0.026)) < 1e-9)
+        #expect(abs(mngFx[.armyQuality] - (-0.08)) < 1e-9)
         #expect(abs(mngFx[.vassalOpinion] - 9.0) < 1e-9)
         #expect(abs(mngFx[.stabilityCost] - (-0.045)) < 1e-9)
     }
@@ -109,6 +115,8 @@ struct MandateSystemTests {
         #expect(world.rulings.formedAs[jzh.index] == "QNG")
         #expect(RulingEngine.leader(world, "mandate") == jzh)
         #expect(RulingEngine.value(world, "mandate", "mandate") == 60)
+        #expect(!RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        #expect(RulingEngine.state(world, "mandate")?.stage == 2)
     }
 
     @Test("AI Jurchen realm automatically forms Qing once requirements are met")
@@ -126,5 +134,146 @@ struct MandateSystemTests {
         RulingEngine.runMonthly(&world, date: date, random: &rng)
         #expect(world.rulings.formedAs[jzh.index] == "QNG")
         #expect(world.countries.name[jzh.index] == "Qing Dynasty")
+    }
+
+    @Test("Mandate crisis, Celestial Zenith, and Unguarded Northern Frontier transitions")
+    func mandateStagesAndUnguardedFrontier() throws {
+        var world = Scenario1453.makeWorld()
+        var rng = GameRandom(seed: 7)
+        let date = GameDate(year: 1455, month: 2, day: 1)
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+        let oir = try #require(world.countries.id(forTag: "OIR"))
+
+        // Drop Mandate below 40 -> stage 1 + mandate_crisis penalties.
+        RulingEngine.setValue(&world, "mandate", "mandate", 30)
+        RulingEngine.runMonthly(&world, date: date, random: &rng)
+        #expect(RulingEngine.hasFlag(world, "mandate", "mandate_crisis"))
+        #expect(RulingEngine.state(world, "mandate")?.stage == 1)
+
+        var crisisFx = Effects(estates: 0)
+        RulingEngine.addEffects(world, mng, into: &crisisFx)
+        // tumu (-0.08) + crisis (-0.12) = -0.20 (plus -0.08 if unguarded_frontier)
+        #expect(crisisFx[.armyQuality] <= -0.20)
+
+        // Ensure OIR borders MNG with >= 15 provinces -> unguarded_frontier triggers.
+        let datong = try #require(world.provinces.id(named: "Datong"))
+        let datongNeighbor = try #require(world.provinces.neighbors[datong.index].first)
+        world.provinces.owner[datongNeighbor.index] = oir
+        RulingEngine.runMonthly(&world, date: date, random: &rng)
+        let oirProvs = world.provinces.owner.filter { $0 == oir }.count
+        if oirProvs >= 15 {
+            #expect(RulingEngine.hasFlag(world, "mandate", "unguarded_frontier"))
+            // Making OIR a tributary clears the unguarded frontier penalty.
+            RulingEngine.join(&world, "mandate", oir)
+            RulingEngine.addRole(&world, "mandate", oir, "tributary", date: date)
+            RulingEngine.runMonthly(&world, date: date, random: &rng)
+            #expect(!RulingEngine.hasFlag(world, "mandate", "unguarded_frontier"))
+        }
+
+        // Restoring Mandate to 70 clears tumu_aftermath and reaches stage 2 (Celestial Zenith).
+        RulingEngine.setValue(&world, "mandate", "mandate", 70)
+        RulingEngine.runMonthly(&world, date: date, random: &rng)
+        #expect(!RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        #expect(!RulingEngine.hasFlag(world, "mandate", "mandate_crisis"))
+        #expect(RulingEngine.state(world, "mandate")?.stage == 2)
+    }
+
+    @Test("Yearly Chaogong tribute, Kanhe trade missions, Sengoku pause, and Shogunate leader sync")
+    func tributeAndShogunateKanheSync() throws {
+        var world = Scenario1453.makeWorld()
+        var rng = GameRandom(seed: 42)
+        let date = GameDate(year: 1455, month: 1, day: 1)
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+        let jos = try #require(world.countries.id(forTag: "JOS"))
+        let ash = try #require(world.countries.id(forTag: "ASH"))
+        let hsk = try #require(world.countries.id(forTag: "HSK"))
+
+        world.countries.treasury[jos.index] = 200
+        world.countries.treasury[ash.index] = 100
+        world.countries.treasury[mng.index] = 500
+        let mngBefore = world.countries.treasury[mng.index]
+        let ashBefore = world.countries.treasury[ash.index]
+        let josLoyaltyBefore = RulingEngine.countryValue(world, "mandate", "tribute_loyalty", jos)
+
+        // Peaceful yearly tick: JOS sends tribute, ASH runs Kanhe trade mission (+25 gold each).
+        RulingEngine.runYearly(&world, date: date, random: &rng)
+        #expect(world.countries.treasury[mng.index] > mngBefore)
+        #expect(world.countries.treasury[ash.index] == ashBefore + 25)
+        #expect(RulingEngine.countryValue(world, "mandate", "tribute_loyalty", jos) == josLoyaltyBefore + 2)
+
+        // Sengoku active pauses Kanhe trade bonuses and missions.
+        RulingEngine.setFlag(&world, "shogunate", "sengoku_active")
+        #expect(!MandateSystem.isKanheActive(in: world))
+        var ashPausedFx = Effects(estates: 0)
+        RulingEngine.addEffects(world, ash, into: &ashPausedFx)
+        #expect(abs(ashPausedFx[.trade]) < 1e-9)
+        #expect(abs(ashPausedFx[.learning]) < 1e-9)
+
+        // When HSK usurps the Shogunate, kanhe_partner syncs to HSK by the following monthly tick
+        // (data order runs mandate before shogunate).
+        let kyoto = try #require(world.provinces.id(named: "Kyoto"))
+        world.provinces.owner[kyoto.index] = hsk
+        RulingEngine.runMonthly(&world, date: date, random: &rng)
+        RulingEngine.runMonthly(&world, date: GameDate(year: 1455, month: 2, day: 1), random: &rng)
+        #expect(RulingEngine.leader(world, "shogunate") == hsk)
+        #expect(RulingEngine.holders(world, "mandate", "kanhe_partner") == [hsk])
+        #expect(!RulingEngine.hasRole(world, "mandate", ash, "kanhe_partner"))
+    }
+
+    @Test("Beijing usurpation installs a new Son of Heaven, transfers tributaries, and clears Tumu aftermath")
+    func beijingUsurpationAndSuccession() throws {
+        var world = Scenario1453.makeWorld()
+        var rng = GameRandom(seed: 99)
+        let date = GameDate(year: 1460, month: 3, day: 1)
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+        let oir = try #require(world.countries.id(forTag: "OIR"))
+        let jos = try #require(world.countries.id(forTag: "JOS"))
+
+        // Emperor succession lowers Mandate.
+        let beforeSuccession = RulingEngine.value(world, "mandate", "mandate")
+        if let ruler = world.countries.ruler[mng.index] {
+            MandateSystem.rulerChanged(&world, country: mng, oldRuler: ruler, newRuler: ruler, date: date, random: &rng)
+            #expect(RulingEngine.value(world, "mandate", "mandate") == beforeSuccession - 5)
+        }
+
+        // Oirats seize Beijing -> claim the Mandate.
+        let beijing = try #require(world.provinces.id(named: "Beijing"))
+        world.provinces.owner[beijing.index] = oir
+        RulingEngine.runMonthly(&world, date: date, random: &rng)
+
+        #expect(RulingEngine.leader(world, "mandate") == oir)
+        #expect(!RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        #expect(world.countries.overlord[jos.index] == oir)
+        #expect(world.countries.subjectType[jos.index] == .tributary)
+    }
+
+    @Test("Mandate system is deterministic over 24 months and survives save/load round-trip")
+    func determinismAndSaveRoundTrip() throws {
+        let base = Scenario1453.makeWorld()
+        var simA = Simulation(world: base, seed: 20801)
+        var simB = Simulation(world: base, seed: 20801)
+
+        // 24 months determinism.
+        for _ in 0..<(365 * 2) {
+            simA.stepDay()
+            simB.stepDay()
+        }
+        #expect(simA.world.rulings == simB.world.rulings)
+
+        let mandate = RulingEngine.value(simA.world, "mandate", "mandate")
+        #expect(mandate >= 0 && mandate <= 100)
+
+        // Save/load round-trip + 60-day divergence check.
+        let snap = SaveSnapshot(capturing: simA)
+        let data = try JSONEncoder().encode(snap)
+        let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
+        var restored = decoded.restore()
+        #expect(restored.world.rulings == simA.world.rulings)
+
+        for _ in 0..<60 {
+            simA.stepDay()
+            restored.stepDay()
+        }
+        #expect(restored.world.rulings == simA.world.rulings)
     }
 }

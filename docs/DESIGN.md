@@ -838,6 +838,27 @@ royal elections, kurultai, mandala rings.
       reconstruction, *Haijin* Maritime Ban, Prince of Ning's ambition,
       Southwest *Tusi* autonomy, the Ningbo *Kanhe* Incident, and Yellow
       River floods.
+  - **Mandate dynamics, Kanhe sync & transitions (`MandateSystem.swift`):**
+    - Monthly Mandate delta: stability (`+0.08`/pos, `-0.15`/neg), loyal
+      tributaries (`+0.02` each, cap `+0.30`), active *Kanhe* mission
+      (`+0.05`), troubled provinces with unrest `>= 30` or famine `>= 0.3`
+      (`-0.02` each, cap `-0.35`), loans (`-0.05` each, cap `-0.20`) or
+      bankruptcy (`-0.20`), `unguarded_frontier` (`-0.25`), `tumu_aftermath`
+      (`-0.08`), and foreign-held Celestial core provinces (`-0.03` each,
+      cap `-0.45`). Emperor succession costs `-5` Mandate (`-2` at 60+);
+      losing a tributary costs `-2` (`-1` for a Tusi).
+    - Yearly *Chaogong* exchange: peaceful tributaries send 4% of yearly
+      income (clamped `5..40` ducats) for `+3/+2` opinion and `+2`
+      `tribute_loyalty`; hostile tributaries refuse (`-10` loyalty, `-2`
+      Mandate, leaving if loyalty hits 0). Active *Kanhe* missions grant
+      `+25` ducats each to Emperor and Shogun, `+1.5` Mandate, and `+4`
+      opinion.
+    - Stage & flag effects: `tumu_aftermath` (`-8%` army quality, `-8%`
+      crown power), `mandate_crisis` (stage 1, `mandate < 40`: `-12%` army
+      quality, `-10%` tax, `+15%` stability cost, `-10` vassal opinion),
+      `unguarded_frontier` (`-8%` army quality, `-5%` fort defence), and
+      Celestial Zenith (stage 2, `mandate >= 60` and `!tumu_aftermath`:
+      `+8%` tax, `-8%` stability cost, `+5%` learning).
 
 ## AI Behaviour Setting (Phase 15)
 
