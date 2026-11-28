@@ -161,3 +161,44 @@ reforms + events, and Reformation religious leagues).
   climbs to ~435k–513k on the larger 415-country map (Ming); both belong to
   Phase 20.5 part 2 tuning.
 - The middle treasury is still around 2,000 by 1550.
+
+## Run 4: 28 November 2026, after Phase 20.8 Japanese Shogunate (Parts 1–4)
+
+**How it was tested:** the same six AI-only games from 30 May 1453 to
+1 January 1550 (Historical AI seeds 1–3 and Free AI seeds 1–3, CI workflow
+`46170358616`), on the 415-country / 2,097-province Old World map with
+both Phase 20.8 HRE (#71–#77) and the full Phase 20.8 Japanese Shogunate
+system active (#79–#82: Ashikaga Shogun, 15 *shugo*, Kanrei rotation,
+Bakufu Authority, internal Sengoku warfare, Kyoto usurpation, *Tenka
+Tōitsu*, `JPN` formable, and 6 historical events).
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | Japan vanished (A–L sample) | Pop (M) | Active wars / oldest | Median treasury | Tech (min/med/max) | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 298 | 117 | 0 | 399.5 | 2 / 2 yr | 3,395 | 25 / 33 / 36 | 19.2 |
+| Historical, seed 2 | 305 | 110 | 0 | 382.5 | 1 / 1 yr | 3,264 | 24 / 33 / 36 | 20.4 |
+| Historical, seed 3 | 288 | 127 | 4 (`AND`, `DTE`, `IMG`, `KNO`) | 382.5 | 0 / 0 yr | 2,987 | 26 / 33 / 36 | 26.0 |
+| Free, seed 1 | 303 | 112 | 0 | 392.8 | 3 / 2 yr | 3,184 | 22 / 33 / 36 | 25.9 |
+| Free, seed 2 | 310 | 105 | 0 | 368.9 | 1 / 1 yr | 2,989 | 25 / 33 / 36 | 26.6 |
+| Free, seed 3 | 318 | 97 | 0 | 399.7 | 2 / 1 yr | 3,622 | 26 / 33 / 36 | 23.7 |
+
+### Observations
+- **Sengoku consolidation works without destabilizing the map:** in
+  Historical seed 3, internal Sengoku warfare broke out cleanly — Yamana
+  (`YMN`, ×3.2 pop growth, 2nd fastest worldwide) and Kamakura Kubō
+  (`KMK`, ×2.4) expanded across Japan while 4 shugo in the A–L sample
+  (`AND`, `DTE`, `IMG`, `KNO`) were absorbed. No runaway global
+  instability or eternal wars occurred (oldest war 0–2 years at 1550).
+- **Simulation health & speed:** zero crashes across all 6 games; daily
+  tick speed at 1550 was **19.2–26.6 ms/day** (no regression vs. Run 3's
+  18.9–39.0 ms/day); world population held steady at **368.9–399.7M**;
+  zero countries in debt (`in_debt=0`); median technology reached level 11
+  across all three tracks (`tech_total` median 33).
+- **Note for 20.5 part 2 tuning:** in 5 of 6 seeds, no shugo in the A–L
+  sample was fully annexed by 1550 (either the Bakufu stayed above 25
+  authority or internal wars ended in partial cessions without wiping out
+  clans). If we want the Sengoku scramble to fire more consistently across
+  every seed, Phase 20.5 part 2 can slightly lower the AI strength ratio
+  required for Sengoku shugo wars or add a small passive authority drain
+  under Ashikaga Yoshimasa.

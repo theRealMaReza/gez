@@ -136,6 +136,19 @@ balance report, and Imperial Diet window; next: Shogunate).
   play yet. Guide for Gemini: `docs/RULING_SYSTEMS.md`. Owner's order:
   **HRE, then Shogunate**. Screens picked: **HRE "Imperial Diet"
   window** and **"Crowns to claim" formables list** (both mock-up A).
+- **20.8 HRE** (Gemini, #71–#77, merged 27 Nov): full 1453 HRE data (63
+  estates, 157 provinces), `HRESystem` elections and Imperial Authority,
+  Historical Imperial shield small-state protection, 6 Reichstag reforms
+  + events, Reformation religious leagues + Peace of Augsburg, Run 3
+  balance report, and the "Imperial Diet" window (mock-up A).
+- **20.8 Shogunate** (Gemini, #79–#82 + Run 4 balance report, 28 Nov):
+  1453 Shogunate data (`ASH` + 15 *shugo*, `HSK` as Kanrei, *Sankanrei*,
+  Kamakura Kubō, 60 provinces, `JPN` formable), `ShogunateSystem`
+  (Bakufu Authority, Kanrei rotation, Kyoto usurpation, Sengoku trigger
+  below 25 authority, *Tenka Tōitsu*), internal Sengoku warfare + March on
+  Kyoto hooks, 6 historical events (`07_shogunate.txt`), and Run 4 balance
+  report (6 games to 1550). Dedicated Shogunate screen awaits Claude's
+  mock-ups.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via
