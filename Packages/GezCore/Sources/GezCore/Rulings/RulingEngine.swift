@@ -76,6 +76,7 @@ public enum RulingSystems {
     public static let builtIn: [any RulingSystem.Type] = [
         HRESystem.self,
         ShogunateSystem.self,
+        MandateSystem.self,
     ]
 
     private static let lock = NSLock()
