@@ -60,14 +60,17 @@ public enum MandateSystem: RulingSystem {
         // 2. Keep the Kanhe tally-trade partner synced with the active Japanese Shogunate leader.
         syncShogunateKanhePartner(&world, date: date)
 
-        // 3. Re-evaluate the Unguarded Northern Frontier flag.
-        updateUnguardedFrontier(&world)
+        // 3. Single pass over provinces for frontier check, tributary land check, and troubled provinces.
+        let scan = scanProvinces(in: world)
 
-        // 4. Monthly Heaven's Mandate drift.
-        let delta = monthlyMandateDelta(in: world)
+        // 4. Re-evaluate the Unguarded Northern Frontier flag.
+        updateUnguardedFrontier(&world, scan: scan)
+
+        // 5. Monthly Heaven's Mandate drift.
+        let delta = monthlyMandateDelta(in: world, scan: scan)
         RulingEngine.addValue(&world, key, "mandate", delta)
 
-        // 5. Stage sync and crisis / zenith transitions.
+        // 6. Stage sync and crisis / zenith transitions.
         syncStageAndTransitions(&world, date: date)
     }
 
@@ -76,11 +79,18 @@ public enum MandateSystem: RulingSystem {
               state.active,
               let emperor = state.leader else { return }
 
+        let n = world.countries.count
+        var hasLand = Array(repeating: false, count: n)
+        for owner in world.provinces.owner {
+            if let o = owner, o.index >= 0 && o.index < n {
+                hasLand[o.index] = true
+            }
+        }
+
         // 1. Yearly tributary exchange (Chaogong).
         let tributeRate = RulingEngine.param(world, key, "tribute_gold_rate", default: 0.04)
         for trib in state.holders("tributary") where trib != emperor {
-            let hasLand = world.provinces.owner.contains(trib)
-            guard hasLand else { continue }
+            guard trib.index >= 0 && trib.index < n && hasLand[trib.index] else { continue }
 
             let op = world.diplomacy.opinion(of: emperor, by: trib)
             if world.diplomacy.isAtWar(trib, emperor) || op <= -50 {
@@ -237,30 +247,65 @@ public enum MandateSystem: RulingSystem {
     /// Finds any non-tributary, non-vassal northern steppe/Jurchen neighbour of the Son of Heaven
     /// holding at least `unguarded_min_provs` (default 15) provinces.
     public static func unguardedFrontierThreat(in world: World) -> CountryID? {
-        guard let state = RulingEngine.state(world, key),
-              state.active,
-              let emperor = state.leader else { return nil }
+        unguardedFrontierThreat(in: world, scan: scanProvinces(in: world))
+    }
 
-        let minProvs = Int(RulingEngine.param(world, key, "unguarded_min_provs", default: 15))
+    /// Computes the monthly change in `mandate` (0..100).
+    public static func monthlyMandateDelta(in world: World) -> Double {
+        monthlyMandateDelta(in: world, scan: scanProvinces(in: world))
+    }
+
+    // MARK: - Single-Pass Province Scan
+
+    private struct ProvinceScan {
+        var provCount: [Int]
+        var bordersEmperor: [Bool]
+        var troubledEmperorProvs: Int
+    }
+
+    private static func scanProvinces(in world: World) -> ProvinceScan {
         let n = world.countries.count
         var provCount = Array(repeating: 0, count: n)
         var bordersEmperor = Array(repeating: false, count: n)
+        var troubled = 0
+
+        let emperor = RulingEngine.leader(world, key)
+        let unrestCount = world.unrest.unrest.count
+        let famineCount = world.provinces.famine.count
 
         for p in 0..<world.provinces.count {
             guard let owner = world.provinces.owner[p] else { continue }
             provCount[owner.index] += 1
             if owner == emperor {
+                let u = p < unrestCount ? world.unrest.unrest[p] : 0
+                let f = p < famineCount ? world.provinces.famine[p] : 0
+                if u >= 30 || f >= 0.3 {
+                    troubled += 1
+                }
                 for nb in world.provinces.neighbors[p] {
-                    if let nbOwner = world.provinces.owner[nb.index], nbOwner != emperor {
+                    if let nbOwner = world.provinces.owner[nb.index], nbOwner != owner {
                         bordersEmperor[nbOwner.index] = true
                     }
                 }
             }
         }
 
-        // Deterministic scan by country index.
+        return ProvinceScan(
+            provCount: provCount,
+            bordersEmperor: bordersEmperor,
+            troubledEmperorProvs: troubled
+        )
+    }
+
+    private static func unguardedFrontierThreat(in world: World, scan: ProvinceScan) -> CountryID? {
+        guard let state = RulingEngine.state(world, key),
+              state.active,
+              let emperor = state.leader else { return nil }
+
+        let minProvs = Int(RulingEngine.param(world, key, "unguarded_min_provs", default: 15))
+        let n = world.countries.count
         for idx in 0..<n {
-            guard bordersEmperor[idx], provCount[idx] >= minProvs else { continue }
+            guard scan.bordersEmperor[idx], scan.provCount[idx] >= minProvs else { continue }
             let cid = CountryID(idx)
             guard cid != emperor else { continue }
             if state.hasRole(cid, "tributary") || state.hasRole(cid, "tusi") { continue }
@@ -272,10 +317,7 @@ public enum MandateSystem: RulingSystem {
         return nil
     }
 
-    // MARK: - Mandate Dynamics
-
-    /// Computes the monthly change in `mandate` (0..100).
-    public static func monthlyMandateDelta(in world: World) -> Double {
+    private static func monthlyMandateDelta(in world: World, scan: ProvinceScan) -> Double {
         guard let def = world.rulingRules.system(key),
               let state = RulingEngine.state(world, key),
               state.active,
@@ -294,8 +336,8 @@ public enum MandateSystem: RulingSystem {
         // 2. Loyal active tributaries (+0.02 each, cap +0.30) + active Kanhe mission (+0.05).
         var loyalTribs = 0
         for t in state.holders("tributary") where t != emperor {
-            if !world.diplomacy.isAtWar(t, emperor)
-                && world.provinces.owner.contains(t)
+            if scan.provCount[t.index] > 0
+                && !world.diplomacy.isAtWar(t, emperor)
                 && world.diplomacy.opinion(of: emperor, by: t) > -50 {
                 loyalTribs += 1
             }
@@ -306,23 +348,18 @@ public enum MandateSystem: RulingSystem {
         }
 
         // 3. High-unrest or famine-stricken provinces owned by the Emperor.
-        var troubledProvs = 0
-        for p in 0..<world.provinces.count where world.provinces.owner[p] == emperor {
-            let unrest = p < world.unrest.unrest.count ? world.unrest.unrest[p] : 0
-            let famine = p < world.provinces.famine.count ? world.provinces.famine[p] : 0
-            if unrest >= 30 || famine >= 0.3 {
-                troubledProvs += 1
-            }
-        }
-        if troubledProvs > 0 {
-            delta -= min(0.35, Double(troubledProvs) * 0.02)
+        if scan.troubledEmperorProvs > 0 {
+            delta -= min(0.35, Double(scan.troubledEmperorProvs) * 0.02)
         }
 
         // 4. Loans and bankruptcy.
         if world.countries.bankruptMonthsLeft[emperor.index] > 0 {
             delta -= 0.20
         } else {
-            let loanCount = world.finance.loans.filter { $0.country == emperor }.count
+            var loanCount = 0
+            for loan in world.finance.loans where loan.country == emperor {
+                loanCount += 1
+            }
             if loanCount > 0 {
                 delta -= min(0.20, Double(loanCount) * 0.05)
             }
@@ -436,9 +473,9 @@ public enum MandateSystem: RulingSystem {
         }
     }
 
-    private static func updateUnguardedFrontier(_ world: inout World) {
+    private static func updateUnguardedFrontier(_ world: inout World, scan: ProvinceScan) {
         guard let state = RulingEngine.state(world, key), state.active else { return }
-        let hasThreat = unguardedFrontierThreat(in: world) != nil
+        let hasThreat = unguardedFrontierThreat(in: world, scan: scan) != nil
         let hadFlag = state.flags.contains("unguarded_frontier")
         if hasThreat != hadFlag {
             RulingEngine.setFlag(&world, key, "unguarded_frontier", hasThreat)

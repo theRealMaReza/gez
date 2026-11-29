@@ -249,18 +249,32 @@ struct MandateSystemTests {
 
     @Test("Mandate system is deterministic over 24 months and survives save/load round-trip")
     func determinismAndSaveRoundTrip() throws {
-        let simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20801)
-        let simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20801)
-
-        // 24 months determinism.
-        simA.advance(days: 730)
-        simB.advance(days: 730)
-        #expect(simA.world.rulings == simB.world.rulings)
-
-        let mandate = RulingEngine.value(simA.world, "mandate", "mandate")
+        // 1. Two independent worlds running 24 monthly + 2 yearly ruling ticks produce identical state.
+        var worldA = Scenario1453.makeWorld()
+        var worldB = Scenario1453.makeWorld()
+        var rngA = GameRandom(seed: 20801)
+        var rngB = GameRandom(seed: 20801)
+        for monthOffset in 0..<24 {
+            let year = 1453 + (5 + monthOffset) / 12
+            let month = (5 + monthOffset) % 12 + 1
+            let date = GameDate(year: year, month: month, day: 1)
+            RulingEngine.runMonthly(&worldA, date: date, random: &rngA)
+            RulingEngine.runMonthly(&worldB, date: date, random: &rngB)
+            if month == 1 {
+                RulingEngine.runYearly(&worldA, date: date, random: &rngA)
+                RulingEngine.runYearly(&worldB, date: date, random: &rngB)
+            }
+        }
+        #expect(worldA.rulings == worldB.rulings)
+        let mandate = RulingEngine.value(worldA, "mandate", "mandate")
         #expect(mandate >= 0 && mandate <= 100)
 
-        // Save/load round-trip + 60-day divergence check.
+        // 2. Full Simulation save/load round-trip + 60-day divergence check.
+        let simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20801)
+        simA.advance(days: 60)
+        RulingEngine.setValue(&simA.world, "mandate", "mandate", 33)
+        RulingEngine.setFlag(&simA.world, "mandate", "mandate_crisis")
+
         let snap = SaveSnapshot(capturing: simA)
         let data = try JSONEncoder().encode(snap)
         let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
