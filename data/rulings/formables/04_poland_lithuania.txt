@@ -1,0 +1,30 @@
+# Formable nations: Poland and Lithuania (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+formable PLC
+name = Polish-Lithuanian Commonwealth
+text = The Crown of Poland and the Grand Duchy of Lithuania have grown together in common defence and a shared diet. Shall we seal the Union of Lublin and proclaim the Polish-Lithuanian Commonwealth?
+color = 195 55 85
+shield = PLC
+eligible = POL, LIT
+government = monarchy
+mission_tree = commonwealth
+ai = true
+unique = true
+trigger:
+  owns = Krakow
+  owns = Warsaw
+  owns = Vilnius
+  owns = Lwow
+  ruling_active = sejm
+  ruling_member = sejm
+  not_formed = PLC
+effect:
+  prestige = 30
+  stability = 1
+  ruling_set_leader = sejm
+  ruling_set_flag = sejm:commonwealth_formed
+  ruling_set_flag = sejm:union_of_lublin
+  ruling_set_flag = sejm:free_election
+  ruling_value = sejm:crown_cohesion:20

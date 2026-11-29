@@ -8292,6 +8292,645 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sejm_nieszawa_1454",
+      "title": "The Statutes of Nieszawa",
+      "text": "Mobilized for war against the Teutonic Order, the assembled lesser nobility refuse to march until the Crown confirms that neither new taxes nor general levies will be called without the consent of the regional sejmiks.",
+      "category": "internal",
+      "countries": [
+        "POL"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 9,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1466,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 16.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "sejm:nieszawa_privileges"
+        }
+      ],
+      "options": [
+        {
+          "label": "Grant the Statutes of Nieszawa and rally the szlachta",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "nieszawa_privileges"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": 10.0
+            },
+            {
+              "kind": "manpower",
+              "num": 4000.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Hire foreign mercenaries and reject the gentry's demands",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -180.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": -6.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -15.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_nihil_novi_1505",
+      "title": "Constitution of Nihil Novi",
+      "text": "Convened at Radom, the Chamber of Deputies demands a binding constitutional statute: nothing new concerning the common law or public liberty shall be enacted by the King without the common consent of the Senate and Deputies.",
+      "category": "internal",
+      "countries": [
+        "POL"
+      ],
+      "dateFrom": {
+        "year": 1500,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "sejm:nihil_novi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enact Nihil Novi and seal the parliamentary constitution",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "nihil_novi"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": 12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Defy the Chamber of Deputies and govern by royal decree",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": -8.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "capital",
+              "int": -1,
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -20.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_mazovia_incorporation_1526",
+      "title": "Incorporation of the Duchy of Mazovia",
+      "text": "As the Mazovian Piast line wanes, the lords and burghers of Warsaw and Plock petition the Crown to confirm their provincial charters and bring Mazovia directly into the Kingdom's Sejm.",
+      "category": "historical",
+      "countries": [
+        "POL"
+      ],
+      "dateFrom": {
+        "year": 1520,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1545,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "exists",
+          "str": "MAZ"
+        }
+      ],
+      "options": [
+        {
+          "label": "Confirm Mazovian charters and bind Warsaw to the Crown",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "crown_cohesion",
+              "num": 10.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "MAZ",
+              "int": 30
+            }
+          ]
+        },
+        {
+          "label": "Leave Mazovia under its local palatines for a cash subsidy",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 100.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": -4.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_union_of_lublin_1569",
+      "title": "The Union of Lublin",
+      "text": "With the Jagiellon dynasty nearing its end, Polish and Lithuanian delegates gather at Lublin to transform their personal union into a single Commonwealth with one elected monarch, one Sejm, and one common defence.",
+      "category": "historical",
+      "countries": [
+        "POL"
+      ],
+      "dateFrom": {
+        "year": 1555,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1585,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "sejm:union_of_lublin"
+        }
+      ],
+      "options": [
+        {
+          "label": "Seal the Union of Lublin and open the Free Election",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "union_of_lublin"
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "free_election"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "crown_cohesion",
+              "num": 20.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": 8.0
+            },
+            {
+              "kind": "prestige",
+              "num": 20.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "LIT",
+              "int": 40
+            }
+          ]
+        },
+        {
+          "label": "Preserve separate crowns and diets",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "crown_cohesion",
+              "num": -10.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": -5.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_warsaw_confederation_1573",
+      "title": "The Warsaw Confederation",
+      "text": "As religious wars convulse Western Europe, the Sejm drafts a solemn confederation swearing eternal peace among all Christians of differing faiths—Catholic, Orthodox, and Protestant alike—within the realm.",
+      "category": "religious",
+      "countries": [
+        "POL"
+      ],
+      "dateFrom": {
+        "year": 1570,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1605,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 20.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "sejm:warsaw_confederation"
+        }
+      ],
+      "options": [
+        {
+          "label": "Swear the Warsaw Confederation and guarantee religious peace",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "warsaw_confederation"
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "crown_cohesion",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Uphold strict Catholic orthodoxy across the Crown",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "crown_cohesion",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_liberum_veto_deadlock",
+      "title": "Liberum Veto! The Sejm Breaks Up",
+      "text": "As the Crown presses for war taxes and army funding, a single deputy backed by rival magnates rises in the chamber and cries 'Nie pozwalam!'—dissolving the entire Sejm and paralyzing royal legislation.",
+      "category": "internal",
+      "countries": [
+        "POL",
+        "LIT"
+      ],
+      "dateFrom": null,
+      "dateTo": null,
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": true,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        }
+      ],
+      "options": [
+        {
+          "label": "Buy off the magnate faction with fresh privileges",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": 5.0
+            },
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Defy the veto and face a noble Rokosz",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": -12.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "capital",
+              "int": -1,
+              "num": 18.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -20.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sejm_constitutional_reform",
+      "title": "Reform of the Sejm",
+      "text": "With royal cohesion restored and magnate factionalism curbed, reformers propose abolishing the Liberum Veto and establishing a permanent executive council responsible to both Crown and Diet.",
+      "category": "internal",
+      "countries": [
+        "POL",
+        "LIT"
+      ],
+      "dateFrom": {
+        "year": 1540,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1650,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_value_max",
+          "str": "sejm:golden_liberty",
+          "num": 30.0
+        },
+        {
+          "kind": "ruling_value_min",
+          "str": "sejm:crown_cohesion",
+          "num": 65.0
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "sejm:sejm_reformed"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enact the Constitutional Reform and abolish the veto",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "sejm",
+              "str2": "sejm_reformed"
+            },
+            {
+              "kind": "ruling_clear_flag",
+              "str": "sejm",
+              "str2": "liberum_veto_risk"
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "prestige",
+              "num": 20.0
+            }
+          ]
+        },
+        {
+          "label": "Preserve the ancient freedoms of the szlachta",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "sejm",
+              "str2": "golden_liberty",
+              "num": 8.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

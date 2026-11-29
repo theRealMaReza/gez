@@ -628,6 +628,171 @@
       ]
     },
     {
+      "key": "sejm",
+      "name": "Sejm of the Crown",
+      "leader": "POL",
+      "roles": [
+        {
+          "role": "grand_duchy",
+          "tags": [
+            "LIT"
+          ]
+        },
+        {
+          "role": "crown_vassal",
+          "tags": [
+            "MAZ",
+            "MOL"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "golden_liberty",
+          "value": 35,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "crown_cohesion",
+          "value": 65,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [
+        {
+          "key": "veto_threshold",
+          "value": 75
+        },
+        {
+          "key": "reform_threshold",
+          "value": 30
+        },
+        {
+          "key": "free_election_year",
+          "value": 1572
+        },
+        {
+          "key": "pacta_jagiellon",
+          "value": 3
+        },
+        {
+          "key": "pacta_free",
+          "value": 6
+        },
+        {
+          "key": "pacta_foreign",
+          "value": 8
+        },
+        {
+          "key": "rokosz_unrest",
+          "value": 18
+        }
+      ],
+      "provinces": [
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591
+      ],
+      "roleNames": [
+        "grand_duchy",
+        "crown_vassal"
+      ],
+      "valueNames": [
+        "golden_liberty",
+        "crown_cohesion"
+      ],
+      "countryValueNames": [
+        "foreign_support"
+      ],
+      "countryLimits": [
+        {
+          "key": "foreign_support",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "mood_other_faith": 0.1
+          }
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "army_quality": 0.08,
+            "crown_power": -0.18,
+            "levy_size": 0.2,
+            "mood_nobles": 0.2,
+            "stability_cost": 0.15,
+            "tax": -0.12
+          },
+          "scaleBy": "golden_liberty",
+          "divisor": 100
+        },
+        {
+          "role": "grand_duchy",
+          "mods": {
+            "fort_defence": 0.05,
+            "levy_size": 0.08,
+            "mood_other_faith": 0.1
+          }
+        },
+        {
+          "role": "crown_vassal",
+          "mods": {
+            "levy_size": 0.05,
+            "tax": 0.04
+          }
+        }
+      ]
+    },
+    {
       "key": "shogunate",
       "name": "Japanese Shogunate",
       "leader": "ASH",
@@ -1031,6 +1196,95 @@
         }
       ],
       "missionTree": "qing",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "PLC",
+      "name": "Polish-Lithuanian Commonwealth",
+      "text": "The Crown of Poland and the Grand Duchy of Lithuania have grown together in common defence and a shared diet. Shall we seal the Union of Lublin and proclaim the Polish-Lithuanian Commonwealth?",
+      "color": [
+        195,
+        55,
+        85
+      ],
+      "shield": "PLC",
+      "eligible": [
+        "POL",
+        "LIT"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Krakow",
+          "int": 546
+        },
+        {
+          "kind": "owns",
+          "str": "Warsaw",
+          "int": 554
+        },
+        {
+          "kind": "owns",
+          "str": "Vilnius",
+          "int": 563
+        },
+        {
+          "kind": "owns",
+          "str": "Lwow",
+          "int": 557
+        },
+        {
+          "kind": "ruling_active",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "sejm"
+        },
+        {
+          "kind": "not_formed",
+          "str": "PLC"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_set_leader",
+          "str": "sejm"
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "sejm",
+          "str2": "commonwealth_formed"
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "sejm",
+          "str2": "union_of_lublin"
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "sejm",
+          "str2": "free_election"
+        },
+        {
+          "kind": "ruling_value",
+          "str": "sejm",
+          "str2": "crown_cohesion",
+          "num": 20.0
+        }
+      ],
+      "missionTree": "commonwealth",
       "ai": true,
       "unique": true
     }

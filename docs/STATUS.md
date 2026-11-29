@@ -164,6 +164,15 @@ balance report, and Imperial Diet window; next: Shogunate).
   historical events (`08_mandate.txt`), and Run 5 balance report (6 games
   to 1550). Dedicated Mandate of Heaven / Tributary Court screen awaits
   Claude's mock-ups.
+- **20.8 Sejm and Royal Elections** (Gemini, 29 Nov): 1453 Sejm data
+  (`POL` leader, `LIT` `grand_duchy`, `MAZ`/`MOL` `crown_vassal`, 45
+  provinces, `PLC` Polish–Lithuanian Commonwealth formable), `SejmSystem`
+  (two-stage Jagiellonian Sejm → *Wolna Elekcja* Free Elections with
+  foreign Christian royal candidates via `RulingEngine.elect`, Golden
+  Liberty 0–100 trade-off meter, *Liberum Veto* deadlock & *Rokosz* risk
+  at 75+, Union of Lublin & `PLC` rewards), and 7 historical events
+  (`09_sejm.txt`). Dedicated Sejm / Royal Election screen awaits Claude's
+  mock-ups.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via
