@@ -164,7 +164,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   historical events (`08_mandate.txt`), and Run 5 balance report (6 games
   to 1550). Dedicated Mandate of Heaven / Tributary Court screen awaits
   Claude's mock-ups.
-- **20.8 Sejm and Royal Elections** (Gemini, 29 Nov): 1453 Sejm data
+- **20.8 Sejm and Royal Elections** (Gemini, #90, 29 Nov): 1453 Sejm data
   (`POL` leader, `LIT` `grand_duchy`, `MAZ`/`MOL` `crown_vassal`, 45
   provinces, `PLC` Polish–Lithuanian Commonwealth formable), `SejmSystem`
   (two-stage Jagiellonian Sejm → *Wolna Elekcja* Free Elections with
@@ -173,6 +173,15 @@ balance report, and Imperial Diet window; next: Shogunate).
   at 75+, Union of Lublin & `PLC` rewards), and 7 historical events
   (`09_sejm.txt`). Dedicated Sejm / Royal Election screen awaits Claude's
   mock-ups.
+- **20.8 Steppe Kurultai & Chinggisid Legitimacy** (Gemini, 29 Nov):
+  Pan-Steppe Chinggisid data (`NYU` puppet Khagan, 7 *Altan Urugh* & 4
+  *Taishi/Bey* hordes across 102 provinces, excluding Oghuz Turkmen
+  `AKK`/`QAR`; `YUA` Great Yuan & `GLH` Golden Horde formables),
+  `KurultaiSystem` (dynamic Chinggisid bloodline & puppet-khan sync,
+  per-horde `kurultai_legitimacy` & succession Kurultais, Esen Taishi
+  usurpation backlash, Great Kurultai elections, Karakorum conquest seat
+  transfer), and 7 historical/systemic events (`10_kurultai.txt`).
+  Dedicated Steppe Kurultai screen awaits Claude's mock-ups.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via

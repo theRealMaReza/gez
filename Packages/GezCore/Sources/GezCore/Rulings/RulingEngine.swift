@@ -78,6 +78,7 @@ public enum RulingSystems {
         ShogunateSystem.self,
         MandateSystem.self,
         SejmSystem.self,
+        KurultaiSystem.self,
     ]
 
     private static let lock = NSLock()

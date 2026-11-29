@@ -1,0 +1,213 @@
+# Steppe Kurultai and Chinggisid Legitimacy Events (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event kurultai_esen_khagan_1453
+title = Esen Taishi Claims the Great Khaganate
+text = Having crushed the Ming at Tumu and slain Taisun Khan, Esen Taishi now holds the Borjigin prince Agbarjin as a puppet. Yet Esen lacks Chinggisid blood—to seize the title of Khagan of the Great Yuan himself would defy two centuries of steppe law and risk a furious noble backlash.
+category = historical
+countries = OIR
+date_from = 1453-08-01
+date_to = 1456-12-31
+mtth = 4
+fire_once = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+  ruling_role = kurultai:taishi
+  not_ruling_leader = kurultai
+  not_ruling_flag = kurultai:usurped_khaganate
+option:
+  label = Purge the Borjigin court and proclaim Esen Khagan
+  ai_weight = 75
+  effect:
+    ruling_set_leader = kurultai
+    ruling_set_flag = kurultai:usurped_khaganate
+    ruling_country_value = kurultai:kurultai_legitimacy:-25
+    ruling_value = kurultai:khaganate_authority:-10
+    prestige = 15
+    manpower = 3000
+option:
+  label = Rule safely as Taishi behind a Chinggisid puppet
+  ai_weight = 25
+  effect:
+    ruling_country_value = kurultai:kurultai_legitimacy:10
+    stability = 1
+    estate_loyalty = tribes:10
+
+event kurultai_alag_rebellion_1454
+title = Rebellion of Alag Chingsang
+text = Outraged that a non-Chinggisid Choros chief has usurped the throne of Genghis Khan and denied them the title of Taishi, Alag Chingsang and the eastern noyans raise their banners against the self-proclaimed Khagan.
+category = internal
+countries = OIR
+date_from = 1454-06-01
+date_to = 1462-12-31
+mtth = 8
+fire_once = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_leader = kurultai
+  ruling_flag = kurultai:usurped_khaganate
+option:
+  label = Ride out to crush the rebellious noyans
+  ai_weight = 75
+  effect:
+    stability = -2
+    unrest = capital:25
+    ruling_country_value = kurultai:kurultai_legitimacy:-20
+    ruling_value = kurultai:khaganate_authority:-15
+    estate_loyalty = tribes:-20
+option:
+  label = Renounce the Khaganate title to appease the Golden Lineage
+  ai_weight = 25
+  effect:
+    ruling_clear_flag = kurultai:usurped_khaganate
+    ruling_value = kurultai:khaganate_authority:-10
+    prestige = -20
+    stability = -1
+
+event kurultai_dayan_khan_1480
+title = Dayan Khan Unites the Six Tumens
+text = Backed by the dowager queen Mandukhai, young Batu Mongke of the Borjigin Golden Lineage is acclaimed Dayan Khan. He reorganizes the Eastern Mongols into the Six Tumens under Chinggisid princes, curbing the power of non-Chinggisid taishis.
+category = historical
+countries = NYU
+date_from = 1479-01-01
+date_to = 1515-12-31
+mtth = 24
+fire_once = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+  ruling_role = kurultai:altan_urugh
+  not_ruling_flag = kurultai:dayan_reforms
+option:
+  label = Acclaim Dayan Khan and organize the Six Tumens
+  ai_weight = 85
+  effect:
+    ruling_set_leader = kurultai
+    ruling_set_flag = kurultai:dayan_reforms
+    ruling_clear_flag = kurultai:usurped_khaganate
+    ruling_value = kurultai:khaganate_authority:20
+    ruling_country_value = kurultai:kurultai_legitimacy:20
+    prestige = 20
+    manpower = 5000
+option:
+  label = Leave the tumens under their local hereditary chiefs
+  ai_weight = 15
+  effect:
+    stability = 1
+    estate_loyalty = tribes:15
+
+event kurultai_kazakh_secession_1465
+title = Secession of Kerei and Janibek
+text = Following defeats against the Oirats and harsh centralization under Abu'l-Khayr Khan, the Jochid princes Kerei and Janibek lead tens of thousands of steppe families eastward toward Moghulistan to form a free Kazakh confederation.
+category = historical
+countries = UZB
+date_from = 1462-01-01
+date_to = 1478-12-31
+mtth = 20
+fire_once = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+option:
+  label = Let the breakaway clans ride east into the Chu valley
+  ai_weight = 75
+  effect:
+    ruling_country_value = kurultai:kurultai_legitimacy:-12
+    manpower = -2000
+    stability = -1
+    estate_loyalty = tribes:-10
+option:
+  label = Grant grazing concessions to hold the clans together
+  ai_weight = 25
+  effect:
+    ducats = -120
+    ruling_country_value = kurultai:kurultai_legitimacy:5
+    estate_loyalty = tribes:15
+
+event kurultai_yasa_vs_sharia
+title = The Great Yassa and the Sharia
+text = At the seasonal assembly, tribal elders demand that inheritance, tribute, and justice follow the Great Yassa of Genghis Khan, while urban judges and ulama press the court to enforce Islamic Sharia across the oasis towns.
+category = religious
+countries = GRH, CRI, KAZ, UZB, MGH, NOG, SIB
+date_from = 1460-01-01
+date_to = 1540-12-31
+mtth = 36
+fire_once = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+option:
+  label = Uphold the Great Yassa of the steppe
+  ai_weight = 55
+  effect:
+    ruling_set_flag = kurultai:yassa_upheld
+    ruling_country_value = kurultai:kurultai_legitimacy:12
+    estate_loyalty = tribes:15
+    estate_loyalty = clergy:-15
+option:
+  label = Patronize Islamic judges and settled law
+  ai_weight = 45
+  effect:
+    stability = 1
+    estate_loyalty = clergy:15
+    ruling_country_value = kurultai:kurultai_legitimacy:-8
+
+event kurultai_great_stand_ugra_1480
+title = The Great Stand on the Ugra
+text = Muscovy has ceased paying tribute to the Great Horde, and its regiments hold the opposite bank of the freezing Ugra River. Our riders wait for the river to ice over, while Crimean raiders threaten our rear along the Volga.
+category = historical
+countries = GRH
+date_from = 1478-01-01
+date_to = 1495-12-31
+mtth = 20
+fire_once = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+  exists = MOS
+option:
+  label = Withdraw to the steppe before winter traps the horde
+  ai_weight = 70
+  effect:
+    prestige = -20
+    ruling_country_value = kurultai:kurultai_legitimacy:-15
+    ruling_value = kurultai:khaganate_authority:-10
+option:
+  label = Force the icy crossing to defend Jochid suzerainty
+  ai_weight = 30
+  effect:
+    manpower = -3000
+    prestige = 10
+    ruling_country_value = kurultai:kurultai_legitimacy:10
+
+event kurultai_succession_crisis
+title = A Divided Kurultai
+text = Rival princes and tribal noyans refuse to raise our new ruler upon the white felt, whispering that the bloodline or war-luck of the camp has faltered. Without swift action, the tumens will splinter.
+category = internal
+countries = OIR, NYU, URI, MGH, KDL, GRH, CRI, KAZ, UZB, NOG, SIB
+triggered_only = true
+major = true
+trigger:
+  ruling_active = kurultai
+  ruling_member = kurultai
+option:
+  label = Distribute silver and horses to buy the noyans' oaths
+  ai_weight = 60
+  effect:
+    ducats = -80
+    ruling_country_value = kurultai:kurultai_legitimacy:12
+    estate_loyalty = tribes:10
+option:
+  label = Purge the defiant chiefs by the sword
+  ai_weight = 40
+  effect:
+    stability = -1
+    unrest = capital:15
+    ruling_country_value = kurultai:kurultai_legitimacy:-6
+    estate_loyalty = tribes:-15

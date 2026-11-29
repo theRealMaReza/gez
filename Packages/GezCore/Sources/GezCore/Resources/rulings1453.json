@@ -354,6 +354,224 @@
       ]
     },
     {
+      "key": "kurultai",
+      "name": "Steppe Kurultai",
+      "leader": "NYU",
+      "roles": [
+        {
+          "role": "altan_urugh",
+          "tags": [
+            "NYU",
+            "MGH",
+            "KDL",
+            "GRH",
+            "CRI",
+            "KAZ",
+            "UZB"
+          ]
+        },
+        {
+          "role": "taishi",
+          "tags": [
+            "OIR",
+            "URI",
+            "NOG",
+            "SIB"
+          ]
+        },
+        {
+          "role": "puppet_khan",
+          "tags": [
+            "NYU"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "khaganate_authority",
+          "value": 35,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [
+        {
+          "key": "acclamation_threshold",
+          "value": 55
+        },
+        {
+          "key": "crisis_threshold",
+          "value": 35
+        },
+        {
+          "key": "high_legitimacy",
+          "value": 70
+        },
+        {
+          "key": "low_legitimacy",
+          "value": 35
+        },
+        {
+          "key": "khagan_election_threshold",
+          "value": 30
+        }
+      ],
+      "provinces": [
+        1727,
+        1728,
+        1729,
+        1730,
+        1731,
+        1732,
+        1720,
+        1721,
+        1722,
+        1723,
+        1724,
+        1725,
+        1726,
+        2079,
+        1082,
+        1083,
+        1714,
+        1715,
+        1716,
+        1717,
+        1718,
+        1719,
+        1733,
+        1734,
+        1735,
+        1736,
+        1737,
+        1738,
+        1739,
+        1740,
+        1741,
+        1742,
+        1743,
+        1744,
+        1745,
+        1746,
+        1747,
+        1670,
+        1671,
+        1672,
+        1084,
+        1085,
+        1086,
+        1087,
+        1088,
+        1089,
+        1090,
+        1648,
+        1649,
+        1650,
+        1651,
+        1661,
+        1662,
+        1663,
+        1664,
+        1665,
+        1666,
+        1667,
+        1668,
+        1669,
+        1072,
+        1073,
+        1074,
+        1075,
+        1076,
+        1077,
+        1078,
+        1079,
+        1080,
+        1081,
+        594,
+        596,
+        1060,
+        1061,
+        1062,
+        1063,
+        1064,
+        592,
+        593,
+        595,
+        1052,
+        1053,
+        1054,
+        1055,
+        635,
+        636,
+        637,
+        638,
+        639,
+        642,
+        1065,
+        1066,
+        1067,
+        1068,
+        1069,
+        1070,
+        2062,
+        2063,
+        2064,
+        2065,
+        2066,
+        2067
+      ],
+      "roleNames": [
+        "altan_urugh",
+        "taishi",
+        "puppet_khan"
+      ],
+      "valueNames": [
+        "khaganate_authority"
+      ],
+      "countryValueNames": [
+        "kurultai_legitimacy"
+      ],
+      "countryLimits": [
+        {
+          "key": "kurultai_legitimacy",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "army_quality": 0.1,
+            "levy_size": 0.15,
+            "vassal_opinion": 15
+          },
+          "scaleBy": "khaganate_authority",
+          "divisor": 100
+        },
+        {
+          "role": "altan_urugh",
+          "mods": {
+            "stability_cost": -0.08,
+            "vassal_opinion": 8
+          }
+        },
+        {
+          "role": "taishi",
+          "mods": {
+            "army_quality": 0.05,
+            "levy_size": 0.08
+          }
+        },
+        {
+          "role": "puppet_khan",
+          "mods": {
+            "crown_power": -0.1
+          }
+        }
+      ]
+    },
+    {
       "key": "mandate",
       "name": "Mandate of Heaven",
       "leader": "MNG",
@@ -1285,6 +1503,184 @@
         }
       ],
       "missionTree": "commonwealth",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "YUA",
+      "name": "Great Yuan",
+      "text": "From Karakorum to the walls of Khanbaliq, the banners of the steppe fly once more over the ancestral seats of Kublai Khan. Shall we summon the Great Kurultai and proclaim the restoration of the Great Yuan?",
+      "color": [
+        195,
+        140,
+        50
+      ],
+      "shield": "YUA",
+      "eligible": [
+        "OIR",
+        "NYU",
+        "URI",
+        "MGH",
+        "KDL",
+        "GRH",
+        "CRI",
+        "KAZ",
+        "UZB",
+        "NOG",
+        "SIB"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Karakorum",
+          "int": 1727
+        },
+        {
+          "kind": "owns",
+          "str": "Beijing",
+          "int": 1419
+        },
+        {
+          "kind": "owns",
+          "str": "Shangdu",
+          "int": 1741
+        },
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        },
+        {
+          "kind": "not_formed",
+          "str": "YUA"
+        }
+      ],
+      "government": "steppeHorde",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_set_leader",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "kurultai",
+          "str2": "great_yuan_restored"
+        },
+        {
+          "kind": "ruling_clear_flag",
+          "str": "kurultai",
+          "str2": "usurped_khaganate"
+        },
+        {
+          "kind": "ruling_value",
+          "str": "kurultai",
+          "str2": "khaganate_authority",
+          "num": 30.0
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "kurultai",
+          "str2": "kurultai_legitimacy",
+          "num": 25.0
+        }
+      ],
+      "missionTree": "great_yuan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "GLH",
+      "name": "Golden Horde",
+      "text": "Saray, Astrakhan, Kazan, Crimea, and the Ural steppes are united again under one Jochid standard. Shall we heal the fragmentation of the Ulus of Jochi and restore the Golden Horde?",
+      "color": [
+        215,
+        165,
+        60
+      ],
+      "shield": "GLH",
+      "eligible": [
+        "GRH",
+        "CRI",
+        "KAZ",
+        "UZB",
+        "NOG",
+        "SIB"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Saray",
+          "int": 1060
+        },
+        {
+          "kind": "owns",
+          "str": "Astrakhan",
+          "int": 1061
+        },
+        {
+          "kind": "owns",
+          "str": "Kazan",
+          "int": 635
+        },
+        {
+          "kind": "owns",
+          "str": "Qirq Yer",
+          "int": 1052
+        },
+        {
+          "kind": "owns",
+          "str": "Saraychik",
+          "int": 1065
+        },
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        },
+        {
+          "kind": "not_formed",
+          "str": "GLH"
+        }
+      ],
+      "government": "steppeHorde",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "kurultai",
+          "str2": "golden_horde_restored"
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "kurultai",
+          "str2": "kurultai_legitimacy",
+          "num": 25.0
+        }
+      ],
+      "missionTree": "golden_horde",
       "ai": true,
       "unique": true
     }

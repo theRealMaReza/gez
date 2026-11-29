@@ -949,3 +949,22 @@ Enniskillen.
   Shogunate's lands, including Andō's southern Ezo foothold at `Oshima`.
   **Ryukyu** (`RYU`) and the **Ainu** (`AIN`) are outside the Shogunate.
 
+### Ruling systems: Steppe Kurultai & Chinggisid Legitimacy (Phase 20.8, 30 May 1453)
+- **Pan-Steppe scope:** Includes all 11 Mongol and post-Mongol hordes
+  (`OIR`, `NYU`, `URI`, `MGH`, `KDL`, `GRH`, `CRI`, `KAZ`, `UZB`, `NOG`,
+  `SIB`) across 102 steppe provinces, excluding Oghuz Turkmen confederations
+  (`AKK`, `QAR`) which did not operate under Chinggisid *Altan Urugh*
+  bloodline rules.
+- **Esen Taishi and Agbarjin Jinong (May–Autumn 1453):** On 30 May 1453,
+  Agbarjin Jinong (`NYU`, Borjigin) is modelled as the puppet Chinggisid
+  Khagan (`leader` + `puppet_khan`) under Esen Taishi (`OIR`, `taishi`),
+  with Esen's historical autumn 1453 usurpation of the Khaganate title and
+  Alag Chingsang's 1454–1455 rebellion fired by event.
+- **Chinggisid bloodline (`altan_urugh` vs. `taishi`):** Recognizes
+  Borjigin, Chagatayid, Chinggisid, Giray, Shaybanid, Jochid, Toluid,
+  Ogedeid, Tuqay-Timurid, and Astrakhanid lines as *Altan Urugh*. Non-Chinggisid
+  *Taishis* and *Beys* (Choros Oirats, Uriankhai, Manghit Nogais, Taibugid
+  Sibir) can rule safely behind a Chinggisid puppet Khan, or shift into
+  `altan_urugh` if a Chinggisid prince (such as Ibak Khan in Sibir) takes
+  the throne.
+

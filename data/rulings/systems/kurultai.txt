@@ -1,0 +1,58 @@
+# Steppe Kurultai and Chinggisid Legitimacy on 30 May 1453 (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+system kurultai
+name = Steppe Kurultai
+
+# In May 1453, Agbarjin Jinong of the Borjigin Golden Lineage (Northern Yuan)
+# holds the Khaganate title as a puppet of Esen Taishi of the Oirats.
+leader = NYU
+
+roles = altan_urugh, taishi, puppet_khan
+
+# Altan Urugh (Golden Lineage): Chinggisid bloodline hordes in 1453
+# (Borjigin, Chagatayid, Chinggisid, Giray, and Shaybanid lines).
+role altan_urugh = NYU, MGH, KDL, GRH, CRI, KAZ, UZB
+
+# Taishi / Bey: non-Chinggisid steppe powers (Choros Oirats, Uriankhai,
+# Manghit Nogais, and Taibugid Sibir) who traditionally rule through
+# Chinggisid puppets rather than claiming the Khaganate directly.
+role taishi = OIR, URI, NOG, SIB
+
+# Chinggisid rulers currently held as puppets by a non-Chinggisid overlord.
+role puppet_khan = NYU
+
+# Khaganate Authority (0..100): prestige and unity of the Great Khaganate.
+# Starts low at 35 in 1453 after Taisun Khan's death and Oirat domination.
+value khaganate_authority = 35 | 0..100
+
+# Per-horde Kurultai Legitimacy (0..100): tribal cohesion and bloodline standing.
+country_value kurultai_legitimacy = 0..100
+
+# Fixed constants for KurultaiSystem.
+param acclamation_threshold = 55
+param crisis_threshold = 35
+param high_legitimacy = 70
+param low_legitimacy = 35
+param khagan_election_threshold = 30
+
+# Core Mongol and steppe heartlands of the 11 participating hordes (102 provinces).
+provinces = Karakorum, Tuul, Mandalgovi, Selenge, Barguzin, Khentii, Kobdo, Ulaangom, Uliastai, Tsetserleg, Bayankhongor, Tuva, Khovsgol, Minusinsk
+provinces = Semey, Ust-Kamenogorsk, Tarbagatai, Zaysan, Altay, Manas, Beshbalik, Urumqi
+provinces = Kerulen, Onon, Dornod, Hulunbuir, Sukhbaatar, Ordos, Hohhot, Chahar, Shangdu, Xilinhot
+provinces = Doyan, Taining, Fuyu, Ulanhot, Bairin
+provinces = Hami, Barkol, Dunhuang
+provinces = Balkhash, Almaty, Taraz, Tokmok, Karakol, Naryn, Taldykorgan, Almaliq, Ghulja, Kunes, Bortala, Aksu, Uch Turfan, Bai, Kucha, Korla, Qarashahr, Turpan, Toksun, Lukchun
+provinces = Sighnaq, Yasi, Kyzylorda, North Aral, Ulytau, Turgai, Kostanay, Akmola, Karaganda, Pavlodar
+provinces = Kharkiv, Voronezh, Saray, Astrakhan, Tsaritsyn, Ukek, Elista
+provinces = Ochakiv, Zaporizhia, Azov Steppe, Qirq Yer, Solkhat, Perekop, Tavan
+provinces = Kazan, Bolghar, Cheboksary, Simbirsk, Udmurtia
+provinces = Samara, Saraychik, Uralsk, Aktobe, Emba, Ufa, Orenburg
+provinces = Qashliq, Chimgi-Tura, Ishim, Tara, Baraba, Kulunda
+
+# Role effects.
+effect leader scaled khaganate_authority/100: army_quality=0.10, levy_size=0.15, vassal_opinion=15
+effect altan_urugh: vassal_opinion=8, stability_cost=-0.08
+effect taishi: army_quality=0.05, levy_size=0.08
+effect puppet_khan: crown_power=-0.10

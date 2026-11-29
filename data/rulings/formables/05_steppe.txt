@@ -1,0 +1,54 @@
+# Formable nations: Eurasian Steppe (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+formable YUA
+name = Great Yuan
+text = From Karakorum to the walls of Khanbaliq, the banners of the steppe fly once more over the ancestral seats of Kublai Khan. Shall we summon the Great Kurultai and proclaim the restoration of the Great Yuan?
+color = 195 140 50
+shield = YUA
+eligible = OIR, NYU, URI, MGH, KDL, GRH, CRI, KAZ, UZB, NOG, SIB
+government = steppeHorde
+mission_tree = great_yuan
+ai = true
+unique = true
+trigger:
+  owns = Karakorum
+  owns = Beijing
+  owns = Shangdu
+  ruling_active = kurultai
+  ruling_member = kurultai
+  not_formed = YUA
+effect:
+  prestige = 40
+  stability = 1
+  ruling_set_leader = kurultai
+  ruling_set_flag = kurultai:great_yuan_restored
+  ruling_clear_flag = kurultai:usurped_khaganate
+  ruling_value = kurultai:khaganate_authority:30
+  ruling_country_value = kurultai:kurultai_legitimacy:25
+
+formable GLH
+name = Golden Horde
+text = Saray, Astrakhan, Kazan, Crimea, and the Ural steppes are united again under one Jochid standard. Shall we heal the fragmentation of the Ulus of Jochi and restore the Golden Horde?
+color = 215 165 60
+shield = GLH
+eligible = GRH, CRI, KAZ, UZB, NOG, SIB
+government = steppeHorde
+mission_tree = golden_horde
+ai = true
+unique = true
+trigger:
+  owns = Saray
+  owns = Astrakhan
+  owns = Kazan
+  owns = Qirq Yer
+  owns = Saraychik
+  ruling_active = kurultai
+  ruling_member = kurultai
+  not_formed = GLH
+effect:
+  prestige = 30
+  stability = 1
+  ruling_set_flag = kurultai:golden_horde_restored
+  ruling_country_value = kurultai:kurultai_legitimacy:25

@@ -8931,6 +8931,675 @@
           ]
         }
       ]
+    },
+    {
+      "id": "kurultai_esen_khagan_1453",
+      "title": "Esen Taishi Claims the Great Khaganate",
+      "text": "Having crushed the Ming at Tumu and slain Taisun Khan, Esen Taishi now holds the Borjigin prince Agbarjin as a puppet. Yet Esen lacks Chinggisid blood—to seize the title of Khagan of the Great Yuan himself would defy two centuries of steppe law and risk a furious noble backlash.",
+      "category": "historical",
+      "countries": [
+        "OIR"
+      ],
+      "dateFrom": {
+        "year": 1453,
+        "month": 8,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1456,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 4.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "kurultai:taishi"
+        },
+        {
+          "kind": "not_ruling_leader",
+          "str": "kurultai"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "kurultai:usurped_khaganate"
+        }
+      ],
+      "options": [
+        {
+          "label": "Purge the Borjigin court and proclaim Esen Khagan",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_leader",
+              "str": "kurultai"
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "kurultai",
+              "str2": "usurped_khaganate"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -25.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "kurultai",
+              "str2": "khaganate_authority",
+              "num": -10.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "manpower",
+              "num": 3000.0
+            }
+          ]
+        },
+        {
+          "label": "Rule safely as Taishi behind a Chinggisid puppet",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_alag_rebellion_1454",
+      "title": "Rebellion of Alag Chingsang",
+      "text": "Outraged that a non-Chinggisid Choros chief has usurped the throne of Genghis Khan and denied them the title of Taishi, Alag Chingsang and the eastern noyans raise their banners against the self-proclaimed Khagan.",
+      "category": "internal",
+      "countries": [
+        "OIR"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 6,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1462,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 8.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_flag",
+          "str": "kurultai:usurped_khaganate"
+        }
+      ],
+      "options": [
+        {
+          "label": "Ride out to crush the rebellious noyans",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -2
+            },
+            {
+              "kind": "unrest",
+              "target": "capital",
+              "int": -1,
+              "num": 25.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -20.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "kurultai",
+              "str2": "khaganate_authority",
+              "num": -15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": -20.0
+            }
+          ]
+        },
+        {
+          "label": "Renounce the Khaganate title to appease the Golden Lineage",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_clear_flag",
+              "str": "kurultai",
+              "str2": "usurped_khaganate"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "kurultai",
+              "str2": "khaganate_authority",
+              "num": -10.0
+            },
+            {
+              "kind": "prestige",
+              "num": -20.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_dayan_khan_1480",
+      "title": "Dayan Khan Unites the Six Tumens",
+      "text": "Backed by the dowager queen Mandukhai, young Batu Mongke of the Borjigin Golden Lineage is acclaimed Dayan Khan. He reorganizes the Eastern Mongols into the Six Tumens under Chinggisid princes, curbing the power of non-Chinggisid taishis.",
+      "category": "historical",
+      "countries": [
+        "NYU"
+      ],
+      "dateFrom": {
+        "year": 1479,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "kurultai:altan_urugh"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "kurultai:dayan_reforms"
+        }
+      ],
+      "options": [
+        {
+          "label": "Acclaim Dayan Khan and organize the Six Tumens",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_leader",
+              "str": "kurultai"
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "kurultai",
+              "str2": "dayan_reforms"
+            },
+            {
+              "kind": "ruling_clear_flag",
+              "str": "kurultai",
+              "str2": "usurped_khaganate"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "kurultai",
+              "str2": "khaganate_authority",
+              "num": 20.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 20.0
+            },
+            {
+              "kind": "prestige",
+              "num": 20.0
+            },
+            {
+              "kind": "manpower",
+              "num": 5000.0
+            }
+          ]
+        },
+        {
+          "label": "Leave the tumens under their local hereditary chiefs",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_kazakh_secession_1465",
+      "title": "Secession of Kerei and Janibek",
+      "text": "Following defeats against the Oirats and harsh centralization under Abu'l-Khayr Khan, the Jochid princes Kerei and Janibek lead tens of thousands of steppe families eastward toward Moghulistan to form a free Kazakh confederation.",
+      "category": "historical",
+      "countries": [
+        "UZB"
+      ],
+      "dateFrom": {
+        "year": 1462,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1478,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 20.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        }
+      ],
+      "options": [
+        {
+          "label": "Let the breakaway clans ride east into the Chu valley",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -12.0
+            },
+            {
+              "kind": "manpower",
+              "num": -2000.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": -10.0
+            }
+          ]
+        },
+        {
+          "label": "Grant grazing concessions to hold the clans together",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -120.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 5.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_yasa_vs_sharia",
+      "title": "The Great Yassa and the Sharia",
+      "text": "At the seasonal assembly, tribal elders demand that inheritance, tribute, and justice follow the Great Yassa of Genghis Khan, while urban judges and ulama press the court to enforce Islamic Sharia across the oasis towns.",
+      "category": "religious",
+      "countries": [
+        "GRH",
+        "CRI",
+        "KAZ",
+        "UZB",
+        "MGH",
+        "NOG",
+        "SIB"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1540,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        }
+      ],
+      "options": [
+        {
+          "label": "Uphold the Great Yassa of the steppe",
+          "aiWeight": 55.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "kurultai",
+              "str2": "yassa_upheld"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": -15.0
+            }
+          ]
+        },
+        {
+          "label": "Patronize Islamic judges and settled law",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -8.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_great_stand_ugra_1480",
+      "title": "The Great Stand on the Ugra",
+      "text": "Muscovy has ceased paying tribute to the Great Horde, and its regiments hold the opposite bank of the freezing Ugra River. Our riders wait for the river to ice over, while Crimean raiders threaten our rear along the Volga.",
+      "category": "historical",
+      "countries": [
+        "GRH"
+      ],
+      "dateFrom": {
+        "year": 1478,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1495,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 20.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        },
+        {
+          "kind": "exists",
+          "str": "MOS"
+        }
+      ],
+      "options": [
+        {
+          "label": "Withdraw to the steppe before winter traps the horde",
+          "aiWeight": 70.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "prestige",
+              "num": -20.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -15.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "kurultai",
+              "str2": "khaganate_authority",
+              "num": -10.0
+            }
+          ]
+        },
+        {
+          "label": "Force the icy crossing to defend Jochid suzerainty",
+          "aiWeight": 30.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "manpower",
+              "num": -3000.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kurultai_succession_crisis",
+      "title": "A Divided Kurultai",
+      "text": "Rival princes and tribal noyans refuse to raise our new ruler upon the white felt, whispering that the bloodline or war-luck of the camp has faltered. Without swift action, the tumens will splinter.",
+      "category": "internal",
+      "countries": [
+        "OIR",
+        "NYU",
+        "URI",
+        "MGH",
+        "KDL",
+        "GRH",
+        "CRI",
+        "KAZ",
+        "UZB",
+        "NOG",
+        "SIB"
+      ],
+      "dateFrom": null,
+      "dateTo": null,
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": true,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "kurultai"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "kurultai"
+        }
+      ],
+      "options": [
+        {
+          "label": "Distribute silver and horses to buy the noyans' oaths",
+          "aiWeight": 60.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Purge the defiant chiefs by the sword",
+          "aiWeight": 40.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "capital",
+              "int": -1,
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "kurultai",
+              "str2": "kurultai_legitimacy",
+              "num": -6.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": -15.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }
