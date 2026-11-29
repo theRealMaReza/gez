@@ -237,7 +237,7 @@ struct SejmSystemTests {
         let refusal = FormableSystem.form(&world, pol, "PLC", date: date)
         #expect(refusal == nil)
         #expect(world.countries.name[pol.index] == "Polish-Lithuanian Commonwealth")
-        #expect(world.rulings.formed[pol.index] == "PLC")
+        #expect(world.rulings.formedAs[pol.index] == "PLC")
         #expect(RulingEngine.hasFlag(world, "sejm", "commonwealth_formed"))
         #expect(RulingEngine.hasFlag(world, "sejm", "union_of_lublin"))
         #expect(RulingEngine.hasFlag(world, "sejm", "free_election"))
@@ -258,7 +258,7 @@ struct SejmSystemTests {
             if let c = o { land[c.index] = true }
         }
         FormableSystem.runMonthly(&aiWorld, date: date, land: land)
-        #expect(aiWorld.rulings.formed[aiPol.index] == "PLC")
+        #expect(aiWorld.rulings.formedAs[aiPol.index] == "PLC")
     }
 
     @Test("Sejm historical events are compiled and apply ruling effects cleanly")
