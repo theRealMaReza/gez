@@ -52,7 +52,26 @@ for small chores (a red CI fix, a rebase, a typo).
   list doubtful facts in `docs/HISTORY_NOTES.md`.
 - Never ask for, print or commit API keys or tokens.
 
-## Which pull requests wait for Claude
+## Change coming: each agent checks its own work (owner, 28 Nov 2026)
+
+**This starts the moment pull request #85 (Mandate of Heaven part 2) is
+merged.** Until then, the old rules below still apply in full, #85 included.
+
+From then on:
+- The `needs-claude` label is no longer used. Gemini checks and merges
+  its own pull requests; Claude checks and merges its own. Neither
+  reviews the other's work.
+- Before merging, check your own pull request the way Claude used to
+  check it (list in `docs/HANDOFF.md`, "Checking your own pull request").
+- Looks: Claude still draws mock-ups and the owner still picks one. You
+  build it, compare the CI screenshots with the pick yourself, and show
+  the owner the preview shots before merging.
+- Ask the owner first, as before, when a change alters how the game
+  plays in a way they have not picked.
+- The sections below that mention `needs-claude` or "Claude merges" stop
+  applying then.
+
+## Which pull requests wait for Claude (until #85 is merged)
 
 Add the label **`needs-claude`** to the pull request, tell the owner it
 is open, and do **not** merge it yourself, when it:
