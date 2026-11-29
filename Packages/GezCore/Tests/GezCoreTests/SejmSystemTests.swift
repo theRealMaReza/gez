@@ -109,7 +109,7 @@ struct SejmSystemTests {
         world.people.characters.dynasty[fraRuler.index] = "Valois"
         RulingEngine.setCountryValue(&world, "sejm", "foreign_support", pol, 15)
         SejmSystem.promoteForeignCandidate(&world, patron: fra, amount: 75)
-        world.diplomacy.modifyOpinion(of: fra, by: pol, delta: 60)
+        world.diplomacy.modifyOpinion(of: fra, by: pol, delta: 30)
 
         let oldRuler = world.countries.ruler[pol.index]
         let nonJagiellon = CharacterSystem.invent(&world, court: pol, date: date, random: &rng, dynasty: "Piast")
@@ -132,7 +132,7 @@ struct SejmSystemTests {
         #expect(election.winner == fra)
         #expect(RulingEngine.hasFlag(world, "sejm", "foreign_king_elected"))
         #expect(world.people.characters.dynasty[nonJagiellon.index] == "Valois")
-        #expect(world.diplomacy.opinion(of: fra, by: pol) >= opBefore + 35)
+        #expect(world.diplomacy.opinion(of: fra, by: pol) == min(100, opBefore + 35))
         #expect(RulingEngine.value(world, "sejm", "golden_liberty") == libertyBefore + 18)
     }
 
@@ -279,8 +279,9 @@ struct SejmSystemTests {
             #expect(world.eventRules.events.contains(where: { $0.id == id }), "Missing event \(id)")
         }
 
-        // Trigger the Liberum Veto deadlock event and resolve Option B (defy the veto).
+        // Trigger the Liberum Veto deadlock event for a human Poland and resolve Option B (defy the veto).
         let date = GameDate(year: 1585, month: 1, day: 1)
+        world.humanCountries.insert(pol)
         RulingEngine.setValue(&world, "sejm", "golden_liberty", 80)
         let fired = EventSystem.trigger(&world, eventID: "sejm_liberum_veto_deadlock", for: pol, date: date)
         #expect(fired)
