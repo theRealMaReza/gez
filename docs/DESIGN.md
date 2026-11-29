@@ -934,6 +934,58 @@ royal elections, kurultai, mandala rings.
     `sejm_reformed`).
   - **Screen:** Dedicated Sejm / Royal Election window awaits Claude's
     mock-ups.
+- **Steppe Kurultai & Chinggisid Legitimacy (`kurultai`):**
+  - **1453 membership (`data/rulings/systems/kurultai.txt`):** Pan-Steppe
+    Chinggisid world (11 Mongol and post-Mongol hordes across 112 steppe
+    provinces, excluding Oghuz Turkmen `AKK`/`QAR`): leader `NYU`
+    (Agbarjin Jinong, Borjigin *puppet_khan* under `OIR`), 7 Chinggisid
+    *Altan Urugh* hordes (`NYU`, `MGH`, `KDL`, `GRH`, `CRI`, `KAZ`, `UZB`),
+    and 4 non-Chinggisid *Taishi / Bey* hordes (`OIR`, `URI`, `NOG`, `SIB`).
+  - **Values & role effects:** `khaganate_authority` starts at 35 (0–100);
+    per-country `kurultai_legitimacy` (0–100) tracks each horde's tribal
+    cohesion (seeded 45–75 in 1453). The leader gets scaled
+    `khaganate_authority / 100` bonuses (`+10%` army quality, `+15%` levy
+    size, `+15` vassal opinion); `altan_urugh` gets `+8` vassal opinion,
+    `-8%` stability cost; `taishi` gets `+5%` army quality, `+8%` levy
+    size; `puppet_khan` gets `-10%` crown power. Dynamic modifiers in
+    `KurultaiSystem.addEffects` grant high-legitimacy (`>= 70`) army/levy/noble
+    bonuses, low-legitimacy (`< 35`) penalties, safe regency bonuses for a
+    `taishi` ruling over a `puppet_khan` vassal (`+6%` crown power, `-6%`
+    stability cost), and severe usurpation backlash (`usurped_khaganate`:
+    `-15%` crown power, `+20%` stability cost, `-15%` noble mood, `-15`
+    vassal opinion, `-0.45`/mo legitimacy drain) when a non-Chinggisid
+    claims the Khaganate directly (modelling Esen Taishi's 1453–1455
+    downfall).
+  - **Owner's design choices (29 Nov 2026):**
+    - *Pan-Steppe scope & dynamic bloodline sync:* Bloodline roles
+      (`altan_urugh` vs. `taishi`) and `puppet_khan` sync automatically
+      with each horde's current ruler dynasty (e.g., if a Shaybanid takes
+      Sibir, `SIB` becomes `altan_urugh`).
+    - *Per-horde Succession Kurultais & Great Kurultai Elections:* On any
+      member's ruler change, a Kurultai assembly scores `kurultai_legitimacy`,
+      new ruler Martial/Diplomacy, prestige, and bloodline (`+20` Chinggisid,
+      `0` Taishi with puppet Khan, `-15` bare Taishi) into **Acclaimed**
+      (`>= 55`), **Contested** (`35..<55`), or **Succession Crisis**
+      (`< 35`, `-1` stability, `+18` capital unrest, triggering
+      `kurultai_succession_crisis`). If the Great Khagan dies while usurped
+      or below 30 authority, a Great Kurultai election (`RulingEngine.elect`)
+      can transfer the Khaganate title to a rival independent horde.
+    - *Karakorum seat transfer & Steppe formables:* Conquering `Karakorum`
+      as an independent member (when the current Khagan is not your vassal)
+      automatically transfers the Khaganate seat. Two formables in
+      `data/rulings/formables/05_steppe.txt` (`ai = true`, `unique = true`):
+      **Great Yuan (`YUA`)** (any of the 11 hordes owning `Karakorum`,
+      `Beijing`, `Shangdu`) and **Golden Horde (`GLH`)** (Jochid/Volga/Ural
+      hordes `GRH`, `CRI`, `KAZ`, `UZB`, `NOG`, `SIB` owning `Saray`,
+      `Astrakhan`, `Kazan`, `Qirq Yer`, `Saraychik`). No global diplomacy/CB
+      engine edits, preserving war/border balance.
+  - **Historical events (`data/events/10_kurultai.txt`):** Seven events:
+    *Esen Taishi Claims the Great Khaganate* (1453+), *Rebellion of Alag
+    Chingsang* (1454+ if `usurped_khaganate`), *Dayan Khan Unites the Six
+    Tumens* (1479+), *Secession of Kerei and Janibek* (1462+ `UZB`), *The
+    Great Yassa and the Sharia* (1460+ Muslim hordes), *The Great Stand on
+    the Ugra* (1478+ `GRH`), and *A Divided Kurultai* (`triggered_only`).
+  - **Screen:** Dedicated Steppe Kurultai window awaits Claude's mock-ups.
 
 ## AI Behaviour Setting (Phase 15)
 
