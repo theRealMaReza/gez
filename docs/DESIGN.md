@@ -936,7 +936,7 @@ royal elections, kurultai, mandala rings.
     mock-ups.
 - **Steppe Kurultai & Chinggisid Legitimacy (`kurultai`):**
   - **1453 membership (`data/rulings/systems/kurultai.txt`):** Pan-Steppe
-    Chinggisid world (11 Mongol and post-Mongol hordes across 112 steppe
+    Chinggisid world (11 Mongol and post-Mongol hordes across 102 steppe
     provinces, excluding Oghuz Turkmen `AKK`/`QAR`): leader `NYU`
     (Agbarjin Jinong, Borjigin *puppet_khan* under `OIR`), 7 Chinggisid
     *Altan Urugh* hordes (`NYU`, `MGH`, `KDL`, `GRH`, `CRI`, `KAZ`, `UZB`),

@@ -952,7 +952,7 @@ Enniskillen.
 ### Ruling systems: Steppe Kurultai & Chinggisid Legitimacy (Phase 20.8, 30 May 1453)
 - **Pan-Steppe scope:** Includes all 11 Mongol and post-Mongol hordes
   (`OIR`, `NYU`, `URI`, `MGH`, `KDL`, `GRH`, `CRI`, `KAZ`, `UZB`, `NOG`,
-  `SIB`) across 112 steppe provinces, excluding Oghuz Turkmen confederations
+  `SIB`) across 102 steppe provinces, excluding Oghuz Turkmen confederations
   (`AKK`, `QAR`) which did not operate under Chinggisid *Altan Urugh*
   bloodline rules.
 - **Esen Taishi and Agbarjin Jinong (May–Autumn 1453):** On 30 May 1453,

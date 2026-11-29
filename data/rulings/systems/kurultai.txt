@@ -37,7 +37,7 @@ param high_legitimacy = 70
 param low_legitimacy = 35
 param khagan_election_threshold = 30
 
-# Core Mongol and steppe heartlands of the 11 participating hordes (112 provinces).
+# Core Mongol and steppe heartlands of the 11 participating hordes (102 provinces).
 provinces = Karakorum, Tuul, Mandalgovi, Selenge, Barguzin, Khentii, Kobdo, Ulaangom, Uliastai, Tsetserleg, Bayankhongor, Tuva, Khovsgol, Minusinsk
 provinces = Semey, Ust-Kamenogorsk, Tarbagatai, Zaysan, Altay, Manas, Beshbalik, Urumqi
 provinces = Kerulen, Onon, Dornod, Hulunbuir, Sukhbaatar, Ordos, Hohhot, Chahar, Shangdu, Xilinhot

@@ -175,7 +175,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   mock-ups.
 - **20.8 Steppe Kurultai & Chinggisid Legitimacy** (Gemini, 29 Nov):
   Pan-Steppe Chinggisid data (`NYU` puppet Khagan, 7 *Altan Urugh* & 4
-  *Taishi/Bey* hordes across 112 provinces, excluding Oghuz Turkmen
+  *Taishi/Bey* hordes across 102 provinces, excluding Oghuz Turkmen
   `AKK`/`QAR`; `YUA` Great Yuan & `GLH` Golden Horde formables),
   `KurultaiSystem` (dynamic Chinggisid bloodline & puppet-khan sync,
   per-horde `kurultai_legitimacy` & succession Kurultais, Esen Taishi
