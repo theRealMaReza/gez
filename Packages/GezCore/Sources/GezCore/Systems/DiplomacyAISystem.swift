@@ -116,6 +116,27 @@ public enum DiplomacyAISystem {
 
             guard (c.index + date.month) % 2 == 0 else { continue }
 
+            if isMandateTributary {
+                // Keep Mandate tributary war decisions on the ruling RNG stream so they do not
+                // perturb the main diplomatic RNG sequence of unrelated realms.
+                var rulingRng = GameRandom(seed: world.rulings.rngState)
+                considerWarDeclaration(
+                    &world,
+                    attacker: c,
+                    landNeighbors: landNeighbors[c.index],
+                    ownedProvinces: ownedProvinces,
+                    cbOwned: cbOwned,
+                    cbNeighbors: cbNeighbors[c.index],
+                    devByCountry: devByCountry,
+                    soldiersByCountry: soldiersByCountry,
+                    loanCount: loanCounts[c.index],
+                    date: date,
+                    random: &rulingRng
+                )
+                world.rulings.rngState = rulingRng.rawState
+                continue
+            }
+
             considerWarDeclaration(
                 &world,
                 attacker: c,
