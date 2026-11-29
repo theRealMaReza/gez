@@ -146,7 +146,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   Historical Imperial shield small-state protection, 6 Reichstag reforms
   + events, Reformation religious leagues + Peace of Augsburg, Run 3
   balance report, and the "Imperial Diet" window (mock-up A).
-- **20.8 Shogunate** (Gemini, #79–#82 + Run 4 balance report, 28 Nov):
+- **20.8 Shogunate** (Gemini, #79–#83, 28 Nov):
   1453 Shogunate data (`ASH` + 15 *shugo*, `HSK` as Kanrei, *Sankanrei*,
   Kamakura Kubō, 60 provinces, `JPN` formable), `ShogunateSystem`
   (Bakufu Authority, Kanrei rotation, Kyoto usurpation, Sengoku trigger
@@ -154,6 +154,16 @@ balance report, and Imperial Diet window; next: Shogunate).
   Kyoto hooks, 6 historical events (`07_shogunate.txt`), and Run 4 balance
   report (6 games to 1550). Dedicated Shogunate screen awaits Claude's
   mock-ups.
+- **20.8 Mandate of Heaven & Tributary Order** (Gemini, #84, #85, #87, #88
+  + Run 5 balance report, 28–29 Nov): 1453 Mandate data (`MNG` Son of
+  Heaven, 12 tributaries, 3 Southwest *Tusi*, Shogunate `kanhe_partner`,
+  141 provinces, `QNG` formable), `MandateSystem` (post-1449 Tumu Crisis
+  aftermath, monthly Mandate dynamics, Unguarded Northern Frontier, yearly
+  *Chaogong* tribute & Shogunate *Kanhe* sync, Beijing usurpation),
+  tributary defensive shield & Claim the Mandate CB diplomacy hooks, 8
+  historical events (`08_mandate.txt`), and Run 5 balance report (6 games
+  to 1550). Dedicated Mandate of Heaven / Tributary Court screen awaits
+  Claude's mock-ups.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via

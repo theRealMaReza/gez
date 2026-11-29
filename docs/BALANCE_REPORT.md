@@ -202,3 +202,47 @@ Tōitsu*, `JPN` formable, and 6 historical events).
   every seed, Phase 20.5 part 2 can slightly lower the AI strength ratio
   required for Sengoku shugo wars or add a small passive authority drain
   under Ashikaga Yoshimasa.
+
+## Run 5: 29 November 2026, after Phase 20.8 Mandate of Heaven & Tributary Order (Parts 1–4)
+
+**How it was tested:** the same six AI-only games from 30 May 1453 to
+1 January 1550 (Historical AI seeds 1–3 and Free AI seeds 1–3, CI workflow
+`46227180659`), on the 415-country / 2,097-province Old World map with
+Phase 20.8 HRE (#71–#77), Japanese Shogunate (#79–#83), and the full
+Phase 20.8 Mandate of Heaven & Tributary Order active (#84, #85, #87, #88:
+Ming Son of Heaven `MNG`, 12 tributaries, 3 Southwest *Tusi*, Shogunate
+*Kanhe* tally-trade tie-in, post-1449 Tumu Crisis aftermath, Unguarded
+Northern Frontier, tributary defensive shield, Claim the Mandate CB,
+Beijing usurpation, `QNG` formable, and 8 historical events).
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | Mandate vanished (A–L sample) | Ming / Joseon provs | Pop (M) | Active wars / oldest | Median treasury | Tech (min/med/max) | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 309 | 106 | 2 (`HXI`, `JZH`) | 189 / 58 | 404.9 | 3 / 1 yr | 3,604 | 25 / 33 / 36 | 18.9 |
+| Historical, seed 2 | 295 | 120 | 2 (`HXI`, `JZH`) | 196 / 55 | 389.2 | 1 / 1 yr | 3,576 | 25 / 33 / 36 | 19.1 |
+| Historical, seed 3 | 301 | 114 | 2 (`HXI`, `JZH`) | 196 / 61 | 394.5 | 3 / 2 yr | 3,506 | 27 / 33 / 36 | 23.1 |
+| Free, seed 1 | 296 | 119 | 2 (`HXI`, `JZH`) | 195 / 45 | 389.4 | 1 / 1 yr | 3,296 | 24 / 33 / 36 | 24.8 |
+| Free, seed 2 | 291 | 124 | 2 (`HXI`, `JZH`) | 184 / 57 | 379.6 | 2 / 2 yr | 3,076 | 26 / 33 / 36 | 20.9 |
+| Free, seed 3 | 299 | 116 | 2 (`HXI`, `JZH`) | 188 / 59 | 375.5 | 2 / 2 yr | 3,270 | 28 / 33 / 36 | 40.2 |
+
+### Observations
+- **Ming and the core tributary order hold steady:** Ming (`MNG`) weathered
+  the post-1449 Tumu Crisis aftermath and remained the largest empire in
+  all 6 games (184–196 provinces at 1550). Core tributaries in the A–L
+  sample (`JOS`, `DAI`, `AYU`, `CHA`, `CHL`, `KDL`) and Southwest *Tusi*
+  (`BOZ`, `LIJ`) survived in **all 6 games** under Ming's defensive shield.
+- **Simulation health & speed:** zero crashes across all 6 games; daily
+  tick speed at 1550 was **18.9–24.8 ms/day** in 5 of 6 games (40.2 ms/day
+  in Free seed 3, consistent with Run 3's 39.0 ms/day); world population
+  remained steady at **375.5–404.9M**; active wars stayed low (1–3 wars,
+  oldest 1–2 years); median technology reached level 11 across all three
+  tracks (`tech_total` median 33).
+- **Note for 20.5 part 2 tuning:** with tributary war autonomy enabled,
+  Joseon (`JOS`) consistently expanded northward into Manchuria across all
+  6 seeds (growing to 45–61 provinces by 1550 and absorbing `JZH` and
+  `HXI`). If we want the Jurchen tribes to survive and compete to unite
+  Manchuria toward `QNG`, Phase 20.5 part 2 can give `JOS` a defensive
+  northern border goal or strengthen Jurchen levies/forts. Also, Ming's
+  treasury still climbs to ~512k–572k by 1550 (pre-existing 20.5 part 2
+  economy item).
