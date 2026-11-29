@@ -358,4 +358,39 @@ struct MandateSystemTests {
         #expect(RulingEngine.leader(world, "mandate") == oir)
         #expect(RulingEngine.value(world, "mandate", "mandate") == 50)
     }
+
+    @Test("Historical Mandate events load and apply Tumu, Great Wall, and Ningbo Kanhe effects")
+    func mandateHistoricalEvents() throws {
+        var world = Scenario1453.makeWorld()
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+
+        let expectedIDs = [
+            "mandate_tumu_aftermath_1453",
+            "mandate_duomen_restoration_1457",
+            "mandate_great_wall_reconstruction",
+            "mandate_haijin_maritime_ban",
+            "mandate_prince_of_ning",
+            "mandate_southwest_tusi",
+            "mandate_ningbo_incident",
+            "mandate_yellow_river_flood",
+        ]
+        for id in expectedIDs {
+            #expect(world.eventRules.events.contains(where: { $0.id == id }), "Missing event \(id)")
+        }
+
+        // Great Wall reconstruction option 0 clears tumu_aftermath and boosts Mandate.
+        let greatWall = try #require(world.eventRules.events.first(where: { $0.id == "mandate_great_wall_reconstruction" }))
+        #expect(RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        let mandateBefore = RulingEngine.value(world, "mandate", "mandate")
+        EventSystem.apply(greatWall.options[0].effects, to: &world, country: mng, date: GameDate(year: 1465, month: 1, day: 1))
+        #expect(!RulingEngine.hasFlag(world, "mandate", "tumu_aftermath"))
+        #expect(RulingEngine.value(world, "mandate", "mandate") == mandateBefore + 12)
+
+        // Ningbo incident option 0 suspends Shogunate Kanhe missions.
+        let ningbo = try #require(world.eventRules.events.first(where: { $0.id == "mandate_ningbo_incident" }))
+        #expect(MandateSystem.isKanheActive(in: world))
+        EventSystem.apply(ningbo.options[0].effects, to: &world, country: mng, date: GameDate(year: 1495, month: 1, day: 1))
+        #expect(RulingEngine.hasFlag(world, "mandate", "kanhe_suspended"))
+        #expect(!MandateSystem.isKanheActive(in: world))
+    }
 }
