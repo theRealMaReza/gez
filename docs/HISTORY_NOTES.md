@@ -968,3 +968,24 @@ Enniskillen.
   `altan_urugh` if a Chinggisid prince (such as Ibak Khan in Sibir) takes
   the throne.
 
+### Ruling systems: Mandala Tribute Rings (Phase 20.8, 30 May 1453)
+- **Mainland and Maritime scope (excluding Dai Viet):** Includes all 30
+  Indianized, Malay, and Austronesian polities across Burma, Siam,
+  Indochina, the Malay Peninsula, Sumatra, Java, Borneo, Sulawesi, the
+  Philippines, and Maluku (122 provinces). **Dai Viet (`DAI`)** under the
+  Lê dynasty is excluded because its 15th-century Confucian Mandarinat
+  operated on a Chinese-style bureaucratic model rather than personal
+  Mandala tribute rings (though `DAI` can still form **Dai Nam (`VIE`)**).
+- **1453 Mandala Centers:** `AYU` (Ayutthaya under Borommatrailokkanat,
+  Aura 72), `MLC` (Malacca under Muzaffar Shah, Aura 68), `AVA` (Ava
+  under Narapati I, Aura 62), and `MAJ` (Majapahit past its 14th-century
+  peak, Aura 52) start as the four `mandala_center` courts; other major
+  courts such as Hanthawaddy Pegu (`PEG`) or Lan Na (`LNA`) can rise into
+  rival centers dynamically when their Aura reaches 65+.
+- **Fluid tribute rings & Water of Allegiance:** Historical Southeast
+  Asian tributary allegiance (*Bunga Mas* golden-flower embassies and
+  oaths of the *Water of Allegiance*) was personal to the monarch rather
+  than fixed by feudal borders; only `.tributary` subjects shift
+  peacefully on Aura collapse or weak successions, while closer `.vassal`
+  dependencies (`KAL`, `BAL`) remain bound unless freed by war or events.
+

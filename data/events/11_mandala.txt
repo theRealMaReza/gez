@@ -1,0 +1,195 @@
+# Southeast Asian Mandala Tribute Rings Events (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event mandala_trailok_sakdina_1454
+title = Borommatrailokkanat's Sakdina Reforms
+text = King Borommatrailokkanat seeks to bind Ayutthaya's sprawling river provinces and outer tributaries to the throne through the Sakdina code—assigning every noble, official, and commoner a precise rank in rice-fields, while separating civil and military ministries under the Mahatthai and Kalahom.
+category = historical
+countries = AYU
+date_from = 1454-01-01
+date_to = 1475-12-31
+mtth = 18
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandala
+  ruling_member = mandala
+  not_ruling_flag = mandala:sakdina_reforms
+option:
+  label = Enact the Sakdina and Palace Law
+  ai_weight = 85
+  effect:
+    ruling_set_flag = mandala:sakdina_reforms
+    ruling_country_value = mandala:mandala_aura:15
+    prestige = 15
+    stability = 1
+    estate_loyalty = nobles:-10
+option:
+  label = Leave the provincial lords to their customary privileges
+  ai_weight = 15
+  effect:
+    estate_loyalty = nobles:15
+    ducats = 100
+
+event mandala_malacca_undang_1456
+title = The Maritime Laws of Malacca
+text = Under the guidance of Bendahara Tun Perak and the harbour-masters, Malacca codifies the Undang-Undang Laut—governing monsoon navigation, Strait tolls, and the authority of the Laksamana. Merchants from Gujarat, China, and Java flock to the sultanate's quays, extending Malacca's daulat across both shores of the Strait.
+category = historical
+countries = MLC
+date_from = 1455-01-01
+date_to = 1480-12-31
+mtth = 18
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandala
+  ruling_member = mandala
+  not_ruling_flag = mandala:laksamana_ordinances
+option:
+  label = Proclaim the Undang-Undang Laut and empower the Laksamana
+  ai_weight = 85
+  effect:
+    ruling_set_flag = mandala:laksamana_ordinances
+    ruling_country_value = mandala:mandala_aura:15
+    prestige = 15
+    ducats = 150
+    estate_loyalty = burghers:15
+option:
+  label = Keep trade customs informal to appease local port chiefs
+  ai_weight = 15
+  effect:
+    stability = 1
+    estate_loyalty = nobles:10
+
+event mandala_shin_sawbu_shwedagon_1455
+title = Queen Shin Sawbu Gilds the Shwedagon
+text = Having ascended the throne of Hanthawaddy, Queen Shin Sawbu devotes her reign to piety and urban splendour, donating her own weight in gold to raise and gild the great Shwedagon Pagoda at Dagon. Monks and pilgrims carry Pegu's renown across the Irrawaddy and the Bay of Bengal.
+category = historical
+countries = PEG
+date_from = 1454-06-01
+date_to = 1472-12-31
+mtth = 16
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandala
+  ruling_member = mandala
+option:
+  label = Fund the golden spire and endow the monasteries
+  ai_weight = 80
+  effect:
+    ducats = -80
+    prestige = 20
+    stability = 1
+    ruling_country_value = mandala:mandala_aura:18
+    estate_loyalty = clergy:15
+option:
+  label = Reserve the royal treasury for coastal garrisons
+  ai_weight = 20
+  effect:
+    manpower = 2500
+    ruling_country_value = mandala:mandala_aura:5
+
+event mandala_demak_rise_1475
+title = The Coastal Ports Defy Trowulan
+text = Along Java's northern pesisir coast, thriving Muslim trading cities led by Demak, Tuban, and Gresik grow wealthier than the inland court of Trowulan. Their lords withhold tribute and look to Islamic scholars and Malacca rather than the ancient Hindu-Buddhist mandala of Majapahit.
+category = internal
+countries = MAJ
+date_from = 1470-01-01
+date_to = 1520-12-31
+mtth = 28
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandala
+  ruling_member = mandala
+option:
+  label = Demand submission from the northern ports
+  ai_weight = 65
+  effect:
+    stability = -1
+    unrest = capital:20
+    ruling_country_value = mandala:mandala_aura:-15
+    prestige = 10
+option:
+  label = Grant autonomous charters to the coastal lords
+  ai_weight = 35
+  effect:
+    ruling_country_value = mandala:mandala_aura:-20
+    ducats = 120
+    estate_loyalty = burghers:15
+
+event mandala_toungoo_ascendancy_1530
+title = Rise of the Toungoo Chakravartin
+text = Ambitious Burmese warlords rallying from the fortified valley of Toungoo combine elephant corps, Shan levies, and newly acquired matchlock firearms to challenge every older throne in the Irrawaddy delta, proclaiming a universal Chakravartin kingship.
+category = historical
+countries = AVA, PEG
+date_from = 1515-01-01
+date_to = 1560-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandala
+  ruling_member = mandala
+option:
+  label = Embrace the Chakravartin banner and march south
+  ai_weight = 80
+  effect:
+    ruling_add_role = mandala:mandala_center
+    ruling_country_value = mandala:mandala_aura:18
+    manpower = 4000
+    prestige = 15
+option:
+  label = Fortify our ancestral capitals instead
+  ai_weight = 20
+  effect:
+    stability = 1
+    ducats = 120
+
+event mandala_bunga_mas_embassy
+title = Embassy of the Golden Flowers
+text = Envoys from the outer principalities arrive at our capital bearing the Bunga Mas—delicate trees hammered from gold and silver leaf—in token of our monarch's radiant prestige and cosmic favour.
+category = diplomatic
+date_from = 1455-01-01
+date_to = 1650-12-31
+mtth = 96
+fire_once = false
+trigger:
+  ruling_active = mandala
+  ruling_role = mandala:mandala_center
+  ruling_country_value_min = mandala:mandala_aura:70
+option:
+  label = Return lavish royal robes and confirm their protection
+  ai_weight = 75
+  effect:
+    prestige = 10
+    ruling_country_value = mandala:mandala_aura:6
+    ruling_value = mandala:mandala_splendour:3
+option:
+  label = Demand heavier silver tribute for the royal treasury
+  ai_weight = 25
+  effect:
+    ducats = 120
+    ruling_country_value = mandala:mandala_aura:-6
+
+event mandala_water_of_allegiance_crisis
+title = The Water of Allegiance Contested
+text = With the passing of our late monarch, the personal bonds that held our outer tribute ring together have frayed. Several frontier lords delay their journey to drink the sacred Water of Allegiance, weighing whether a rival Mandala court shines brighter.
+category = internal
+triggered_only = true
+major = true
+option:
+  label = Lavish court titles and gold to renew the oaths
+  ai_weight = 65
+  effect:
+    ducats = -100
+    ruling_country_value = mandala:mandala_aura:10
+    stability = 1
+option:
+  label = Stand on royal majesty and let the faithless depart
+  ai_weight = 35
+  effect:
+    stability = -1
+    prestige = -10
+    ruling_country_value = mandala:mandala_aura:-5

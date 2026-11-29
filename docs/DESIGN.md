@@ -987,6 +987,62 @@ royal elections, kurultai, mandala rings.
     the Ugra* (1478+ `GRH`), and *A Divided Kurultai* (`triggered_only`).
   - **Screen:** Dedicated Steppe Kurultai window awaits Claude's mock-ups.
 
+- **Mandala Tribute Rings (`mandala`, Phase 20.8, 29 Nov 2026):**
+  - **1453 data (`data/rulings/systems/mandala.txt`):** 30 Mainland and
+    Maritime Southeast Asian realms across 122 provinces (excluding
+    Sinicized Confucian `DAI` / Dai Viet): 4 starting `mandala_center`
+    courts (`AVA`, `AYU`, `MAJ`, `MLC`, with `AYU` as foremost `leader`),
+    7 `outer_ring` subjects (`HSE`, `HSI`, `KAL` under `AVA`; `PAT`, `KED`
+    under `AYU`; `BAL`, `PLB` under `MAJ`), 9 `maritime_entrepot` courts
+    (`MLC`, `PSA`, `ACE`, `PLB`, `BNI`, `SUL`, `MKS`, `TER`, `TID`), and
+    12 other independent regional realms.
+  - **Values & role effects:** `mandala_splendour` starts at 55 (0–100)
+    and tracks the average Aura of active Mandala Centers; per-country
+    `mandala_aura` (0–100, seeded 35–72 in 1453) drifts monthly with
+    prestige, stability, ruler Diplomacy/Martial, capital development, and
+    outer-ring subject count. `leader` gets scaled `mandala_splendour / 100`
+    bonuses (`+12` vassal opinion, `+5%` tax, `+6%` trade);
+    `mandala_center` gets `+10` vassal opinion, `+5%` crown power;
+    `outer_ring` gets `+5%` trade, `-6%` stability cost;
+    `maritime_entrepot` gets `+8%` trade, `+4%` tax. Dynamic modifiers in
+    `MandalaSystem.addEffects` grant high-Aura (`>= 70`) bonuses,
+    low-Aura (`< 30`) penalties, and reform/formable bonuses
+    (`sakdina_reforms`, `laksamana_ordinances`, `toungoo_hegemony`,
+    `nusantara_restored`).
+  - **Owner's design choices (29 Nov 2026):**
+    - *Mainland + Maritime scope (excluding Dai Viet):* Covers all 30
+      Indianized, Malay, and Austronesian polities while leaving Confucian
+      `DAI` outside the Mandala system.
+    - *Multiple rival Mandala Centers & fluid outer tribute rings:* Any
+      independent member with `>= 5` provinces (or `>= 2` Mandala subjects)
+      and `mandala_aura >= 65` rises to `mandala_center`, while a center
+      below 25 Aura with no subjects falls; `leader` dynamically follows
+      the foremost center by Aura. Yearly *Bunga Mas* tribute transfers
+      gold and prestige from outer-ring subjects to their center. When a
+      center's Aura collapses (`< 40`), unhappy `.tributary` subjects may
+      defect peacefully to a stronger nearby rival center (`>= +20` Aura
+      gap within 12° reach) or break free; high-Aura centers (`>= 70`) can
+      peacefully draw small independent neighbors (`<= 3` provinces) into
+      their outer ring.
+    - *Succession Oath Crisis (*Water of Allegiance*):* When a
+      `mandala_center`'s ruler dies, its Aura dips (`-6` renewed, `-12`
+      contested, `-20` crisis for weak heirs `dip + mil < 14`, triggering
+      `mandala_water_of_allegiance_crisis`) and unhappy tributaries may
+      immediately defect or break free if Aura falls below 40. Core
+      war/peace AI rules remain unchanged.
+    - *Southeast Asian formables (`data/rulings/formables/06_southeast_asia.txt`):*
+      Five historical formables (`ai = true`, `unique = true`): **Burma
+      (`BRM`)**, **Siam (`SIA`)**, **Nusantara (`NUS`)**, **Malaya
+      (`MLY`)**, and **Dai Nam (`VIE`)**.
+  - **Historical events (`data/events/11_mandala.txt`):** Seven events:
+    *Borommatrailokkanat's Sakdina Reforms* (1454+ `AYU`), *The Maritime
+    Laws of Malacca* (1455+ `MLC`), *Queen Shin Sawbu Gilds the Shwedagon*
+    (1454+ `PEG`), *The Coastal Ports Defy Trowulan* (1470+ `MAJ`), *Rise
+    of the Toungoo Chakravartin* (1515+ `AVA`/`PEG`), *Embassy of the
+    Golden Flowers* (repeatable high-Aura center), and *The Water of
+    Allegiance Contested* (`triggered_only`).
+  - **Screen:** Dedicated Mandala Tribute Rings window awaits Claude's mock-ups.
+
 ## AI Behaviour Setting (Phase 15)
 
 New-game setting (`AIBehaviourSetting`: `Historical` default vs `Free`), saved in `.gezsave` (`SaveSnapshot.ai`, defaulting old saves to `.historical`):

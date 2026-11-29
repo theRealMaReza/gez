@@ -1,0 +1,128 @@
+# Formable nations: Southeast Asia (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+formable BRM
+name = Burma
+text = From the dry plains of Ava and Toungoo to the golden pagodas of Pegu and Martaban, the Irrawaddy valley bows to one Chakravartin. Shall we proclaim the unified Kingdom of Burma?
+color = 190 120 45
+shield = BRM
+eligible = AVA, PEG, ARK, MOG, HSE, HSI, KAL
+government = monarchy
+mission_tree = burma
+ai = true
+unique = true
+trigger:
+  owns = Ava
+  owns = Pegu
+  owns = Toungoo
+  owns = Prome
+  owns = Martaban
+  ruling_active = mandala
+  ruling_member = mandala
+  not_formed = BRM
+effect:
+  prestige = 35
+  stability = 1
+  ruling_add_role = mandala:mandala_center
+  ruling_country_value = mandala:mandala_aura:25
+  ruling_set_flag = mandala:toungoo_hegemony
+
+formable SIA
+name = Siam
+text = Ayutthaya, the northern river cities of Phitsanulok and Chiang Mai, and the southern port of Ligor stand united under one Chakri-worthy crown. Shall we consolidate our realm as the Kingdom of Siam?
+color = 185 55 70
+shield = SIA
+eligible = AYU, LNA
+government = monarchy
+mission_tree = siam
+ai = true
+unique = true
+trigger:
+  owns = Ayutthaya
+  owns = Chiang Mai
+  owns = Phitsanulok
+  owns = Ligor
+  ruling_active = mandala
+  ruling_member = mandala
+  not_formed = SIA
+effect:
+  prestige = 30
+  stability = 1
+  ruling_add_role = mandala:mandala_center
+  ruling_country_value = mandala:mandala_aura:20
+  ruling_set_flag = mandala:siam_consolidated
+
+formable NUS
+name = Nusantara
+text = From Trowulan and the Strait of Malacca to Pasai, Palembang, Brunei, and Makassar, Gajah Mada's Sumpah Palapa is fulfilled at last. Shall we proclaim the maritime Empire of Nusantara?
+color = 205 90 50
+shield = NUS
+eligible = MAJ, SUN, BAL, MLC, PSA, ACE, PLB, PGR, BNI, MKS
+government = monarchy
+mission_tree = nusantara
+ai = true
+unique = true
+trigger:
+  owns = Trowulan
+  owns = Malacca
+  owns = Pasai
+  owns = Palembang
+  owns = Brunei
+  owns = Makassar
+  ruling_active = mandala
+  ruling_member = mandala
+  not_formed = NUS
+effect:
+  prestige = 40
+  stability = 1
+  ruling_add_role = mandala:mandala_center
+  ruling_country_value = mandala:mandala_aura:30
+  ruling_set_flag = mandala:nusantara_restored
+
+formable MLY
+name = Malaya
+text = Both shores of the Strait of Malacca—Malacca, Pahang, Kedah, Pasai, and Palembang—answer one thalassocratic throne. Shall we unite the Malay world as the Sultanate of Malaya?
+color = 65 145 115
+shield = MLY
+eligible = MLC, PSA, ACE, PLB, PGR, PAT, KED
+government = monarchy
+mission_tree = malaya
+ai = true
+unique = true
+trigger:
+  owns = Malacca
+  owns = Pasai
+  owns = Palembang
+  owns = Pahang
+  owns = Kedah
+  ruling_active = mandala
+  ruling_member = mandala
+  not_formed = MLY
+effect:
+  prestige = 30
+  stability = 1
+  ruling_add_role = mandala:mandala_center
+  ruling_country_value = mandala:mandala_aura:20
+  ruling_set_flag = mandala:malaya_united
+
+formable VIE
+name = Dai Nam
+text = From the Red River delta at Thang Long through Hue and Vijaya down to the Mekong marshes of Prey Nokor, the southern march is complete. Shall we proclaim the Empire of Dai Nam?
+color = 195 160 45
+shield = VIE
+eligible = DAI, CHA
+government = monarchy
+mission_tree = dai_nam
+ai = true
+unique = true
+trigger:
+  owns = Thang Long
+  owns = Thuan Hoa
+  owns = Vijaya
+  owns = Prey Nokor
+  not_formed = VIE
+effect:
+  prestige = 30
+  stability = 1
+  ducats = 200

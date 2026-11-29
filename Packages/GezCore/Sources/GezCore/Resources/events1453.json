@@ -9600,6 +9600,578 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mandala_trailok_sakdina_1454",
+      "title": "Borommatrailokkanat's Sakdina Reforms",
+      "text": "King Borommatrailokkanat seeks to bind Ayutthaya's sprawling river provinces and outer tributaries to the throne through the Sakdina code—assigning every noble, official, and commoner a precise rank in rice-fields, while separating civil and military ministries under the Mahatthai and Kalahom.",
+      "category": "historical",
+      "countries": [
+        "AYU"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1475,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 18.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mandala:sakdina_reforms"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enact the Sakdina and Palace Law",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mandala",
+              "str2": "sakdina_reforms"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -10.0
+            }
+          ]
+        },
+        {
+          "label": "Leave the provincial lords to their customary privileges",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 100.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_malacca_undang_1456",
+      "title": "The Maritime Laws of Malacca",
+      "text": "Under the guidance of Bendahara Tun Perak and the harbour-masters, Malacca codifies the Undang-Undang Laut—governing monsoon navigation, Strait tolls, and the authority of the Laksamana. Merchants from Gujarat, China, and Java flock to the sultanate's quays, extending Malacca's daulat across both shores of the Strait.",
+      "category": "historical",
+      "countries": [
+        "MLC"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1480,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 18.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mandala:laksamana_ordinances"
+        }
+      ],
+      "options": [
+        {
+          "label": "Proclaim the Undang-Undang Laut and empower the Laksamana",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mandala",
+              "str2": "laksamana_ordinances"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 150.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Keep trade customs informal to appease local port chiefs",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_shin_sawbu_shwedagon_1455",
+      "title": "Queen Shin Sawbu Gilds the Shwedagon",
+      "text": "Having ascended the throne of Hanthawaddy, Queen Shin Sawbu devotes her reign to piety and urban splendour, donating her own weight in gold to raise and gild the great Shwedagon Pagoda at Dagon. Monks and pilgrims carry Pegu's renown across the Irrawaddy and the Bay of Bengal.",
+      "category": "historical",
+      "countries": [
+        "PEG"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 6,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1472,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 16.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        }
+      ],
+      "options": [
+        {
+          "label": "Fund the golden spire and endow the monasteries",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "prestige",
+              "num": 20.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 18.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Reserve the royal treasury for coastal garrisons",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 5.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_demak_rise_1475",
+      "title": "The Coastal Ports Defy Trowulan",
+      "text": "Along Java's northern pesisir coast, thriving Muslim trading cities led by Demak, Tuban, and Gresik grow wealthier than the inland court of Trowulan. Their lords withhold tribute and look to Islamic scholars and Malacca rather than the ancient Hindu-Buddhist mandala of Majapahit.",
+      "category": "internal",
+      "countries": [
+        "MAJ"
+      ],
+      "dateFrom": {
+        "year": 1470,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 28.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        }
+      ],
+      "options": [
+        {
+          "label": "Demand submission from the northern ports",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "capital",
+              "int": -1,
+              "num": 20.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": -15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Grant autonomous charters to the coastal lords",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": -20.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_toungoo_ascendancy_1530",
+      "title": "Rise of the Toungoo Chakravartin",
+      "text": "Ambitious Burmese warlords rallying from the fortified valley of Toungoo combine elephant corps, Shan levies, and newly acquired matchlock firearms to challenge every older throne in the Irrawaddy delta, proclaiming a universal Chakravartin kingship.",
+      "category": "historical",
+      "countries": [
+        "AVA",
+        "PEG"
+      ],
+      "dateFrom": {
+        "year": 1515,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1560,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        }
+      ],
+      "options": [
+        {
+          "label": "Embrace the Chakravartin banner and march south",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_add_role",
+              "str": "mandala",
+              "str2": "mandala_center"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 18.0
+            },
+            {
+              "kind": "manpower",
+              "num": 4000.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Fortify our ancestral capitals instead",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_bunga_mas_embassy",
+      "title": "Embassy of the Golden Flowers",
+      "text": "Envoys from the outer principalities arrive at our capital bearing the Bunga Mas—delicate trees hammered from gold and silver leaf—in token of our monarch's radiant prestige and cosmic favour.",
+      "category": "diplomatic",
+      "countries": [],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1650,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 96.0,
+      "mtthModifiers": [],
+      "fireOnce": false,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "mandala:mandala_center"
+        },
+        {
+          "kind": "ruling_country_value_min",
+          "str": "mandala:mandala_aura",
+          "num": 70.0
+        }
+      ],
+      "options": [
+        {
+          "label": "Return lavish royal robes and confirm their protection",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 6.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandala",
+              "str2": "mandala_splendour",
+              "num": 3.0
+            }
+          ]
+        },
+        {
+          "label": "Demand heavier silver tribute for the royal treasury",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": -6.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandala_water_of_allegiance_crisis",
+      "title": "The Water of Allegiance Contested",
+      "text": "With the passing of our late monarch, the personal bonds that held our outer tribute ring together have frayed. Several frontier lords delay their journey to drink the sacred Water of Allegiance, weighing whether a rival Mandala court shines brighter.",
+      "category": "internal",
+      "countries": [],
+      "dateFrom": null,
+      "dateTo": null,
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": true,
+      "major": true,
+      "trigger": [],
+      "options": [
+        {
+          "label": "Lavish court titles and gold to renew the oaths",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Stand on royal majesty and let the faithless depart",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "prestige",
+              "num": -10.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "mandala",
+              "str2": "mandala_aura",
+              "num": -5.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }
