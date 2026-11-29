@@ -180,6 +180,18 @@ extension Diplomacy {
             }
         }
 
+        // 2c. Claim the Mandate of Heaven CB on Beijing
+        if world.areNeighbors(attacker, defender),
+           let mandateCB = MandateSystem.claimMandateCasusBelli(
+               attacker: attacker,
+               defender: defender,
+               in: world
+           ) {
+            if !result.contains(where: { $0.targetProvince == mandateCB.targetProvince }) {
+                result.append(mandateCB)
+            }
+        }
+
         // 3. Holy War: Different religious families and neighboring border
         let relA = world.countries.religion[attacker.index]
         let relB = world.countries.religion[defender.index]
@@ -320,7 +332,8 @@ extension Diplomacy {
             return .invalid(reason: "Countries are already at war.")
         }
         if world.countries.overlord[attacker.index] != nil,
-           !ShogunateSystem.canDeclareSengokuWar(attacker: attacker, defender: defender, in: world) {
+           !ShogunateSystem.canDeclareSengokuWar(attacker: attacker, defender: defender, in: world),
+           !MandateSystem.canTributaryDeclareWar(attacker: attacker, defender: defender, in: world) {
             return .invalid(reason: "Subject countries cannot declare external wars.")
         }
         if world.countries.overlord[defender.index] == attacker {
@@ -539,6 +552,17 @@ extension World {
            !defenders.contains(emperor) && !attackers.contains(emperor) {
             defenders.append(emperor)
             for s in countries.subjects(of: emperor) where !defenders.contains(s) && !attackers.contains(s) {
+                defenders.append(s)
+            }
+        }
+
+        // Mandate of Heaven tributary shield: Son of Heaven defends loyal tributaries against outsiders.
+        if let sonOfHeaven = MandateSystem.celestialDefender(in: self, attacker: attacker, defender: defender),
+           !defenders.contains(sonOfHeaven) && !attackers.contains(sonOfHeaven) {
+            defenders.append(sonOfHeaven)
+            for s in countries.subjects(of: sonOfHeaven)
+                where countries.subjectType[s.index] != .tributary
+                    && !defenders.contains(s) && !attackers.contains(s) {
                 defenders.append(s)
             }
         }

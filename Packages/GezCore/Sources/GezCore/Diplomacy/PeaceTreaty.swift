@@ -367,6 +367,7 @@ extension World {
             case .makeTributary:
                 countries.overlord[offer.loser.index] = offer.winner
                 countries.subjectType[offer.loser.index] = .tributary
+                MandateSystem.handleTributaryPeace(&self, winner: offer.winner, loser: offer.loser, date: date)
 
             case .annulTreaty(let other):
                 diplomacy.removeTreaty(.alliance, between: offer.loser, and: other)
@@ -404,6 +405,9 @@ extension World {
 
         // Japanese Shogunate: if Kyoto changed hands in this peace treaty, transfer the Shogunate immediately.
         ShogunateSystem.handleKyotoCaptureInPeace(&self, date: date)
+
+        // Mandate of Heaven: if Beijing changed hands in this peace treaty, transfer the Mandate immediately.
+        MandateSystem.handleBeijingCaptureInPeace(&self, date: date)
 
         // HRE Imperial shield: taking HRE territory carries +50% Aggressive Expansion,
         // and annexing an Imperial estate angers all fellow members.

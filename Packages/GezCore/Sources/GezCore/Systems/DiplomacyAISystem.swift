@@ -97,7 +97,10 @@ public enum DiplomacyAISystem {
 
             let isSubject = world.countries.overlord[c.index] != nil
             let isSengokuShugo = isSubject && sengokuOpen && ShogunateSystem.isShugo(world, c)
-            guard !isSubject || isSengokuShugo else { continue }
+            let isMandateTributary = isSubject
+                && world.countries.subjectType[c.index] == .tributary
+                && MandateSystem.isTributary(world, c)
+            guard !isSubject || isSengokuShugo || isMandateTributary else { continue }
 
             if !isSubject {
                 manageAlliancesAndPacts(
@@ -768,6 +771,14 @@ public enum DiplomacyAISystem {
                     in: world
                 )
             }
+            // Claim the Mandate of Heaven CB on Beijing
+            if chosenCB == nil && cbNeighbors.contains(target) {
+                chosenCB = MandateSystem.claimMandateCasusBelli(
+                    attacker: attacker,
+                    defender: target,
+                    in: world
+                )
+            }
             guard let chosenCB else { continue }
 
             let check = world.diplomacy.canDeclareWar(
@@ -801,7 +812,8 @@ public enum DiplomacyAISystem {
                     }
                 }
                 // Shugo-vs-shugo Sengoku wars do not call in the Shogun.
-            } else if let ov = world.countries.overlord[target.index] {
+            } else if let ov = world.countries.overlord[target.index],
+                      world.countries.subjectType[target.index] != .tributary {
                 enemyStrength += soldiersByCountry[ov.index]
             }
             // HRE Imperial shield: account for the Emperor (and Emperor's subjects/allies) when defending.
@@ -810,6 +822,18 @@ public enum DiplomacyAISystem {
                counted.insert(emperor).inserted {
                 enemyStrength += soldiersByCountry[emperor.index]
                 for s in world.countries.subjects(of: emperor) where s.index < soldiersByCountry.count && counted.insert(s).inserted {
+                    enemyStrength += soldiersByCountry[s.index]
+                }
+            }
+            // Mandate of Heaven tributary shield: account for the Son of Heaven when defending a tributary.
+            if let sonOfHeaven = MandateSystem.celestialDefender(in: world, attacker: attacker, defender: target),
+               sonOfHeaven.index < soldiersByCountry.count,
+               counted.insert(sonOfHeaven).inserted {
+                enemyStrength += soldiersByCountry[sonOfHeaven.index]
+                for s in world.countries.subjects(of: sonOfHeaven)
+                    where world.countries.subjectType[s.index] != .tributary
+                        && s.index < soldiersByCountry.count
+                        && counted.insert(s).inserted {
                     enemyStrength += soldiersByCountry[s.index]
                 }
             }
