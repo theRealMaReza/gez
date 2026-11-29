@@ -859,6 +859,19 @@ royal elections, kurultai, mandala rings.
       `unguarded_frontier` (`-8%` army quality, `-5%` fort defence), and
       Celestial Zenith (stage 2, `mandate >= 60` and `!tumu_aftermath`:
       `+8%` tax, `-8%` stability cost, `+5%` learning).
+  - **Diplomacy, Tributary Shield & Claim Mandate CB (`WarDeclaration.swift`, `PeaceTreaty.swift`, `DiplomacyAISystem.swift`):**
+    - *Tributary shield:* When a non-tributary outsider attacks a loyal
+      tributary (`tribute_loyalty >= 20`) while `mandate >= 25`, the Son of
+      Heaven (and non-tributary subjects like Tusi) automatically joins as
+      a defender; AI outsiders factor the Son of Heaven's armies into war
+      evaluation. Tributaries remain free to wage wars against other
+      tributaries or outsiders without pulling the Emperor into local wars.
+    - *Claim the Mandate CB & Peace:* Eligible neighbouring realms get a
+      *Claim the Mandate of Heaven* CB on Beijing whenever `mandate < 50`,
+      `unguarded_frontier`, or `tumu_aftermath` is active. Seizing Beijing
+      in peace immediately transfers the Mandate; winning a `.makeTributary`
+      peace demand as the Son of Heaven adds the loser as a `tributary`
+      (`tribute_loyalty = 40`, `+3` Mandate).
 
 ## AI Behaviour Setting (Phase 15)
 

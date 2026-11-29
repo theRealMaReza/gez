@@ -202,7 +202,115 @@ public enum MandateSystem: RulingSystem {
         }
     }
 
-    // MARK: - Queries
+    // MARK: - Queries & Diplomacy Hooks
+
+    /// True if `country` holds the `tributary` role in an active Mandate of Heaven system.
+    public static func isTributary(_ world: World, _ country: CountryID) -> Bool {
+        RulingEngine.isActive(world, key) && RulingEngine.hasRole(world, key, country, "tributary")
+    }
+
+    /// Tributaries are autonomous kingdoms paying symbolic tribute and may wage wars
+    /// against non-overlord neighbours (e.g., Dai Viet vs. Champa, Jurchen tribal wars).
+    public static func canTributaryDeclareWar(
+        attacker: CountryID,
+        defender: CountryID,
+        in world: World
+    ) -> Bool {
+        guard isTributary(world, attacker),
+              world.countries.subjectType[attacker.index] == .tributary,
+              let emperor = RulingEngine.leader(world, key),
+              defender != emperor else {
+            return false
+        }
+        return true
+    }
+
+    /// Returns the Son of Heaven when they should be called in to defend a loyal tributary
+    /// attacked by a non-tributary outsider. Returns `nil` for tributary-vs-tributary wars,
+    /// disloyal tributaries (`tribute_loyalty < 20`), or a collapsed Mandate (`mandate < 25`).
+    public static func celestialDefender(
+        in world: World,
+        attacker: CountryID,
+        defender: CountryID
+    ) -> CountryID? {
+        guard let state = RulingEngine.state(world, key),
+              state.active,
+              let emperor = state.leader,
+              emperor != attacker,
+              emperor != defender else { return nil }
+
+        guard state.hasRole(defender, "tributary") else { return nil }
+        // Tributaries and Tusi may settle local disputes without dragging the Emperor in.
+        if state.hasRole(attacker, "tributary") || state.hasRole(attacker, "tusi") { return nil }
+        guard RulingEngine.countryValue(world, key, "tribute_loyalty", defender) >= 20 else { return nil }
+        guard RulingEngine.value(world, key, "mandate") >= 25 else { return nil }
+        guard !world.diplomacy.isAtWar(emperor, defender),
+              !world.diplomacy.isAtWar(emperor, attacker) else { return nil }
+        return emperor
+    }
+
+    /// Returns a "Claim the Mandate of Heaven" CB on Beijing when an eligible neighbour
+    /// challenges a shaken Son of Heaven (`mandate < 50`, `unguarded_frontier`, or `tumu_aftermath`).
+    public static func claimMandateCasusBelli(
+        attacker: CountryID,
+        defender: CountryID,
+        in world: World
+    ) -> CasusBelliInstance? {
+        guard let state = RulingEngine.state(world, key),
+              state.active,
+              state.leader == defender,
+              attacker != defender,
+              isEligibleClaimant(world, attacker) else { return nil }
+
+        // Loyal tributaries and Tusi do not receive a Claim Mandate CB.
+        if state.hasRole(attacker, "tusi") { return nil }
+        if state.hasRole(attacker, "tributary")
+            && RulingEngine.countryValue(world, key, "tribute_loyalty", attacker) >= 25 {
+            return nil
+        }
+
+        let shaken = RulingEngine.value(world, key, "mandate") < 50
+            || state.flags.contains("unguarded_frontier")
+            || state.flags.contains("tumu_aftermath")
+        guard shaken,
+              let beijing = world.provinces.id(named: "Beijing"),
+              world.provinces.owner[beijing.index] == defender else { return nil }
+
+        return CasusBelliInstance(
+            type: .claim,
+            target: defender,
+            warGoal: .conquerProvince(beijing),
+            targetProvince: beijing,
+            name: "Claim the Mandate of Heaven",
+            description: "Challenge the shaken Son of Heaven and seize Beijing to claim the Mandate."
+        )
+    }
+
+    /// Immediately checks for Beijing usurpation after a peace treaty transfers provinces.
+    public static func handleBeijingCaptureInPeace(_ world: inout World, date: GameDate) {
+        guard RulingEngine.isActive(world, key) else { return }
+        checkBeijingUsurpation(&world, date: date)
+    }
+
+    /// Registers a newly forced tributary in the Mandate system when the Son of Heaven
+    /// wins a `.makeTributary` peace demand.
+    public static func handleTributaryPeace(
+        _ world: inout World,
+        winner: CountryID,
+        loser: CountryID,
+        date: GameDate
+    ) {
+        guard RulingEngine.isActive(world, key),
+              RulingEngine.leader(world, key) == winner,
+              winner != loser else { return }
+
+        RulingEngine.join(&world, key, loser)
+        RulingEngine.addRole(&world, key, loser, "tributary", date: date)
+        RulingEngine.setCountryValue(&world, key, "tribute_loyalty", loser, 40)
+        RulingEngine.addValue(&world, key, "mandate", 3)
+        RulingEngine.refresh(&world, loser)
+        RulingEngine.refresh(&world, winner)
+    }
 
     /// True if the Shogunate Kanhe tally-trade mission is currently active
     /// (not suspended by Ningbo dispute and not disrupted by Sengoku warfare).

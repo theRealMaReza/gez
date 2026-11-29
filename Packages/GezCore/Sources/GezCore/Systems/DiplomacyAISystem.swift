@@ -97,7 +97,10 @@ public enum DiplomacyAISystem {
 
             let isSubject = world.countries.overlord[c.index] != nil
             let isSengokuShugo = isSubject && sengokuOpen && ShogunateSystem.isShugo(world, c)
-            guard !isSubject || isSengokuShugo else { continue }
+            let isMandateTributary = isSubject
+                && world.countries.subjectType[c.index] == .tributary
+                && MandateSystem.isTributary(world, c)
+            guard !isSubject || isSengokuShugo || isMandateTributary else { continue }
 
             if !isSubject {
                 manageAlliancesAndPacts(
@@ -112,6 +115,27 @@ public enum DiplomacyAISystem {
             }
 
             guard (c.index + date.month) % 2 == 0 else { continue }
+
+            if isMandateTributary {
+                // Keep Mandate tributary war decisions on the ruling RNG stream so they do not
+                // perturb the main diplomatic RNG sequence of unrelated realms.
+                var rulingRng = GameRandom(seed: world.rulings.rngState)
+                considerWarDeclaration(
+                    &world,
+                    attacker: c,
+                    landNeighbors: landNeighbors[c.index],
+                    ownedProvinces: ownedProvinces,
+                    cbOwned: cbOwned,
+                    cbNeighbors: cbNeighbors[c.index],
+                    devByCountry: devByCountry,
+                    soldiersByCountry: soldiersByCountry,
+                    loanCount: loanCounts[c.index],
+                    date: date,
+                    random: &rulingRng
+                )
+                world.rulings.rngState = rulingRng.rawState
+                continue
+            }
 
             considerWarDeclaration(
                 &world,
@@ -768,6 +792,14 @@ public enum DiplomacyAISystem {
                     in: world
                 )
             }
+            // Claim the Mandate of Heaven CB on Beijing
+            if chosenCB == nil && cbNeighbors.contains(target) {
+                chosenCB = MandateSystem.claimMandateCasusBelli(
+                    attacker: attacker,
+                    defender: target,
+                    in: world
+                )
+            }
             guard let chosenCB else { continue }
 
             let check = world.diplomacy.canDeclareWar(
@@ -801,7 +833,8 @@ public enum DiplomacyAISystem {
                     }
                 }
                 // Shugo-vs-shugo Sengoku wars do not call in the Shogun.
-            } else if let ov = world.countries.overlord[target.index] {
+            } else if let ov = world.countries.overlord[target.index],
+                      world.countries.subjectType[target.index] != .tributary {
                 enemyStrength += soldiersByCountry[ov.index]
             }
             // HRE Imperial shield: account for the Emperor (and Emperor's subjects/allies) when defending.
@@ -810,6 +843,18 @@ public enum DiplomacyAISystem {
                counted.insert(emperor).inserted {
                 enemyStrength += soldiersByCountry[emperor.index]
                 for s in world.countries.subjects(of: emperor) where s.index < soldiersByCountry.count && counted.insert(s).inserted {
+                    enemyStrength += soldiersByCountry[s.index]
+                }
+            }
+            // Mandate of Heaven tributary shield: account for the Son of Heaven when defending a tributary.
+            if let sonOfHeaven = MandateSystem.celestialDefender(in: world, attacker: attacker, defender: target),
+               sonOfHeaven.index < soldiersByCountry.count,
+               counted.insert(sonOfHeaven).inserted {
+                enemyStrength += soldiersByCountry[sonOfHeaven.index]
+                for s in world.countries.subjects(of: sonOfHeaven)
+                    where world.countries.subjectType[s.index] != .tributary
+                        && s.index < soldiersByCountry.count
+                        && counted.insert(s).inserted {
                     enemyStrength += soldiersByCountry[s.index]
                 }
             }

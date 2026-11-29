@@ -285,4 +285,77 @@ struct MandateSystemTests {
         restored.advance(days: 60)
         #expect(restored.world.rulings == simA.world.rulings)
     }
+
+    @Test("Tributary defensive shield protects loyal tributaries from outsiders, while tributaries may fight each other")
+    func tributaryDefensiveShieldAndWarFreedom() throws {
+        var world = Scenario1453.makeWorld()
+        let date = GameDate(year: 1455, month: 4, day: 1)
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+        let jos = try #require(world.countries.id(forTag: "JOS"))
+        let dai = try #require(world.countries.id(forTag: "DAI"))
+        let cha = try #require(world.countries.id(forTag: "CHA"))
+        let wjr = try #require(world.countries.id(forTag: "WJR"))
+
+        // Tributary-vs-tributary war (Dai Viet vs Champa) is allowed and does NOT call in Ming.
+        #expect(MandateSystem.canTributaryDeclareWar(attacker: dai, defender: cha, in: world))
+        #expect(MandateSystem.celestialDefender(in: world, attacker: dai, defender: cha) == nil)
+        if case .valid = world.diplomacy.canDeclareWar(attacker: dai, defender: cha, world: world) {
+            // expected
+        } else {
+            Issue.record("Expected Dai Viet (tributary) to be allowed to declare war on Champa")
+        }
+
+        // Outsider (Wild Jurchens) attacking a loyal tributary (Joseon) triggers Ming's defensive shield.
+        #expect(MandateSystem.celestialDefender(in: world, attacker: wjr, defender: jos) == mng)
+        let warResult = world.declareWar(
+            attacker: wjr,
+            defender: jos,
+            casusBelli: .noCB,
+            warGoal: .superiority,
+            date: date
+        )
+        switch warResult {
+        case .success(let war):
+            #expect(war.defenders.contains(mng))
+            #expect(war.defenders.contains(jos))
+        case .failure(let err):
+            Issue.record("Unexpected war declaration failure: \(err)")
+        }
+
+        // Collapsed Mandate (< 25) disables Ming's tributary shield.
+        var weakWorld = Scenario1453.makeWorld()
+        RulingEngine.setValue(&weakWorld, "mandate", "mandate", 20)
+        #expect(MandateSystem.celestialDefender(in: weakWorld, attacker: wjr, defender: jos) == nil)
+    }
+
+    @Test("Claim the Mandate CB, Beijing peace usurpation, and makeTributary peace registration")
+    func claimMandateCBAndPeaceHooks() throws {
+        var world = Scenario1453.makeWorld()
+        let date = GameDate(year: 1456, month: 6, day: 1)
+        let mng = try #require(world.countries.id(forTag: "MNG"))
+        let oir = try #require(world.countries.id(forTag: "OIR"))
+        let jos = try #require(world.countries.id(forTag: "JOS"))
+        let beijing = try #require(world.provinces.id(named: "Beijing"))
+
+        // Oirats (eligible outsider) receive Claim the Mandate CB while tumu_aftermath / low Mandate is active.
+        let cb = try #require(MandateSystem.claimMandateCasusBelli(attacker: oir, defender: mng, in: world))
+        #expect(cb.name == "Claim the Mandate of Heaven")
+        #expect(cb.targetProvince == beijing)
+
+        // Loyal tributary (Joseon, loyalty 70) does NOT receive Claim the Mandate CB.
+        #expect(MandateSystem.claimMandateCasusBelli(attacker: jos, defender: mng, in: world) == nil)
+
+        // Forcing Oirats to become a tributary via peace joins them to the Mandate system and grants +3 Mandate.
+        let mandateBefore = RulingEngine.value(world, "mandate", "mandate")
+        MandateSystem.handleTributaryPeace(&world, winner: mng, loser: oir, date: date)
+        #expect(RulingEngine.hasRole(world, "mandate", oir, "tributary"))
+        #expect(RulingEngine.countryValue(world, "mandate", "tribute_loyalty", oir) == 40)
+        #expect(RulingEngine.value(world, "mandate", "mandate") == mandateBefore + 3)
+
+        // Immediate Beijing capture in peace transfers the Mandate.
+        world.provinces.owner[beijing.index] = oir
+        MandateSystem.handleBeijingCaptureInPeace(&world, date: date)
+        #expect(RulingEngine.leader(world, "mandate") == oir)
+        #expect(RulingEngine.value(world, "mandate", "mandate") == 50)
+    }
 }
