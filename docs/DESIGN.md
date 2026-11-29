@@ -882,6 +882,58 @@ royal elections, kurultai, mandala rings.
     *The Ningbo Tally-Trade Dispute* (1485+, may suspend Japan *Kanhe*
     missions via `kanhe_suspended`), and *The Yellow River Breaches Its
     Dikes* (1455+ when Mandate `<= 45`).
+- **Sejm and Royal Elections (`sejm`):**
+  - **1453 membership (`data/rulings/systems/sejm.txt`):** 4 countries
+    across 45 core Polish, Mazovian, and Lithuanian provinces — leader
+    `POL` (Casimir IV Jagiellon), `grand_duchy` `LIT` (sharing Casimir IV
+    in personal union), and `crown_vassal` fiefs `MAZ` and `MOL`.
+  - **Values & role effects:** `golden_liberty` starts at 35 (0–100);
+    `crown_cohesion` starts at 65 (0–100); per-country `foreign_support`
+    (0–100) tracks domestic and foreign European Christian candidate backing
+    among the *szlachta*. The leader gets `+10%` other-faith mood plus
+    scaled `golden_liberty / 100` trade-off effects (`+20%` levy size,
+    `+8%` army quality, `+20%` noble mood vs. `-18%` crown power, `-12%`
+    tax, `+15%` stability cost). `grand_duchy` gets `+8%` levy size, `+10%`
+    other-faith mood, `+5%` fort defence; `crown_vassal` gets `+4%` tax,
+    `+5%` levy size.
+  - **Owner's design choices (29 Nov 2026):**
+    - *Two-stage evolution from 1453:* Stage 0 (Jagiellonian Sejm) is
+      active from 1453 with elections strongly favouring Jagiellon heirs
+      (`+60` domestic score) and preserving the Polish-Lithuanian personal
+      union across successions. Stage 1 (Free Election / *Wolna Elekcja*,
+      flag `free_election`, `+10` Golden Liberty) activates when the
+      Jagiellon line leaves the throne, upon the Union of Lublin / forming
+      `PLC`, or by 1572, opening royal elections to foreign European
+      Christian monarchies (`HAB`, `FRA`, `HUN`, `BOH`, `SWE`, `SAX`,
+      `BRA`, `DAN`, etc.) via `RulingEngine.elect`. Winning foreign
+      candidates install their patron's dynasty, add `+35` mutual opinion
+      and `+10` patron prestige, and grant `+8` *Pacta Conventa* Golden
+      Liberty (`+3` Jagiellon, `+6` domestic free election).
+    - *Trade-off meter & Liberum Veto:* `golden_liberty` rises with
+      *Nieszawa* (`+0.04`/mo), *Nihil Novi* (`+0.08`/mo), Free Election
+      (`+0.06`/mo), high noble power/low loyalty, weak stewardship, low
+      stability, and foreign wars; falls with strong stewardship, high
+      stability, or `sejm_reformed` (`-0.15`/mo). At `>= 75` (unless
+      `sejm_reformed`), Stage 2 sets `liberum_veto_risk` (`-10%` crown
+      power, `-15%` reform progress, `+15%` stability cost) and rolls
+      yearly for `sejm_liberum_veto_deadlock` (concede privileges or defy
+      the veto and face a *Rokosz* unrest spike).
+    - *Polish–Lithuanian Commonwealth (`PLC`) & Union of Lublin:*
+      Formable in `data/rulings/formables/04_poland_lithuania.txt`
+      (eligible `POL`, `LIT`; requires Krakow, Warsaw, Vilnius, Lwow +
+      Sejm membership; `ai = true`, `unique = true`), granting
+      `commonwealth_formed` (`+6%` army quality, `+10%` other-faith mood,
+      `+1` accepted culture) and `union_of_lublin`.
+  - **Historical events (`data/events/09_sejm.txt`):** Seven events:
+    *The Statutes of Nieszawa* (1454+), *Constitution of Nihil Novi*
+    (1500+), *Incorporation of the Duchy of Mazovia* (1520+), *The Union
+    of Lublin* (1555+), *The Warsaw Confederation* (1570+, `+12%`
+    other-faith mood), *Liberum Veto! The Sejm Breaks Up*
+    (`triggered_only`), and *Reform of the Sejm* (1540+ when
+    `golden_liberty <= 30` and `crown_cohesion >= 65`, setting
+    `sejm_reformed`).
+  - **Screen:** Dedicated Sejm / Royal Election window awaits Claude's
+    mock-ups.
 
 ## AI Behaviour Setting (Phase 15)
 

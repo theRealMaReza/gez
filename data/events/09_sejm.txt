@@ -1,0 +1,209 @@
+# Polish-Lithuanian Sejm, Golden Liberty & Union of Lublin Events (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event sejm_nieszawa_1454
+title = The Statutes of Nieszawa
+text = Mobilized for war against the Teutonic Order, the assembled lesser nobility refuse to march until the Crown confirms that neither new taxes nor general levies will be called without the consent of the regional sejmiks.
+category = internal
+countries = POL
+date_from = 1454-09-01
+date_to = 1466-12-31
+mtth = 16
+fire_once = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  not_ruling_flag = sejm:nieszawa_privileges
+option:
+  label = Grant the Statutes of Nieszawa and rally the szlachta
+  ai_weight = 80
+  effect:
+    ruling_set_flag = sejm:nieszawa_privileges
+    ruling_value = sejm:golden_liberty:10
+    manpower = 4000
+    estate_loyalty = nobles:15
+option:
+  label = Hire foreign mercenaries and reject the gentry's demands
+  ai_weight = 20
+  effect:
+    ducats = -180
+    ruling_value = sejm:golden_liberty:-6
+    estate_loyalty = nobles:-15
+    stability = -1
+
+event sejm_nihil_novi_1505
+title = Constitution of Nihil Novi
+text = Convened at Radom, the Chamber of Deputies demands a binding constitutional statute: nothing new concerning the common law or public liberty shall be enacted by the King without the common consent of the Senate and Deputies.
+category = internal
+countries = POL
+date_from = 1500-01-01
+date_to = 1525-12-31
+mtth = 24
+fire_once = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  not_ruling_flag = sejm:nihil_novi
+option:
+  label = Enact Nihil Novi and seal the parliamentary constitution
+  ai_weight = 80
+  effect:
+    ruling_set_flag = sejm:nihil_novi
+    ruling_value = sejm:golden_liberty:12
+    stability = 1
+    estate_loyalty = nobles:15
+option:
+  label = Defy the Chamber of Deputies and govern by royal decree
+  ai_weight = 20
+  effect:
+    ruling_value = sejm:golden_liberty:-8
+    stability = -1
+    unrest = capital:12
+    estate_loyalty = nobles:-20
+
+event sejm_mazovia_incorporation_1526
+title = Incorporation of the Duchy of Mazovia
+text = As the Mazovian Piast line wanes, the lords and burghers of Warsaw and Plock petition the Crown to confirm their provincial charters and bring Mazovia directly into the Kingdom's Sejm.
+category = historical
+countries = POL
+date_from = 1520-01-01
+date_to = 1545-12-31
+mtth = 24
+fire_once = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  exists = MAZ
+option:
+  label = Confirm Mazovian charters and bind Warsaw to the Crown
+  ai_weight = 80
+  effect:
+    ruling_value = sejm:crown_cohesion:10
+    prestige = 10
+    change_opinion_both = MAZ:30
+option:
+  label = Leave Mazovia under its local palatines for a cash subsidy
+  ai_weight = 20
+  effect:
+    ducats = 100
+    ruling_value = sejm:golden_liberty:-4
+
+event sejm_union_of_lublin_1569
+title = The Union of Lublin
+text = With the Jagiellon dynasty nearing its end, Polish and Lithuanian delegates gather at Lublin to transform their personal union into a single Commonwealth with one elected monarch, one Sejm, and one common defence.
+category = historical
+countries = POL
+date_from = 1555-01-01
+date_to = 1585-12-31
+mtth = 24
+fire_once = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  not_ruling_flag = sejm:union_of_lublin
+option:
+  label = Seal the Union of Lublin and open the Free Election
+  ai_weight = 85
+  effect:
+    ruling_set_flag = sejm:union_of_lublin
+    ruling_set_flag = sejm:free_election
+    ruling_value = sejm:crown_cohesion:20
+    ruling_value = sejm:golden_liberty:8
+    prestige = 20
+    change_opinion_both = LIT:40
+option:
+  label = Preserve separate crowns and diets
+  ai_weight = 15
+  effect:
+    ruling_value = sejm:crown_cohesion:-10
+    ruling_value = sejm:golden_liberty:-5
+
+event sejm_warsaw_confederation_1573
+title = The Warsaw Confederation
+text = As religious wars convulse Western Europe, the Sejm drafts a solemn confederation swearing eternal peace among all Christians of differing faiths—Catholic, Orthodox, and Protestant alike—within the realm.
+category = religious
+countries = POL
+date_from = 1570-01-01
+date_to = 1605-12-31
+mtth = 20
+fire_once = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  not_ruling_flag = sejm:warsaw_confederation
+option:
+  label = Swear the Warsaw Confederation and guarantee religious peace
+  ai_weight = 80
+  effect:
+    ruling_set_flag = sejm:warsaw_confederation
+    stability = 1
+    prestige = 15
+    ruling_value = sejm:crown_cohesion:10
+option:
+  label = Uphold strict Catholic orthodoxy across the Crown
+  ai_weight = 20
+  effect:
+    stability = -1
+    ruling_value = sejm:crown_cohesion:-10
+    estate_loyalty = clergy:15
+
+event sejm_liberum_veto_deadlock
+title = Liberum Veto! The Sejm Breaks Up
+text = As the Crown presses for war taxes and army funding, a single deputy backed by rival magnates rises in the chamber and cries 'Nie pozwalam!'—dissolving the entire Sejm and paralyzing royal legislation.
+category = internal
+countries = POL, LIT
+triggered_only = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+option:
+  label = Buy off the magnate faction with fresh privileges
+  ai_weight = 65
+  effect:
+    ruling_value = sejm:golden_liberty:5
+    ducats = -80
+    estate_loyalty = nobles:10
+option:
+  label = Defy the veto and face a noble Rokosz
+  ai_weight = 35
+  effect:
+    ruling_value = sejm:golden_liberty:-12
+    stability = -1
+    unrest = capital:18
+    estate_loyalty = nobles:-20
+
+event sejm_constitutional_reform
+title = Reform of the Sejm
+text = With royal cohesion restored and magnate factionalism curbed, reformers propose abolishing the Liberum Veto and establishing a permanent executive council responsible to both Crown and Diet.
+category = internal
+countries = POL, LIT
+date_from = 1540-01-01
+date_to = 1650-12-31
+mtth = 24
+fire_once = true
+major = true
+trigger:
+  ruling_active = sejm
+  ruling_leader = sejm
+  ruling_value_max = sejm:golden_liberty:30
+  ruling_value_min = sejm:crown_cohesion:65
+  not_ruling_flag = sejm:sejm_reformed
+option:
+  label = Enact the Constitutional Reform and abolish the veto
+  ai_weight = 85
+  effect:
+    ruling_set_flag = sejm:sejm_reformed
+    ruling_clear_flag = sejm:liberum_veto_risk
+    stability = 1
+    prestige = 20
+option:
+  label = Preserve the ancient freedoms of the szlachta
+  ai_weight = 15
+  effect:
+    ruling_value = sejm:golden_liberty:8
+    estate_loyalty = nobles:15

@@ -1,0 +1,54 @@
+# Sejm of the Crown and Royal Elections on 30 May 1453 (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+system sejm
+name = Sejm of the Crown
+
+# King Casimir IV Jagiellon rules Poland and Lithuania in personal union in 1453.
+leader = POL
+
+roles = grand_duchy, crown_vassal
+
+# The Grand Duchy of Lithuania shares the Jagiellon monarch in 1453 and joins
+# the dual-crown Sejm in the Union of Lublin.
+role grand_duchy = LIT
+
+# Crown fiefs sitting in Poland's political orbit in 1453 (Mazovia and Moldavia).
+role crown_vassal = MAZ, MOL
+
+# Golden Liberty (0..100): szlachta constitutional power vs. royal centralization.
+# Starts at 35 in 1453 (before the 1454 Statutes of Nieszawa and 1505 Nihil Novi).
+# High values boost noble levies, cavalry/army quality and noble mood at the cost
+# of crown power, tax and stability cost; 75+ risks Liberum Veto deadlocks.
+value golden_liberty = 35 | 0..100
+
+# Crown Cohesion (0..100): unity of the Polish-Lithuanian union and royal authority.
+value crown_cohesion = 65 | 0..100
+
+# Per-country Royal Election support among the szlachta (0..100).
+# Tracked for the domestic crown candidate and foreign European Christian monarchies.
+country_value foreign_support = 0..100
+
+# Fixed constants for SejmSystem.
+param veto_threshold = 75
+param reform_threshold = 30
+param free_election_year = 1572
+param pacta_jagiellon = 3
+param pacta_free = 6
+param pacta_foreign = 8
+param rokosz_unrest = 18
+
+# Core Polish, Mazovian and Lithuanian lands in May 1453 (45 provinces).
+provinces = Krakow, Sandomierz, Lublin, Poznan, Kalisz, Sieradz, Leczyca, Bydgoszcz
+provinces = Warsaw, Plock, Lomza, Lwow, Przemysl, Halych, Chelm, Belz, Kamianets
+provinces = Vilnius, Kaunas, Raseiniai, Grodno, Navahrudak, Minsk, Polotsk, Vitebsk
+provinces = Mstislavl, Brest-Litovsk, Pinsk, Mozyr, Gomel, Smolensk, Vyazma, Toropets
+provinces = Velikiye Luki, Chernigov, Novgorod-Seversky, Bryansk, Putyvl, Kursk
+provinces = Lutsk, Volodymyr, Zhytomyr, Kiev, Cherkasy, Bratslav
+
+# Role effects.
+effect leader: mood_other_faith=0.10
+effect leader scaled golden_liberty/100: levy_size=0.20, army_quality=0.08, mood_nobles=0.20, crown_power=-0.18, tax=-0.12, stability_cost=0.15
+effect grand_duchy: levy_size=0.08, mood_other_faith=0.10, fort_defence=0.05
+effect crown_vassal: tax=0.04, levy_size=0.05
