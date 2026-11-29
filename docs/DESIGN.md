@@ -872,6 +872,16 @@ royal elections, kurultai, mandala rings.
       in peace immediately transfers the Mandate; winning a `.makeTributary`
       peace demand as the Son of Heaven adds the loser as a `tributary`
       (`tribute_loyalty = 40`, `+3` Mandate).
+  - **Historical events (`data/events/08_mandate.txt`):** Eight events
+    driving the post-Tumu Ming and tributary arc: *Shadow of the Tumu
+    Crisis* (1453+, Yu Qian vs. Esen Taishi), *The Duomen Restoration Coup*
+    (1457+, Yingzong vs. Jingtai), *Rebuilding the Great Wall and Nine
+    Garrisons* (1460+, clears `tumu_aftermath`), *The Haijin Maritime Ban*
+    (1465+), *Ambition of the Imperial Princes* (1480+, Prince of Ning),
+    *Gaitu Guiliu in the Southwest* (1460+, `LIJ`/`BOZ`/`SHX` *Tusi*),
+    *The Ningbo Tally-Trade Dispute* (1485+, may suspend Japan *Kanhe*
+    missions via `kanhe_suspended`), and *The Yellow River Breaches Its
+    Dikes* (1455+ when Mandate `<= 45`).
 
 ## AI Behaviour Setting (Phase 15)
 

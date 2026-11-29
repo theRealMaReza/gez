@@ -7517,6 +7517,781 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mandate_tumu_aftermath_1453",
+      "title": "Shadow of the Tumu Crisis",
+      "text": "Four years after the disaster at Tumu Fortress, the Oirat banners of Esen Taishi still loom beyond the northern passes. Minister of War Yu Qian urges the Jingtai Emperor to fortify the Nine Garrisons and drill the Beijing camps rather than buy a humiliating peace from the steppe.",
+      "category": "historical",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1453,
+        "month": 8,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1457,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_flag",
+          "str": "mandate:tumu_aftermath"
+        }
+      ],
+      "options": [
+        {
+          "label": "Back Yu Qian's military reforms and hold the northern passes",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -180.0
+            },
+            {
+              "kind": "manpower",
+              "num": 4000.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 6.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "OIR",
+              "int": -40
+            },
+            {
+              "kind": "prestige",
+              "num": 8.0
+            }
+          ]
+        },
+        {
+          "label": "Dispatch envoys and silk gifts to appease Esen Taishi",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -120.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -5.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "OIR",
+              "int": 35
+            },
+            {
+              "kind": "prestige",
+              "num": -8.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_duomen_restoration_1457",
+      "title": "The Duomen Restoration Coup",
+      "text": "As the Jingtai Emperor falls gravely ill without a surviving heir, conspirators led by General Shi Heng and Xu Youzhen breach the Southern Palace gate by night to restore his elder brother, the former Zhengtong Emperor Zhu Qizhen, to the Dragon Throne.",
+      "category": "historical",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1457,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1464,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 16.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "owns",
+          "str": "Beijing",
+          "int": 1419
+        }
+      ],
+      "options": [
+        {
+          "label": "Acclaim the Restoration and purge Jingtai's ministers",
+          "aiWeight": 70.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "stability",
+              "int": -1
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -6.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1419,
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Uphold the Jingtai court and crush the palace conspiracy",
+          "aiWeight": 30.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -150.0
+            },
+            {
+              "kind": "manpower",
+              "num": -2000.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 5.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_great_wall_reconstruction",
+      "title": "Rebuilding the Great Wall and Nine Garrisons",
+      "text": "Imperial engineers propose linking the earthen ramparts of Xuanfu, Datong, and Liaodong into a continuous stone-faced wall manned by the Nine Garrisons, sealing the trauma of the Tumu Crisis behind permanent masonry.",
+      "category": "military",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_flag",
+          "str": "mandate:tumu_aftermath"
+        },
+        {
+          "kind": "owns",
+          "str": "Beijing",
+          "int": 1419
+        },
+        {
+          "kind": "owns",
+          "str": "Datong",
+          "int": 1436
+        },
+        {
+          "kind": "owns",
+          "str": "Xuanfu",
+          "int": 1427
+        }
+      ],
+      "options": [
+        {
+          "label": "Fund the stone wall and restore confidence in the frontier",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -300.0
+            },
+            {
+              "kind": "ruling_clear_flag",
+              "str": "mandate",
+              "str2": "tumu_aftermath"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 12.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Rely on mobile garrison patrols instead of costly masonry",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "manpower",
+              "num": 3000.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -4.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_haijin_maritime_ban",
+      "title": "The Haijin Maritime Ban",
+      "text": "Coastal officials in Fujian and Zhejiang report that unlicensed merchant junks are trading silver and silk across the East China Sea outside the imperial tributary ports. Censors demand strict enforcement of the Haijin sea ban; southern magistrates urge licensed commerce.",
+      "category": "internal",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1565,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "owns",
+          "str": "Ningbo",
+          "int": 1482
+        },
+        {
+          "kind": "owns",
+          "str": "Quanzhou",
+          "int": 1501
+        }
+      ],
+      "options": [
+        {
+          "label": "Enforce the Haijin ban and restrict sea trade to tribute missions",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 6.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1501,
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Relax the sea ban and tax licensed coastal merchants",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 280.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -5.0
+            },
+            {
+              "kind": "prestige",
+              "num": -5.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_prince_of_ning",
+      "title": "Ambition of the Imperial Princes",
+      "text": "In Nanchang, the Prince of Ning has amassed private retainers, forged links with river bandits, and petitioned Beijing for expanded guard battalions. The Grand Secretariat warns that unchecked imperial princedoms threaten the harmony of the realm.",
+      "category": "internal",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1480,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1540,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "owns",
+          "str": "Nanchang",
+          "int": 1491
+        }
+      ],
+      "options": [
+        {
+          "label": "Strip the Prince of Ning's guard battalions and assert imperial law",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1491,
+              "num": 25.0
+            },
+            {
+              "kind": "manpower",
+              "num": -1500.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 8.0
+            },
+            {
+              "kind": "prestige",
+              "num": 6.0
+            }
+          ]
+        },
+        {
+          "label": "Grant generous royal stipends to keep the princes quiet",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -220.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -4.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_southwest_tusi",
+      "title": "Gaitu Guiliu in the Southwest",
+      "text": "Officials in Yunnan and Guizhou urge the throne to replace hereditary Tusi chieftains in Lijiang, Bozhou, and Shuixi with rotating imperial magistrates, while frontier commanders warn that the mountain clans guard the approaches against Burmese and Shan incursions.",
+      "category": "internal",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1550,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "owns",
+          "str": "Kunming",
+          "int": 1551
+        }
+      ],
+      "options": [
+        {
+          "label": "Affirm the Tusi chieftains' hereditary charters and frontier duties",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 4.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "LIJ",
+              "int": 30
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "BOZ",
+              "int": 30
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "SHX",
+              "int": 30
+            }
+          ]
+        },
+        {
+          "label": "Press Gaitu Guiliu and expand direct imperial administration",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "LIJ",
+              "int": -40
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "BOZ",
+              "int": -40
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "SHX",
+              "int": -40
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1551,
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_ningbo_incident",
+      "title": "The Ningbo Tally-Trade Dispute",
+      "text": "Rival Japanese delegations carrying competing Kanhe trade tallies from the Hosokawa and Ouchi houses clash violently in the port of Ningbo, burning warehouses and slaying customs officials. The court debates suspending official Sino-Japanese tally trade altogether.",
+      "category": "diplomatic",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1485,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1560,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_active",
+          "str": "shogunate"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mandate:kanhe_suspended"
+        },
+        {
+          "kind": "owns",
+          "str": "Ningbo",
+          "int": 1482
+        }
+      ],
+      "options": [
+        {
+          "label": "Close Ningbo and suspend the Japanese Kanhe tribute missions",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mandate",
+              "str2": "kanhe_suspended"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 4.0
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1482,
+              "num": 10.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "ASH",
+              "int": -40
+            }
+          ]
+        },
+        {
+          "label": "Punish the rioters but keep the lucrative Kanhe trade open",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 160.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -4.0
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "ASH",
+              "int": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate_yellow_river_flood",
+      "title": "The Yellow River Breaches Its Dikes",
+      "text": "Swollen by summer rains, the Yellow River bursts its southern embankments near Kaifeng, drowning harvests and driving thousands of displaced peasants onto the roads. Scholars whisper that Heaven is signalling its displeasure with the court.",
+      "category": "internal",
+      "countries": [
+        "MNG"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1600,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mandate"
+        },
+        {
+          "kind": "ruling_value_max",
+          "str": "mandate:mandate",
+          "num": 45.0
+        },
+        {
+          "kind": "owns",
+          "str": "Kaifeng",
+          "int": 1440
+        }
+      ],
+      "options": [
+        {
+          "label": "Open the imperial granaries and fund emergency dike repairs",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -250.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": 5.0
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1440,
+              "num": 8.0
+            }
+          ]
+        },
+        {
+          "label": "Leave flood relief to the local prefectures",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mandate",
+              "str2": "mandate",
+              "num": -10.0
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 1440,
+              "num": 30.0
+            },
+            {
+              "kind": "stability",
+              "int": -1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

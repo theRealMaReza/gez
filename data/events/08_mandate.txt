@@ -1,0 +1,248 @@
+# Mandate of Heaven — Ming Dynasty, Tumu Crisis, Tributary & Kanhe Events (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event mandate_tumu_aftermath_1453
+title = Shadow of the Tumu Crisis
+text = Four years after the disaster at Tumu Fortress, the Oirat banners of Esen Taishi still loom beyond the northern passes. Minister of War Yu Qian urges the Jingtai Emperor to fortify the Nine Garrisons and drill the Beijing camps rather than buy a humiliating peace from the steppe.
+category = historical
+countries = MNG
+date_from = 1453-08-01
+date_to = 1457-12-31
+mtth = 12
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  ruling_flag = mandate:tumu_aftermath
+option:
+  label = Back Yu Qian's military reforms and hold the northern passes
+  ai_weight = 75
+  effect:
+    ducats = -180
+    manpower = 4000
+    ruling_value = mandate:mandate:6
+    change_opinion_both = OIR:-40
+    prestige = 8
+option:
+  label = Dispatch envoys and silk gifts to appease Esen Taishi
+  ai_weight = 25
+  effect:
+    ducats = -120
+    ruling_value = mandate:mandate:-5
+    change_opinion_both = OIR:35
+    prestige = -8
+
+event mandate_duomen_restoration_1457
+title = The Duomen Restoration Coup
+text = As the Jingtai Emperor falls gravely ill without a surviving heir, conspirators led by General Shi Heng and Xu Youzhen breach the Southern Palace gate by night to restore his elder brother, the former Zhengtong Emperor Zhu Qizhen, to the Dragon Throne.
+category = historical
+countries = MNG
+date_from = 1457-01-01
+date_to = 1464-12-31
+mtth = 16
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  owns = Beijing
+option:
+  label = Acclaim the Restoration and purge Jingtai's ministers
+  ai_weight = 70
+  effect:
+    stability = -1
+    ruling_value = mandate:mandate:-6
+    prestige = 10
+    unrest = Beijing:10
+option:
+  label = Uphold the Jingtai court and crush the palace conspiracy
+  ai_weight = 30
+  effect:
+    ducats = -150
+    manpower = -2000
+    ruling_value = mandate:mandate:5
+    stability = 1
+
+event mandate_great_wall_reconstruction
+title = Rebuilding the Great Wall and Nine Garrisons
+text = Imperial engineers propose linking the earthen ramparts of Xuanfu, Datong, and Liaodong into a continuous stone-faced wall manned by the Nine Garrisons, sealing the trauma of the Tumu Crisis behind permanent masonry.
+category = military
+countries = MNG
+date_from = 1460-01-01
+date_to = 1530-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  ruling_flag = mandate:tumu_aftermath
+  owns = Beijing
+  owns = Datong
+  owns = Xuanfu
+option:
+  label = Fund the stone wall and restore confidence in the frontier
+  ai_weight = 85
+  effect:
+    ducats = -300
+    ruling_clear_flag = mandate:tumu_aftermath
+    ruling_value = mandate:mandate:12
+    prestige = 10
+option:
+  label = Rely on mobile garrison patrols instead of costly masonry
+  ai_weight = 15
+  effect:
+    manpower = 3000
+    ruling_value = mandate:mandate:-4
+
+event mandate_haijin_maritime_ban
+title = The Haijin Maritime Ban
+text = Coastal officials in Fujian and Zhejiang report that unlicensed merchant junks are trading silver and silk across the East China Sea outside the imperial tributary ports. Censors demand strict enforcement of the Haijin sea ban; southern magistrates urge licensed commerce.
+category = internal
+countries = MNG
+date_from = 1465-01-01
+date_to = 1565-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  owns = Ningbo
+  owns = Quanzhou
+option:
+  label = Enforce the Haijin ban and restrict sea trade to tribute missions
+  ai_weight = 65
+  effect:
+    ruling_value = mandate:mandate:6
+    stability = 1
+    ducats = -100
+    unrest = Quanzhou:10
+option:
+  label = Relax the sea ban and tax licensed coastal merchants
+  ai_weight = 35
+  effect:
+    ducats = 280
+    ruling_value = mandate:mandate:-5
+    prestige = -5
+
+event mandate_prince_of_ning
+title = Ambition of the Imperial Princes
+text = In Nanchang, the Prince of Ning has amassed private retainers, forged links with river bandits, and petitioned Beijing for expanded guard battalions. The Grand Secretariat warns that unchecked imperial princedoms threaten the harmony of the realm.
+category = internal
+countries = MNG
+date_from = 1480-01-01
+date_to = 1540-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  owns = Nanchang
+option:
+  label = Strip the Prince of Ning's guard battalions and assert imperial law
+  ai_weight = 75
+  effect:
+    unrest = Nanchang:25
+    manpower = -1500
+    ruling_value = mandate:mandate:8
+    prestige = 6
+option:
+  label = Grant generous royal stipends to keep the princes quiet
+  ai_weight = 25
+  effect:
+    ducats = -220
+    ruling_value = mandate:mandate:-4
+
+event mandate_southwest_tusi
+title = Gaitu Guiliu in the Southwest
+text = Officials in Yunnan and Guizhou urge the throne to replace hereditary Tusi chieftains in Lijiang, Bozhou, and Shuixi with rotating imperial magistrates, while frontier commanders warn that the mountain clans guard the approaches against Burmese and Shan incursions.
+category = internal
+countries = MNG
+date_from = 1460-01-01
+date_to = 1550-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  owns = Kunming
+option:
+  label = Affirm the Tusi chieftains' hereditary charters and frontier duties
+  ai_weight = 65
+  effect:
+    ruling_value = mandate:mandate:4
+    change_opinion_both = LIJ:30
+    change_opinion_both = BOZ:30
+    change_opinion_both = SHX:30
+option:
+  label = Press Gaitu Guiliu and expand direct imperial administration
+  ai_weight = 35
+  effect:
+    ducats = 120
+    change_opinion_both = LIJ:-40
+    change_opinion_both = BOZ:-40
+    change_opinion_both = SHX:-40
+    unrest = Kunming:15
+
+event mandate_ningbo_incident
+title = The Ningbo Tally-Trade Dispute
+text = Rival Japanese delegations carrying competing Kanhe trade tallies from the Hosokawa and Ouchi houses clash violently in the port of Ningbo, burning warehouses and slaying customs officials. The court debates suspending official Sino-Japanese tally trade altogether.
+category = diplomatic
+countries = MNG
+date_from = 1485-01-01
+date_to = 1560-12-31
+mtth = 48
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  ruling_active = shogunate
+  not_ruling_flag = mandate:kanhe_suspended
+  owns = Ningbo
+option:
+  label = Close Ningbo and suspend the Japanese Kanhe tribute missions
+  ai_weight = 65
+  effect:
+    ruling_set_flag = mandate:kanhe_suspended
+    ruling_value = mandate:mandate:4
+    unrest = Ningbo:10
+    change_opinion_both = ASH:-40
+option:
+  label = Punish the rioters but keep the lucrative Kanhe trade open
+  ai_weight = 35
+  effect:
+    ducats = 160
+    ruling_value = mandate:mandate:-4
+    change_opinion_both = ASH:25
+
+event mandate_yellow_river_flood
+title = The Yellow River Breaches Its Dikes
+text = Swollen by summer rains, the Yellow River bursts its southern embankments near Kaifeng, drowning harvests and driving thousands of displaced peasants onto the roads. Scholars whisper that Heaven is signalling its displeasure with the court.
+category = internal
+countries = MNG
+date_from = 1455-01-01
+date_to = 1600-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = mandate
+  ruling_leader = mandate
+  ruling_value_max = mandate:mandate:45
+  owns = Kaifeng
+option:
+  label = Open the imperial granaries and fund emergency dike repairs
+  ai_weight = 75
+  effect:
+    ducats = -250
+    ruling_value = mandate:mandate:5
+    unrest = Kaifeng:8
+option:
+  label = Leave flood relief to the local prefectures
+  ai_weight = 25
+  effect:
+    ruling_value = mandate:mandate:-10
+    unrest = Kaifeng:30
+    stability = -1
