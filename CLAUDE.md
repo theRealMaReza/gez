@@ -12,6 +12,13 @@ reviews and merges the labelled ones when CI is green. Routine in
 `docs/HANDOFF.md`, "Working with Gemini". Visual work: Claude draws
 mock-ups, the owner picks, Gemini builds, Claude checks the screenshots.
 
+**Change (owner, 28 Nov 2026): once PR #85 (Mandate of Heaven part 2)
+is merged, each agent checks only its own work.** The `needs-claude`
+label ends; Gemini checks and merges its own PRs, Claude its own, and
+Claude no longer reviews Gemini's PRs (nor looks back at merged ones).
+Claude checks its own PRs with `docs/HANDOFF.md`, "Checking your own
+pull request". Until #85 is merged, the old rule above still applies.
+
 **Start with `docs/HANDOFF.md`**: current state, the owner's wishes, how to
 build and verify from the cloud workspace. **The agreed plan is
 `docs/ROADMAP.md`**: work through its phases in order.

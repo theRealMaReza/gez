@@ -178,6 +178,52 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
 - After changing `GezTheme.gd`, re-save the theme (HANDOFF pipeline table);
   `godot/tests/test_style_kit.gd` fails if it is stale.
 
+### Each agent checks its own work (owner, 28 Nov 2026)
+**Starts when pull request #85 (Mandate of Heaven part 2) is merged;
+until then the rules below about `needs-claude` and Claude's reviews
+still apply.** From then on there is no cross-review and no
+`needs-claude` label: Gemini checks and merges its own pull requests,
+Claude its own. Claude no longer looks back at Gemini's merged PRs.
+Mock-ups stay as they are: Claude draws, the owner picks, the builder
+compares the CI screenshots with the pick and shows the owner the
+preview shots.
+
+#### Checking your own pull request
+1. `git diff --stat`: only the files you meant to change.
+2. GezCore pure Swift, `GameRandom` only, struct-of-arrays, tests for
+   every new system, no weakened tests (no deleted assertions, looser
+   limits or changed seeds to make a test pass).
+3. Data: generators run in the HANDOFF order, regenerated files
+   committed, new JSON listed in `Package.swift`.
+4. Every `_call_bridge("name", [args])` in the GDScript matches an
+   `@Callable` with the same number of arguments.
+5. Save format, tick order, `GameRandom`, the bridge or multiplayer sync
+   changed: say so plainly in the description, add a test that old saves
+   load, and run the profile job if the tick changed.
+6. Looks: CI screenshots match the owner's pick.
+7. Docs and `docs/HISTORY_NOTES.md` updated; CI green; then merge.
+
+### CI and workflow plan (owner, 28 Nov 2026; not built yet)
+From Gemini's proposals, reviewed by Claude:
+- Fast checks on every pull request. The full Mac/Windows/Linux exports,
+  exported-binary smoke tests and Godot snapshots run on `main`, by hand
+  (`workflow_dispatch`), **and on any pull request that touches Swift or
+  the bridge, build or export scripts, or native libraries**. Skip jobs
+  inside the workflow, not with workflow-level `paths:`, so required
+  checks never hang.
+- Delete the old Apple `App/` and its CI jobs (`app-build`, `snapshots`);
+  git history keeps it.
+- Cache the Godot downloads and SwiftPM; run `godot/tests/run_tests.gd`
+  as its own small job on pull requests.
+- Simulation-heavy tests in release (`-c release -Xswiftc
+  -enable-testing`); quick unit tests stay in debug; check that the
+  fingerprint tests match in both.
+- `tools/check.sh` (bridge-contract check first), `tools/rebuild_data.py`,
+  one shared rules file for Claude, Gemini and AGENTS. No C++ rewrite of
+  `tools/`.
+- Suggested order: caching + Godot test job, release-mode tests, CI
+  split, `check.sh`.
+
 ### Who does what (owner, 23 Nov 2026)
 - **Gemini** (Gemini 4 Neon, in Antigravity on the owner's Mac) writes
   most code and tests: the 20.7 regions, 20.8 flavour, formables, the HRE

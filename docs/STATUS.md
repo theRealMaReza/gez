@@ -4,7 +4,8 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 27 November 2026 (Phase 20.8 Holy Roman Empire merged as
+Last updated: 28 November 2026 (review rule and CI plan agreed, see
+"Who does what"; before that, 27 Nov: Phase 20.8 Holy Roman Empire merged as
 #71–#77: full 1453 HRE data, elections/authority, Historical Imperial
 shield, Reichstag reforms + events, Reformation religious leagues, Run 3
 balance report, and Imperial Diet window; next: Shogunate).
@@ -70,6 +71,10 @@ balance report, and Imperial Diet window; next: Shogunate).
   `docs/ART_PROMPTS.md` (main menu, loading screen, 66 event pictures,
   29 portraits). Drop them in `godot/assets/paintings/{menu,events,portraits}/`
   or attach them in a chat; stand-ins show until then.
+- **Review rule changes once #85 is merged (owner, 28 Nov 2026):** each
+  agent checks and merges only its own work; the `needs-claude` label
+  ends. CI plan agreed the same day (faster PR checks, full builds still
+  on risky PRs, old Apple `App/` deleted): HANDOFF "CI and workflow plan".
 - **Who does what (owner, 23 Nov 2026):** Gemini (Gemini 4 Neon, in
   Antigravity) writes most code and tests and merges its own PRs when CI
   is green. PRs labelled `needs-claude` wait for Claude: looks, region
