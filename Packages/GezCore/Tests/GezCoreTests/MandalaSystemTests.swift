@@ -167,7 +167,7 @@ struct MandalaSystemTests {
         let mlc = try #require(world.countries.id(forTag: "MLC"))
 
         // High Aura (AYU starts at 72 >= 70).
-        var fxHigh = Effects()
+        var fxHigh = Effects(estates: 0)
         MandalaSystem.addEffects(world, country: ayu, into: &fxHigh)
         #expect(fxHigh[.vassalOpinion] >= 10)
         #expect(fxHigh[.trade] > 0)
@@ -175,14 +175,14 @@ struct MandalaSystemTests {
 
         // Sakdina flag adds crown power & tax for AYU.
         RulingEngine.setFlag(&world, "mandala", "sakdina_reforms")
-        var fxSakdina = Effects()
+        var fxSakdina = Effects(estates: 0)
         MandalaSystem.addEffects(world, country: ayu, into: &fxSakdina)
         #expect(fxSakdina[.crownPower] > fxHigh[.crownPower])
         #expect(fxSakdina[.tax] > fxHigh[.tax])
 
         // Low Aura applies penalties.
         RulingEngine.setCountryValue(&world, "mandala", "mandala_aura", mlc, 20)
-        var fxLow = Effects()
+        var fxLow = Effects(estates: 0)
         MandalaSystem.addEffects(world, country: mlc, into: &fxLow)
         #expect(fxLow[.vassalOpinion] < 0)
         #expect(fxLow[.crownPower] < 0)
