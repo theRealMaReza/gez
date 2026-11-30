@@ -4,11 +4,12 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 28 November 2026 (review rule and CI plan agreed, see
-"Who does what"; before that, 27 Nov: Phase 20.8 Holy Roman Empire merged as
-#71–#77: full 1453 HRE data, elections/authority, Historical Imperial
-shield, Reichstag reforms + events, Reformation religious leagues, Run 3
-balance report, and Imperial Diet window; next: Shogunate).
+Last updated: 29 November 2026 (Phase 20.8 screens: the owner picked
+mock-ups for the Shogunate, Mandate, Sejm, Kurultai and Mandala windows;
+details in DESIGN "Ruling-system screens", new medallions in ART_PROMPTS;
+Gemini builds them with the "Crowns to claim" list. Before that, 28–29
+Nov: Gemini merged the Shogunate, Mandate, Sejm, Kurultai and Mandala
+systems.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -152,8 +153,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   (Bakufu Authority, Kanrei rotation, Kyoto usurpation, Sengoku trigger
   below 25 authority, *Tenka Tōitsu*), internal Sengoku warfare + March on
   Kyoto hooks, 6 historical events (`07_shogunate.txt`), and Run 4 balance
-  report (6 games to 1550). Dedicated Shogunate screen awaits Claude's
-  mock-ups.
+  report (6 games to 1550). Screen picked: "The Bakufu" (mock-up A, 29 Nov).
 - **20.8 Mandate of Heaven & Tributary Order** (Gemini, #84, #85, #87, #88
   + Run 5 balance report, 28–29 Nov): 1453 Mandate data (`MNG` Son of
   Heaven, 12 tributaries, 3 Southwest *Tusi*, Shogunate `kanhe_partner`,
@@ -162,8 +162,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   *Chaogong* tribute & Shogunate *Kanhe* sync, Beijing usurpation),
   tributary defensive shield & Claim the Mandate CB diplomacy hooks, 8
   historical events (`08_mandate.txt`), and Run 5 balance report (6 games
-  to 1550). Dedicated Mandate of Heaven / Tributary Court screen awaits
-  Claude's mock-ups.
+  to 1550). Screen picked: "The Tributary Court" (mock-up A, 29 Nov).
 - **20.8 Sejm and Royal Elections** (Gemini, #90, 29 Nov): 1453 Sejm data
   (`POL` leader, `LIT` `grand_duchy`, `MAZ`/`MOL` `crown_vassal`, 45
   provinces, `PLC` Polish–Lithuanian Commonwealth formable), `SejmSystem`
@@ -171,8 +170,8 @@ balance report, and Imperial Diet window; next: Shogunate).
   foreign Christian royal candidates via `RulingEngine.elect`, Golden
   Liberty 0–100 trade-off meter, *Liberum Veto* deadlock & *Rokosz* risk
   at 75+, Union of Lublin & `PLC` rewards), and 7 historical events
-  (`09_sejm.txt`). Dedicated Sejm / Royal Election screen awaits Claude's
-  mock-ups.
+  (`09_sejm.txt`). Screen picked: "The Sejm" (mock-up A with B's
+  100 seats, 29 Nov).
 - **20.8 Steppe Kurultai & Chinggisid Legitimacy** (Gemini, #91, 29 Nov):
   Pan-Steppe Chinggisid data (`NYU` puppet Khagan, 7 *Altan Urugh* & 4
   *Taishi/Bey* hordes across 102 provinces, excluding Oghuz Turkmen
@@ -181,7 +180,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   per-horde `kurultai_legitimacy` & succession Kurultais, Esen Taishi
   usurpation backlash, Great Kurultai elections, Karakorum conquest seat
   transfer), and 7 historical/systemic events (`10_kurultai.txt`).
-  Dedicated Steppe Kurultai screen awaits Claude's mock-ups.
+  Screen picked: "The Kurultai" (mock-up A, 29 Nov).
 - **20.8 Mandala Tribute Rings** (Gemini, 29 Nov):
   Mainland & Maritime Southeast Asia Mandala data (30 realms across 126
   provinces, excluding Confucian `DAI`; 4 starting `mandala_center`s
@@ -191,8 +190,13 @@ balance report, and Imperial Diet window; next: Shogunate).
   Centers, per-country `mandala_aura` & dynamic rise/fall, yearly *Bunga
   Mas* tribute, peaceful tributary defection & attraction within 12°
   reach, *Water of Allegiance* succession oath crises), and 7 historical/
-  systemic events (`11_mandala.txt`). Dedicated Mandala Tribute Rings
-  screen awaits Claude's mock-ups.
+  systemic events (`11_mandala.txt`). Screen picked: "The Mandala" (mock-up A
+  with B's rings, 29 Nov).
+- **20.8 ruling-system screens picked** (Claude's mock-ups, owner's picks,
+  29 Nov): Bakufu A, Tributary Court A, Sejm A + B's seats, Kurultai A,
+  Mandala A + B's rings; all in the Imperial Diet family. Gemini builds
+  all five plus "Crowns to claim" (one Gemini prompt, given to the owner
+  29 Nov). Medallions show only for members of each system.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via
@@ -217,9 +221,9 @@ balance report, and Imperial Diet window; next: Shogunate).
    Ledger, Timelapse and Imperial Diet medallions in the left column.
 2. **20.7 Old World map regions ✅** (all regions and Part III HRE/Italy/Ireland/India
    detail merged through #68; remaining 20.7 work is optional landmarks per
-   HANDOFF "Landmarks"). **20.8 HRE ✅** (#71–#77). Next: **20.8 Shogunate**
-   (Ashikaga *Bakufu* + *shugo* vassals + Ōnin War), then the other ruling
-   systems, formables catalog + "Crowns to claim" screen, and regional
+   HANDOFF "Landmarks"). **20.8 systems ✅** (HRE, Shogunate, Mandate,
+   Sejm, Kurultai, Mandala). Next (Gemini): the five ruling-system windows
+   and "Crowns to claim" (picked 29 Nov), the formables catalog and regional
    flavour; then the rest of **20.5 balance and play-test**. Also on the Mac: frame rate
    of the new battle view (smoke, more haze) and of towns on first load.
 3. **20.5 balance and play-test** (Gemini writes the fixes and builds

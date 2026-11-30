@@ -474,9 +474,15 @@ requests.
   Imperial shield protection (owner's pick), 6 Reichstag reforms + events,
   Reformation religious leagues + Peace of Augsburg, Run 3 balance report
   (6 games to 1550), and the "Imperial Diet" window (mock-up A).
-- **Next (Gemini):** the Shogunate (Ashikaga *Bakufu*, *shugo* vassals,
-  Ōnin War), then the other ruling systems, formables catalog + "Crowns to
-  claim" screen (mock-up A), and data-driven regional flavour.
+- **Shogunate, Mandate, Sejm, Kurultai, Mandala ✅** (Gemini, 28–29 Nov
+  2026; details in DESIGN).
+- **Screens picked** (owner, 29 Nov 2026, Claude's mock-ups): "The
+  Bakufu" A, "The Tributary Court" A, "The Sejm" A with B's seats, "The
+  Kurultai" A, "The Mandala" A with B's rings (DESIGN "Ruling-system
+  screens").
+- **Next (Gemini):** build those five windows and the "Crowns to claim"
+  list (mock-up A), then the formables catalog and data-driven regional
+  flavour.
 
 ### Phase 21: Mission trees
 After the Old World map (20.7) and ruling systems and formables (20.8);

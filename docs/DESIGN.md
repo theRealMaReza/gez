@@ -684,6 +684,152 @@ royal elections, kurultai, mandala rings.
     every requirement is met). Far-off crowns show only the count.
   - Until then, formable offers use the event pop-up. The bridge gives
     `getCountryShieldKey`.
+- **Ruling-system screens (owner's picks, 29 Nov 2026; mock-ups by
+  Claude, Gemini builds, the builder checks the CI shots against the
+  pick).** All five follow the Imperial Diet window
+  (`ImperialDietPanel.gd`): one script per window, a `PanelContainer`
+  about 660 × 580, red `GezStyle.title` banner + `close_button`, then
+  `"Card"` sections with `"Heading"` labels, Phase 20 Theme only (no
+  colour or stylebox overrides except the bar fills and seat/ring
+  colours named below). One bridge call per window returning a
+  dictionary (`get<Name>Data`), polled like the Diet (rebuild only when
+  its signature changes). Shields come from `getCountryShieldKey`.
+  - **Shared rules.**
+    - *Medallions:* each window gets its own left-column medallion
+      (keys below; pictures listed in `docs/ART_PROMPTS.md`, "Ruling-system
+      medallions"). A system's medallion shows only while the player's
+      country is a member of that system (leader or any role), so the
+      column does not overflow; the Imperial Diet keeps its medallion for
+      everyone (it already has an "Outside the Empire" footer). The
+      "Crowns to claim" medallion shows for everyone and glows when a
+      crown can be proclaimed.
+    - *Meter bars:* a `ProgressBar` 0–100 with thin tick marks at the
+      system's thresholds (a dark red tick for the danger line, a gold
+      tick for the good line) and a caption row under it naming both
+      ends ("Sengoku below 25 · Tenka Tōitsu at 60"). The header row
+      shows "value / 100 (±x.xx / mo)".
+    - *Warning strip:* the last line of each window is a dark red strip
+      with gold text (the `"Warning"` card variation, new in the Theme:
+      deep red page, gold text, thin gold border). It always shows; when
+      nothing is wrong it says how far the danger is ("Sengoku: not yet,
+      15 above the line").
+    - *Lists:* at most 5–6 rows shown, sorted as stated, then "… N more"
+      which expands the card into a scroll list.
+    - Numbers in the mock-ups are examples; real values come from the
+      system's state.
+  - **Shogunate: "The Bakufu" window (mock-up A, `ShogunatePanel.gd`,
+    medallion key `shogunate`, data `getShogunateData`).**
+    1. *Shogun card:* Shogun's shield, "Shogun <name>", realm and tag,
+       years as Shogun.
+    2. *Bakufu Authority:* meter with a dark red tick at 25 (Sengoku) and
+       a gold tick at 60 (Tenka Tōitsu); fill dark red.
+    3. *Kanrei rotation:* a row of the three *sankanrei* houses (shield,
+       house name, "Kanrei now" / "next" / "then", in rotation order);
+       the current Kanrei sits in a gold outline. After a thin divider:
+       the Kamakura Kubō (shield, name, "Kantō" and loyal / wavering /
+       hostile). If no sankanrei is left, the row shows the strongest
+       loyal shugo as Kanrei.
+    4. *Shugo loyalty:* three columns of "house name, small loyalty bar,
+       number", sorted by loyalty, highest first; the six highest, then
+       "+ N more…". Hover gives the tag and provinces held.
+    5. *Warning strip:* before Sengoku "Sengoku: not yet. Below 25
+       authority (or the Ōnin War) shugo may fight each other and march
+       on Kyoto."; during Sengoku "Sengoku: shugo wars and the March on
+       Kyoto are open."; after Tenka Tōitsu "Tenka Tōitsu: the realm is
+       at peace."
+  - **Mandate of Heaven: "The Tributary Court" window (mock-up A,
+    `MandatePanel.gd`, key `mandate`, data `getMandateData`).**
+    1. *Son of Heaven card:* shield, "Son of Heaven · <ruler>", realm,
+       years on the throne.
+    2. *Mandate of Heaven:* meter, fill dark gold, red tick at 40
+       (dynastic crisis), gold tick at 60 (Celestial Zenith). Under it a
+       row of small chips for active flags: *Tumu aftermath*, *Dynastic
+       crisis*, *Unguarded frontier* (red chips), *Kanhe trade active* /
+       *Kanhe suspended* (green / red), *Celestial Zenith* (green).
+    3. *Tributaries and tusi:* heading "Tributaries (N) and tusi (M)",
+       right-hand "tribute last year: X ducats"; rows of shield, name,
+       "loyalty N", tribute sent last year (or "refused" in red);
+       sorted by loyalty; rows under 25 loyalty in red. The Kanhe partner
+       (the Shogun) is not listed here; its state is the chip above.
+    4. *Northern frontier:* one line: the strongest non-tributary steppe
+       or Jurchen neighbour (shield, tag, provinces) and "Great Wall:
+       rebuilt / not rebuilt".
+    5. *Warning strip:* the worst active problem (Dynastic crisis, then
+       Unguarded frontier with its −8% army quality, then Tumu
+       aftermath), or "Mandate secure" with the distance to 40.
+  - **Sejm: "The Sejm" window (mock-up A with mock-up B's seats,
+    `SejmPanel.gd`, key `sejm`, data `getSejmData`).**
+    1. *King card:* shield, "King <name>", realm and union line ("also
+       Grand Duke of Lithuania"), years; a muted line for the stage
+       ("Jagiellonian Sejm · heirs strongly favoured" / "Free Election" /
+       "Liberum Veto risk").
+    2. *Golden Liberty* meter (dark gold fill, red tick at 75, caption
+       "More levies and noble mood · less crown power and tax" on the
+       left and "Liberum Veto at 75" on the right), then *Crown
+       cohesion* meter (green fill) in the same card.
+    3. *Crown lands:* one row of members, shield and role ("Crown",
+       "Grand Duchy", "Fief").
+    4. *Next royal election:* left, a half-circle chamber of **100
+       seats** (five rows, small round dots) drawn with `_draw()` in a
+       small `Control`; seats are coloured by the candidate they back,
+       filled from the left in candidate order (each candidate's share =
+       its support, rounded to whole seats, total 100). Seat colours: the
+       first candidate dark red, then gold, slate blue, green, purple
+       (fixed list, not the country colours, so they read on parchment).
+       Right, the candidates: a coloured dot, shield, name (and "(heir)"),
+       support number. Under them a muted line: before the Free Election
+       "Foreign candidates open with the Free Election."; after it, the
+       patron country of each foreign candidate.
+    5. *Warning strip:* "Liberum Veto risk: none yet. At 75 Golden
+       Liberty one deputy can break up the Sejm." / "Liberum Veto risk:
+       each year the Sejm may break up." / "Sejm reformed: the veto is
+       gone."
+  - **Kurultai: "The Kurultai" window (mock-up A, `KurultaiPanel.gd`,
+    key `kurultai`, data `getKurultaiData`).**
+    1. *Khagan card:* shield with a gold rim if Chinggisid, "Great Khagan
+       <name>", realm, dynasty, and "puppet Khan" when it is one; a muted
+       line "Real power: <ruler> of the <realm> (<tag>)" when a Taishi
+       rules through him, or "Usurper: not of the Golden Lineage" when
+       `usurped_khaganate`.
+    2. *Khaganate Authority* meter (dark red fill, red tick at 30) with
+       the caption "Below 30, the Khagan's death calls a Great Kurultai
+       that may move the title."
+    3. *The hordes (N):* rows of shield (gold rim = Golden Lineage),
+       name, a bordered tag "Altan Urugh" or "Taishi", legitimacy bar and
+       number; sorted by legitimacy; header note "gold rim = Golden
+       Lineage".
+    4. *If a Great Kurultai met now:* one line of votes per candidate
+       horde, from the same scoring as the real election (forecast,
+       no dice).
+    5. *Warning strip:* "Usurpation watch: a Taishi rules through a
+       puppet Khan…" / "Usurped Khaganate: legitimacy drains every
+       month." / "Succession crisis in <horde>" after a Contested or
+       Crisis kurultai this year / else "The hordes accept the Khagan."
+  - **Mandala: "The Mandala" window (mock-up A with mock-up B's rings,
+    `MandalaPanel.gd`, key `mandala`, data `getMandalaData`).**
+    1. *Leading court card:* shield of the foremost centre, "King <name>
+       · Chakravartin", realm, "foremost of N Mandala centres", muted
+       "Aura N · M courts in the outer ring". If the player is a centre
+       but not the leader, the card shows the player's own court and
+       its rank.
+    2. *Mandala Splendour* meter (dark gold fill, no ticks), caption
+       "average aura of the centres".
+    3. *Rings picture* (from mock-up B), a card about 520 × 240 drawn
+       with `_draw()`: each centre placed by its capital's map position
+       (scaled into the card), a soft disc whose radius grows with aura
+       (pale gold; pale red below 40), a gold coin with the tag in the
+       middle, and its outer-ring subjects as small parchment discs on a
+       dashed circle round it (red outline if they may defect). Caption
+       "Glow size = aura · dashed ring = outer-ring subjects · red =
+       falling below 40". Clicking a centre selects it on the map.
+    4. *The centres:* rows of shield, name, aura bar and number, "ring:
+       tags" (or "—"); a centre under 40 in red.
+    5. *Your outer ring* (centres) or *Your centre* (subjects): who pays
+       or receives *Bunga Mas*, last year's gold and prestige, and each
+       subject's mood (content / restless).
+    6. *Warning strip:* the first centre under 40 aura ("Majapahit's aura
+       is below 40: Bali and Palembang may defect…"), a Water of
+       Allegiance crisis, or "The rings hold."
 - **Holy Roman Empire (`hre`):**
   - **1453 membership:** 63 Imperial estates across 157 Imperial provinces
     — Emperor `HAB` (Frederick III), 7 electors (`MAI`, `TRI`, `CLN`,
@@ -932,8 +1078,8 @@ royal elections, kurultai, mandala rings.
     (`triggered_only`), and *Reform of the Sejm* (1540+ when
     `golden_liberty <= 30` and `crown_cohesion >= 65`, setting
     `sejm_reformed`).
-  - **Screen:** Dedicated Sejm / Royal Election window awaits Claude's
-    mock-ups.
+  - **Screen:** "The Sejm" window (owner's pick 29 Nov 2026: mock-up A
+    with B's seats), see "Ruling-system screens" above.
 - **Steppe Kurultai & Chinggisid Legitimacy (`kurultai`):**
   - **1453 membership (`data/rulings/systems/kurultai.txt`):** Pan-Steppe
     Chinggisid world (11 Mongol and post-Mongol hordes across 102 steppe
@@ -985,7 +1131,8 @@ royal elections, kurultai, mandala rings.
     Tumens* (1479+), *Secession of Kerei and Janibek* (1462+ `UZB`), *The
     Great Yassa and the Sharia* (1460+ Muslim hordes), *The Great Stand on
     the Ugra* (1478+ `GRH`), and *A Divided Kurultai* (`triggered_only`).
-  - **Screen:** Dedicated Steppe Kurultai window awaits Claude's mock-ups.
+  - **Screen:** "The Kurultai" window (mock-up A, 29 Nov 2026), see
+    "Ruling-system screens" above.
 
 - **Mandala Tribute Rings (`mandala`, Phase 20.8, 29 Nov 2026):**
   - **1453 data (`data/rulings/systems/mandala.txt`):** 30 Mainland and
@@ -1041,7 +1188,8 @@ royal elections, kurultai, mandala rings.
     of the Toungoo Chakravartin* (1515+ `AVA`/`PEG`), *Embassy of the
     Golden Flowers* (repeatable high-Aura center), and *The Water of
     Allegiance Contested* (`triggered_only`).
-  - **Screen:** Dedicated Mandala Tribute Rings window awaits Claude's mock-ups.
+  - **Screen:** "The Mandala" window (mock-up A with B's rings, 29 Nov
+    2026), see "Ruling-system screens" above.
 
 ## AI Behaviour Setting (Phase 15)
 

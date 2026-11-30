@@ -248,7 +248,24 @@ Build them with the Phase 20 Theme (HANDOFF "New screens and the Phase 20
 look"). Until they exist, formable offers use the event pop-up. The
 bridge has `getCountryShieldKey(tag)`; new screen data goes through new
 `@Callable`s and any screen is a look change: both are `needs-claude`.
-Other systems' screens (Shogunate...): ask Claude for mock-ups first.
+The other five were picked on 29 Nov 2026 (details and the shared
+rules in `docs/DESIGN.md`, "Ruling-system screens"):
+- **Shogunate: "The Bakufu"** (mock-up A): Shogun, Bakufu Authority
+  (ticks at 25 and 60), Kanrei rotation row plus the Kamakura Kubō, shugo
+  loyalty in three columns, Sengoku warning strip.
+- **Mandate: "The Tributary Court"** (mock-up A): Son of Heaven, Mandate
+  bar (ticks at 40 and 60) with flag chips, tributaries and tusi with
+  loyalty and tribute, northern frontier line, warning strip.
+- **Sejm: "The Sejm"** (mock-up A with B's seats): King, Golden Liberty
+  (tick at 75) and Crown cohesion, crown lands, a 100-seat half-circle
+  coloured by candidate beside the candidate list, Liberum Veto strip.
+- **Kurultai: "The Kurultai"** (mock-up A): Khagan (and the real power
+  behind a puppet), Khaganate Authority (tick at 30), hordes with
+  bloodline tag and legitimacy, a Great Kurultai vote forecast, strip.
+- **Mandala: "The Mandala"** (mock-up A with B's rings): leading court,
+  Splendour, a picture of each centre glowing by aura with its ring of
+  subjects, the centres list, your Bunga Mas, strip.
+New medallions: `docs/ART_PROMPTS.md`, "Ruling-system medallions".
 
 ## 10. Which pull requests need `needs-claude`
 

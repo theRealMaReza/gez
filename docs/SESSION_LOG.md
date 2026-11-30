@@ -277,3 +277,14 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   background one can be killed with the environment: if so, read the
   jobs once with `gh api .../actions/runs/<id>/jobs`.
 
+
+## Session 19 (29 Nov 2026): Phase 20.8 ruling-system screen mock-ups (Claude)
+- Mock-ups drawn as inline HTML in the chat (gold frame, leather, parchment,
+  Cinzel / EB Garamond from Google Fonts) and compared with the CI shot
+  `godot_imperial_diet.png` (`git fetch --depth 1 origin ci-snapshots`, then
+  `git show FETCH_HEAD:godot/godot_imperial_diet.png`). Cheap and fast.
+- The owner likes the Imperial Diet family for every system but wants a
+  picture where it carries meaning (Sejm seats, Mandala rings): offering
+  "A's panels + B's picture" as a choice saved a round.
+- The left column is already full at 900 px tall, so ruling-system
+  medallions show only for members.

@@ -189,3 +189,28 @@ generator (part 3), so these 29 are all that is needed.
 | `mahmud_kh.png` | Sultan of Malwa, 49 | Sultan Mahmud Khalji of Malwa at 49: a strong-faced ruler with a short beard, a jewelled turban, a gold-embroidered robe. Indian court painting style. |
 | `kumbha.png` | Rana of Mewar, 36 | Rana Kumbha of Mewar at 36: a Rajput king with a curled moustache, a jewelled turban, pearl necklaces, a white jama. Rajput painting style. |
 | `zara_yaqob.png` | Emperor of Ethiopia, 54 | Emperor Zara Yaqob of Ethiopia at 54: a dignified ruler with a short beard, a gold crown, white robes, holding a hand cross. Ethiopian painting style. |
+
+---
+
+## Ruling-system medallions (Phase 20.8, drawn in code, no painting)
+
+The five ruling-system windows and the "Crowns to claim" list (owner's
+picks, 29 Nov 2026; `docs/DESIGN.md`, "Ruling-system screens") need **no
+new paintings**: they use shields, the Phase 20 Theme and pictures drawn
+in code. The only new pictures are six left-column medallions. They are
+line drawings on the 24 × 24 grid like the others: Gemini adds each path
+to `ICONS` and each key to `MEDALLIONS` in `tools/uiart/ui_art_concept.py`
+(new entries last, so older art never changes), re-runs `--kit`, and
+commits the new PNGs in `godot/assets/ui/medallions/`.
+
+| Medallion key | Window | Picture | Suggested path (24 × 24) |
+|---|---|---|---|
+| `shogunate` | The Bakufu | `torii`: a torii gate | `M3 6c4 1 14 1 18 0M5 9h14M7 6v15M17 6v15M12 6v3` |
+| `mandate` | The Tributary Court | `sun`: a sun with rays (Heaven) | `M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2` |
+| `sejm` | The Sejm | `chamber`: a half-circle hall of seats | `M3 18a9 9 0 0 1 18 0zM7 18a5 5 0 0 1 10 0M3 21h18` |
+| `kurultai` | The Kurultai | `tug`: a horsetail standard | `M12 3v18M10 3l2-1 2 1M12 6c-4 3-5 7-4 11M12 6c4 3 5 7 4 11M12 6v10` |
+| `mandala` | The Mandala | `lotus`: a lotus flower | `M12 20c-3-2-4-6 0-12c4 6 3 10 0 12zM12 20c-5 0-8-3-9-7c4 0 7 2 9 7zM12 20c5 0 8-3 9-7c-4 0-7 2-9 7zM5 21h14` |
+| `crowns` | Crowns to claim | `claim`: a crown under a star | `M4 10l4 3 4-6 4 6 4-3-2 9H6zM12 2l1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L9 4h2z` |
+
+If a path looks wrong in the medallion, adjust it freely; only the
+subject matters. The Imperial Diet keeps its `capital` (star) medallion.
