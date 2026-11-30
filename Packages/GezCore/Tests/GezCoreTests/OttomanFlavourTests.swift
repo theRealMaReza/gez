@@ -42,24 +42,24 @@ struct OttomanFlavourTests {
 
     @Test("Ottoman flavour events shift ottoman_divan values and survive save/load")
     func eventEffectsAndSaveRoundTrip() throws {
-        var world = Scenario1453.makeWorld()
-        let tur = try #require(world.countries.id(forTag: "TUR"))
+        let sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 20807)
+        let tur = try #require(sim.world.countries.id(forTag: "TUR"))
         let date = GameDate(year: 1455, month: 6, day: 1)
 
-        let milletEvent = try #require(world.eventRules.events.first { $0.id == "ott_gennadios_millet_1454" })
-        #expect(EventSystem.evaluate(milletEvent.trigger, in: world, for: tur, date: date))
-        EventSystem.apply(milletEvent.options[0].effects, to: &world, country: tur, date: date)
+        let milletEvent = try #require(sim.world.eventRules.events.first { $0.id == "ott_gennadios_millet_1454" })
+        #expect(EventSystem.evaluate(milletEvent.trigger, in: sim.world, for: tur, date: date))
+        EventSystem.apply(milletEvent.options[0].effects, to: &sim.world, country: tur, date: date)
 
-        #expect(RulingEngine.hasFlag(world, "ottoman_divan", "rum_millet_chartered"))
-        #expect(RulingEngine.value(world, "ottoman_divan", "millet_harmony") == 75)
+        #expect(RulingEngine.hasFlag(sim.world, "ottoman_divan", "rum_millet_chartered"))
+        #expect(RulingEngine.value(sim.world, "ottoman_divan", "millet_harmony") == 75)
 
-        let snap = SaveSnapshot(capturing: world, date: date, seed: 42, rngState: 99)
+        let snap = SaveSnapshot(capturing: sim)
         let data = try JSONEncoder().encode(snap)
         let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
-        var restored = Scenario1453.makeWorld()
-        decoded.restore(into: &restored)
+        let restored = try decoded.restore()
 
-        #expect(RulingEngine.hasFlag(restored, "ottoman_divan", "rum_millet_chartered"))
-        #expect(RulingEngine.value(restored, "ottoman_divan", "millet_harmony") == 75)
+        #expect(RulingEngine.hasFlag(restored.world, "ottoman_divan", "rum_millet_chartered"))
+        #expect(RulingEngine.value(restored.world, "ottoman_divan", "millet_harmony") == 75)
+        #expect(restored.world.rulings == sim.world.rulings)
     }
 }
