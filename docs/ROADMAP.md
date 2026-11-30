@@ -476,13 +476,15 @@ requests.
   (6 games to 1550), and the "Imperial Diet" window (mock-up A).
 - **Shogunate, Mandate, Sejm, Kurultai, Mandala ✅** (Gemini, 28–29 Nov
   2026; details in DESIGN).
-- **Screens picked** (owner, 29 Nov 2026, Claude's mock-ups): "The
-  Bakufu" A, "The Tributary Court" A, "The Sejm" A with B's seats, "The
-  Kurultai" A, "The Mandala" A with B's rings (DESIGN "Ruling-system
-  screens").
-- **Next (Gemini):** build those five windows and the "Crowns to claim"
-  list (mock-up A), then the formables catalog and data-driven regional
-  flavour.
+- **Ruling-system & formables screens ✅** (Gemini, PRs #95, #97, #100,
+  #101, #102, #104, #106, 30 Nov 2026): six new medallions + `Warning`
+  Theme card variation, "Crowns to claim" (`FormablesPanel.gd`), "The
+  Bakufu" (`ShogunatePanel.gd`), "The Tributary Court" (`MandatePanel.gd`),
+  "The Sejm" with 100-seat chamber (`SejmPanel.gd`), "The Kurultai" with
+  vote forecast (`KurultaiPanel.gd`), and "The Mandala" with tribute rings
+  diagram (`MandalaPanel.gd`), all verified against CI screenshots.
+- **Next (Gemini):** finish data-driven regional flavour and the formables
+  catalog.
 
 ### Phase 21: Mission trees
 After the Old World map (20.7) and ruling systems and formables (20.8);

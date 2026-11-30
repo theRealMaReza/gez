@@ -96,9 +96,10 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    rest of the 20.7 regions (Gemini; East Asia core is #44) with Claude's
    borders and landmarks alongside; 20.8 engine (Claude, **done: PR #70**),
    then flavour, formables, HRE, then the Shogunate and the other systems
-   (Gemini; guide `docs/RULING_SYSTEMS.md`; all six systems are merged and
-   every screen is picked: Imperial Diet built, the five other windows and
-   "Crowns to claim" for Gemini to build, DESIGN "Ruling-system screens"); 20.5 balance fixes and
+   (Gemini; guide `docs/RULING_SYSTEMS.md`; all six systems and all seven
+   screens — Imperial Diet, Crowns to claim, Bakufu, Tributary Court, Sejm,
+   Kurultai, Mandala — are merged through PR #106, DESIGN "Ruling-system
+   screens"; regional flavour in progress); 20.5 balance fixes and
    "Kayser" (Gemini, with Claude's screen check); 21, then 19 (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
