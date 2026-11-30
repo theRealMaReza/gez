@@ -524,5 +524,13 @@ func _run_captures() -> void:
 	await _save_shot("godot_sejm.png")
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 20.8: The Kurultai (Northern Yuan 1453).
+	bridge.call("startNewGame", "NYU")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_toggle_kurultai_window")
+	await _save_shot("godot_kurultai.png")
+	root_node.call("_close_top_left_windows", "")
+
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)

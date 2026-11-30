@@ -827,7 +827,7 @@ extension GezGodotController {
         // Largest-remainder rounding to exactly 100 seats.
         var exactShares = supports.map { ($0 / totalSup) * 100.0 }
         var seatCounts = exactShares.map { Int(floor($0)) }
-        var remainder = 100 - seatCounts.reduce(0, +)
+        let remainder = 100 - seatCounts.reduce(0, +)
         if !rawCands.isEmpty && remainder > 0 {
             let order = exactShares.indices.sorted { (exactShares[$0] - Double(seatCounts[$0])) > (exactShares[$1] - Double(seatCounts[$1])) }
             for idx in order.prefix(remainder) {
@@ -886,6 +886,197 @@ extension GezGodotController {
             out["warningText"] = "Liberum Veto risk: each year the Sejm may break up."
         } else {
             out["warningText"] = "Liberum Veto risk: none yet. At 75 Golden Liberty one deputy can break up the Sejm."
+        }
+
+        return out
+    }
+
+    // MARK: - Steppe Kurultai ("The Kurultai")
+
+    /// Data snapshot for the Steppe Kurultai "The Kurultai" window (mock-up A).
+    public func kurultaiData() -> [String: Any] {
+        guard let session else { return ["active": false, "playerIsMember": false] }
+        let w = session.world
+        let date = session.date
+        guard let state = RulingEngine.state(w, KurultaiSystem.key) else {
+            return ["active": false, "playerIsMember": false]
+        }
+
+        let player = session.playerCountry
+        let playerIsMember = state.active && (player.map { state.isMember($0) } ?? false)
+        let playerIsLeader = state.active && player != nil && state.leader == player
+
+        let auth = RulingEngine.value(w, KurultaiSystem.key, "khaganate_authority")
+        let monthly = KurultaiSystem.monthlyKhaganateAuthorityDelta(in: w)
+        let usurped = state.flags.contains("usurped_khaganate")
+
+        var out: [String: Any] = [
+            "active": state.active,
+            "playerIsMember": playerIsMember,
+            "playerIsLeader": playerIsLeader,
+            "authority": auth,
+            "monthlyAuthority": monthly,
+            "usurped": usurped,
+        ]
+
+        let n = w.countries.count
+        var provCount = Array(repeating: 0, count: n)
+        for o in w.provinces.owner {
+            if let o, o.index >= 0 && o.index < n { provCount[o.index] += 1 }
+        }
+
+        // Khagan card.
+        var isPuppet = false
+        var realPowerLine = ""
+        if let khagan = state.leader, khagan.index >= 0 && khagan.index < n {
+            let col = w.countries.color[khagan.index]
+            let rid = w.countries.ruler[khagan.index]
+            let rulerName: String
+            let dynastyName: String
+            if let rid, rid.index >= 0 && rid.index < w.people.characters.name.count {
+                rulerName = w.people.characters.name[rid.index]
+                dynastyName = (rid.index < w.people.characters.dynasty.count ? w.people.characters.dynasty[rid.index] : nil) ?? ""
+            } else {
+                rulerName = "Interregnum"
+                dynastyName = ""
+            }
+            let isChinggisid = state.hasRole(khagan, "altan_urugh")
+            isPuppet = state.hasRole(khagan, "puppet_khan")
+
+            if usurped {
+                realPowerLine = "Usurper: not of the Golden Lineage"
+            } else if isPuppet, let overlord = w.countries.overlord[khagan.index], overlord.index >= 0 && overlord.index < n {
+                let ovName = w.countries.name[overlord.index]
+                let ovTag = w.countries.tag[overlord.index]
+                let ovRuler: String
+                if let orid = w.countries.ruler[overlord.index], orid.index >= 0 && orid.index < w.people.characters.name.count {
+                    ovRuler = w.people.characters.name[orid.index]
+                } else {
+                    ovRuler = "Taishi"
+                }
+                realPowerLine = "Real power: \(ovRuler) of the \(ovName) (\(ovTag))"
+            }
+
+            out["khaganTag"] = w.countries.tag[khagan.index]
+            out["khaganName"] = w.countries.name[khagan.index]
+            out["khaganRuler"] = rulerName
+            out["khaganDynasty"] = dynastyName
+            out["khaganIsChinggisid"] = isChinggisid
+            out["khaganIsPuppet"] = isPuppet
+            out["realPowerLine"] = realPowerLine
+            out["khaganR"] = Int(col.r)
+            out["khaganG"] = Int(col.g)
+            out["khaganB"] = Int(col.b)
+        } else {
+            out["khaganTag"] = ""
+            out["khaganName"] = "Vacant"
+            out["khaganRuler"] = "Interregnum"
+            out["khaganDynasty"] = ""
+            out["khaganIsChinggisid"] = false
+            out["khaganIsPuppet"] = false
+            out["realPowerLine"] = ""
+            out["khaganR"] = 180
+            out["khaganG"] = 140
+            out["khaganB"] = 80
+        }
+
+        // The hordes (sorted by kurultai_legitimacy descending).
+        let livingMembers = state.members.filter { $0.index >= 0 && $0.index < n && provCount[$0.index] > 0 }
+        var hordes: [[String: Any]] = []
+        for m in livingMembers {
+            let col = w.countries.color[m.index]
+            let leg = RulingEngine.countryValue(w, KurultaiSystem.key, "kurultai_legitimacy", m)
+            let isAltan = state.hasRole(m, "altan_urugh")
+            hordes.append([
+                "tag": w.countries.tag[m.index],
+                "name": w.countries.name[m.index],
+                "isChinggisid": isAltan,
+                "bloodlineTag": isAltan ? "Altan Urugh" : "Taishi",
+                "legitimacy": leg,
+                "provinces": provCount[m.index],
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+        }
+        hordes.sort { a, b in
+            let la = (a["legitimacy"] as? Double) ?? 0
+            let lb = (b["legitimacy"] as? Double) ?? 0
+            if abs(la - lb) > 0.001 { return la > lb }
+            return ((a["name"] as? String) ?? "") < ((b["name"] as? String) ?? "")
+        }
+        out["hordeCount"] = hordes.count
+        out["hordes"] = hordes
+
+        // Great Kurultai vote forecast (exact scoring from KurultaiSystem.holdKhaganElection, no dice).
+        let candidates = livingMembers.filter { w.countries.overlord[$0.index] == nil }
+        let karakorumOwner: CountryID? = w.provinces.id(named: "Karakorum").flatMap { w.provinces.owner[$0.index] }
+        var voteCounts: [CountryID: Int] = [:]
+        var scoreTotals: [CountryID: Double] = [:]
+        for c in candidates {
+            voteCounts[c] = 0
+            scoreTotals[c] = 0
+        }
+        if !candidates.isEmpty {
+            for voter in livingMembers {
+                var bestCand = candidates[0]
+                var bestScore = -Double.greatestFiniteMagnitude
+                for cand in candidates {
+                    var score = RulingEngine.countryValue(w, KurultaiSystem.key, "kurultai_legitimacy", cand) * 0.6
+                    score += w.countries.prestige[cand.index] * 0.35
+                    if state.hasRole(cand, "altan_urugh") {
+                        score += 40.0
+                    } else {
+                        score -= 20.0
+                    }
+                    if cand == karakorumOwner {
+                        score += 20.0
+                    }
+                    if voter != cand {
+                        score += Double(w.diplomacy.opinion(of: cand, by: voter)) * 0.25
+                    } else {
+                        score += 15.0
+                    }
+                    scoreTotals[cand, default: 0] += score
+                    if score > bestScore {
+                        bestScore = score
+                        bestCand = cand
+                    }
+                }
+                voteCounts[bestCand, default: 0] += 1
+            }
+        }
+        let sortedForecast = candidates
+            .filter { (voteCounts[$0] ?? 0) > 0 }
+            .sorted { a, b in
+                let va = voteCounts[a] ?? 0
+                let vb = voteCounts[b] ?? 0
+                if va != vb { return va > vb }
+                return (scoreTotals[a] ?? 0) > (scoreTotals[b] ?? 0)
+            }
+        var forecastParts: [String] = []
+        for c in sortedForecast {
+            let v = voteCounts[c] ?? 0
+            forecastParts.append("\(w.countries.name[c.index]) (\(w.countries.tag[c.index])): \(v) \(v == 1 ? "vote" : "votes")")
+        }
+        out["forecastLine"] = forecastParts.isEmpty
+            ? "No independent hordes available to stand."
+            : forecastParts.joined(separator: "  ·  ")
+
+        // Warning strip.
+        var crisisHordeName: String? = nil
+        for m in livingMembers {
+            if RulingEngine.countryValue(w, KurultaiSystem.key, "kurultai_legitimacy", m) < 35 {
+                crisisHordeName = w.countries.name[m.index]
+                break
+            }
+        }
+        if usurped {
+            out["warningText"] = "Usurped Khaganate: legitimacy drains every month."
+        } else if isPuppet {
+            out["warningText"] = "Usurpation watch: a Taishi rules through a puppet Khan. Claiming the title directly provokes Chinggisid backlash."
+        } else if let crisisHordeName {
+            out["warningText"] = "Succession crisis in \(crisisHordeName): tribal cohesion is shaken after a contested Kurultai."
+        } else {
+            out["warningText"] = "The hordes accept the Khagan."
         }
 
         return out

@@ -1877,4 +1877,28 @@ struct GezGodotTests {
         let turData = controller.sejmData()
         #expect(turData["playerIsMember"] as? Bool == false)
     }
+
+    @Test("Phase 20.8: kurultaiData returns Khagan, authority, hordes, and vote forecast")
+    func kurultaiDataSnapshot() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "NYU"))
+        let data = controller.kurultaiData()
+        #expect(data["active"] as? Bool == true)
+        #expect(data["playerIsMember"] as? Bool == true)
+        #expect(data["playerIsLeader"] as? Bool == true)
+        #expect(data["khaganTag"] as? String == "NYU")
+        #expect(data["khaganIsChinggisid"] as? Bool == true)
+        #expect(data["khaganIsPuppet"] as? Bool == true)
+        #expect(((data["realPowerLine"] as? String) ?? "").contains("OIR"))
+        #expect((data["authority"] as? Double ?? 0) == 35.0)
+        let hordes = data["hordes"] as? [[String: Any]] ?? []
+        #expect(hordes.count == 11)
+        #expect(((data["forecastLine"] as? String) ?? "").contains("vote"))
+        #expect(((data["warningText"] as? String) ?? "").contains("Usurpation watch"))
+
+        // Non-member (TUR) has playerIsMember == false.
+        #expect(controller.switchPlayer(tag: "TUR"))
+        let turData = controller.kurultaiData()
+        #expect(turData["playerIsMember"] as? Bool == false)
+    }
 }
