@@ -10,7 +10,7 @@ func test_project_theme_is_the_gez_theme() -> void:
 	runner.check(t != null, "gez_theme.tres loads")
 	if t == null:
 		return
-	for pair in [["panel", "PanelContainer"], ["panel", "Card"], ["panel", "TopBar"], ["panel", "SideBar"],
+	for pair in [["panel", "PanelContainer"], ["panel", "Card"], ["panel", "Warning"], ["panel", "TopBar"], ["panel", "SideBar"],
 			["normal", "Button"], ["normal", "Tab"], ["normal", "Title"], ["panel", "TooltipPanel"]]:
 		runner.check(t.has_stylebox(pair[0], pair[1]), "theme has %s/%s" % [pair[1], pair[0]])
 	runner.check(t.default_font != null, "theme has a default font")
@@ -34,7 +34,8 @@ func test_every_medallion_and_seal_exists() -> void:
 			"budget", "trade", "court", "government", "religion", "rebels", "technology", "diplomacy",
 			"wars", "armies", "fleets", "chronicle", "ledger", "timelapse", "zoom_in", "zoom_out", "zoom_fit",
 			"map_political", "map_diplomatic", "map_states", "map_terrain", "map_religion", "map_culture",
-			"map_development", "map_goods", "map_markets", "map_plague", "map_unrest", "map_institutions"]:
+			"map_development", "map_goods", "map_markets", "map_plague", "map_unrest", "map_institutions",
+			"shogunate", "mandate", "sejm", "kurultai", "mandala", "crowns"]:
 		runner.check(GezStyle.medallion(k) != null and GezStyle.medallion(k, true) != null, "medallion %s (+ _on)" % k)
 	for t in ["brave", "cruel", "scholar", "sickly", "blind", "ambitious"]:
 		runner.check(ResourceLoader.exists("res://assets/ui/seals/trait_%s.png" % t), "trait seal %s" % t)

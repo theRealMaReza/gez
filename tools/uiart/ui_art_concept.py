@@ -430,6 +430,13 @@ ICONS = {
      'horse':'M7 21c0-4 1-7 4-9-2-1-3-2-3-4l3-5 1 2h2l5 6c1 1 0 3-1 3l-3-1-1 2c1 2 1 4 1 6',
      'bow':'M7 3c7 4 7 14 0 18M7 3v18M3 12h16M16 9.5l3 2.5-3 2.5',
      'cannon':'M3 10l13-4 1.2 4-13 4zM17 6.8l3-.9M9 13a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+     # Phase 20.8: ruling-system and formable medallions (new entries last)
+     'torii':'M3 6c4 1 14 1 18 0M5 9h14M7 6v15M17 6v15M12 6v3',
+     'sun':'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+     'chamber':'M3 18a9 9 0 0 1 18 0zM7 18a5 5 0 0 1 10 0M3 21h18',
+     'tug':'M12 3v18M10 3l2-1 2 1M12 6c-4 3-5 7-4 11M12 6c4 3 5 7 4 11M12 6v10',
+     'lotus':'M12 20c-3-2-4-6 0-12c4 6 3 10 0 12zM12 20c-5 0-8-3-9-7c4 0 7 2 9 7zM12 20c5 0 8-3 9-7c-4 0-7 2-9 7zM5 21h14',
+     'claim':'M4 10l4 3 4-6 4 6 4-3-2 9H6zM12 2l1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L9 4h2z',
     }
 
 # ---------------------------------------------------------------- concept pieces
@@ -801,7 +808,12 @@ MEDALLIONS = {
     'alert_bankrupt': 'coin_down', 'alert_highInflation': 'coin_down', 'alert_navalBattle': 'ship',
     'alert_blockadedPort': 'anchor', 'alert_plague': 'skull', 'alert_famine': 'wheat', 'alert_earthquake': 'mountain',
     'alert_rebels': 'torch', 'alert_techLevel': 'astrolabe', 'alert_institution': 'book', 'alert_event': 'bell',
+    # Phase 20.8: ruling-system and formable medallions (new entries last)
+    'shogunate': 'torii', 'mandate': 'sun', 'sejm': 'chamber',
+    'kurultai': 'tug', 'mandala': 'lotus', 'crowns': 'claim',
 }
+
+RULING_MEDALLIONS = ('shogunate', 'mandate', 'sejm', 'kurultai', 'mandala', 'crowns')
 
 TRAIT_SEALS = {   # seal colour by kind of trait
     'virtue': (176, 120, 40), 'vice': (150, 34, 26), 'skill': (40, 76, 112),
@@ -830,8 +842,8 @@ def build_kit(out_dir):
     plain_medallion(j('grabber.png'), 20)
     plain_medallion(j('grabber_hover.png'), 20, enamel=(140, 30, 22))
     for key, icon in MEDALLIONS.items():
-        if key.startswith('alert_'):
-            continue   # made last (build_alerts), so adding them changed nothing else
+        if key.startswith('alert_') or key in RULING_MEDALLIONS:
+            continue   # made last (build_alerts / build_ruling_medallions), so adding them changed nothing else
         icon_medallion(j('medallions', f'{key}.png'), 48, ICONS[icon])
         icon_medallion(j('medallions', f'{key}_on.png'), 48, ICONS[icon], enamel=(140, 30, 22))
     for kind, colour in TRAIT_SEALS.items():
@@ -1411,6 +1423,14 @@ def build_glyphs(out_dir, size=16):
     for kind, icon in BATTLE_GLYPHS.items():
         icon_medallion(os.path.join(out_dir, f'battle_{kind}.png'), 24, ICONS[icon], icon_scale=0.8)
 
+def build_ruling_medallions(out_dir):
+    import os
+    os.makedirs(os.path.join(out_dir, 'medallions'), exist_ok=True)
+    for key in RULING_MEDALLIONS:
+        icon = MEDALLIONS[key]
+        icon_medallion(os.path.join(out_dir, 'medallions', f'{key}.png'), 48, ICONS[icon])
+        icon_medallion(os.path.join(out_dir, 'medallions', f'{key}_on.png'), 48, ICONS[icon], enamel=(140, 30, 22))
+
 if __name__ == '__main__':
     import sys, os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1422,7 +1442,8 @@ if __name__ == '__main__':
         build_alerts(sys.argv[2])
         build_chart(os.path.join(sys.argv[2], 'chart'))
         build_placeholders(sys.argv[2])
-        build_glyphs(os.path.join(sys.argv[2], 'glyphs'))   # last: older art unchanged
+        build_glyphs(os.path.join(sys.argv[2], 'glyphs'))   # older art unchanged
+        build_ruling_medallions(sys.argv[2])                 # last: Phase 20.8 medallions
         print('kit margins:', m)
     elif len(sys.argv) > 3 and sys.argv[1] == '--buildings':
         # ui_art_concept.py --buildings <renders folder> godot/assets/ui

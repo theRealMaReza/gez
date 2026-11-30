@@ -724,7 +724,23 @@ grow_begin = -4.0
 grow_end = -4.0
 vertical = true
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rkhp2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rkhp2"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.38, 0.08, 0.06, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.6, 0.26, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_om0av"]
 content_margin_left = 12.0
 content_margin_top = 10.0
 content_margin_right = 12.0
@@ -735,7 +751,7 @@ texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_om0av"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lybfq"]
 content_margin_left = 12.0
 content_margin_top = 10.0
 content_margin_right = 12.0
@@ -976,7 +992,13 @@ VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_vg56r")
 VScrollBar/styles/scroll = SubResource("StyleBoxFlat_tbnlu")
 VSeparator/constants/separation = 8
 VSeparator/styles/separator = SubResource("StyleBoxLine_645yn")
+Warning/base_type = &"PanelContainer"
+Warning/colors/font_color = Color(0.95, 0.8, 0.48, 1)
+Warning/styles/normal = SubResource("StyleBoxFlat_rkhp2")
+Warning/styles/panel = SubResource("StyleBoxFlat_rkhp2")
+WarningLabel/base_type = &"Label"
+WarningLabel/colors/font_color = Color(0.95, 0.8, 0.48, 1)
 Window/colors/title_color = Color(0.2, 0.12, 0.06, 1)
 Window/fonts/title_font = SubResource("FontVariation_tp6py")
-Window/styles/embedded_border = SubResource("StyleBoxTexture_rkhp2")
-Window/styles/embedded_unfocused_border = SubResource("StyleBoxTexture_om0av")
+Window/styles/embedded_border = SubResource("StyleBoxTexture_om0av")
+Window/styles/embedded_unfocused_border = SubResource("StyleBoxTexture_lybfq")
