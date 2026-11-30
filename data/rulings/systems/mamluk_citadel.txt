@@ -1,0 +1,13 @@
+# Mamluk Citadel of Cairo: Circassian Factions and Iqta (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks rotating iqta revenue discipline and cohesion among the Burji
+# Circassian barracks (Ashrafi, Zahiri, and Inali households).
+
+system mamluk_citadel
+name = Mamluk Citadel of Cairo
+leader = MAM
+roles = syrian_naib
+value iqta_order = 60 | 0..100
+value faction_cohesion = 50 | 0..100
+effect leader scaled iqta_order/100: tax=0.07, manpower=0.08
+effect leader scaled faction_cohesion/100: army_quality=0.08, stability_cost=-0.10

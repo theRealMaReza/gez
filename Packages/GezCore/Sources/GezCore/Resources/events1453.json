@@ -10704,6 +10704,481 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mam_inal_accession_1453",
+      "title": "Sultan Inal and the Circassian Households",
+      "text": "Having seized the Citadel of Cairo, Sultan al-Ashraf Inal faces a restless garrison divided among rival Circassian households—Ashrafi, Zahiri, and his own Inali comrades—all clamouring for the customary accession nafaqa and Syrian governorships.",
+      "category": "dynastic",
+      "countries": [
+        "MAM"
+      ],
+      "dateFrom": {
+        "year": 1453,
+        "month": 7,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1463,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mamluk_citadel:inali_compact"
+        }
+      ],
+      "options": [
+        {
+          "label": "Pay the accession nafaqa to unite the Royal Mamluks",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mamluk_citadel",
+              "str2": "inali_compact"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "faction_cohesion",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": -120.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Lean on the Awlad al-Nas and Syrian deputies instead",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "faction_cohesion",
+              "num": -8.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "awlad_al_nas",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": -10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 80.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mam_iqta_rotation_crisis",
+      "title": "Iqta Rotation and the Diwan al-Jaysh",
+      "text": "Senior emirs across the Nile Delta and Syria press to turn their temporary iqta land assignments into permanent family holdings. Allowing hereditary estates would quiet the barracks today, yet starve the Diwan al-Jaysh of revenue for fresh cavalry recruits tomorrow.",
+      "category": "internal",
+      "countries": [
+        "MAM"
+      ],
+      "dateFrom": {
+        "year": 1456,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1510,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mamluk_citadel:iqta_rotated"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enforce strict iqta rotation through the Diwan al-Jaysh",
+          "aiWeight": 70.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mamluk_citadel",
+              "str2": "iqta_rotated"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "iqta_order",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": -10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2000.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm life-long iqta leases for the senior emirs",
+          "aiWeight": 30.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "iqta_order",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mam_julban_riots_cairo",
+      "title": "Julban Riots in the Streets of Cairo",
+      "text": "Young newly purchased julban recruits pour out of the Citadel barracks into the markets of Cairo, demanding extra silver stipends and clashing with shopkeepers and rival veteran households.",
+      "category": "internal",
+      "countries": [
+        "MAM"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 60.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mamluk_citadel"
+        }
+      ],
+      "options": [
+        {
+          "label": "Distribute emergency stipends to calm the julban",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -150.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": 12.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "faction_cohesion",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Restore order in the bazaars alongside the senior emirs",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "faction_cohesion",
+              "num": -8.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "manpower",
+              "num": -1500.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mam_qaitbay_citadel_works",
+      "title": "Citadel Patronage and the Awlad al-Nas",
+      "text": "Under the patronage of the Cairo court, pious waqf endowments rise across Egypt and the Levant—funding madrasas, hospitals, caravansaries, and new coastal towers at Alexandria—administered largely by the learned Awlad al-Nas.",
+      "category": "historical",
+      "countries": [
+        "MAM"
+      ],
+      "dateFrom": {
+        "year": 1468,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1505,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mamluk_citadel:qaitbay_waqfs"
+        }
+      ],
+      "options": [
+        {
+          "label": "Endow the waqf colleges and Mediterranean forts",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mamluk_citadel",
+              "str2": "qaitbay_waqfs"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "iqta_order",
+              "num": 10.0
+            },
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "awlad_al_nas",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the surplus in the Citadel war chest",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 100.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "awlad_al_nas",
+              "num": -8.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mam_gunpowder_furusiyya_debate",
+      "title": "Furusiyya Chivalry Against Arquebuses",
+      "text": "As Ottoman field artillery and Portuguese warships threaten Syria and the Red Sea, reformers urge the Sultan to raise a disciplined corps of matchlock infantry from the halqa and awlad al-nas. Veteran Circassian lancers bristle, insisting true warriors fight by furusiyya horsemanship alone.",
+      "category": "military",
+      "countries": [
+        "MAM"
+      ],
+      "dateFrom": {
+        "year": 1485,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "mamluk_citadel"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "mamluk_citadel:gunpowder_corps"
+        }
+      ],
+      "options": [
+        {
+          "label": "Raise a royal corps of arquebusiers and gunners",
+          "aiWeight": 55.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "mamluk_citadel",
+              "str2": "gunpowder_corps"
+            },
+            {
+              "kind": "ducats",
+              "num": -120.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "faction_cohesion",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "awlad_al_nas",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": -12.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            }
+          ]
+        },
+        {
+          "label": "Uphold the honour of Circassian furusiyya cavalry",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "mamluks",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "mamluk_citadel",
+              "str2": "iqta_order",
+              "num": 5.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

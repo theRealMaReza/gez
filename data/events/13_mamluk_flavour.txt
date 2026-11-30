@@ -1,0 +1,155 @@
+# Mamluk Regional Flavour Events: Circassian Factions and Iqta (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event mam_inal_accession_1453
+title = Sultan Inal and the Circassian Households
+text = Having seized the Citadel of Cairo, Sultan al-Ashraf Inal faces a restless garrison divided among rival Circassian households—Ashrafi, Zahiri, and his own Inali comrades—all clamouring for the customary accession nafaqa and Syrian governorships.
+category = dynastic
+countries = MAM
+date_from = 1453-07-01
+date_to = 1463-12-31
+mtth = 12
+fire_once = true
+major = true
+trigger:
+  ruling_active = mamluk_citadel
+  ruling_leader = mamluk_citadel
+  not_ruling_flag = mamluk_citadel:inali_compact
+option:
+  label = Pay the accession nafaqa to unite the Royal Mamluks
+  ai_weight = 75
+  effect:
+    ruling_set_flag = mamluk_citadel:inali_compact
+    ruling_value = mamluk_citadel:faction_cohesion:15
+    ducats = -120
+    estate_loyalty = mamluks:15
+    stability = 1
+option:
+  label = Lean on the Awlad al-Nas and Syrian deputies instead
+  ai_weight = 25
+  effect:
+    ruling_value = mamluk_citadel:faction_cohesion:-8
+    estate_loyalty = awlad_al_nas:15
+    estate_loyalty = mamluks:-10
+    ducats = 80
+
+event mam_iqta_rotation_crisis
+title = Iqta Rotation and the Diwan al-Jaysh
+text = Senior emirs across the Nile Delta and Syria press to turn their temporary iqta land assignments into permanent family holdings. Allowing hereditary estates would quiet the barracks today, yet starve the Diwan al-Jaysh of revenue for fresh cavalry recruits tomorrow.
+category = internal
+countries = MAM
+date_from = 1456-01-01
+date_to = 1510-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = mamluk_citadel
+  ruling_leader = mamluk_citadel
+  not_ruling_flag = mamluk_citadel:iqta_rotated
+option:
+  label = Enforce strict iqta rotation through the Diwan al-Jaysh
+  ai_weight = 70
+  effect:
+    ruling_set_flag = mamluk_citadel:iqta_rotated
+    ruling_value = mamluk_citadel:iqta_order:15
+    estate_loyalty = mamluks:-10
+    ducats = 120
+    manpower = 2000
+option:
+  label = Confirm life-long iqta leases for the senior emirs
+  ai_weight = 30
+  effect:
+    ruling_value = mamluk_citadel:iqta_order:-12
+    estate_loyalty = mamluks:15
+    stability = 1
+
+event mam_julban_riots_cairo
+title = Julban Riots in the Streets of Cairo
+text = Young newly purchased julban recruits pour out of the Citadel barracks into the markets of Cairo, demanding extra silver stipends and clashing with shopkeepers and rival veteran households.
+category = internal
+countries = MAM
+date_from = 1460-01-01
+date_to = 1515-12-31
+mtth = 60
+fire_once = true
+trigger:
+  ruling_active = mamluk_citadel
+  ruling_leader = mamluk_citadel
+option:
+  label = Distribute emergency stipends to calm the julban
+  ai_weight = 65
+  effect:
+    ducats = -150
+    estate_loyalty = mamluks:12
+    ruling_value = mamluk_citadel:faction_cohesion:10
+option:
+  label = Restore order in the bazaars alongside the senior emirs
+  ai_weight = 35
+  effect:
+    ruling_value = mamluk_citadel:faction_cohesion:-8
+    estate_loyalty = burghers:10
+    stability = 1
+    manpower = -1500
+
+event mam_qaitbay_citadel_works
+title = Citadel Patronage and the Awlad al-Nas
+text = Under the patronage of the Cairo court, pious waqf endowments rise across Egypt and the Levant—funding madrasas, hospitals, caravansaries, and new coastal towers at Alexandria—administered largely by the learned Awlad al-Nas.
+category = historical
+countries = MAM
+date_from = 1468-01-01
+date_to = 1505-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = mamluk_citadel
+  ruling_leader = mamluk_citadel
+  not_ruling_flag = mamluk_citadel:qaitbay_waqfs
+option:
+  label = Endow the waqf colleges and Mediterranean forts
+  ai_weight = 80
+  effect:
+    ruling_set_flag = mamluk_citadel:qaitbay_waqfs
+    ruling_value = mamluk_citadel:iqta_order:10
+    ducats = -100
+    prestige = 15
+    estate_loyalty = awlad_al_nas:15
+    estate_loyalty = clergy:10
+option:
+  label = Keep the surplus in the Citadel war chest
+  ai_weight = 20
+  effect:
+    ducats = 100
+    estate_loyalty = awlad_al_nas:-8
+
+event mam_gunpowder_furusiyya_debate
+title = Furusiyya Chivalry Against Arquebuses
+text = As Ottoman field artillery and Portuguese warships threaten Syria and the Red Sea, reformers urge the Sultan to raise a disciplined corps of matchlock infantry from the halqa and awlad al-nas. Veteran Circassian lancers bristle, insisting true warriors fight by furusiyya horsemanship alone.
+category = military
+countries = MAM
+date_from = 1485-01-01
+date_to = 1525-12-31
+mtth = 48
+fire_once = true
+major = true
+trigger:
+  ruling_active = mamluk_citadel
+  ruling_leader = mamluk_citadel
+  not_ruling_flag = mamluk_citadel:gunpowder_corps
+option:
+  label = Raise a royal corps of arquebusiers and gunners
+  ai_weight = 55
+  effect:
+    ruling_set_flag = mamluk_citadel:gunpowder_corps
+    ducats = -120
+    ruling_value = mamluk_citadel:faction_cohesion:10
+    estate_loyalty = awlad_al_nas:12
+    estate_loyalty = mamluks:-12
+    manpower = 2500
+option:
+  label = Uphold the honour of Circassian furusiyya cavalry
+  ai_weight = 45
+  effect:
+    estate_loyalty = mamluks:15
+    prestige = 10
+    ruling_value = mamluk_citadel:iqta_order:5
