@@ -11179,6 +11179,474 @@
           ]
         }
       ]
+    },
+    {
+      "id": "per_men_of_pen_and_sword",
+      "title": "Men of the Pen and Men of the Sword",
+      "text": "At court, Persian Tajik viziers of the great diwan clash with Turkic tribal emirs over whether provincial taxes should flow through the central chancery or remain as hereditary soyurghal grants for nomadic cavalry commanders.",
+      "category": "internal",
+      "countries": [
+        "QAR",
+        "AKK",
+        "TIM",
+        "HRT"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "persianate_diwan"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "persianate_diwan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Empower the Tajik viziers and central tax registers",
+          "aiWeight": 55.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "persianate_diwan",
+              "str2": "pen_and_sword",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "persianate_diwan",
+              "str2": "tajik_ascendant"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tajik_diwan",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": -10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm the Turkic emirs' soyurghal immunities",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "persianate_diwan",
+              "str2": "pen_and_sword",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tajik_diwan",
+              "num": -10.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "per_naqshbandi_herat_samarkand",
+      "title": "Khwaja Ahrar and the Naqshbandi Court",
+      "text": "The renowned Naqshbandi shaykh Khwaja Ubaydallah Ahrar commands immense devotion among artisans, landowners, and princes from Samarkand to Herat. Embracing his counsel promises civic harmony and urban wealth in exchange for curbing steppe arbitrary levies.",
+      "category": "religious",
+      "countries": [
+        "TIM",
+        "HRT"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1495,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "persianate_diwan"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "persianate_diwan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Patronise the Naqshbandi shaykhs and abolish tamgha dues",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_add_role",
+              "str": "persianate_diwan",
+              "str2": "naqshbandi_patron"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "persianate_diwan",
+              "str2": "sufi_patronage",
+              "num": 20.0
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "persianate_diwan",
+              "str2": "naqshbandi_charter"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the tamgha commercial taxes in the royal treasury",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 140.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": -10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "per_safaviyya_ardabil_shrine",
+      "title": "The Shrine of Ardabil and the Red-Capped Murids",
+      "text": "From the ancestral shrine of Ardabil, the Safaviyya shaykhs draw growing bands of devout Turkmen murids across Azerbaijan and eastern Anatolia. Their martial zeal can serve as a formidable vanguard—or a rival throne in the making.",
+      "category": "religious",
+      "countries": [
+        "QAR",
+        "AKK",
+        "SHI",
+        "GIL"
+      ],
+      "dateFrom": {
+        "year": 1458,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "persianate_diwan"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "persianate_diwan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Bind the Safaviyya shaykhs to court through marriage and patronage",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_add_role",
+              "str": "persianate_diwan",
+              "str2": "safaviyya_patron"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "persianate_diwan",
+              "str2": "sufi_patronage",
+              "num": 25.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": 15.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Curb the Ardabil lodge before its murids grow too bold",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": -15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tajik_diwan",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "per_soyurghal_fiscal_reform",
+      "title": "Qadi Isa and the Soyurghal Tax Reforms",
+      "text": "A learned Persian sadr argues that vast tax-free soyurghal estates have hollowed out the crown's revenue, urging a return to strict Islamic land taxation assessed by the central diwan. Tribal chiefs warn that stripping their grants risks open mutiny.",
+      "category": "internal",
+      "countries": [
+        "AKK",
+        "QAR",
+        "HRT",
+        "TIM"
+      ],
+      "dateFrom": {
+        "year": 1475,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "persianate_diwan"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "persianate_diwan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enact the sadr's fiscal reform and audit the soyurghals",
+          "aiWeight": 50.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "persianate_diwan",
+              "str2": "pen_and_sword",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tajik_diwan",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": -15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 160.0
+            }
+          ]
+        },
+        {
+          "label": "Shelve the audit to keep the cavalry tribes loyal",
+          "aiWeight": 50.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "persianate_diwan",
+              "str2": "pen_and_sword",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "per_kubrawiyya_shrines",
+      "title": "Khanqahs Along the Caravan Roads",
+      "text": "Sufi masters of the Kubrawiyya and Ni'matullahi lineages request royal endowments to expand their khanqah hospices and libraries across Fars, Khurasan, and the Caspian lowlands, offering spiritual prestige and shelter for silk caravans.",
+      "category": "religious",
+      "countries": [
+        "HRT",
+        "SIS",
+        "LAR",
+        "MZD",
+        "LUR",
+        "MSH"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "persianate_diwan"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "persianate_diwan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Endow the khanqahs and protect the caravan shrines",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -70.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "persianate_diwan",
+              "str2": "sufi_patronage",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Direct the funds toward fortress garrisons instead",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "sufi_orders",
+              "num": -8.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

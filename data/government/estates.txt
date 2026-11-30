@@ -20,6 +20,8 @@ estate | janissaries | Janissaries | fixed:0.12 |
 estate | timariots | Timariot sipahis | fixed:0.18 |
 estate | mamluks | Mamluk emirs | fixed:0.35 |
 estate | awlad_al_nas | Awlad al-Nas | fixed:0.12 |
+estate | tajik_diwan | Tajik bureaucracy | fixed:0.16 |
+estate | sufi_orders | Sufi orders | fixed:0.12 |
 estate | rajputs | Rajputs | rajput | 30
 estate | tribes | Tribes | tribes | 3
 estate | dhimmi | Dhimmi | dhimmi | 0.6
@@ -33,6 +35,8 @@ where | janissaries | tags:TUR
 where | timariots | tags:TUR
 where | mamluks | tags:MAM
 where | awlad_al_nas | tags:MAM
+where | tajik_diwan | tags:QAR,AKK,TIM,HRT,SHI,GIL,MZD,LUR,MSH,SIS,LAR,BIT,BDK
+where | sufi_orders | tags:QAR,AKK,TIM,HRT,SHI,GIL,MZD,LUR,MSH,SIS,LAR,BIT,BDK
 where | dhimmi | muslim
 where | rajputs | india
 where | tribes | government:tribal,steppeHorde
@@ -55,6 +59,8 @@ loyal | janissaries | army_quality=0.15
 loyal | timariots | manpower=0.12 army_quality=0.05
 loyal | mamluks | army_quality=0.15 fort_defence=0.1
 loyal | awlad_al_nas | tax=0.05 learning=0.08
+loyal | tajik_diwan | tax=0.08 learning=0.1
+loyal | sufi_orders | stability_cost=-0.1 army_quality=0.06
 loyal | rajputs | manpower=0.15 army_quality=0.05
 loyal | tribes | manpower=0.2
 loyal | dhimmi | tax=0.05 trade=0.03
@@ -66,6 +72,8 @@ disloyal | janissaries | stability_cost=0.3 army_quality=-0.2
 disloyal | timariots | manpower=-0.15 tax=-0.08
 disloyal | mamluks | stability_cost=0.3 tax=-0.1
 disloyal | awlad_al_nas | tax=-0.1 stability_cost=0.15
+disloyal | tajik_diwan | tax=-0.12 reform_progress=-0.15
+disloyal | sufi_orders | stability_cost=0.2 tax=-0.06
 disloyal | rajputs | manpower=-0.2 tax=-0.05
 disloyal | tribes | tax=-0.1 manpower=-0.2
 disloyal | dhimmi | tax=-0.1
