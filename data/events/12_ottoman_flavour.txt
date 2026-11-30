@@ -1,0 +1,167 @@
+# Ottoman Regional Flavour Events: Devshirme, Timar and Millet (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event ott_gennadios_millet_1454
+title = Gennadios Scholarios and the Rum Millet
+text = With Konstantiniyye now the seat of the Padishah, Sultan Mehmed II invests the scholar Gennadios Scholarios as Ecumenical Patriarch. Under a formal imperial berat, the Patriarch governs the Orthodox community in marriage, inheritance, and canon law in exchange for loyalty and the jizya—founding the Rum Millet.
+category = religious
+countries = TUR
+date_from = 1454-01-01
+date_to = 1472-12-31
+mtth = 12
+fire_once = true
+major = true
+trigger:
+  owns = Konstantiniyye
+  ruling_active = ottoman_divan
+  ruling_leader = ottoman_divan
+  not_ruling_flag = ottoman_divan:rum_millet_chartered
+option:
+  label = Grant the Patriarchal berat and charter the Rum Millet
+  ai_weight = 85
+  effect:
+    ruling_set_flag = ottoman_divan:rum_millet_chartered
+    ruling_value = ottoman_divan:millet_harmony:15
+    estate_loyalty = dhimmi:15
+    prestige = 10
+    stability = 1
+option:
+  label = Keep Orthodox affairs under direct kadi supervision
+  ai_weight = 15
+  effect:
+    ruling_value = ottoman_divan:millet_harmony:-10
+    estate_loyalty = clergy:10
+    ducats = 100
+
+event ott_devshirme_expansion_1460
+title = Expansion of the Devshirme and Enderun
+text = The rapid growth of the empire's Balkan and Anatolian frontiers demands both disciplined standing infantry and loyal palace administrators free of aristocratic faction. The Grand Vizier proposes widening the Devshirme levy across Rumelia to fill the Janissary ocaks and the Enderun palace school.
+category = military
+countries = TUR
+date_from = 1458-01-01
+date_to = 1510-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = ottoman_divan
+  ruling_leader = ottoman_divan
+  not_ruling_flag = ottoman_divan:enderun_expanded
+option:
+  label = Expand the Devshirme and endow the Enderun school
+  ai_weight = 80
+  effect:
+    ruling_set_flag = ottoman_divan:enderun_expanded
+    ruling_value = ottoman_divan:devshirme_reach:15
+    ruling_value = ottoman_divan:timar_strength:-8
+    estate_loyalty = janissaries:15
+    estate_loyalty = dhimmi:-10
+    manpower = 3000
+option:
+  label = Keep the levy modest to preserve provincial calm
+  ai_weight = 20
+  effect:
+    ruling_value = ottoman_divan:millet_harmony:8
+    ruling_value = ottoman_divan:timar_strength:5
+    estate_loyalty = dhimmi:10
+    estate_loyalty = timariots:8
+
+event ott_timar_tahrir_survey_1465
+title = The Great Tahrir Survey of Rumelia and Anatolia
+text = Imperial scribes fan out across Rumelia and Anatolia to compile fresh tahrir defters—counting hearths, harvests, and tithes so that every timar grant matches the exact cavalrymen its sipahi must bring to campaign. Frontier march lords grumble as informal estates are brought onto the Sultan's rolls.
+category = internal
+countries = TUR
+date_from = 1464-01-01
+date_to = 1520-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = ottoman_divan
+  ruling_leader = ottoman_divan
+  not_ruling_flag = ottoman_divan:tahrir_codified
+option:
+  label = Enforce the tahrir registers and tighten timar service
+  ai_weight = 80
+  effect:
+    ruling_set_flag = ottoman_divan:tahrir_codified
+    ruling_value = ottoman_divan:timar_strength:15
+    estate_loyalty = timariots:10
+    ducats = 120
+    manpower = 2000
+option:
+  label = Confirm hereditary zeamets for the frontier march lords
+  ai_weight = 20
+  effect:
+    ruling_value = ottoman_divan:timar_strength:-10
+    estate_loyalty = timariots:15
+    estate_loyalty = nobles:10
+    stability = 1
+
+event ott_sephardic_millets_1492
+title = Sephardic Exiles and the Imperial Millets
+text = Driven from Iberia, Sephardic Jewish merchants, physicians, printers, and gunsmiths seek refuge in Ottoman ports from Salonika to Konstantiniyye, alongside the thriving Armenian millet. Welcoming them under communal charters promises vibrant trade and craft expertise across the Porte's cities.
+category = diplomatic
+countries = TUR
+date_from = 1488-01-01
+date_to = 1535-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = ottoman_divan
+  ruling_leader = ottoman_divan
+  not_ruling_flag = ottoman_divan:sephardic_welcome
+option:
+  label = Welcome the exiles under imperial millet charters
+  ai_weight = 85
+  effect:
+    ruling_set_flag = ottoman_divan:sephardic_welcome
+    ruling_value = ottoman_divan:millet_harmony:15
+    estate_loyalty = dhimmi:15
+    estate_loyalty = burghers:10
+    ducats = 150
+    prestige = 10
+option:
+  label = Restrict settlement to protect local guild monopolies
+  ai_weight = 15
+  effect:
+    ruling_value = ottoman_divan:millet_harmony:-10
+    estate_loyalty = clergy:10
+    stability = 1
+
+event ott_janissary_timariot_rivalry
+title = Kapikulu Against the Sipahis
+text = Quarrels erupt in the Imperial Divan between the salaried Janissary officers of the capital and the provincial Timariot sipahis over campaign spoils, tax-farming rights, and newly conquered revenue grants. The Sultan must decide which pillar of Ottoman arms to favour.
+category = internal
+countries = TUR
+date_from = 1485-01-01
+date_to = 1560-12-31
+mtth = 72
+fire_once = true
+trigger:
+  ruling_active = ottoman_divan
+  ruling_leader = ottoman_divan
+option:
+  label = Favour the Janissary kapikulu corps
+  ai_weight = 45
+  effect:
+    ruling_value = ottoman_divan:devshirme_reach:12
+    ruling_value = ottoman_divan:timar_strength:-12
+    estate_loyalty = janissaries:15
+    estate_loyalty = timariots:-12
+option:
+  label = Protect the provincial Timariot sipahis
+  ai_weight = 35
+  effect:
+    ruling_value = ottoman_divan:timar_strength:12
+    ruling_value = ottoman_divan:devshirme_reach:-10
+    estate_loyalty = timariots:15
+    estate_loyalty = janissaries:-12
+option:
+  label = Mediate a balanced settlement in the Divan
+  ai_weight = 20
+  effect:
+    ducats = -100
+    stability = 1
+    ruling_value = ottoman_divan:timar_strength:5
+    ruling_value = ottoman_divan:devshirme_reach:5

@@ -1122,6 +1122,74 @@
       ]
     },
     {
+      "key": "ottoman_divan",
+      "name": "Ottoman Sublime Porte",
+      "leader": "TUR",
+      "roles": [],
+      "values": [
+        {
+          "key": "timar_strength",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "devshirme_reach",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "millet_harmony",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "timar_core",
+        "millet_seat"
+      ],
+      "valueNames": [
+        "timar_strength",
+        "devshirme_reach",
+        "millet_harmony"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "manpower": 0.08,
+            "tax": 0.04
+          },
+          "scaleBy": "timar_strength",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "army_quality": 0.06,
+            "crown_power": 0.05
+          },
+          "scaleBy": "devshirme_reach",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "mood_other_faith": 0.05,
+            "trade": 0.04
+          },
+          "scaleBy": "millet_harmony",
+          "divisor": 100
+        }
+      ],
+      "countryLimits": []
+    },
+    {
       "key": "sejm",
       "name": "Sejm of the Crown",
       "leader": "POL",

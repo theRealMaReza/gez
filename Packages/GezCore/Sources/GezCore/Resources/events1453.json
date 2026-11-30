@@ -10172,6 +10172,538 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ott_gennadios_millet_1454",
+      "title": "Gennadios Scholarios and the Rum Millet",
+      "text": "With Konstantiniyye now the seat of the Padishah, Sultan Mehmed II invests the scholar Gennadios Scholarios as Ecumenical Patriarch. Under a formal imperial berat, the Patriarch governs the Orthodox community in marriage, inheritance, and canon law in exchange for loyalty and the jizya—founding the Rum Millet.",
+      "category": "religious",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1472,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 12.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Konstantiniyye",
+          "int": 721
+        },
+        {
+          "kind": "ruling_active",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "ottoman_divan:rum_millet_chartered"
+        }
+      ],
+      "options": [
+        {
+          "label": "Grant the Patriarchal berat and charter the Rum Millet",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "ottoman_divan",
+              "str2": "rum_millet_chartered"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "millet_harmony",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "dhimmi",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Keep Orthodox affairs under direct kadi supervision",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "millet_harmony",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 100.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ott_devshirme_expansion_1460",
+      "title": "Expansion of the Devshirme and Enderun",
+      "text": "The rapid growth of the empire's Balkan and Anatolian frontiers demands both disciplined standing infantry and loyal palace administrators free of aristocratic faction. The Grand Vizier proposes widening the Devshirme levy across Rumelia to fill the Janissary ocaks and the Enderun palace school.",
+      "category": "military",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1458,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1510,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "ottoman_divan:enderun_expanded"
+        }
+      ],
+      "options": [
+        {
+          "label": "Expand the Devshirme and endow the Enderun school",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "ottoman_divan",
+              "str2": "enderun_expanded"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "devshirme_reach",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": -8.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "janissaries",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "dhimmi",
+              "num": -10.0
+            },
+            {
+              "kind": "manpower",
+              "num": 3000.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the levy modest to preserve provincial calm",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "millet_harmony",
+              "num": 8.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": 5.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "dhimmi",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "timariots",
+              "num": 8.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ott_timar_tahrir_survey_1465",
+      "title": "The Great Tahrir Survey of Rumelia and Anatolia",
+      "text": "Imperial scribes fan out across Rumelia and Anatolia to compile fresh tahrir defters—counting hearths, harvests, and tithes so that every timar grant matches the exact cavalrymen its sipahi must bring to campaign. Frontier march lords grumble as informal estates are brought onto the Sultan's rolls.",
+      "category": "internal",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1464,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "ottoman_divan:tahrir_codified"
+        }
+      ],
+      "options": [
+        {
+          "label": "Enforce the tahrir registers and tighten timar service",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "ottoman_divan",
+              "str2": "tahrir_codified"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "timariots",
+              "num": 10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2000.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm hereditary zeamets for the frontier march lords",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "timariots",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ott_sephardic_millets_1492",
+      "title": "Sephardic Exiles and the Imperial Millets",
+      "text": "Driven from Iberia, Sephardic Jewish merchants, physicians, printers, and gunsmiths seek refuge in Ottoman ports from Salonika to Konstantiniyye, alongside the thriving Armenian millet. Welcoming them under communal charters promises vibrant trade and craft expertise across the Porte's cities.",
+      "category": "diplomatic",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1488,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "ottoman_divan:sephardic_welcome"
+        }
+      ],
+      "options": [
+        {
+          "label": "Welcome the exiles under imperial millet charters",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "ottoman_divan",
+              "str2": "sephardic_welcome"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "millet_harmony",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "dhimmi",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 150.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Restrict settlement to protect local guild monopolies",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "millet_harmony",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ott_janissary_timariot_rivalry",
+      "title": "Kapikulu Against the Sipahis",
+      "text": "Quarrels erupt in the Imperial Divan between the salaried Janissary officers of the capital and the provincial Timariot sipahis over campaign spoils, tax-farming rights, and newly conquered revenue grants. The Sultan must decide which pillar of Ottoman arms to favour.",
+      "category": "internal",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1485,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1560,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 72.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "ottoman_divan"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "ottoman_divan"
+        }
+      ],
+      "options": [
+        {
+          "label": "Favour the Janissary kapikulu corps",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "devshirme_reach",
+              "num": 12.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "janissaries",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "timariots",
+              "num": -12.0
+            }
+          ]
+        },
+        {
+          "label": "Protect the provincial Timariot sipahis",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": 12.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "devshirme_reach",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "timariots",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "janissaries",
+              "num": -12.0
+            }
+          ]
+        },
+        {
+          "label": "Mediate a balanced settlement in the Divan",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "timar_strength",
+              "num": 5.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "ottoman_divan",
+              "str2": "devshirme_reach",
+              "num": 5.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

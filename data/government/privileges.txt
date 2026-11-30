@@ -18,6 +18,11 @@ privilege | peasants | village_assemblies | Village assemblies | 15 | 0.10 | moo
 privilege | peasants | fixed_rents | Fixed rents | 15 | 0.05 | tax_peasants=-0.15 mood_peasants=0.05 |
 privilege | janissaries | pay_rises | Accession bonuses | 15 | 0.05 | | -2
 privilege | janissaries | marriage | Janissaries may marry | 10 | 0.15 | army_quality=-0.05 manpower=0.1 |
+privilege | janissaries | devshirme_levy | Devshirme levy | 15 | 0.12 | manpower=0.08 army_quality=0.06 mood_other_faith=-0.04 |
+privilege | janissaries | enderun_school | Enderun palace school | 10 | 0.08 | learning=0.08 crown_power=0.05 | -1
+privilege | timariots | timar_registers | Tahrir land registers | 15 | 0.10 | tax=0.04 manpower=0.08 |
+privilege | timariots | hereditary_zeamet | Hereditary zeamets | 15 | 0.15 | vassal_opinion=8 crown_power=-0.05 |
+privilege | timariots | akinci_raiders | Akinci frontier grants | 10 | 0.08 | levy_size=0.08 |
 privilege | mamluks | iqta | Iqta land grants | 15 | 0.10 | tax=-0.05 |
 privilege | mamluks | succession_say | Emirs choose the sultan | 15 | 0.15 | crown_power=-0.1 |
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
@@ -27,3 +32,4 @@ privilege | tribes | subsidies | Subsidies to the sheikhs | 15 | 0.05 | | -2
 privilege | dhimmi | own_courts | Communal courts | 15 | 0.05 | mood_other_faith=0.04 |
 privilege | dhimmi | lower_jizya | Lower jizya | 15 | 0.05 | tax=-0.04 mood_other_faith=0.05 |
 privilege | dhimmi | millet | Millet system | 15 | 0.10 | mood_other_faith=0.06 |
+privilege | dhimmi | millet_patriarchate | Ecumenical Patriarchate charter | 15 | 0.08 | mood_other_faith=0.05 stability_cost=-0.05 |

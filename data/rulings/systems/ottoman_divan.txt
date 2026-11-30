@@ -1,0 +1,15 @@
+# Ottoman Sublime Porte: Devshirme, Timar and Millet (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks the balance between provincial Timariot sipahis, central Devshirme
+# kapikulu corps, and communal Millet autonomy across Ottoman events.
+
+system ottoman_divan
+name = Ottoman Sublime Porte
+leader = TUR
+roles = timar_core, millet_seat
+value timar_strength = 60 | 0..100
+value devshirme_reach = 55 | 0..100
+value millet_harmony = 60 | 0..100
+effect leader scaled timar_strength/100: manpower=0.08, tax=0.04
+effect leader scaled devshirme_reach/100: army_quality=0.06, crown_power=0.05
+effect leader scaled millet_harmony/100: mood_other_faith=0.05, trade=0.04
