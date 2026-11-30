@@ -1,0 +1,149 @@
+# Italian Regional Flavour Events: Signorie and Condottieri (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event ita_peace_of_lodi_1454
+title = The Peace of Lodi and the Italic League
+text = Exhausted by decades of Lombard wars and alarmed by the Ottoman capture of Constantinople, Milan, Venice, Florence, Naples, and the Papacy negotiate the Peace of Lodi—binding the Italian states into a forty-year league of mutual deterrence.
+category = diplomatic
+countries = MLO, VEN, FLO, NAP, PAP
+date_from = 1454-01-01
+date_to = 1468-12-31
+mtth = 18
+fire_once = true
+major = true
+trigger:
+  ruling_active = italian_league
+  ruling_member = italian_league
+  not_ruling_flag = italian_league:peace_of_lodi
+option:
+  label = Ratify the Peace of Lodi and join the Italic League
+  ai_weight = 85
+  effect:
+    ruling_set_flag = italian_league:peace_of_lodi
+    ruling_value = italian_league:league_balance:15
+    prestige = 12
+    stability = 1
+    estate_loyalty = burghers:10
+option:
+  label = Keep our condottieri ready for fresh Lombard campaigns
+  ai_weight = 15
+  effect:
+    ruling_value = italian_league:league_balance:-10
+    estate_loyalty = condottieri:12
+    manpower = 1500
+
+event ita_condottiere_demands_fief
+title = A Condottiere Demands a Lordship
+text = Our foremost mercenary captain has grown indispensable to the defence of the realm—and knows it. Before renewing his annual condotta, he demands a frontier castle, doubled retainers, and a seat near the council table.
+category = military
+countries = VEN, MLO, FLO, GEN, PAP, NAP, FER, MAN, SIE, LUC, URB, RIM, PIO, FRL
+date_from = 1455-01-01
+date_to = 1530-12-31
+mtth = 60
+fire_once = true
+trigger:
+  ruling_active = italian_league
+  ruling_member = italian_league
+option:
+  label = Renew the condotta on generous terms and grant the castle
+  ai_weight = 55
+  effect:
+    ducats = -100
+    ruling_country_value = italian_league:condotta_trust:20
+    estate_loyalty = condottieri:15
+    manpower = 1500
+option:
+  label = Refuse the extortion and dismiss his company
+  ai_weight = 45
+  effect:
+    ruling_country_value = italian_league:condotta_trust:-10
+    estate_loyalty = condottieri:-12
+    estate_loyalty = burghers:10
+    stability = 1
+
+event ita_medici_signoria_balance
+title = Patrons of the Signoria and the Civic Council
+text = Wealthy banking magnates and noble patricians press to concentrate executive power in a tight inner balia—promising swift diplomacy and lavish humanist patronage at the expense of the wider republican council.
+category = internal
+countries = FLO, SIE, LUC, GEN, VEN
+date_from = 1458-01-01
+date_to = 1525-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = italian_league
+  ruling_member = italian_league
+option:
+  label = Consolidate power in the magnate signoria
+  ai_weight = 55
+  effect:
+    ruling_add_role = italian_league:signoria_court
+    prestige = 10
+    ducats = 120
+    estate_loyalty = nobles:10
+    estate_loyalty = burghers:-8
+option:
+  label = Safeguard the Great Council and communal liberty
+  ai_weight = 45
+  effect:
+    ruling_add_role = italian_league:republic_commune
+    stability = 1
+    estate_loyalty = burghers:15
+
+event ita_scholar_captains_signorie
+title = The Scholar-Captains of the Signorie
+text = Across Urbino, Ferrara, Mantua, and Rimini, prince-condottieri channel their military contracts into magnificent libraries, star-shaped bastions, and humanist courts that draw painters and engineers from across Europe.
+category = historical
+countries = URB, FER, MAN, RIM, MLO, PIO, FRL
+date_from = 1460-01-01
+date_to = 1520-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = italian_league
+  ruling_member = italian_league
+option:
+  label = Patronise humanist scholars and fortress architects
+  ai_weight = 80
+  effect:
+    ducats = -80
+    prestige = 15
+    ruling_value = italian_league:league_balance:8
+    estate_loyalty = condottieri:10
+    estate_loyalty = burghers:10
+option:
+  label = Keep the condotta gold in the war chest
+  ai_weight = 20
+  effect:
+    ducats = 100
+    manpower = 1000
+
+event ita_citizen_militia_debate
+title = Mercenary Captains or Citizen Militia?
+text = After bitter campaigns in which hired condottieri stalled sieges or switched banners mid-season, civic reformers argue that only a native militia drawn from townsmen and peasants can truly defend the state.
+category = military
+countries = VEN, MLO, FLO, GEN, SIE, LUC, NAP, PAP
+date_from = 1485-01-01
+date_to = 1540-12-31
+mtth = 54
+fire_once = true
+major = true
+trigger:
+  ruling_active = italian_league
+  ruling_member = italian_league
+option:
+  label = Establish a permanent citizen militia ordinance
+  ai_weight = 60
+  effect:
+    ruling_set_flag = italian_league:citizen_militia_raised
+    manpower = 2500
+    estate_loyalty = peasants:12
+    estate_loyalty = burghers:10
+    estate_loyalty = condottieri:-15
+option:
+  label = Rely on seasoned professional condottieri
+  ai_weight = 40
+  effect:
+    ruling_country_value = italian_league:condotta_trust:20
+    estate_loyalty = condottieri:15
+    ducats = -80

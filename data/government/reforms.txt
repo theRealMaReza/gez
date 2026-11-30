@@ -19,6 +19,7 @@ reform | monarchy | 2 | timar_administration | Timar administration | manpower=0
 reform | monarchy | 2 | iqta_diwan | Diwan al-Jaysh iqta | manpower=0.08 army_quality=0.05 loyalty:mamluks=10 |
 reform | monarchy | 2 | persian_diwan | Tajik-Turk dual diwan | tax=0.05 learning=0.08 loyalty:tajik_diwan=10 |
 reform | monarchy | 2 | amara_nayaka_system | Amara-Nayaka administration | manpower=0.10 vassal_opinion=8 loyalty:nayakas=10 |
+reform | monarchy | 2 | renaissance_signoria | Renaissance signoria | learning=0.10 trade=0.05 crown_power=0.05 |
 reform | monarchy | 3 | chancery | Royal chancery | tax=0.05 build_cost=-0.05 |
 reform | monarchy | 3 | military_households | Military households | army_quality=0.1 loyalty:nobles=-5 |
 reform | monarchy | 3 | elective_crown | Elective crown | loyalty:nobles=15 power:nobles=0.1 crown_power=-0.1 |
@@ -38,8 +39,10 @@ reform | republic | 1 | noble_republic | Noble republic | loyalty:nobles=10 powe
 reform | republic | 1 | city_league | Free city | tax_burghers=0.05 trade=0.04 |
 reform | republic | 2 | great_council | Great council | stability_cost=-0.1 loyalty:nobles=5 |
 reform | republic | 2 | banking_houses | Public banks | interest=-0.2 loyalty:burghers=5 |
+reform | republic | 2 | consiglio_dei_dieci | Council of Ten | crown_power=0.08 stability_cost=-0.10 loyalty:burghers=5 |
 reform | republic | 3 | admiralty | State arsenal | build_cost=-0.05 army_quality=0.05 |
 reform | republic | 3 | signoria | Signoria | crown_power=0.15 tax=0.04 loyalty:burghers=-5 |
+reform | republic | 3 | condottieri_contracts | Permanent condottieri corps | army_quality=0.08 manpower=0.08 loyalty:condottieri=10 |
 reform | republic | 4 | serene_republic | Most serene republic | trade=0.05 tax=0.05 stability_cost=-0.1 |
 reform | republic | 4 | princely_rule | Hereditary signore | crown_power=0.2 loyalty:burghers=-10 | monarchy
 

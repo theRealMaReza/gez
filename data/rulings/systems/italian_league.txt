@@ -1,0 +1,17 @@
+# Italian Signorie and Condottieri (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks the Italic League balance of power, signoria courts vs. civic
+# communes, and condottieri contract trust across Renaissance Italy.
+
+system italian_league
+name = Italian Signorie and Condottieri
+leader = MLO
+members = VEN, FLO, GEN, PAP, NAP, SAV, FER, MAN, SIE, LUC, URB, RIM, PIO, FRL
+roles = signoria_court, republic_commune
+role signoria_court = MLO, FER, MAN, URB, RIM, PIO, FRL
+role republic_commune = VEN, FLO, GEN, SIE, LUC
+value league_balance = 55 | 0..100
+country_value condotta_trust = 0..100
+effect member scaled league_balance/100: trade=0.05, learning=0.06
+effect signoria_court: crown_power=0.06, learning=0.06
+effect republic_commune: trade=0.06, interest=-0.08
