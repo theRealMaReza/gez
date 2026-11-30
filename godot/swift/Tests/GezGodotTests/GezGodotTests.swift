@@ -1825,4 +1825,31 @@ struct GezGodotTests {
         let turData = controller.shogunateData()
         #expect(turData["playerIsMember"] as? Bool == false)
     }
+
+    @Test("Phase 20.8: mandateData returns Son of Heaven, Mandate, chips, tributaries, and frontier")
+    func mandateDataSnapshot() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "MNG"))
+        let data = controller.mandateData()
+        #expect(data["active"] as? Bool == true)
+        #expect(data["playerIsMember"] as? Bool == true)
+        #expect(data["playerIsLeader"] as? Bool == true)
+        #expect(data["emperorTag"] as? String == "MNG")
+        #expect((data["mandate"] as? Double ?? 0) == 45.0)
+        #expect(data["tumuAftermath"] as? Bool == true)
+        #expect((data["tributaryCount"] as? Int ?? 0) == 12)
+        #expect((data["tusiCount"] as? Int ?? 0) == 3)
+        let tribs = data["tributaries"] as? [[String: Any]] ?? []
+        #expect(tribs.count == 15)
+        // Kanhe partner (ASH) is not in tributaries list; its state is in chips.
+        #expect(!tribs.contains { ($0["tag"] as? String) == "ASH" })
+        let chips = data["chips"] as? [[String: Any]] ?? []
+        #expect(chips.contains { ($0["label"] as? String) == "Tumu aftermath" })
+        #expect(data["greatWallRebuilt"] as? Bool == false)
+
+        // Non-member (TUR) has playerIsMember == false.
+        #expect(controller.switchPlayer(tag: "TUR"))
+        let turData = controller.mandateData()
+        #expect(turData["playerIsMember"] as? Bool == false)
+    }
 }
