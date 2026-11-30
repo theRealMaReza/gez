@@ -516,5 +516,13 @@ func _run_captures() -> void:
 	await _save_shot("godot_tributary_court.png")
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 20.8: The Sejm (Poland 1453).
+	bridge.call("startNewGame", "POL")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_toggle_sejm_window")
+	await _save_shot("godot_sejm.png")
+	root_node.call("_close_top_left_windows", "")
+
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)

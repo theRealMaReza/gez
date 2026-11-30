@@ -25,6 +25,7 @@ const ImperialDietPanelScript := preload("res://scripts/ImperialDietPanel.gd")
 const FormablesPanelScript := preload("res://scripts/FormablesPanel.gd")
 const ShogunatePanelScript := preload("res://scripts/ShogunatePanel.gd")
 const MandatePanelScript := preload("res://scripts/MandatePanel.gd")
+const SejmPanelScript := preload("res://scripts/SejmPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -108,6 +109,7 @@ var imperial_diet_ui: Control
 var formables_ui: Control
 var shogunate_ui: Control
 var mandate_ui: Control
+var sejm_ui: Control
 var ledger_ui: Control
 var timelapse_ui: Control
 var diplomacy_ui: Control
@@ -569,6 +571,13 @@ func _build_scene_ui() -> void:
 	mandate_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_window(mandate_ui)
 	mandate_ui.call("setup", self)
+	sejm_ui = Control.new()
+	sejm_ui.name = "SejmUI"
+	sejm_ui.set_script(SejmPanelScript)
+	sejm_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sejm_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_window(sejm_ui)
+	sejm_ui.call("setup", self)
 
 	ledger_ui = Control.new()
 	ledger_ui.name = "LedgerUI"
@@ -828,6 +837,8 @@ func _build_side_bar() -> void:
 	set_side_visible("shogunate", false)
 	add_side_button("mandate", "The Tributary Court", "The Son of Heaven, Mandate of Heaven, tributaries, tusi, and the northern frontier.", _toggle_mandate_window)
 	set_side_visible("mandate", false)
+	add_side_button("sejm", "The Sejm", "The King, Golden Liberty, Crown Cohesion, crown lands, and the next Royal Election.", _toggle_sejm_window)
+	set_side_visible("sejm", false)
 	# old names, still used by the refresh code
 	trade_btn = null
 	court_btn = null
@@ -923,6 +934,7 @@ func _sync_side_bar() -> void:
 		"crowns": _window_open(formables_ui, "formables_panel"),
 		"shogunate": _window_open(shogunate_ui, "bakufu_panel"),
 		"mandate": _window_open(mandate_ui, "mandate_panel"),
+		"sejm": _window_open(sejm_ui, "sejm_panel"),
 	}
 	var sig := str(open)
 	if sig == _last_side_sig:
@@ -1643,6 +1655,8 @@ func _process(delta: float) -> void:
 				shogunate_ui.call("refresh_if_open")
 			if mandate_ui != null:
 				mandate_ui.call("refresh_if_open")
+			if sejm_ui != null:
+				sejm_ui.call("refresh_if_open")
 			if current_map_mode == "religion" or current_map_mode == "culture" or current_map_mode == "plague" or current_map_mode == "unrest" or current_map_mode == "institutions":
 				_refresh_styles_and_country_labels()
 				_refresh_faith_overlay()
@@ -1990,6 +2004,8 @@ func _after_world_replaced() -> void:
 		shogunate_ui.call("sync_medallion")
 	if mandate_ui != null:
 		mandate_ui.call("sync_medallion")
+	if sejm_ui != null:
+		sejm_ui.call("sync_medallion")
 
 func _refresh_armies(force: bool = false) -> void:
 	if bridge == null:
@@ -2687,6 +2703,8 @@ func _close_top_left_windows(except_key: String = "") -> void:
 		shogunate_ui.call("close_window")
 	if except_key != "mandate" and mandate_ui != null:
 		mandate_ui.call("close_window")
+	if except_key != "sejm" and sejm_ui != null:
+		sejm_ui.call("close_window")
 	if except_key != "ledger" and ledger_ui != null:
 		ledger_ui.call("close_window")
 	if except_key != "timelapse" and timelapse_ui != null:
@@ -2811,6 +2829,14 @@ func _toggle_mandate_window() -> void:
 	if opening:
 		_close_top_left_windows("mandate")
 	mandate_ui.call("toggle_window")
+
+func _toggle_sejm_window() -> void:
+	if sejm_ui == null:
+		return
+	var opening: bool = not bool(sejm_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("sejm")
+	sejm_ui.call("toggle_window")
 
 func _toggle_ledger_window() -> void:
 	if ledger_ui == null:
@@ -3003,6 +3029,8 @@ func _on_event_resolved() -> void:
 		shogunate_ui.call("sync_medallion")
 	if mandate_ui != null:
 		mandate_ui.call("sync_medallion")
+	if sejm_ui != null:
+		sejm_ui.call("sync_medallion")
 	_refresh_armies(true)
 	_refresh_fleets(true)
 	if province_panel.visible:
