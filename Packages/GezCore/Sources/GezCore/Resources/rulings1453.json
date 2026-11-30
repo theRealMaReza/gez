@@ -572,6 +572,282 @@
       ]
     },
     {
+      "key": "mandala",
+      "name": "Mandala Tribute Rings",
+      "leader": "AYU",
+      "roles": [
+        {
+          "role": "mandala_center",
+          "tags": [
+            "AVA",
+            "AYU",
+            "MAJ",
+            "MLC"
+          ]
+        },
+        {
+          "role": "outer_ring",
+          "tags": [
+            "HSE",
+            "HSI",
+            "KAL",
+            "PAT",
+            "KED",
+            "BAL",
+            "PLB"
+          ]
+        },
+        {
+          "role": "maritime_entrepot",
+          "tags": [
+            "MLC",
+            "PSA",
+            "ACE",
+            "PLB",
+            "BNI",
+            "SUL",
+            "MKS",
+            "TER",
+            "TID"
+          ]
+        },
+        {
+          "role": "member",
+          "tags": [
+            "PEG",
+            "ARK",
+            "MOG",
+            "LNA",
+            "LXA",
+            "KHM",
+            "CHA",
+            "SUN",
+            "PGR",
+            "TND",
+            "CEB",
+            "MGN"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "mandala_splendour",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [
+        {
+          "key": "center_rise_aura",
+          "value": 65
+        },
+        {
+          "key": "center_fall_aura",
+          "value": 25
+        },
+        {
+          "key": "high_aura",
+          "value": 70
+        },
+        {
+          "key": "low_aura",
+          "value": 30
+        },
+        {
+          "key": "oath_crisis_aura",
+          "value": 40
+        },
+        {
+          "key": "defect_aura_gap",
+          "value": 20
+        },
+        {
+          "key": "attract_aura_gap",
+          "value": 25
+        }
+      ],
+      "provinces": [
+        1789,
+        1790,
+        1791,
+        1792,
+        1773,
+        1774,
+        1775,
+        1776,
+        1777,
+        1778,
+        1779,
+        1780,
+        1781,
+        1782,
+        1796,
+        1797,
+        1798,
+        1799,
+        1800,
+        1801,
+        1802,
+        1803,
+        1793,
+        1794,
+        1795,
+        1783,
+        1784,
+        1785,
+        1786,
+        1787,
+        1788,
+        1804,
+        1805,
+        1806,
+        1807,
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1841,
+        1842,
+        1843,
+        1844,
+        1845,
+        1815,
+        1813,
+        1814,
+        1827,
+        1828,
+        1829,
+        1830,
+        1831,
+        1832,
+        1816,
+        1817,
+        1818,
+        1819,
+        1820,
+        1821,
+        1822,
+        1823,
+        1824,
+        1825,
+        1826,
+        1853,
+        1854,
+        1851,
+        1852,
+        1858,
+        1859,
+        1860,
+        1861,
+        1862,
+        1863,
+        1864,
+        1846,
+        1847,
+        1848,
+        1849,
+        1850,
+        1855,
+        1856,
+        1857,
+        1869,
+        1870,
+        1871,
+        1872,
+        1873,
+        1884,
+        1885,
+        1886,
+        1865,
+        1866,
+        1867,
+        1868,
+        1874,
+        1875,
+        1876,
+        1877,
+        1878,
+        1879,
+        1880,
+        1881,
+        1882,
+        1883,
+        1897,
+        1892,
+        1893,
+        1894,
+        1895,
+        1896,
+        1887,
+        1888,
+        1889,
+        1890,
+        1891,
+        1898,
+        1899,
+        1900,
+        1901,
+        1902,
+        1903,
+        1905,
+        1906,
+        1904
+      ],
+      "roleNames": [
+        "mandala_center",
+        "outer_ring",
+        "maritime_entrepot"
+      ],
+      "valueNames": [
+        "mandala_splendour"
+      ],
+      "countryValueNames": [
+        "mandala_aura"
+      ],
+      "countryLimits": [
+        {
+          "key": "mandala_aura",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "tax": 0.05,
+            "trade": 0.06,
+            "vassal_opinion": 12
+          },
+          "scaleBy": "mandala_splendour",
+          "divisor": 100
+        },
+        {
+          "role": "mandala_center",
+          "mods": {
+            "crown_power": 0.05,
+            "vassal_opinion": 10
+          }
+        },
+        {
+          "role": "outer_ring",
+          "mods": {
+            "stability_cost": -0.06,
+            "trade": 0.05
+          }
+        },
+        {
+          "role": "maritime_entrepot",
+          "mods": {
+            "tax": 0.04,
+            "trade": 0.08
+          }
+        }
+      ]
+    },
+    {
       "key": "mandate",
       "name": "Mandate of Heaven",
       "leader": "MNG",
@@ -1681,6 +1957,424 @@
         }
       ],
       "missionTree": "golden_horde",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "BRM",
+      "name": "Burma",
+      "text": "From the dry plains of Ava and Toungoo to the golden pagodas of Pegu and Martaban, the Irrawaddy valley bows to one Chakravartin. Shall we proclaim the unified Kingdom of Burma?",
+      "color": [
+        190,
+        120,
+        45
+      ],
+      "shield": "BRM",
+      "eligible": [
+        "AVA",
+        "PEG",
+        "ARK",
+        "MOG",
+        "HSE",
+        "HSI",
+        "KAL"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Ava",
+          "int": 1773
+        },
+        {
+          "kind": "owns",
+          "str": "Pegu",
+          "int": 1783
+        },
+        {
+          "kind": "owns",
+          "str": "Toungoo",
+          "int": 1780
+        },
+        {
+          "kind": "owns",
+          "str": "Prome",
+          "int": 1779
+        },
+        {
+          "kind": "owns",
+          "str": "Martaban",
+          "int": 1787
+        },
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_formed",
+          "str": "BRM"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_add_role",
+          "str": "mandala",
+          "str2": "mandala_center"
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "mandala",
+          "str2": "mandala_aura",
+          "num": 25.0
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "mandala",
+          "str2": "toungoo_hegemony"
+        }
+      ],
+      "missionTree": "burma",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "SIA",
+      "name": "Siam",
+      "text": "Ayutthaya, the northern river cities of Phitsanulok and Chiang Mai, and the southern port of Ligor stand united under one Chakri-worthy crown. Shall we consolidate our realm as the Kingdom of Siam?",
+      "color": [
+        185,
+        55,
+        70
+      ],
+      "shield": "SIA",
+      "eligible": [
+        "AYU",
+        "LNA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Ayutthaya",
+          "int": 1804
+        },
+        {
+          "kind": "owns",
+          "str": "Chiang Mai",
+          "int": 1816
+        },
+        {
+          "kind": "owns",
+          "str": "Phitsanulok",
+          "int": 1808
+        },
+        {
+          "kind": "owns",
+          "str": "Ligor",
+          "int": 1812
+        },
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_formed",
+          "str": "SIA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_add_role",
+          "str": "mandala",
+          "str2": "mandala_center"
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "mandala",
+          "str2": "mandala_aura",
+          "num": 20.0
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "mandala",
+          "str2": "siam_consolidated"
+        }
+      ],
+      "missionTree": "siam",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "NUS",
+      "name": "Nusantara",
+      "text": "From Trowulan and the Strait of Malacca to Pasai, Palembang, Brunei, and Makassar, Gajah Mada's Sumpah Palapa is fulfilled at last. Shall we proclaim the maritime Empire of Nusantara?",
+      "color": [
+        205,
+        90,
+        50
+      ],
+      "shield": "NUS",
+      "eligible": [
+        "MAJ",
+        "SUN",
+        "BAL",
+        "MLC",
+        "PSA",
+        "ACE",
+        "PLB",
+        "PGR",
+        "BNI",
+        "MKS"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Trowulan",
+          "int": 1869
+        },
+        {
+          "kind": "owns",
+          "str": "Malacca",
+          "int": 1846
+        },
+        {
+          "kind": "owns",
+          "str": "Pasai",
+          "int": 1851
+        },
+        {
+          "kind": "owns",
+          "str": "Palembang",
+          "int": 1861
+        },
+        {
+          "kind": "owns",
+          "str": "Brunei",
+          "int": 1879
+        },
+        {
+          "kind": "owns",
+          "str": "Makassar",
+          "int": 1898
+        },
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_formed",
+          "str": "NUS"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_add_role",
+          "str": "mandala",
+          "str2": "mandala_center"
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "mandala",
+          "str2": "mandala_aura",
+          "num": 30.0
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "mandala",
+          "str2": "nusantara_restored"
+        }
+      ],
+      "missionTree": "nusantara",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "MLY",
+      "name": "Malaya",
+      "text": "Both shores of the Strait of Malacca—Malacca, Pahang, Kedah, Pasai, and Palembang—answer one thalassocratic throne. Shall we unite the Malay world as the Sultanate of Malaya?",
+      "color": [
+        65,
+        145,
+        115
+      ],
+      "shield": "MLY",
+      "eligible": [
+        "MLC",
+        "PSA",
+        "ACE",
+        "PLB",
+        "PGR",
+        "PAT",
+        "KED"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Malacca",
+          "int": 1846
+        },
+        {
+          "kind": "owns",
+          "str": "Pasai",
+          "int": 1851
+        },
+        {
+          "kind": "owns",
+          "str": "Palembang",
+          "int": 1861
+        },
+        {
+          "kind": "owns",
+          "str": "Pahang",
+          "int": 1848
+        },
+        {
+          "kind": "owns",
+          "str": "Kedah",
+          "int": 1815
+        },
+        {
+          "kind": "ruling_active",
+          "str": "mandala"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "mandala"
+        },
+        {
+          "kind": "not_formed",
+          "str": "MLY"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ruling_add_role",
+          "str": "mandala",
+          "str2": "mandala_center"
+        },
+        {
+          "kind": "ruling_country_value",
+          "str": "mandala",
+          "str2": "mandala_aura",
+          "num": 20.0
+        },
+        {
+          "kind": "ruling_set_flag",
+          "str": "mandala",
+          "str2": "malaya_united"
+        }
+      ],
+      "missionTree": "malaya",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "VIE",
+      "name": "Dai Nam",
+      "text": "From the Red River delta at Thang Long through Hue and Vijaya down to the Mekong marshes of Prey Nokor, the southern march is complete. Shall we proclaim the Empire of Dai Nam?",
+      "color": [
+        195,
+        160,
+        45
+      ],
+      "shield": "VIE",
+      "eligible": [
+        "DAI",
+        "CHA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Thang Long",
+          "int": 1833
+        },
+        {
+          "kind": "owns",
+          "str": "Thuan Hoa",
+          "int": 1840
+        },
+        {
+          "kind": "owns",
+          "str": "Vijaya",
+          "int": 1841
+        },
+        {
+          "kind": "owns",
+          "str": "Prey Nokor",
+          "int": 1831
+        },
+        {
+          "kind": "not_formed",
+          "str": "VIE"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ducats",
+          "num": 200.0
+        }
+      ],
+      "missionTree": "dai_nam",
       "ai": true,
       "unique": true
     }

@@ -1,0 +1,69 @@
+# Southeast Asian Mandala Tribute Rings on 30 May 1453 (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Format and rules: docs/RULING_SYSTEMS.md.
+
+system mandala
+name = Mandala Tribute Rings
+
+# Foremost Mandala court in 1453: Ayutthaya under Borommatrailokkanat.
+# Dynamically updated to the active mandala_center with the highest Mandala Aura.
+leader = AYU
+
+roles = mandala_center, outer_ring, maritime_entrepot
+
+# Major radiating Mandala Centers (Chakravartin / Great Courts) in 1453:
+# Ava (Upper Burma), Ayutthaya (Siam), Majapahit (Java), Malacca (Strait).
+role mandala_center = AVA, AYU, MAJ, MLC
+
+# Outer tribute-ring subjects of a Mandala Center in 1453:
+# Hsenwi, Hsipaw, Kale (Ava); Pattani, Kedah (Ayutthaya); Bali, Palembang (Majapahit).
+role outer_ring = HSE, HSI, KAL, PAT, KED, BAL, PLB
+
+# Maritime strait and archipelago trading courts across Insular Southeast Asia.
+role maritime_entrepot = MLC, PSA, ACE, PLB, BNI, SUL, MKS, TER, TID
+
+# Other independent Mainland and Maritime Southeast Asian Mandala realms
+# (Sinicized Confucian Dai Viet is intentionally excluded).
+members = PEG, ARK, MOG, LNA, LXA, KHM, CHA, SUN, PGR, TND, CEB, MGN
+
+# Regional Mandala Splendour (0..100): collective radiance of active Mandala Centers.
+value mandala_splendour = 55 | 0..100
+
+# Per-country Mandala Aura (0..100): personal and dynastic radiance of each court.
+country_value mandala_aura = 0..100
+
+# Fixed constants for MandalaSystem.
+param center_rise_aura = 65
+param center_fall_aura = 25
+param high_aura = 70
+param low_aura = 30
+param oath_crisis_aura = 40
+param defect_aura_gap = 20
+param attract_aura_gap = 25
+
+# Southeast Asian Mandala lands (126 provinces across Burma, Indochina excl. Dai Viet, and Maritime SEA).
+provinces = Mrauk U, Ramu, Sandoway, Ramree
+provinces = Ava, Pagan, Shwebo, Meiktila, Magway, Tagaung, Prome, Toungoo, Taungdwingyi, Tharrawaddy
+provinces = Hsenwi, Mong Mit, Tangyan, Kengtung, Hsipaw, Yawnghwe, Kale, Homalin
+provinces = Mong Mao, Bhamo, Myitkyina
+provinces = Pegu, Dagon, Bassein, Myaungmya, Martaban, Ye
+provinces = Ayutthaya, Ratchaburi, Chanthaburi, Khorat, Phitsanulok, Kamphaeng Phet, Tenasserim, Chaiya, Ligor
+provinces = Vijaya, Amaravati, Kauthara, Panduranga, Kon Tum
+provinces = Kedah, Pattani, Kelantan
+provinces = Chaktomuk, Angkor, Battambang, Kampot, Prey Nokor, Kratie
+provinces = Chiang Mai, Chiang Rai, Lampang, Nan, Phrae
+provinces = Luang Prabang, Vientiane, Xiangkhouang, Savannakhet, Champasak, Ubon
+provinces = Lamuri, Meulaboh, Pasai, Deli, Barus, Pagaruyung, Jambi, Palembang, Bangka, Bengkulu, Lampung
+provinces = Malacca, Klang, Pahang, Johor, Perak, Siak, Kampar, Indragiri
+provinces = Trowulan, Tuban, Demak, Mataram, Blambangan, Banjarmasin, Kutai, Sukadana
+provinces = Pakuan, Banten, Cirebon, Priangan
+provinces = Gelgel, Lombok, Sumbawa, Flores, Timor
+provinces = Brunei, Sarawak, Sabah, Sambas, Palawan, Jolo
+provinces = Cebu, Panay, Samar, Cotabato, Butuan, Tondo, Pangasinan, Cagayan, Bicol, Mindoro
+provinces = Makassar, Bone, Buton, Luwu, Manado, Ternate, Seram, Buru, Tidore
+
+# Role effects.
+effect leader scaled mandala_splendour/100: vassal_opinion=12, tax=0.05, trade=0.06
+effect mandala_center: vassal_opinion=10, crown_power=0.05
+effect outer_ring: trade=0.05, stability_cost=-0.06
+effect maritime_entrepot: trade=0.08, tax=0.04

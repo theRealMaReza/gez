@@ -173,7 +173,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   at 75+, Union of Lublin & `PLC` rewards), and 7 historical events
   (`09_sejm.txt`). Dedicated Sejm / Royal Election screen awaits Claude's
   mock-ups.
-- **20.8 Steppe Kurultai & Chinggisid Legitimacy** (Gemini, 29 Nov):
+- **20.8 Steppe Kurultai & Chinggisid Legitimacy** (Gemini, #91, 29 Nov):
   Pan-Steppe Chinggisid data (`NYU` puppet Khagan, 7 *Altan Urugh* & 4
   *Taishi/Bey* hordes across 102 provinces, excluding Oghuz Turkmen
   `AKK`/`QAR`; `YUA` Great Yuan & `GLH` Golden Horde formables),
@@ -182,6 +182,17 @@ balance report, and Imperial Diet window; next: Shogunate).
   usurpation backlash, Great Kurultai elections, Karakorum conquest seat
   transfer), and 7 historical/systemic events (`10_kurultai.txt`).
   Dedicated Steppe Kurultai screen awaits Claude's mock-ups.
+- **20.8 Mandala Tribute Rings** (Gemini, 29 Nov):
+  Mainland & Maritime Southeast Asia Mandala data (30 realms across 126
+  provinces, excluding Confucian `DAI`; 4 starting `mandala_center`s
+  `AVA`/`AYU`/`MAJ`/`MLC`, 7 `outer_ring` subjects, 9 `maritime_entrepot`s;
+  5 Southeast Asian formables `BRM` Burma, `SIA` Siam, `NUS` Nusantara,
+  `MLY` Malaya, `VIE` Dai Nam), `MandalaSystem` (multiple rival Mandala
+  Centers, per-country `mandala_aura` & dynamic rise/fall, yearly *Bunga
+  Mas* tribute, peaceful tributary defection & attraction within 12°
+  reach, *Water of Allegiance* succession oath crises), and 7 historical/
+  systemic events (`11_mandala.txt`). Dedicated Mandala Tribute Rings
+  screen awaits Claude's mock-ups.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via
