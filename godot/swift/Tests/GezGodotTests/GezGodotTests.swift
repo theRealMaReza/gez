@@ -1852,4 +1852,29 @@ struct GezGodotTests {
         let turData = controller.mandateData()
         #expect(turData["playerIsMember"] as? Bool == false)
     }
+
+    @Test("Phase 20.8: sejmData returns King, Golden Liberty, Crown Cohesion, crown lands, and 100 election seats")
+    func sejmDataSnapshot() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "POL"))
+        let data = controller.sejmData()
+        #expect(data["active"] as? Bool == true)
+        #expect(data["playerIsMember"] as? Bool == true)
+        #expect(data["playerIsLeader"] as? Bool == true)
+        #expect(data["kingTag"] as? String == "POL")
+        #expect((data["goldenLiberty"] as? Double ?? 0) == 35.0)
+        #expect((data["crownCohesion"] as? Double ?? 0) == 65.0)
+        let lands = data["crownLands"] as? [[String: Any]] ?? []
+        #expect(lands.count == 4)
+        let cands = data["candidates"] as? [[String: Any]] ?? []
+        #expect(!cands.isEmpty)
+        let totalSeats = cands.reduce(0) { $0 + (($1["seats"] as? Int) ?? 0) }
+        #expect(totalSeats == 100)
+        #expect(cands[0]["isHeir"] as? Bool == true)
+
+        // Non-member (TUR) has playerIsMember == false.
+        #expect(controller.switchPlayer(tag: "TUR"))
+        let turData = controller.sejmData()
+        #expect(turData["playerIsMember"] as? Bool == false)
+    }
 }

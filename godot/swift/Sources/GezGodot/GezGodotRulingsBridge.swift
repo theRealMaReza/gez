@@ -680,4 +680,214 @@ extension GezGodotController {
 
         return out
     }
+
+    // MARK: - Polish-Lithuanian Sejm ("The Sejm")
+
+    /// Data snapshot for the Sejm "The Sejm" window (mock-up A with mock-up B's 100-seat chamber).
+    public func sejmData() -> [String: Any] {
+        guard let session else { return ["active": false, "playerIsMember": false] }
+        let w = session.world
+        let date = session.date
+        guard let state = RulingEngine.state(w, SejmSystem.key) else {
+            return ["active": false, "playerIsMember": false]
+        }
+
+        let player = session.playerCountry
+        let playerIsMember = state.active && (player.map { state.isMember($0) } ?? false)
+        let playerIsLeader = state.active && player != nil && state.leader == player
+
+        let goldenLiberty = RulingEngine.value(w, SejmSystem.key, "golden_liberty")
+        let libertyDelta = SejmSystem.monthlyGoldenLibertyDelta(in: w)
+        let cohesion = RulingEngine.value(w, SejmSystem.key, "crown_cohesion")
+        let cohesionDelta = SejmSystem.monthlyCohesionDelta(in: w)
+        let freeElection = SejmSystem.isFreeElectionActive(in: w)
+        let vetoRisk = SejmSystem.isLiberumVetoAtRisk(in: w)
+        let reformed = state.flags.contains("sejm_reformed")
+
+        let stageText: String
+        if reformed {
+            stageText = "Reformed Sejm · constitutional monarchy"
+        } else if vetoRisk {
+            stageText = "Liberum Veto risk"
+        } else if freeElection {
+            stageText = "Free Election · Wolna Elekcja"
+        } else {
+            stageText = "Jagiellonian Sejm · heirs strongly favoured"
+        }
+
+        var out: [String: Any] = [
+            "active": state.active,
+            "playerIsMember": playerIsMember,
+            "playerIsLeader": playerIsLeader,
+            "goldenLiberty": goldenLiberty,
+            "monthlyGoldenLiberty": libertyDelta,
+            "crownCohesion": cohesion,
+            "monthlyCrownCohesion": cohesionDelta,
+            "freeElection": freeElection,
+            "liberumVetoRisk": vetoRisk,
+            "sejmReformed": reformed,
+            "stageText": stageText,
+        ]
+
+        let n = w.countries.count
+
+        // King card.
+        var unionLine = ""
+        if let king = state.leader, king.index >= 0 && king.index < n {
+            let col = w.countries.color[king.index]
+            let rulerID = w.countries.ruler[king.index]
+            let rulerName: String
+            if let rid = rulerID, rid.index >= 0 && rid.index < w.people.characters.name.count {
+                rulerName = w.people.characters.name[rid.index]
+            } else {
+                rulerName = "Interregnum"
+            }
+            if let gd = state.holders("grand_duchy").first,
+               gd != king,
+               gd.index >= 0 && gd.index < n,
+               rulerID != nil && w.countries.ruler[gd.index] == rulerID {
+                unionLine = "also Grand Duke of \(w.countries.name[gd.index])"
+            }
+            let sinceYear = state.leaderSince?.year ?? Scenario1453.startDate.year
+            out["kingTag"] = w.countries.tag[king.index]
+            out["kingName"] = w.countries.name[king.index]
+            out["kingRuler"] = rulerName
+            out["kingYears"] = max(1, date.year - sinceYear)
+            out["kingUnionLine"] = unionLine
+            out["kingR"] = Int(col.r)
+            out["kingG"] = Int(col.g)
+            out["kingB"] = Int(col.b)
+        } else {
+            out["kingTag"] = ""
+            out["kingName"] = "Vacant"
+            out["kingRuler"] = "Interregnum"
+            out["kingYears"] = 0
+            out["kingUnionLine"] = ""
+            out["kingR"] = 180
+            out["kingG"] = 140
+            out["kingB"] = 80
+        }
+
+        // Crown lands row: leader ("Crown"), grand_duchy ("Grand Duchy"), crown_vassal ("Fief").
+        var lands: [[String: Any]] = []
+        var seen = Set<CountryID>()
+        if let king = state.leader, king.index >= 0 && king.index < n {
+            let col = w.countries.color[king.index]
+            lands.append([
+                "tag": w.countries.tag[king.index],
+                "name": w.countries.name[king.index],
+                "role": "Crown",
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+            seen.insert(king)
+        }
+        for gd in state.holders("grand_duchy") where !seen.contains(gd) && gd.index >= 0 && gd.index < n {
+            let col = w.countries.color[gd.index]
+            lands.append([
+                "tag": w.countries.tag[gd.index],
+                "name": w.countries.name[gd.index],
+                "role": "Grand Duchy",
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+            seen.insert(gd)
+        }
+        for fv in state.holders("crown_vassal") where !seen.contains(fv) && fv.index >= 0 && fv.index < n {
+            let col = w.countries.color[fv.index]
+            lands.append([
+                "tag": w.countries.tag[fv.index],
+                "name": w.countries.name[fv.index],
+                "role": "Fief",
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+            seen.insert(fv)
+        }
+        out["crownLands"] = lands
+
+        // Next royal election candidates (up to 5, domestic heir first, then foreign patrons by support).
+        let fetchedCands = SejmSystem.electionCandidates(in: w)
+        var rawCands: [CountryID] = []
+        if let king = state.leader, fetchedCands.contains(king) {
+            rawCands.append(king)
+        }
+        let foreignSorted = fetchedCands
+            .filter { $0 != state.leader }
+            .sorted { a, b in
+                let sa = RulingEngine.countryValue(w, SejmSystem.key, "foreign_support", a)
+                let sb = RulingEngine.countryValue(w, SejmSystem.key, "foreign_support", b)
+                if abs(sa - sb) > 0.001 { return sa > sb }
+                return w.countries.name[a.index] < w.countries.name[b.index]
+            }
+        rawCands.append(contentsOf: foreignSorted.prefix(max(0, 5 - rawCands.count)))
+        var supports: [Double] = []
+        for cid in rawCands {
+            let sup = max(1.0, RulingEngine.countryValue(w, SejmSystem.key, "foreign_support", cid))
+            supports.append(sup)
+        }
+        let totalSup = max(1.0, supports.reduce(0, +))
+        // Largest-remainder rounding to exactly 100 seats.
+        var exactShares = supports.map { ($0 / totalSup) * 100.0 }
+        var seatCounts = exactShares.map { Int(floor($0)) }
+        var remainder = 100 - seatCounts.reduce(0, +)
+        if !rawCands.isEmpty && remainder > 0 {
+            let order = exactShares.indices.sorted { (exactShares[$0] - Double(seatCounts[$0])) > (exactShares[$1] - Double(seatCounts[$1])) }
+            for idx in order.prefix(remainder) {
+                seatCounts[idx] += 1
+            }
+        } else if rawCands.isEmpty {
+            exactShares = []
+        }
+
+        var candDicts: [[String: Any]] = []
+        var foreignPatrons: [String] = []
+        for (i, cid) in rawCands.enumerated() {
+            let col = w.countries.color[cid.index]
+            let isDomestic = (cid == state.leader)
+            let cTag = w.countries.tag[cid.index]
+            let cName = w.countries.name[cid.index]
+            var label = cName
+            if isDomestic {
+                if let hid = w.countries.heir[cid.index], hid.index >= 0 && hid.index < w.people.characters.name.count {
+                    label = "\(w.people.characters.name[hid.index]) (heir)"
+                } else {
+                    label = "\(cName) (heir)"
+                }
+            } else {
+                if let rid = w.countries.ruler[cid.index],
+                   rid.index >= 0 && rid.index < w.people.characters.dynasty.count,
+                   let dName = w.people.characters.dynasty[rid.index],
+                   !dName.isEmpty {
+                    label = "\(dName) (\(cTag))"
+                }
+                foreignPatrons.append("\(cName) (\(cTag))")
+            }
+            candDicts.append([
+                "tag": cTag,
+                "name": label,
+                "patronName": cName,
+                "isHeir": isDomestic,
+                "support": supports[i],
+                "seats": i < seatCounts.count ? seatCounts[i] : 0,
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+        }
+        out["candidates"] = candDicts
+        if freeElection {
+            out["electionNote"] = foreignPatrons.isEmpty
+                ? "Free Election active · no foreign patrons yet."
+                : "Foreign patrons: " + foreignPatrons.joined(separator: ", ")
+        } else {
+            out["electionNote"] = "Foreign candidates open with the Free Election."
+        }
+
+        // Warning strip.
+        if reformed {
+            out["warningText"] = "Sejm reformed: the veto is gone."
+        } else if vetoRisk {
+            out["warningText"] = "Liberum Veto risk: each year the Sejm may break up."
+        } else {
+            out["warningText"] = "Liberum Veto risk: none yet. At 75 Golden Liberty one deputy can break up the Sejm."
+        }
+
+        return out
+    }
 }

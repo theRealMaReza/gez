@@ -5062,6 +5062,11 @@ public final class GezGodotBridge: RefCounted {
     }
 
     @Callable
+    public func getSejmData() -> VariantDictionary {
+        Self.toVariantDictionary(controller.sejmData())
+    }
+
+    @Callable
     public func getPlayerTopBarDetails() -> VariantDictionary {
         Self.toVariantDictionary(controller.playerTopBarDetails())
     }
