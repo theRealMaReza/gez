@@ -475,4 +475,209 @@ extension GezGodotController {
 
         return out
     }
+
+    // MARK: - Mandate of Heaven ("The Tributary Court")
+
+    /// Data snapshot for the Mandate of Heaven "The Tributary Court" window (mock-up A).
+    public func mandateData() -> [String: Any] {
+        guard let session else { return ["active": false, "playerIsMember": false] }
+        let w = session.world
+        let date = session.date
+        guard let state = RulingEngine.state(w, MandateSystem.key) else {
+            return ["active": false, "playerIsMember": false]
+        }
+
+        let player = session.playerCountry
+        let playerIsMember = state.active && (player.map { state.isMember($0) } ?? false)
+        let playerIsLeader = state.active && player != nil && state.leader == player
+
+        let mandateVal = RulingEngine.value(w, MandateSystem.key, "mandate")
+        let monthly = MandateSystem.monthlyMandateDelta(in: w)
+        let tumu = state.flags.contains("tumu_aftermath")
+        let crisis = state.flags.contains("mandate_crisis")
+        let unguarded = state.flags.contains("unguarded_frontier")
+        let zenith = state.stage == 2 && !tumu && !crisis
+        let hasKanhePartner = !state.holders("kanhe_partner").isEmpty
+        let kanheActive = hasKanhePartner && MandateSystem.isKanheActive(in: w)
+
+        var out: [String: Any] = [
+            "active": state.active,
+            "playerIsMember": playerIsMember,
+            "playerIsLeader": playerIsLeader,
+            "mandate": mandateVal,
+            "monthlyMandate": monthly,
+            "tumuAftermath": tumu,
+            "mandateCrisis": crisis,
+            "unguardedFrontier": unguarded,
+            "celestialZenith": zenith,
+            "hasKanhePartner": hasKanhePartner,
+            "kanheActive": kanheActive,
+        ]
+
+        // Province counts and emperor-bordering check.
+        let n = w.countries.count
+        var provCount = Array(repeating: 0, count: n)
+        var bordersEmperor = Array(repeating: false, count: n)
+        for p in 0..<w.provinces.count {
+            guard let owner = w.provinces.owner[p], owner.index >= 0 && owner.index < n else { continue }
+            provCount[owner.index] += 1
+            if owner == state.leader {
+                for nb in w.provinces.neighbors[p] {
+                    if let nbOwner = w.provinces.owner[nb.index], nbOwner != owner, nbOwner.index >= 0 && nbOwner.index < n {
+                        bordersEmperor[nbOwner.index] = true
+                    }
+                }
+            }
+        }
+
+        // Son of Heaven card.
+        if let emp = state.leader, emp.index >= 0 && emp.index < n {
+            let col = w.countries.color[emp.index]
+            let rulerName: String
+            if let rid = w.countries.ruler[emp.index], rid.index >= 0 && rid.index < w.people.characters.name.count {
+                rulerName = w.people.characters.name[rid.index]
+            } else {
+                rulerName = "Regency Council"
+            }
+            let sinceYear = state.leaderSince?.year ?? Scenario1453.startDate.year
+            out["emperorTag"] = w.countries.tag[emp.index]
+            out["emperorName"] = w.countries.name[emp.index]
+            out["emperorRuler"] = rulerName
+            out["emperorYears"] = max(1, date.year - sinceYear)
+            out["emperorR"] = Int(col.r)
+            out["emperorG"] = Int(col.g)
+            out["emperorB"] = Int(col.b)
+        } else {
+            out["emperorTag"] = ""
+            out["emperorName"] = "Vacant"
+            out["emperorRuler"] = "Interregnum"
+            out["emperorYears"] = 0
+            out["emperorR"] = 180
+            out["emperorG"] = 140
+            out["emperorB"] = 80
+        }
+
+        // Active status chips.
+        var chips: [[String: Any]] = []
+        if tumu { chips.append(["label": "Tumu aftermath", "good": false]) }
+        if crisis { chips.append(["label": "Dynastic crisis", "good": false]) }
+        if unguarded { chips.append(["label": "Unguarded frontier", "good": false]) }
+        if hasKanhePartner {
+            chips.append(["label": kanheActive ? "Kanhe trade active" : "Kanhe suspended", "good": kanheActive])
+        }
+        if zenith { chips.append(["label": "Celestial Zenith", "good": true]) }
+        out["chips"] = chips
+
+        // Tributaries and Tusi (excluding Kanhe partner).
+        let tributeRate = RulingEngine.param(w, MandateSystem.key, "tribute_gold_rate", default: 0.04)
+        var rows: [[String: Any]] = []
+        var tribCount = 0
+        var tusiCount = 0
+        var totalTribute = 0
+
+        for cid in state.holders("tributary") where cid != state.leader && provCount[cid.index] > 0 {
+            tribCount += 1
+            let loy = RulingEngine.countryValue(w, MandateSystem.key, "tribute_loyalty", cid)
+            let col = w.countries.color[cid.index]
+            var refused = false
+            var gift = 0
+            if let emp = state.leader {
+                let op = w.diplomacy.opinion(of: emp, by: cid)
+                if w.diplomacy.isAtWar(cid, emp) || op <= -50 {
+                    refused = true
+                } else {
+                    let yearlyIncome = max(0, w.countries.lastMonthlyIncome[cid.index] * 12.0)
+                    gift = Int(min(40.0, max(5.0, (yearlyIncome * tributeRate).rounded())))
+                    totalTribute += gift
+                }
+            }
+            rows.append([
+                "tag": w.countries.tag[cid.index],
+                "name": w.countries.name[cid.index],
+                "role": "tributary",
+                "loyalty": loy,
+                "tribute": gift,
+                "refused": refused,
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+            ])
+        }
+
+        for cid in state.holders("tusi") where cid != state.leader && provCount[cid.index] > 0 {
+            tusiCount += 1
+            let loy = RulingEngine.countryValue(w, MandateSystem.key, "tribute_loyalty", cid)
+            let col = w.countries.color[cid.index]
+            rows.append([
+                "tag": w.countries.tag[cid.index],
+                "name": w.countries.name[cid.index],
+                "role": "tusi",
+                "loyalty": loy,
+                "tribute": 0,
+                "refused": false,
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+            ])
+        }
+
+        rows.sort { a, b in
+            let la = (a["loyalty"] as? Double) ?? 0
+            let lb = (b["loyalty"] as? Double) ?? 0
+            if abs(la - lb) > 0.001 { return la > lb }
+            return ((a["name"] as? String) ?? "") < ((b["name"] as? String) ?? "")
+        }
+
+        out["tributaryCount"] = tribCount
+        out["tusiCount"] = tusiCount
+        out["totalTribute"] = totalTribute
+        out["tributaries"] = rows
+
+        // Strongest non-tributary steppe/Jurchen neighbour on the northern frontier.
+        var bestThreat: CountryID? = nil
+        var bestProvs = 0
+        for idx in 0..<n where bordersEmperor[idx] && provCount[idx] > 0 {
+            let cid = CountryID(idx)
+            guard cid != state.leader else { continue }
+            if state.hasRole(cid, "tributary") || state.hasRole(cid, "tusi") { continue }
+            if let emp = state.leader, w.countries.overlord[idx] == emp { continue }
+            guard MandateSystem.isNorthernFrontierThreat(w, cid) else { continue }
+            if provCount[idx] > bestProvs {
+                bestProvs = provCount[idx]
+                bestThreat = cid
+            }
+        }
+
+        if let threat = bestThreat {
+            let col = w.countries.color[threat.index]
+            out["frontierThreat"] = [
+                "present": true,
+                "tag": w.countries.tag[threat.index],
+                "name": w.countries.name[threat.index],
+                "provinces": bestProvs,
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+            ]
+        } else {
+            out["frontierThreat"] = ["present": false]
+        }
+
+        let greatWallRebuilt = w.events.firedGlobal.contains("mandate_great_wall_reconstruction") && !tumu
+        out["greatWallRebuilt"] = greatWallRebuilt
+
+        // Warning strip: worst active problem or Mandate secure with distance to 40.
+        if crisis {
+            out["warningText"] = "Dynastic crisis: Mandate below 40 (−12% army quality, −10% tax, +15% stability cost)."
+        } else if unguarded {
+            out["warningText"] = "Unguarded frontier: a strong non-tributary northern neighbour drains Mandate (−8% army quality)."
+        } else if tumu {
+            out["warningText"] = "Tumu aftermath: imperial confidence is shaken (−8% army quality, −8% crown power) until the Great Wall is rebuilt or Mandate reaches 65."
+        } else {
+            let margin = Int(max(0, (mandateVal - 40.0).rounded()))
+            out["warningText"] = "Mandate secure: \(margin) above the dynastic crisis line (40)."
+        }
+
+        return out
+    }
 }
