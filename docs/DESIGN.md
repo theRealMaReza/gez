@@ -676,24 +676,27 @@ royal elections, kurultai, mandala rings.
     Reichstag reforms as a ladder of plates (passed = green, next = with
     its cost, later ones faded); a footer line with member and free-city
     counts and the player's favour.
-  - **Formables: "Crowns to claim" list (mock-up A)**, a new left-column
-    medallion that glows when a crown can be proclaimed; one card per
-    open formable (shield, name, "4 of 5 provinces held"), a two-column
-    checklist of requirements (tick / cross, from
-    `FormableSystem.requirements`), and a Proclaim button (faded until
-    every requirement is met). Far-off crowns show only the count.
-  - Until then, formable offers use the event pop-up. The bridge gives
-    `getCountryShieldKey`.
-- **Ruling-system screens (owner's picks, 29 Nov 2026; mock-ups by
-  Claude, Gemini builds, the builder checks the CI shots against the
-  pick).** All five follow the Imperial Diet window
-  (`ImperialDietPanel.gd`): one script per window, a `PanelContainer`
-  about 660 × 580, red `GezStyle.title` banner + `close_button`, then
-  `"Card"` sections with `"Heading"` labels, Phase 20 Theme only (no
-  colour or stylebox overrides except the bar fills and seat/ring
-  colours named below). One bridge call per window returning a
-  dictionary (`get<Name>Data`), polled like the Diet (rebuild only when
-  its signature changes). Shields come from `getCountryShieldKey`.
+  - **Formables: "Crowns to claim" list (mock-up A, built PR #97,
+    `FormablesPanel.gd`, medallion `crowns`, `getFormablesData` /
+    `proclaimFormable`)**, a new left-column medallion shown to everyone
+    that glows when a crown can be proclaimed; one card per open formable
+    (shield, name, "4 of 5 provinces held"), a two-column checklist of
+    requirements (check icons, from `FormableSystem.requirements`), and a
+    Proclaim button (faded until every requirement is met). Far-off crowns
+    show only the count. The bridge also gives `getCountryShieldKey`.
+- **Ruling-system screens (owner's picks, 29 Nov 2026; built and verified
+  on CI in PRs #95, #97, #100, #101, #102, #104, #106).** All five follow
+  the Imperial Diet window (`ImperialDietPanel.gd`): one script per window
+  plus shared `RulingMeterBar.gd` for ticked 0–100 bars, a `PanelContainer`
+  with red `GezStyle.title` banner + `close_button`, `"Card"` sections with
+  `"Heading"` labels, `"Warning"` strip at the bottom, Phase 20 Theme only
+  (no colour or stylebox overrides except the bar fills and seat/ring
+  colours named below). One bridge call per window returning a dictionary
+  (`get<Name>Data`), polled like the Diet (rebuild only when its signature
+  changes). Shields come from `getCountryShieldKey`. CI screenshots:
+  `godot_crowns.png` (`CAS`), `godot_bakufu.png` (`ASH`),
+  `godot_tributary_court.png` (`MNG`), `godot_sejm.png` (`POL`),
+  `godot_kurultai.png` (`NYU`), `godot_mandala.png` (`AYU`).
   - **Shared rules.**
     - *Medallions:* each window gets its own left-column medallion
       (keys below; pictures listed in `docs/ART_PROMPTS.md`, "Ruling-system

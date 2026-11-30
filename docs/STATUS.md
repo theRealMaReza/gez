@@ -4,12 +4,12 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 29 November 2026 (Phase 20.8 screens: the owner picked
-mock-ups for the Shogunate, Mandate, Sejm, Kurultai and Mandala windows;
-details in DESIGN "Ruling-system screens", new medallions in ART_PROMPTS;
-Gemini builds them with the "Crowns to claim" list. Before that, 28–29
-Nov: Gemini merged the Shogunate, Mandate, Sejm, Kurultai and Mandala
-systems.)
+Last updated: 30 November 2026 (Phase 20.8 screens ✅: Gemini built,
+checked on CI screenshots, and merged all six new windows — Medallions &
+`Warning` theme variation #95, Crowns to claim #97, The Bakufu #100, The
+Tributary Court #101, The Sejm #102, The Kurultai #104, and The Mandala
+#106. Alongside this, regional flavour PRs #93, #96, #98, #99, #103
+merged on `main`.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -192,11 +192,19 @@ systems.)
   reach, *Water of Allegiance* succession oath crises), and 7 historical/
   systemic events (`11_mandala.txt`). Screen picked: "The Mandala" (mock-up A
   with B's rings, 29 Nov).
-- **20.8 ruling-system screens picked** (Claude's mock-ups, owner's picks,
-  29 Nov): Bakufu A, Tributary Court A, Sejm A + B's seats, Kurultai A,
-  Mandala A + B's rings; all in the Imperial Diet family. Gemini builds
-  all five plus "Crowns to claim" (one Gemini prompt, given to the owner
-  29 Nov). Medallions show only for members of each system.
+- **20.8 ruling-system & formables screens ✅** (Gemini, PRs #95, #97,
+  #100, #101, #102, #104, #106, merged 30 Nov): six new medallions +
+  `Warning` theme variation (#95); `FormablesPanel.gd` "Crowns to claim"
+  (#97, `godot_crowns.png`); `ShogunatePanel.gd` "The Bakufu" +
+  `RulingMeterBar.gd` (#100, `godot_bakufu.png`); `MandatePanel.gd` "The
+  Tributary Court" (#101, `godot_tributary_court.png`); `SejmPanel.gd`
+  "The Sejm" with `_draw()` 100-seat chamber (#102, `godot_sejm.png`);
+  `KurultaiPanel.gd` "The Kurultai" with Great Kurultai vote forecast
+  (#104, `godot_kurultai.png`); and `MandalaPanel.gd` "The Mandala" with
+  `_draw()` tribute rings diagram (#106, `godot_mandala.png`). All six
+  ruling-system medallions show only while the player is a member;
+  `crowns` shows for everyone and glows when a crown is ready. Swift
+  controller tests added for every new data function.
 - **20.8 Holy Roman Empire ✅** (Gemini, #71–#77, merged 27 Nov): full
   1453 data (#71: 63 Imperial estates, 157 provinces, authority 20, favour,
   role effects), `HRESystem.swift` (#72: 7-elector voting via
@@ -221,10 +229,10 @@ systems.)
    Ledger, Timelapse and Imperial Diet medallions in the left column.
 2. **20.7 Old World map regions ✅** (all regions and Part III HRE/Italy/Ireland/India
    detail merged through #68; remaining 20.7 work is optional landmarks per
-   HANDOFF "Landmarks"). **20.8 systems ✅** (HRE, Shogunate, Mandate,
-   Sejm, Kurultai, Mandala). Next (Gemini): the five ruling-system windows
-   and "Crowns to claim" (picked 29 Nov), the formables catalog and regional
-   flavour; then the rest of **20.5 balance and play-test**. Also on the Mac: frame rate
+   HANDOFF "Landmarks"). **20.8 systems & screens ✅** (HRE, Shogunate,
+   Mandate, Sejm, Kurultai, Mandala, and all six windows + "Crowns to claim"
+   merged through #106). Next (Gemini): the remaining regional flavour and
+   formables catalog; then the rest of **20.5 balance and play-test**. Also on the Mac: frame rate
    of the new battle view (smoke, more haze) and of towns on first load.
 3. **20.5 balance and play-test** (Gemini writes the fixes and builds
    "Kayser", Claude checks the screens; Phases 18 and 20 are both
