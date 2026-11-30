@@ -1901,4 +1901,28 @@ struct GezGodotTests {
         let turData = controller.kurultaiData()
         #expect(turData["playerIsMember"] as? Bool == false)
     }
+
+    @Test("Phase 20.8: mandalaData returns leading court, Splendour, centres with rings, and Bunga Mas")
+    func mandalaDataSnapshot() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "AYU"))
+        let data = controller.mandalaData()
+        #expect(data["active"] as? Bool == true)
+        #expect(data["playerIsMember"] as? Bool == true)
+        #expect(data["playerIsCenter"] as? Bool == true)
+        #expect(data["courtTag"] as? String == "AYU")
+        #expect(data["courtIsForemost"] as? Bool == true)
+        #expect((data["splendour"] as? Double ?? 0) > 40.0)
+        let centres = data["centers"] as? [[String: Any]] ?? []
+        #expect(centres.count == 4)
+        #expect((centres[0]["tag"] as? String) == "AYU")
+        let ayuSubs = centres[0]["subjects"] as? [[String: Any]] ?? []
+        #expect(ayuSubs.count == 2)
+        #expect(((data["bungaSummary"] as? String) ?? "").contains("ducats"))
+
+        // Non-member (TUR) has playerIsMember == false.
+        #expect(controller.switchPlayer(tag: "TUR"))
+        let turData = controller.mandalaData()
+        #expect(turData["playerIsMember"] as? Bool == false)
+    }
 }

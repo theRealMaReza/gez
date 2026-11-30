@@ -897,7 +897,6 @@ extension GezGodotController {
     public func kurultaiData() -> [String: Any] {
         guard let session else { return ["active": false, "playerIsMember": false] }
         let w = session.world
-        let date = session.date
         guard let state = RulingEngine.state(w, KurultaiSystem.key) else {
             return ["active": false, "playerIsMember": false]
         }
@@ -1077,6 +1076,221 @@ extension GezGodotController {
             out["warningText"] = "Succession crisis in \(crisisHordeName): tribal cohesion is shaken after a contested Kurultai."
         } else {
             out["warningText"] = "The hordes accept the Khagan."
+        }
+
+        return out
+    }
+
+    // MARK: - Southeast Asian Mandala ("The Mandala")
+
+    /// Data snapshot for the Mandala "The Mandala" window (mock-up A with mock-up B's rings picture).
+    public func mandalaData() -> [String: Any] {
+        guard let session else { return ["active": false, "playerIsMember": false] }
+        let w = session.world
+        guard let state = RulingEngine.state(w, MandalaSystem.key) else {
+            return ["active": false, "playerIsMember": false]
+        }
+
+        let player = session.playerCountry
+        let playerIsMember = state.active && (player.map { state.isMember($0) } ?? false)
+        let playerIsCenter = state.active && (player.map { state.hasRole($0, "mandala_center") } ?? false)
+        let playerIsLeader = state.active && player != nil && state.leader == player
+
+        let splendour = RulingEngine.value(w, MandalaSystem.key, "mandala_splendour")
+
+        var out: [String: Any] = [
+            "active": state.active,
+            "playerIsMember": playerIsMember,
+            "playerIsCenter": playerIsCenter,
+            "playerIsLeader": playerIsLeader,
+            "splendour": splendour,
+        ]
+
+        let n = w.countries.count
+        var provCount = Array(repeating: 0, count: n)
+        for o in w.provinces.owner {
+            if let o, o.index >= 0 && o.index < n { provCount[o.index] += 1 }
+        }
+
+        // Collect active Mandala centers sorted by aura descending.
+        let centerIDs = state.holders("mandala_center")
+            .filter { $0.index >= 0 && $0.index < n && provCount[$0.index] > 0 }
+            .sorted { a, b in
+                let aa = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", a)
+                let ab = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", b)
+                if abs(aa - ab) > 0.001 { return aa > ab }
+                return w.countries.name[a.index] < w.countries.name[b.index]
+            }
+
+        // Helper to gather outer-ring subjects for a given center.
+        func outerRingSubjects(of center: CountryID) -> [CountryID] {
+            state.members.filter { m in
+                m != center &&
+                m.index >= 0 && m.index < n &&
+                provCount[m.index] > 0 &&
+                w.countries.overlord[m.index] == center &&
+                (w.countries.subjectType[m.index] == .tributary || w.countries.subjectType[m.index] == .vassal)
+            }.sorted { w.countries.name[$0.index] < w.countries.name[$1.index] }
+        }
+
+        // Leading court card: player's own court if player is a center (with rank), else foremost leader.
+        let cardTarget: CountryID?
+        let cardRank: Int
+        if let p = player, playerIsCenter, let idx = centerIDs.firstIndex(of: p) {
+            cardTarget = p
+            cardRank = idx + 1
+        } else if let lead = state.leader, lead.index >= 0 && lead.index < n {
+            cardTarget = lead
+            cardRank = (centerIDs.firstIndex(of: lead) ?? 0) + 1
+        } else {
+            cardTarget = centerIDs.first
+            cardRank = 1
+        }
+
+        if let ct = cardTarget, ct.index >= 0 && ct.index < n {
+            let col = w.countries.color[ct.index]
+            let rulerName: String
+            if let rid = w.countries.ruler[ct.index], rid.index >= 0 && rid.index < w.people.characters.name.count {
+                rulerName = w.people.characters.name[rid.index]
+            } else {
+                rulerName = "Regency Council"
+            }
+            let aura = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", ct)
+            let ringCount = outerRingSubjects(of: ct).count
+            let rankLine: String
+            if cardRank == 1 {
+                rankLine = "foremost of \(centerIDs.count) Mandala centres"
+            } else {
+                rankLine = "rank #\(cardRank) of \(centerIDs.count) Mandala centres"
+            }
+            out["courtTag"] = w.countries.tag[ct.index]
+            out["courtName"] = w.countries.name[ct.index]
+            out["courtRuler"] = rulerName
+            out["courtIsForemost"] = (cardRank == 1)
+            out["courtRankLine"] = rankLine
+            out["courtAura"] = aura
+            out["courtRingCount"] = ringCount
+            out["courtR"] = Int(col.r)
+            out["courtG"] = Int(col.g)
+            out["courtB"] = Int(col.b)
+        } else {
+            out["courtTag"] = ""
+            out["courtName"] = "None"
+            out["courtRuler"] = "Interregnum"
+            out["courtIsForemost"] = false
+            out["courtRankLine"] = "No active Mandala centres"
+            out["courtAura"] = 0.0
+            out["courtRingCount"] = 0
+            out["courtR"] = 180
+            out["courtG"] = 140
+            out["courtB"] = 80
+        }
+
+        // Centers list + rings picture data.
+        var centersOut: [[String: Any]] = []
+        var firstWeakCenter: (name: String, subjects: [String])? = nil
+
+        for cid in centerIDs {
+            let col = w.countries.color[cid.index]
+            let aura = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", cid)
+            let subjects = outerRingSubjects(of: cid)
+            let capIdx = w.countries.capital[cid.index]?.index ?? -1
+            let lat: Double = (capIdx >= 0 && capIdx < w.provinces.location.count) ? w.provinces.location[capIdx].latitude : 10.0
+            let lon: Double = (capIdx >= 0 && capIdx < w.provinces.location.count) ? w.provinces.location[capIdx].longitude : 102.0
+
+            var subjDicts: [[String: Any]] = []
+            var subjTags: [String] = []
+            var subjNames: [String] = []
+            for s in subjects {
+                let op = w.diplomacy.opinion(of: cid, by: s)
+                let mayDefect = (aura < 40.0 && (op < 25 || aura < 25.0))
+                let sTag = w.countries.tag[s.index]
+                let sName = w.countries.name[s.index]
+                subjTags.append(sTag)
+                subjNames.append(sName)
+                subjDicts.append([
+                    "tag": sTag,
+                    "name": sName,
+                    "mayDefect": mayDefect,
+                    "mood": (op >= 25 && aura >= 40.0) ? "content" : "restless",
+                ])
+            }
+
+            if aura < 40.0 && firstWeakCenter == nil {
+                firstWeakCenter = (w.countries.name[cid.index], subjNames)
+            }
+
+            centersOut.append([
+                "tag": w.countries.tag[cid.index],
+                "name": w.countries.name[cid.index],
+                "aura": aura,
+                "capitalProvIndex": capIdx,
+                "lat": lat,
+                "lon": lon,
+                "ringTags": subjTags.isEmpty ? "—" : subjTags.joined(separator: ", "),
+                "subjects": subjDicts,
+                "r": Int(col.r), "g": Int(col.g), "b": Int(col.b),
+            ])
+        }
+        out["centers"] = centersOut
+
+        // Your outer ring (if center) or Your centre (if subject) — Bunga Mas summary.
+        var bungaHeading = "Bunga Mas"
+        var bungaSummary = "Not currently receiving or sending Bunga Mas."
+        var bungaRows: [[String: Any]] = []
+
+        if let p = player, playerIsCenter {
+            bungaHeading = "Your Outer Ring (Bunga Mas)"
+            let subjects = outerRingSubjects(of: p)
+            let pAura = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", p)
+            var totalGold = 0.0
+            for s in subjects {
+                let provs = Double(max(1, provCount[s.index]))
+                let rawGift = (4.0 + 1.5 * provs) * (0.6 + 0.008 * pAura)
+                let gift = min(rawGift, max(0.0, w.countries.treasury[s.index] * 0.10))
+                totalGold += gift
+                let op = w.diplomacy.opinion(of: p, by: s)
+                let mood = (op >= 25 && pAura >= 40.0) ? "content" : "restless"
+                bungaRows.append([
+                    "tag": w.countries.tag[s.index],
+                    "name": w.countries.name[s.index],
+                    "gold": Int(gift.rounded()),
+                    "mood": mood,
+                ])
+            }
+            if subjects.isEmpty {
+                bungaSummary = "No outer-ring courts yet."
+            } else {
+                bungaSummary = "Received ~\(Int(totalGold.rounded())) ducats and +\(subjects.count) prestige last year from \(subjects.count) \(subjects.count == 1 ? "court" : "courts")."
+            }
+        } else if let p = player,
+                  let ov = w.countries.overlord[p.index],
+                  ov.index >= 0 && ov.index < n,
+                  state.hasRole(ov, "mandala_center") {
+            bungaHeading = "Your Centre (Bunga Mas)"
+            let ovAura = RulingEngine.countryValue(w, MandalaSystem.key, "mandala_aura", ov)
+            let provs = Double(max(1, provCount[p.index]))
+            let rawGift = (4.0 + 1.5 * provs) * (0.6 + 0.008 * ovAura)
+            let gift = min(rawGift, max(0.0, w.countries.treasury[p.index] * 0.10))
+            let op = w.diplomacy.opinion(of: ov, by: p)
+            let mood = (op >= 25 && ovAura >= 40.0) ? "content" : "restless"
+            bungaSummary = "Sends Bunga Mas (~\(Int(gift.rounded())) ducats & +1 prestige/yr) to \(w.countries.name[ov.index]) (\(w.countries.tag[ov.index])) · mood: \(mood)."
+        }
+
+        out["bungaHeading"] = bungaHeading
+        out["bungaSummary"] = bungaSummary
+        out["bungaRows"] = bungaRows
+
+        // Warning strip.
+        if let weak = firstWeakCenter {
+            if weak.subjects.isEmpty {
+                out["warningText"] = "\(weak.name)'s aura is below 40: its Mandala influence is fading."
+            } else {
+                let subjText = weak.subjects.joined(separator: " and ")
+                out["warningText"] = "\(weak.name)'s aura is below 40: \(subjText) may defect to a stronger centre."
+            }
+        } else {
+            out["warningText"] = "The rings hold: every Mandala centre stands at 40 aura or higher."
         }
 
         return out
