@@ -137,8 +137,9 @@ struct MandalaSystemTests {
         world.people.characters.skills[weakHeir.index][Skill.martial.rawValue] = 4
         #expect(MandalaSystem.evaluateSuccessionOath(in: world, newRuler: weakHeir) == .crisis)
 
-        // Set Ayutthaya's Aura to 50 so the -20 crisis dip drops it to 30 (< 40).
-        RulingEngine.setCountryValue(&world, "mandala", "mandala_aura", ayu, 50)
+        // Set Ayutthaya's Aura to 45 so the -20 crisis dip (even if AI picks the +10 gift option)
+        // stays strictly below oath_crisis_aura (40).
+        RulingEngine.setCountryValue(&world, "mandala", "mandala_aura", ayu, 45)
         RulingEngine.setCountryValue(&world, "mandala", "mandala_aura", mlc, 80)
         world.diplomacy.setOpinion(of: ayu, by: ked, value: -5)
         world.diplomacy.setOpinion(of: mlc, by: ked, value: 25)
