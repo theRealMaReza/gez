@@ -18,12 +18,14 @@ reform | monarchy | 2 | divan | Imperial divan | tax=0.04 crown_power=0.05 |
 reform | monarchy | 2 | timar_administration | Timar administration | manpower=0.08 tax=0.03 loyalty:timariots=10 |
 reform | monarchy | 2 | iqta_diwan | Diwan al-Jaysh iqta | manpower=0.08 army_quality=0.05 loyalty:mamluks=10 |
 reform | monarchy | 2 | persian_diwan | Tajik-Turk dual diwan | tax=0.05 learning=0.08 loyalty:tajik_diwan=10 |
+reform | monarchy | 2 | amara_nayaka_system | Amara-Nayaka administration | manpower=0.10 vassal_opinion=8 loyalty:nayakas=10 |
 reform | monarchy | 3 | chancery | Royal chancery | tax=0.05 build_cost=-0.05 |
 reform | monarchy | 3 | military_households | Military households | army_quality=0.1 loyalty:nobles=-5 |
 reform | monarchy | 3 | elective_crown | Elective crown | loyalty:nobles=15 power:nobles=0.1 crown_power=-0.1 |
 reform | monarchy | 3 | kapudan_pasha | Kapudan Pasha admiralty | trade=0.05 build_cost=-0.05 army_quality=0.04 |
 reform | monarchy | 3 | burji_sultanate | Burji Circassian sultanate | fort_defence=0.08 army_quality=0.06 crown_power=-0.05 |
 reform | monarchy | 3 | soyurghal_tenures | Soyurghal and tiul tenures | manpower=0.08 vassal_opinion=8 loyalty:tribes=5 |
+reform | monarchy | 3 | rajya_governorships | Royal rajya governorships | crown_power=0.08 tax=0.05 loyalty:nayakas=-5 |
 reform | monarchy | 4 | absolute | Absolute monarchy | crown_power=0.25 tax=0.05 loyalty:nobles=-10 vassal_keep=-0.1 |
 reform | monarchy | 4 | parliamentary | Crown in parliament | interest=-0.15 loyalty:burghers=10 crown_power=-0.1 stability_cost=-0.1 |
 

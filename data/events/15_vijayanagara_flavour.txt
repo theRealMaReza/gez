@@ -1,0 +1,149 @@
+# Vijayanagara Regional Flavour Events: Amara-Nayakas and Temple Mathas (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event vij_mahanavami_festival
+title = The Great Mahanavami Review at Hampi
+text = Each autumn the Amara-Nayakas of Karnataka, Andhra, and Tamilakam assemble at the Mahanavami Dibba in Vijayanagara, parading war elephants, armoured horsemen, and chests of silver tribute before the Raya to renew their amaram charters.
+category = internal
+countries = VIJ
+date_from = 1454-01-01
+date_to = 1520-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = vijayanagara_nayakas
+  ruling_leader = vijayanagara_nayakas
+  not_ruling_flag = vijayanagara_nayakas:mahanavami_reviewed
+option:
+  label = Hold a grand review and confirm the loyal nayakas
+  ai_weight = 80
+  effect:
+    ruling_set_flag = vijayanagara_nayakas:mahanavami_reviewed
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:15
+    ducats = 120
+    prestige = 15
+    estate_loyalty = nayakas:15
+option:
+  label = Demand heavier tribute and audit every nayaka muster
+  ai_weight = 20
+  effect:
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:-10
+    ducats = 220
+    estate_loyalty = nayakas:-12
+
+event vij_saluva_narasimha_nayakas
+title = Saluva Narasimha and the Eastern Marches
+text = With Gajapati Orissa and the Bahmani Sultanate pressing the Krishna-Godavari frontier, the powerful Telugu nayakas led by Saluva Narasimha of Chandragiri offer to raise fresh garrisons—provided the crown widens their amaram estates across the Coromandel coast.
+category = military
+countries = VIJ
+date_from = 1458-01-01
+date_to = 1495-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = vijayanagara_nayakas
+  ruling_leader = vijayanagara_nayakas
+  not_ruling_flag = vijayanagara_nayakas:chandragiri_charter
+option:
+  label = Grant Saluva Narasimha wider amaram commands
+  ai_weight = 75
+  effect:
+    ruling_set_flag = vijayanagara_nayakas:chandragiri_charter
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:12
+    estate_loyalty = nayakas:15
+    manpower = 3500
+option:
+  label = Keep the eastern forts under direct royal rajya officers
+  ai_weight = 25
+  effect:
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:-10
+    estate_loyalty = nayakas:-10
+    stability = 1
+
+event vij_tirupati_temple_endowment
+title = Endowing the Great Temples and Irrigation Tanks
+text = The monastic mathas of Tirupati, Sringeri, and Hampi petition the Raya for devadana village grants to excavate masonry irrigation tanks and expand temple granaries, promising bountiful rice harvests and lasting royal merit.
+category = religious
+countries = VIJ
+date_from = 1456-01-01
+date_to = 1530-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = vijayanagara_nayakas
+  ruling_leader = vijayanagara_nayakas
+  not_ruling_flag = vijayanagara_nayakas:tirupati_endowed
+option:
+  label = Grant devadana lands and fund the temple tanks
+  ai_weight = 80
+  effect:
+    ruling_set_flag = vijayanagara_nayakas:tirupati_endowed
+    ruling_value = vijayanagara_nayakas:temple_patronage:15
+    ducats = -100
+    prestige = 12
+    estate_loyalty = temple_mathas:15
+    estate_loyalty = peasants:10
+option:
+  label = Keep the villages on the direct royal tax roll
+  ai_weight = 20
+  effect:
+    ducats = 100
+    estate_loyalty = temple_mathas:-10
+
+event vij_arabian_horse_trade
+title = Warhorses from Hormuz and the Malabar Ports
+text = Arabian and Persian horse-dealers land hundreds of desert chargers at Bhatkal, Honavar, and Calicut. Securing first purchase for the Raya's stables and the Amara-Nayaka cavalry will keep Vijayanagara's mounted wings unmatched on the Deccan plateau.
+category = military
+countries = VIJ
+date_from = 1465-01-01
+date_to = 1530-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = vijayanagara_nayakas
+  ruling_leader = vijayanagara_nayakas
+option:
+  label = Buy out the Hormuz horse fleets for the Nayaka cavalry
+  ai_weight = 75
+  effect:
+    ducats = -140
+    manpower = 2500
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:10
+    estate_loyalty = nayakas:12
+    estate_loyalty = burghers:8
+option:
+  label = Let coastal merchants trade freely without royal subsidy
+  ai_weight = 25
+  effect:
+    ducats = 80
+    estate_loyalty = burghers:12
+
+event vij_nayaka_hereditary_claims
+title = Hereditary Nayaka Claims in Madurai and Tanjore
+text = Senior Telugu nayakas governing the rich southern provinces of Madurai, Tanjore, and Gingee demand that their amaram fiefs pass automatically to their sons without royal re-investment from Hampi.
+category = internal
+countries = VIJ
+date_from = 1490-01-01
+date_to = 1555-12-31
+mtth = 60
+fire_once = true
+trigger:
+  ruling_active = vijayanagara_nayakas
+  ruling_leader = vijayanagara_nayakas
+option:
+  label = Insist that every amaram returns to the Raya on death
+  ai_weight = 60
+  effect:
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:-12
+    estate_loyalty = nayakas:-12
+    stability = 1
+    ducats = 150
+option:
+  label = Confirm hereditary nayaka dynasties in the south
+  ai_weight = 40
+  effect:
+    ruling_value = vijayanagara_nayakas:nayaka_loyalty:15
+    estate_loyalty = nayakas:18
+    manpower = 2000

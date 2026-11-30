@@ -11647,6 +11647,457 @@
           ]
         }
       ]
+    },
+    {
+      "id": "vij_mahanavami_festival",
+      "title": "The Great Mahanavami Review at Hampi",
+      "text": "Each autumn the Amara-Nayakas of Karnataka, Andhra, and Tamilakam assemble at the Mahanavami Dibba in Vijayanagara, parading war elephants, armoured horsemen, and chests of silver tribute before the Raya to renew their amaram charters.",
+      "category": "internal",
+      "countries": [
+        "VIJ"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "vijayanagara_nayakas:mahanavami_reviewed"
+        }
+      ],
+      "options": [
+        {
+          "label": "Hold a grand review and confirm the loyal nayakas",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "vijayanagara_nayakas",
+              "str2": "mahanavami_reviewed"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Demand heavier tribute and audit every nayaka muster",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": -10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 220.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": -12.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vij_saluva_narasimha_nayakas",
+      "title": "Saluva Narasimha and the Eastern Marches",
+      "text": "With Gajapati Orissa and the Bahmani Sultanate pressing the Krishna-Godavari frontier, the powerful Telugu nayakas led by Saluva Narasimha of Chandragiri offer to raise fresh garrisons—provided the crown widens their amaram estates across the Coromandel coast.",
+      "category": "military",
+      "countries": [
+        "VIJ"
+      ],
+      "dateFrom": {
+        "year": 1458,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1495,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "vijayanagara_nayakas:chandragiri_charter"
+        }
+      ],
+      "options": [
+        {
+          "label": "Grant Saluva Narasimha wider amaram commands",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "vijayanagara_nayakas",
+              "str2": "chandragiri_charter"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": 15.0
+            },
+            {
+              "kind": "manpower",
+              "num": 3500.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the eastern forts under direct royal rajya officers",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": -10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vij_tirupati_temple_endowment",
+      "title": "Endowing the Great Temples and Irrigation Tanks",
+      "text": "The monastic mathas of Tirupati, Sringeri, and Hampi petition the Raya for devadana village grants to excavate masonry irrigation tanks and expand temple granaries, promising bountiful rice harvests and lasting royal merit.",
+      "category": "religious",
+      "countries": [
+        "VIJ"
+      ],
+      "dateFrom": {
+        "year": 1456,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "vijayanagara_nayakas:tirupati_endowed"
+        }
+      ],
+      "options": [
+        {
+          "label": "Grant devadana lands and fund the temple tanks",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "vijayanagara_nayakas",
+              "str2": "tirupati_endowed"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "temple_patronage",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "temple_mathas",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "peasants",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the villages on the direct royal tax roll",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 100.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "temple_mathas",
+              "num": -10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vij_arabian_horse_trade",
+      "title": "Warhorses from Hormuz and the Malabar Ports",
+      "text": "Arabian and Persian horse-dealers land hundreds of desert chargers at Bhatkal, Honavar, and Calicut. Securing first purchase for the Raya's stables and the Amara-Nayaka cavalry will keep Vijayanagara's mounted wings unmatched on the Deccan plateau.",
+      "category": "military",
+      "countries": [
+        "VIJ"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "vijayanagara_nayakas"
+        }
+      ],
+      "options": [
+        {
+          "label": "Buy out the Hormuz horse fleets for the Nayaka cavalry",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -140.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 8.0
+            }
+          ]
+        },
+        {
+          "label": "Let coastal merchants trade freely without royal subsidy",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 80.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 12.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vij_nayaka_hereditary_claims",
+      "title": "Hereditary Nayaka Claims in Madurai and Tanjore",
+      "text": "Senior Telugu nayakas governing the rich southern provinces of Madurai, Tanjore, and Gingee demand that their amaram fiefs pass automatically to their sons without royal re-investment from Hampi.",
+      "category": "internal",
+      "countries": [
+        "VIJ"
+      ],
+      "dateFrom": {
+        "year": 1490,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1555,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 60.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "vijayanagara_nayakas"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "vijayanagara_nayakas"
+        }
+      ],
+      "options": [
+        {
+          "label": "Insist that every amaram returns to the Raya on death",
+          "aiWeight": 60.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": -12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "ducats",
+              "num": 150.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm hereditary nayaka dynasties in the south",
+          "aiWeight": 40.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "vijayanagara_nayakas",
+              "str2": "nayaka_loyalty",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nayakas",
+              "num": 18.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2000.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

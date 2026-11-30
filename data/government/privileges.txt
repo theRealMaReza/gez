@@ -33,6 +33,11 @@ privilege | tajik_diwan | diwan_chancery | Persian chancery registers | 15 | 0.1
 privilege | tajik_diwan | soyurghal_grants | Soyurghal land grants | 15 | 0.12 | vassal_opinion=10 tax=-0.04 |
 privilege | sufi_orders | khanqah_endowments | Khanqah shrine endowments | 15 | 0.10 | stability_cost=-0.10 learning=0.08 | -1
 privilege | sufi_orders | murid_militia | Sufi murid levies | 10 | 0.12 | manpower=0.10 army_quality=0.05 |
+privilege | nayakas | amaram_tenures | Amaram military tenures | 15 | 0.12 | manpower=0.10 levy_size=0.08 crown_power=-0.05 |
+privilege | nayakas | palaiyakkarar_forts | Palaiyakkarar hill forts | 10 | 0.10 | fort_defence=0.12 |
+privilege | nayakas | nayaka_tribute | Fixed nayaka tribute | 15 | 0.10 | tax=0.05 vassal_opinion=8 |
+privilege | temple_mathas | devadana_grants | Devadana temple endowments | 15 | 0.10 | learning=0.08 build_cost=-0.08 | -1
+privilege | temple_mathas | temple_irrigation | Temple tank irrigation | 10 | 0.08 | tax=0.06 mood_peasants=0.04 |
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |
