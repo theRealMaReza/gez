@@ -1,0 +1,150 @@
+# Persianate Regional Flavour Events: Tajik Bureaucracy and Sufi Orders (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event per_men_of_pen_and_sword
+title = Men of the Pen and Men of the Sword
+text = At court, Persian Tajik viziers of the great diwan clash with Turkic tribal emirs over whether provincial taxes should flow through the central chancery or remain as hereditary soyurghal grants for nomadic cavalry commanders.
+category = internal
+countries = QAR, AKK, TIM, HRT
+date_from = 1454-01-01
+date_to = 1525-12-31
+mtth = 42
+fire_once = true
+major = true
+trigger:
+  ruling_active = persianate_diwan
+  ruling_member = persianate_diwan
+option:
+  label = Empower the Tajik viziers and central tax registers
+  ai_weight = 55
+  effect:
+    ruling_value = persianate_diwan:pen_and_sword:15
+    ruling_set_flag = persianate_diwan:tajik_ascendant
+    estate_loyalty = tajik_diwan:15
+    estate_loyalty = tribes:-10
+    ducats = 120
+option:
+  label = Confirm the Turkic emirs' soyurghal immunities
+  ai_weight = 45
+  effect:
+    ruling_value = persianate_diwan:pen_and_sword:-12
+    estate_loyalty = tribes:15
+    estate_loyalty = tajik_diwan:-10
+    manpower = 2500
+
+event per_naqshbandi_herat_samarkand
+title = Khwaja Ahrar and the Naqshbandi Court
+text = The renowned Naqshbandi shaykh Khwaja Ubaydallah Ahrar commands immense devotion among artisans, landowners, and princes from Samarkand to Herat. Embracing his counsel promises civic harmony and urban wealth in exchange for curbing steppe arbitrary levies.
+category = religious
+countries = TIM, HRT
+date_from = 1455-01-01
+date_to = 1495-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = persianate_diwan
+  ruling_member = persianate_diwan
+option:
+  label = Patronise the Naqshbandi shaykhs and abolish tamgha dues
+  ai_weight = 80
+  effect:
+    ruling_add_role = persianate_diwan:naqshbandi_patron
+    ruling_country_value = persianate_diwan:sufi_patronage:20
+    ruling_set_flag = persianate_diwan:naqshbandi_charter
+    estate_loyalty = sufi_orders:15
+    estate_loyalty = burghers:10
+    stability = 1
+    prestige = 10
+option:
+  label = Keep the tamgha commercial taxes in the royal treasury
+  ai_weight = 20
+  effect:
+    ducats = 140
+    estate_loyalty = sufi_orders:-10
+
+event per_safaviyya_ardabil_shrine
+title = The Shrine of Ardabil and the Red-Capped Murids
+text = From the ancestral shrine of Ardabil, the Safaviyya shaykhs draw growing bands of devout Turkmen murids across Azerbaijan and eastern Anatolia. Their martial zeal can serve as a formidable vanguard—or a rival throne in the making.
+category = religious
+countries = QAR, AKK, SHI, GIL
+date_from = 1458-01-01
+date_to = 1515-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = persianate_diwan
+  ruling_member = persianate_diwan
+option:
+  label = Bind the Safaviyya shaykhs to court through marriage and patronage
+  ai_weight = 65
+  effect:
+    ruling_add_role = persianate_diwan:safaviyya_patron
+    ruling_country_value = persianate_diwan:sufi_patronage:25
+    estate_loyalty = sufi_orders:15
+    manpower = 2500
+    prestige = 10
+option:
+  label = Curb the Ardabil lodge before its murids grow too bold
+  ai_weight = 35
+  effect:
+    estate_loyalty = sufi_orders:-15
+    estate_loyalty = tajik_diwan:10
+    stability = 1
+
+event per_soyurghal_fiscal_reform
+title = Qadi Isa and the Soyurghal Tax Reforms
+text = A learned Persian sadr argues that vast tax-free soyurghal estates have hollowed out the crown's revenue, urging a return to strict Islamic land taxation assessed by the central diwan. Tribal chiefs warn that stripping their grants risks open mutiny.
+category = internal
+countries = AKK, QAR, HRT, TIM
+date_from = 1475-01-01
+date_to = 1530-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = persianate_diwan
+  ruling_member = persianate_diwan
+option:
+  label = Enact the sadr's fiscal reform and audit the soyurghals
+  ai_weight = 50
+  effect:
+    ruling_value = persianate_diwan:pen_and_sword:15
+    estate_loyalty = tajik_diwan:15
+    estate_loyalty = tribes:-15
+    ducats = 160
+option:
+  label = Shelve the audit to keep the cavalry tribes loyal
+  ai_weight = 50
+  effect:
+    ruling_value = persianate_diwan:pen_and_sword:-10
+    estate_loyalty = tribes:15
+    stability = 1
+
+event per_kubrawiyya_shrines
+title = Khanqahs Along the Caravan Roads
+text = Sufi masters of the Kubrawiyya and Ni'matullahi lineages request royal endowments to expand their khanqah hospices and libraries across Fars, Khurasan, and the Caspian lowlands, offering spiritual prestige and shelter for silk caravans.
+category = religious
+countries = HRT, SIS, LAR, MZD, LUR, MSH
+date_from = 1460-01-01
+date_to = 1535-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = persianate_diwan
+  ruling_member = persianate_diwan
+option:
+  label = Endow the khanqahs and protect the caravan shrines
+  ai_weight = 75
+  effect:
+    ducats = -70
+    ruling_country_value = persianate_diwan:sufi_patronage:15
+    estate_loyalty = sufi_orders:15
+    prestige = 12
+    stability = 1
+option:
+  label = Direct the funds toward fortress garrisons instead
+  ai_weight = 25
+  effect:
+    manpower = 1500
+    estate_loyalty = sufi_orders:-8

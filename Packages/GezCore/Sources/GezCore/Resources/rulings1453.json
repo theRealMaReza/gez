@@ -1241,6 +1241,97 @@
       "countryLimits": []
     },
     {
+      "key": "persianate_diwan",
+      "name": "Persianate Diwan and Sufi Orders",
+      "leader": "QAR",
+      "roles": [
+        {
+          "role": "member",
+          "tags": [
+            "AKK",
+            "TIM",
+            "HRT",
+            "SHI",
+            "GIL",
+            "MZD",
+            "LUR",
+            "MSH",
+            "SIS",
+            "LAR",
+            "BIT",
+            "BDK"
+          ]
+        },
+        {
+          "role": "naqshbandi_patron",
+          "tags": [
+            "TIM",
+            "HRT"
+          ]
+        },
+        {
+          "role": "safaviyya_patron",
+          "tags": [
+            "QAR",
+            "AKK",
+            "SHI"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "pen_and_sword",
+          "value": 50,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "naqshbandi_patron",
+        "safaviyya_patron"
+      ],
+      "valueNames": [
+        "pen_and_sword"
+      ],
+      "countryValueNames": [
+        "sufi_patronage"
+      ],
+      "countryLimits": [
+        {
+          "key": "sufi_patronage",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "member",
+          "mods": {
+            "learning": 0.06,
+            "tax": 0.05
+          },
+          "scaleBy": "pen_and_sword",
+          "divisor": 100
+        },
+        {
+          "role": "naqshbandi_patron",
+          "mods": {
+            "learning": 0.08,
+            "stability_cost": -0.06
+          }
+        },
+        {
+          "role": "safaviyya_patron",
+          "mods": {
+            "army_quality": 0.06,
+            "manpower": 0.06
+          }
+        }
+      ]
+    },
+    {
       "key": "sejm",
       "name": "Sejm of the Crown",
       "leader": "POL",

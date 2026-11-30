@@ -1,0 +1,18 @@
+# Persianate Bureaucracy and Sufi Orders (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks the dual Tajik (pen) vs. Turkic (sword) diwan balance and Sufi
+# order patronage (Naqshbandiyya, Safaviyya, Kubrawiyya) across Iran and
+# Khurasan.
+
+system persianate_diwan
+name = Persianate Diwan and Sufi Orders
+leader = QAR
+members = AKK, TIM, HRT, SHI, GIL, MZD, LUR, MSH, SIS, LAR, BIT, BDK
+roles = naqshbandi_patron, safaviyya_patron
+role naqshbandi_patron = TIM, HRT
+role safaviyya_patron = QAR, AKK, SHI
+value pen_and_sword = 50 | 0..100
+country_value sufi_patronage = 0..100
+effect member scaled pen_and_sword/100: tax=0.05, learning=0.06
+effect naqshbandi_patron: learning=0.08, stability_cost=-0.06
+effect safaviyya_patron: army_quality=0.06, manpower=0.06
