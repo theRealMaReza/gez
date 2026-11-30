@@ -1796,4 +1796,33 @@ struct GezGodotTests {
             #expect(after["formedName"] as? String == "Spain")
         }
     }
+
+    @Test("Phase 20.8: shogunateData returns Shogun, authority, Kanrei rotation, Kubo, and shugo")
+    func shogunateDataSnapshot() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "ASH"))
+        let data = controller.shogunateData()
+        #expect(data["active"] as? Bool == true)
+        #expect(data["playerIsMember"] as? Bool == true)
+        #expect(data["playerIsLeader"] as? Bool == true)
+        #expect(data["shogunTag"] as? String == "ASH")
+        #expect((data["authority"] as? Double ?? 0) == 40.0)
+        #expect(data["sengokuActive"] as? Bool == false)
+        #expect(data["tenkaToitsu"] as? Bool == false)
+        let kanrei = data["kanreiRotation"] as? [[String: Any]] ?? []
+        #expect(kanrei.count == 3)
+        #expect(kanrei[0]["tag"] as? String == "HSK")
+        #expect(kanrei[0]["isCurrent"] as? Bool == true)
+        let kubo = data["kantoKubo"] as? [String: Any] ?? [:]
+        #expect(kubo["present"] as? Bool == true)
+        #expect(kubo["tag"] as? String == "KMK")
+        let shugo = data["shugo"] as? [[String: Any]] ?? []
+        #expect(shugo.count == 15)
+        #expect(((data["warningText"] as? String) ?? "").contains("Sengoku: not yet"))
+
+        // Non-member (TUR) has playerIsMember == false.
+        #expect(controller.switchPlayer(tag: "TUR"))
+        let turData = controller.shogunateData()
+        #expect(turData["playerIsMember"] as? Bool == false)
+    }
 }

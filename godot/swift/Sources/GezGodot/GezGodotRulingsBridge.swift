@@ -297,4 +297,182 @@ extension GezGodotController {
         let refusal = FormableSystem.form(&session.simulation.world, player, id, date: session.date)
         return refusal == nil
     }
+
+    // MARK: - Japanese Shogunate ("The Bakufu")
+
+    /// Data snapshot for the Japanese Shogunate "The Bakufu" window (mock-up A).
+    public func shogunateData() -> [String: Any] {
+        guard let session else { return ["active": false, "playerIsMember": false] }
+        let w = session.world
+        let date = session.date
+        guard let state = RulingEngine.state(w, ShogunateSystem.key) else {
+            return ["active": false, "playerIsMember": false]
+        }
+
+        let player = session.playerCountry
+        let playerIsMember = state.active && (player.map { state.isMember($0) } ?? false)
+        let playerIsLeader = state.active && player != nil && state.leader == player
+
+        let auth = RulingEngine.value(w, ShogunateSystem.key, "bakufu_authority")
+        let monthly = ShogunateSystem.monthlyAuthorityDelta(in: w)
+        let sengoku = state.flags.contains("sengoku_active")
+        let tenka = state.flags.contains("tenka_toitsu")
+
+        var out: [String: Any] = [
+            "active": state.active,
+            "playerIsMember": playerIsMember,
+            "playerIsLeader": playerIsLeader,
+            "authority": auth,
+            "monthlyAuthority": monthly,
+            "sengokuActive": sengoku,
+            "tenkaToitsu": tenka,
+        ]
+
+        // Province counts per country.
+        var provCount = Array(repeating: 0, count: w.countries.count)
+        for o in w.provinces.owner {
+            if let o, o.index >= 0 && o.index < provCount.count {
+                provCount[o.index] += 1
+            }
+        }
+
+        // Shogun card.
+        if let shogun = state.leader, shogun.index >= 0 && shogun.index < w.countries.count {
+            let tag = w.countries.tag[shogun.index]
+            let realm = w.countries.name[shogun.index]
+            let col = w.countries.color[shogun.index]
+            let rulerName: String
+            if let rid = w.countries.ruler[shogun.index], rid.index >= 0 && rid.index < w.people.characters.name.count {
+                rulerName = w.people.characters.name[rid.index]
+            } else {
+                rulerName = "Regency Council"
+            }
+            let sinceYear = state.leaderSince?.year ?? Scenario1453.startDate.year
+            let years = max(1, date.year - sinceYear)
+            out["shogunTag"] = tag
+            out["shogunName"] = realm
+            out["shogunRuler"] = rulerName
+            out["shogunYears"] = years
+            out["shogunR"] = Int(col.r)
+            out["shogunG"] = Int(col.g)
+            out["shogunB"] = Int(col.b)
+        } else {
+            out["shogunTag"] = ""
+            out["shogunName"] = "Vacant"
+            out["shogunRuler"] = "Interregnum"
+            out["shogunYears"] = 0
+            out["shogunR"] = 180
+            out["shogunG"] = 140
+            out["shogunB"] = 80
+        }
+
+        // Kanrei rotation row (sankanrei houses in rotation order, or strongest loyal shugo fallback).
+        let currentKanrei = ShogunateSystem.kanrei(in: w)
+        let sankanreiLiving = state.holders("sankanrei").filter { $0 != state.leader && provCount[$0.index] > 0 }
+        var rotationList: [CountryID] = []
+        if !sankanreiLiving.isEmpty {
+            if let cur = currentKanrei, let idx = sankanreiLiving.firstIndex(of: cur) {
+                for offset in 0..<sankanreiLiving.count {
+                    rotationList.append(sankanreiLiving[(idx + offset) % sankanreiLiving.count])
+                }
+            } else {
+                rotationList = sankanreiLiving
+            }
+        } else if let cur = currentKanrei, provCount[cur.index] > 0 {
+            rotationList = [cur]
+        } else {
+            let strongest = state.holders("shugo")
+                .filter { $0 != state.leader && provCount[$0.index] > 0 }
+                .max { RulingEngine.countryValue(w, ShogunateSystem.key, "loyalty", $0) < RulingEngine.countryValue(w, ShogunateSystem.key, "loyalty", $1) }
+            if let strongest {
+                rotationList = [strongest]
+            }
+        }
+
+        let roleLabels = ["Kanrei now", "next", "then"]
+        var kanreiEntries: [[String: Any]] = []
+        for (i, cid) in rotationList.prefix(3).enumerated() {
+            let col = w.countries.color[cid.index]
+            let isCur = (cid == currentKanrei) || (currentKanrei == nil && i == 0)
+            let label: String
+            if isCur {
+                label = "Kanrei now"
+            } else {
+                label = i < roleLabels.count ? roleLabels[i] : "then"
+            }
+            kanreiEntries.append([
+                "tag": w.countries.tag[cid.index],
+                "name": w.countries.name[cid.index],
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+                "isCurrent": isCur,
+                "status": label,
+            ])
+        }
+        out["kanreiRotation"] = kanreiEntries
+
+        // Kamakura Kubo (Kanto viceroy).
+        if let kubo = state.holders("kanto_kubo").first(where: { provCount[$0.index] > 0 }) {
+            let col = w.countries.color[kubo.index]
+            let stance: String
+            if let shogun = state.leader {
+                let op = w.diplomacy.opinion(of: shogun, by: kubo)
+                if w.diplomacy.isAtWar(kubo, shogun) || op <= -30 {
+                    stance = "hostile"
+                } else if op >= 20 {
+                    stance = "loyal"
+                } else {
+                    stance = "wavering"
+                }
+            } else {
+                stance = "wavering"
+            }
+            out["kantoKubo"] = [
+                "present": true,
+                "tag": w.countries.tag[kubo.index],
+                "name": w.countries.name[kubo.index],
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+                "stance": stance,
+            ]
+        } else {
+            out["kantoKubo"] = ["present": false]
+        }
+
+        // Shugo loyalty list, sorted highest loyalty first.
+        var shugoList: [[String: Any]] = []
+        for s in state.holders("shugo") where s != state.leader && provCount[s.index] > 0 {
+            let loy = RulingEngine.countryValue(w, ShogunateSystem.key, "loyalty", s)
+            let col = w.countries.color[s.index]
+            shugoList.append([
+                "tag": w.countries.tag[s.index],
+                "name": w.countries.name[s.index],
+                "loyalty": loy,
+                "provinces": provCount[s.index],
+                "r": Int(col.r),
+                "g": Int(col.g),
+                "b": Int(col.b),
+            ])
+        }
+        shugoList.sort { a, b in
+            let la = (a["loyalty"] as? Double) ?? 0
+            let lb = (b["loyalty"] as? Double) ?? 0
+            if abs(la - lb) > 0.001 { return la > lb }
+            return ((a["name"] as? String) ?? "") < ((b["name"] as? String) ?? "")
+        }
+        out["shugo"] = shugoList
+
+        // Warning strip text.
+        if tenka {
+            out["warningText"] = "Tenka Tōitsu: the realm is at peace."
+        } else if sengoku {
+            out["warningText"] = "Sengoku: shugo wars and the March on Kyoto are open."
+        } else {
+            out["warningText"] = "Sengoku: not yet. Below 25 authority (or the Ōnin War) shugo may fight each other and march on Kyoto."
+        }
+
+        return out
+    }
 }

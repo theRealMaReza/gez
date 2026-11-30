@@ -500,5 +500,13 @@ func _run_captures() -> void:
 	await _save_shot("godot_crowns.png")
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 20.8: The Bakufu (Ashikaga Shogunate 1453).
+	bridge.call("startNewGame", "ASH")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_toggle_shogunate_window")
+	await _save_shot("godot_bakufu.png")
+	root_node.call("_close_top_left_windows", "")
+
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)

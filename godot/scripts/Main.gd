@@ -23,6 +23,7 @@ const TechnologyPanelScript := preload("res://scripts/TechnologyPanel.gd")
 const ChroniclePanelScript := preload("res://scripts/ChroniclePanel.gd")
 const ImperialDietPanelScript := preload("res://scripts/ImperialDietPanel.gd")
 const FormablesPanelScript := preload("res://scripts/FormablesPanel.gd")
+const ShogunatePanelScript := preload("res://scripts/ShogunatePanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -104,6 +105,7 @@ var tech_ui: Control
 var chronicle_ui: Control
 var imperial_diet_ui: Control
 var formables_ui: Control
+var shogunate_ui: Control
 var ledger_ui: Control
 var timelapse_ui: Control
 var diplomacy_ui: Control
@@ -551,6 +553,13 @@ func _build_scene_ui() -> void:
 	formables_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_window(formables_ui)
 	formables_ui.call("setup", self)
+	shogunate_ui = Control.new()
+	shogunate_ui.name = "ShogunateUI"
+	shogunate_ui.set_script(ShogunatePanelScript)
+	shogunate_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shogunate_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_window(shogunate_ui)
+	shogunate_ui.call("setup", self)
 
 	ledger_ui = Control.new()
 	ledger_ui.name = "LedgerUI"
@@ -806,6 +815,8 @@ func _build_side_bar() -> void:
 	# Phase 20.8 HRE and Formables screens
 	add_side_button("capital", "Imperial Diet", "The Holy Roman Emperor, Imperial Authority, the seven Prince-Electors, and the Reichstag reforms.", _toggle_imperial_diet_window)
 	add_side_button("crowns", "Crowns to Claim", "Formable nations your realm can proclaim.", _toggle_formables_window)
+	add_side_button("shogunate", "The Bakufu", "The Shogun, Bakufu Authority, Kanrei rotation, Kamakura Kubō, and Shugo loyalty.", _toggle_shogunate_window)
+	set_side_visible("shogunate", false)
 	# old names, still used by the refresh code
 	trade_btn = null
 	court_btn = null
@@ -899,6 +910,7 @@ func _sync_side_bar() -> void:
 		"fleets": _window_open(fleet_ui, "fleets_window_panel"),
 		"capital": _window_open(imperial_diet_ui, "diet_panel"),
 		"crowns": _window_open(formables_ui, "formables_panel"),
+		"shogunate": _window_open(shogunate_ui, "bakufu_panel"),
 	}
 	var sig := str(open)
 	if sig == _last_side_sig:
@@ -1615,6 +1627,8 @@ func _process(delta: float) -> void:
 				imperial_diet_ui.call("refresh")
 			if formables_ui != null:
 				formables_ui.call("refresh_if_open")
+			if shogunate_ui != null:
+				shogunate_ui.call("refresh_if_open")
 			if current_map_mode == "religion" or current_map_mode == "culture" or current_map_mode == "plague" or current_map_mode == "unrest" or current_map_mode == "institutions":
 				_refresh_styles_and_country_labels()
 				_refresh_faith_overlay()
@@ -1958,6 +1972,8 @@ func _after_world_replaced() -> void:
 	_refresh_faith_overlay()
 	if formables_ui != null:
 		formables_ui.call("sync_medallion")
+	if shogunate_ui != null:
+		shogunate_ui.call("sync_medallion")
 
 func _refresh_armies(force: bool = false) -> void:
 	if bridge == null:
@@ -2651,6 +2667,8 @@ func _close_top_left_windows(except_key: String = "") -> void:
 		imperial_diet_ui.call("close_window")
 	if except_key != "formables" and formables_ui != null:
 		formables_ui.call("close_window")
+	if except_key != "shogunate" and shogunate_ui != null:
+		shogunate_ui.call("close_window")
 	if except_key != "ledger" and ledger_ui != null:
 		ledger_ui.call("close_window")
 	if except_key != "timelapse" and timelapse_ui != null:
@@ -2759,6 +2777,14 @@ func _toggle_formables_window() -> void:
 	if opening:
 		_close_top_left_windows("formables")
 	formables_ui.call("toggle_window")
+
+func _toggle_shogunate_window() -> void:
+	if shogunate_ui == null:
+		return
+	var opening: bool = not bool(shogunate_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("shogunate")
+	shogunate_ui.call("toggle_window")
 
 func _toggle_ledger_window() -> void:
 	if ledger_ui == null:
@@ -2947,6 +2973,8 @@ func _on_event_resolved() -> void:
 	_refresh_faith_overlay()
 	if formables_ui != null:
 		formables_ui.call("sync_medallion")
+	if shogunate_ui != null:
+		shogunate_ui.call("sync_medallion")
 	_refresh_armies(true)
 	_refresh_fleets(true)
 	if province_panel.visible:
