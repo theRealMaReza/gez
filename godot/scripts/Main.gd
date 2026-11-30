@@ -27,6 +27,7 @@ const ShogunatePanelScript := preload("res://scripts/ShogunatePanel.gd")
 const MandatePanelScript := preload("res://scripts/MandatePanel.gd")
 const SejmPanelScript := preload("res://scripts/SejmPanel.gd")
 const KurultaiPanelScript := preload("res://scripts/KurultaiPanel.gd")
+const MandalaPanelScript := preload("res://scripts/MandalaPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -112,6 +113,7 @@ var shogunate_ui: Control
 var mandate_ui: Control
 var sejm_ui: Control
 var kurultai_ui: Control
+var mandala_ui: Control
 var ledger_ui: Control
 var timelapse_ui: Control
 var diplomacy_ui: Control
@@ -587,6 +589,13 @@ func _build_scene_ui() -> void:
 	kurultai_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_window(kurultai_ui)
 	kurultai_ui.call("setup", self)
+	mandala_ui = Control.new()
+	mandala_ui.name = "MandalaUI"
+	mandala_ui.set_script(MandalaPanelScript)
+	mandala_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mandala_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_window(mandala_ui)
+	mandala_ui.call("setup", self)
 
 	ledger_ui = Control.new()
 	ledger_ui.name = "LedgerUI"
@@ -850,6 +859,8 @@ func _build_side_bar() -> void:
 	set_side_visible("sejm", false)
 	add_side_button("kurultai", "The Kurultai", "The Great Khagan, Khaganate Authority, Chinggisid bloodlines, horde legitimacy, and Great Kurultai forecast.", _toggle_kurultai_window)
 	set_side_visible("kurultai", false)
+	add_side_button("mandala", "The Mandala", "Mandala Splendour, rival centres, outer tribute rings, and Bunga Mas.", _toggle_mandala_window)
+	set_side_visible("mandala", false)
 	# old names, still used by the refresh code
 	trade_btn = null
 	court_btn = null
@@ -947,6 +958,7 @@ func _sync_side_bar() -> void:
 		"mandate": _window_open(mandate_ui, "mandate_panel"),
 		"sejm": _window_open(sejm_ui, "sejm_panel"),
 		"kurultai": _window_open(kurultai_ui, "kurultai_panel"),
+		"mandala": _window_open(mandala_ui, "mandala_panel"),
 	}
 	var sig := str(open)
 	if sig == _last_side_sig:
@@ -1671,6 +1683,8 @@ func _process(delta: float) -> void:
 				sejm_ui.call("refresh_if_open")
 			if kurultai_ui != null:
 				kurultai_ui.call("refresh_if_open")
+			if mandala_ui != null:
+				mandala_ui.call("refresh_if_open")
 			if current_map_mode == "religion" or current_map_mode == "culture" or current_map_mode == "plague" or current_map_mode == "unrest" or current_map_mode == "institutions":
 				_refresh_styles_and_country_labels()
 				_refresh_faith_overlay()
@@ -2022,6 +2036,8 @@ func _after_world_replaced() -> void:
 		sejm_ui.call("sync_medallion")
 	if kurultai_ui != null:
 		kurultai_ui.call("sync_medallion")
+	if mandala_ui != null:
+		mandala_ui.call("sync_medallion")
 
 func _refresh_armies(force: bool = false) -> void:
 	if bridge == null:
@@ -2723,6 +2739,8 @@ func _close_top_left_windows(except_key: String = "") -> void:
 		sejm_ui.call("close_window")
 	if except_key != "kurultai" and kurultai_ui != null:
 		kurultai_ui.call("close_window")
+	if except_key != "mandala" and mandala_ui != null:
+		mandala_ui.call("close_window")
 	if except_key != "ledger" and ledger_ui != null:
 		ledger_ui.call("close_window")
 	if except_key != "timelapse" and timelapse_ui != null:
@@ -2863,6 +2881,14 @@ func _toggle_kurultai_window() -> void:
 	if opening:
 		_close_top_left_windows("kurultai")
 	kurultai_ui.call("toggle_window")
+
+func _toggle_mandala_window() -> void:
+	if mandala_ui == null:
+		return
+	var opening: bool = not bool(mandala_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("mandala")
+	mandala_ui.call("toggle_window")
 
 func _toggle_ledger_window() -> void:
 	if ledger_ui == null:
@@ -3059,6 +3085,8 @@ func _on_event_resolved() -> void:
 		sejm_ui.call("sync_medallion")
 	if kurultai_ui != null:
 		kurultai_ui.call("sync_medallion")
+	if mandala_ui != null:
+		mandala_ui.call("sync_medallion")
 	_refresh_armies(true)
 	_refresh_fleets(true)
 	if province_panel.visible:
