@@ -1191,6 +1191,11 @@ royal elections, kurultai, mandala rings.
   - **Screen:** "The Mandala" window (mock-up A with B's rings, 29 Nov
     2026), see "Ruling-system screens" above.
 
+- **Regional flavour & formables (Phase 20.8, owner's choices 29 Nov 2026):**
+  - *Architecture:* Each of the 9 regional flavour areas combines data-driven estates, privileges, and reforms in `data/government/` with a lightweight data-only 20.8 ruling tracker in `data/rulings/systems/` (no Swift code) and historical events in `data/events/`.
+  - *Formables AI & eligibility:* AI forms nations across all three tiers (Historical, Plausible Alt-History, Broad Sandbox Unions) when requirements are met. Persia (`PER`) is open to any Iranian or Turkmen realm regardless of sect (Twelver Shi'a receives Qizilbash flavour); the Papal States (`PAP`) cannot form secular Italy (`ITA`).
+  - **Ottoman Sublime Porte (`ottoman_divan`):** Adds `timariots` estate (`TUR`), Devshirme/Timar/Millet privileges (`devshirme_levy`, `enderun_school`, `timar_registers`, `hereditary_zeamet`, `akinci_raiders`, `millet_patriarchate`), monarchy reforms (`timar_administration`, `kapudan_pasha`), data-only tracker (`timar_strength`, `devshirme_reach`, `millet_harmony`), and 5 events (`data/events/12_ottoman_flavour.txt`).
+
 ## AI Behaviour Setting (Phase 15)
 
 New-game setting (`AIBehaviourSetting`: `Historical` default vs `Free`), saved in `.gezsave` (`SaveSnapshot.ai`, defaulting old saves to `.historical`):
