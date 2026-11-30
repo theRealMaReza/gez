@@ -29,8 +29,8 @@ struct PersianateFlavourTests {
 
         #expect(RulingEngine.isActive(world, "persianate_diwan"))
         #expect(RulingEngine.leader(world, "persianate_diwan") == qar)
-        #expect(RulingEngine.hasRole(world, "persianate_diwan", "naqshbandi_patron", hrt))
-        #expect(RulingEngine.hasRole(world, "persianate_diwan", "safaviyya_patron", qar))
+        #expect(RulingEngine.hasRole(world, "persianate_diwan", hrt, "naqshbandi_patron"))
+        #expect(RulingEngine.hasRole(world, "persianate_diwan", qar, "safaviyya_patron"))
         #expect(RulingEngine.value(world, "persianate_diwan", "pen_and_sword") == 50)
     }
 
