@@ -12098,6 +12098,490 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ita_peace_of_lodi_1454",
+      "title": "The Peace of Lodi and the Italic League",
+      "text": "Exhausted by decades of Lombard wars and alarmed by the Ottoman capture of Constantinople, Milan, Venice, Florence, Naples, and the Papacy negotiate the Peace of Lodi—binding the Italian states into a forty-year league of mutual deterrence.",
+      "category": "diplomatic",
+      "countries": [
+        "MLO",
+        "VEN",
+        "FLO",
+        "NAP",
+        "PAP"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1468,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 18.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "italian_league"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "italian_league"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "italian_league:peace_of_lodi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Ratify the Peace of Lodi and join the Italic League",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "italian_league",
+              "str2": "peace_of_lodi"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "italian_league",
+              "str2": "league_balance",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep our condottieri ready for fresh Lombard campaigns",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "italian_league",
+              "str2": "league_balance",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": 12.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ita_condottiere_demands_fief",
+      "title": "A Condottiere Demands a Lordship",
+      "text": "Our foremost mercenary captain has grown indispensable to the defence of the realm—and knows it. Before renewing his annual condotta, he demands a frontier castle, doubled retainers, and a seat near the council table.",
+      "category": "military",
+      "countries": [
+        "VEN",
+        "MLO",
+        "FLO",
+        "GEN",
+        "PAP",
+        "NAP",
+        "FER",
+        "MAN",
+        "SIE",
+        "LUC",
+        "URB",
+        "RIM",
+        "PIO",
+        "FRL"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 60.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "italian_league"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "italian_league"
+        }
+      ],
+      "options": [
+        {
+          "label": "Renew the condotta on generous terms and grant the castle",
+          "aiWeight": 55.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "italian_league",
+              "str2": "condotta_trust",
+              "num": 20.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": 15.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            }
+          ]
+        },
+        {
+          "label": "Refuse the extortion and dismiss his company",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_country_value",
+              "str": "italian_league",
+              "str2": "condotta_trust",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ita_medici_signoria_balance",
+      "title": "Patrons of the Signoria and the Civic Council",
+      "text": "Wealthy banking magnates and noble patricians press to concentrate executive power in a tight inner balia—promising swift diplomacy and lavish humanist patronage at the expense of the wider republican council.",
+      "category": "internal",
+      "countries": [
+        "FLO",
+        "SIE",
+        "LUC",
+        "GEN",
+        "VEN"
+      ],
+      "dateFrom": {
+        "year": 1458,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "italian_league"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "italian_league"
+        }
+      ],
+      "options": [
+        {
+          "label": "Consolidate power in the magnate signoria",
+          "aiWeight": 55.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_add_role",
+              "str": "italian_league",
+              "str2": "signoria_court"
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": -8.0
+            }
+          ]
+        },
+        {
+          "label": "Safeguard the Great Council and communal liberty",
+          "aiWeight": 45.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_add_role",
+              "str": "italian_league",
+              "str2": "republic_commune"
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ita_scholar_captains_signorie",
+      "title": "The Scholar-Captains of the Signorie",
+      "text": "Across Urbino, Ferrara, Mantua, and Rimini, prince-condottieri channel their military contracts into magnificent libraries, star-shaped bastions, and humanist courts that draw painters and engineers from across Europe.",
+      "category": "historical",
+      "countries": [
+        "URB",
+        "FER",
+        "MAN",
+        "RIM",
+        "MLO",
+        "PIO",
+        "FRL"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "italian_league"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "italian_league"
+        }
+      ],
+      "options": [
+        {
+          "label": "Patronise humanist scholars and fortress architects",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "italian_league",
+              "str2": "league_balance",
+              "num": 8.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the condotta gold in the war chest",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 100.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1000.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ita_citizen_militia_debate",
+      "title": "Mercenary Captains or Citizen Militia?",
+      "text": "After bitter campaigns in which hired condottieri stalled sieges or switched banners mid-season, civic reformers argue that only a native militia drawn from townsmen and peasants can truly defend the state.",
+      "category": "military",
+      "countries": [
+        "VEN",
+        "MLO",
+        "FLO",
+        "GEN",
+        "SIE",
+        "LUC",
+        "NAP",
+        "PAP"
+      ],
+      "dateFrom": {
+        "year": 1485,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1540,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 54.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "italian_league"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "italian_league"
+        }
+      ],
+      "options": [
+        {
+          "label": "Establish a permanent citizen militia ordinance",
+          "aiWeight": 60.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "italian_league",
+              "str2": "citizen_militia_raised"
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "peasants",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": -15.0
+            }
+          ]
+        },
+        {
+          "label": "Rely on seasoned professional condottieri",
+          "aiWeight": 40.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_country_value",
+              "str": "italian_league",
+              "str2": "condotta_trust",
+              "num": 20.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "condottieri",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": -80.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

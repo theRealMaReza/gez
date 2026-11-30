@@ -14,6 +14,7 @@ privilege | clergy | endowments | Pious endowments | 10 | 0.10 | build_cost=-0.0
 privilege | burghers | town_charters | Town self-government | 15 | 0.10 | tax_burghers=-0.2 trade=0.05 |
 privilege | burghers | monopolies | Trade monopolies | 10 | 0.10 | trade=0.08 mood_peasants=-0.02 |
 privilege | burghers | crown_loans | Lenders to the crown | 10 | 0.15 | interest=-0.2 | 4
+privilege | burghers | monte_bonds | Monte public debt bonds | 10 | 0.10 | interest=-0.15 trade=0.05 | 2
 privilege | peasants | village_assemblies | Village assemblies | 15 | 0.10 | mood_peasants=0.04 loyalty:nobles=-5 |
 privilege | peasants | fixed_rents | Fixed rents | 15 | 0.05 | tax_peasants=-0.15 mood_peasants=0.05 |
 privilege | janissaries | pay_rises | Accession bonuses | 15 | 0.05 | | -2
@@ -38,6 +39,9 @@ privilege | nayakas | palaiyakkarar_forts | Palaiyakkarar hill forts | 10 | 0.10
 privilege | nayakas | nayaka_tribute | Fixed nayaka tribute | 15 | 0.10 | tax=0.05 vassal_opinion=8 |
 privilege | temple_mathas | devadana_grants | Devadana temple endowments | 15 | 0.10 | learning=0.08 build_cost=-0.08 | -1
 privilege | temple_mathas | temple_irrigation | Temple tank irrigation | 10 | 0.08 | tax=0.06 mood_peasants=0.04 |
+privilege | condottieri | standing_condotta | Standing condotta contracts | 15 | 0.12 | army_quality=0.08 manpower=0.06 | -1
+privilege | condottieri | captain_general_feud | Captain-General fiefs | 15 | 0.14 | army_quality=0.06 crown_power=-0.06 |
+privilege | condottieri | civic_militia_levy | Civic militia ordinance | 10 | 0.06 | levy_size=0.10 fort_defence=0.06 |
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |

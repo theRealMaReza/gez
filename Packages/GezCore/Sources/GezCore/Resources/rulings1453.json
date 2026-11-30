@@ -354,6 +354,106 @@
       ]
     },
     {
+      "key": "italian_league",
+      "name": "Italian Signorie and Condottieri",
+      "leader": "MLO",
+      "roles": [
+        {
+          "role": "member",
+          "tags": [
+            "VEN",
+            "FLO",
+            "GEN",
+            "PAP",
+            "NAP",
+            "SAV",
+            "FER",
+            "MAN",
+            "SIE",
+            "LUC",
+            "URB",
+            "RIM",
+            "PIO",
+            "FRL"
+          ]
+        },
+        {
+          "role": "signoria_court",
+          "tags": [
+            "MLO",
+            "FER",
+            "MAN",
+            "URB",
+            "RIM",
+            "PIO",
+            "FRL"
+          ]
+        },
+        {
+          "role": "republic_commune",
+          "tags": [
+            "VEN",
+            "FLO",
+            "GEN",
+            "SIE",
+            "LUC"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "league_balance",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "signoria_court",
+        "republic_commune"
+      ],
+      "valueNames": [
+        "league_balance"
+      ],
+      "countryValueNames": [
+        "condotta_trust"
+      ],
+      "countryLimits": [
+        {
+          "key": "condotta_trust",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "member",
+          "mods": {
+            "learning": 0.06,
+            "trade": 0.05
+          },
+          "scaleBy": "league_balance",
+          "divisor": 100
+        },
+        {
+          "role": "signoria_court",
+          "mods": {
+            "crown_power": 0.06,
+            "learning": 0.06
+          }
+        },
+        {
+          "role": "republic_commune",
+          "mods": {
+            "interest": -0.08,
+            "trade": 0.06
+          }
+        }
+      ]
+    },
+    {
       "key": "kurultai",
       "name": "Steppe Kurultai",
       "leader": "NYU",
