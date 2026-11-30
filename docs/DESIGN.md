@@ -1195,6 +1195,7 @@ royal elections, kurultai, mandala rings.
   - *Architecture:* Each of the 9 regional flavour areas combines data-driven estates, privileges, and reforms in `data/government/` with a lightweight data-only 20.8 ruling tracker in `data/rulings/systems/` (no Swift code) and historical events in `data/events/`.
   - *Formables AI & eligibility:* AI forms nations across all three tiers (Historical, Plausible Alt-History, Broad Sandbox Unions) when requirements are met. Persia (`PER`) is open to any Iranian or Turkmen realm regardless of sect (Twelver Shi'a receives Qizilbash flavour); the Papal States (`PAP`) cannot form secular Italy (`ITA`).
   - **Ottoman Sublime Porte (`ottoman_divan`):** Adds `timariots` estate (`TUR`), Devshirme/Timar/Millet privileges (`devshirme_levy`, `enderun_school`, `timar_registers`, `hereditary_zeamet`, `akinci_raiders`, `millet_patriarchate`), monarchy reforms (`timar_administration`, `kapudan_pasha`), data-only tracker (`timar_strength`, `devshirme_reach`, `millet_harmony`), and 5 events (`data/events/12_ottoman_flavour.txt`).
+  - **Mamluk Citadel of Cairo (`mamluk_citadel`):** Adds `awlad_al_nas` estate (`MAM`), Mamluk/Iqta/Awlad al-Nas privileges (`iqta_rotation`, `royal_julban`, `halqa_stipends`, `waqf_endowments`), monarchy reforms (`iqta_diwan`, `burji_sultanate`), data-only tracker (`iqta_order`, `faction_cohesion`), and 5 events (`data/events/13_mamluk_flavour.txt`).
 
 ## AI Behaviour Setting (Phase 15)
 

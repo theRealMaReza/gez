@@ -25,6 +25,10 @@ privilege | timariots | hereditary_zeamet | Hereditary zeamets | 15 | 0.15 | vas
 privilege | timariots | akinci_raiders | Akinci frontier grants | 10 | 0.08 | levy_size=0.08 |
 privilege | mamluks | iqta | Iqta land grants | 15 | 0.10 | tax=-0.05 |
 privilege | mamluks | succession_say | Emirs choose the sultan | 15 | 0.15 | crown_power=-0.1 |
+privilege | mamluks | iqta_rotation | Rotating iqta assignments | 10 | 0.08 | crown_power=0.05 tax=0.04 |
+privilege | mamluks | royal_julban | Royal julban barracks | 15 | 0.12 | army_quality=0.08 | -2
+privilege | awlad_al_nas | halqa_stipends | Halqa cavalry stipends | 15 | 0.10 | manpower=0.08 levy_size=0.06 |
+privilege | awlad_al_nas | waqf_endowments | Cairo waqf endowments | 15 | 0.10 | learning=0.10 build_cost=-0.05 | -1
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |

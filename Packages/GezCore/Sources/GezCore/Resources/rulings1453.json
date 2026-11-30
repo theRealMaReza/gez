@@ -572,6 +572,57 @@
       ]
     },
     {
+      "key": "mamluk_citadel",
+      "name": "Mamluk Citadel of Cairo",
+      "leader": "MAM",
+      "roles": [],
+      "values": [
+        {
+          "key": "iqta_order",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "faction_cohesion",
+          "value": 50,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "syrian_naib"
+      ],
+      "valueNames": [
+        "iqta_order",
+        "faction_cohesion"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "manpower": 0.08,
+            "tax": 0.07
+          },
+          "scaleBy": "iqta_order",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "army_quality": 0.08,
+            "stability_cost": -0.1
+          },
+          "scaleBy": "faction_cohesion",
+          "divisor": 100
+        }
+      ],
+      "countryLimits": []
+    },
+    {
       "key": "mandala",
       "name": "Mandala Tribute Rings",
       "leader": "AYU",
