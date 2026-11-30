@@ -1,0 +1,17 @@
+# Iberian Mesta, Cortes and Hermandades (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks Santa Hermandad order, Castilian Mesta wool prosperity, and the
+# pactist Cortes of Aragon and Navarre.
+
+system iberian_cortes
+name = Iberian Cortes, Mesta and Hermandades
+leader = CAS
+members = ARA, POR, NAV
+roles = mesta_crown, pactist_cortes
+role mesta_crown = CAS
+role pactist_cortes = ARA, NAV
+value hermandad_order = 55 | 0..100
+value mesta_prosperity = 60 | 0..100
+effect member scaled hermandad_order/100: stability_cost=-0.10, tax=0.05
+effect mesta_crown scaled mesta_prosperity/100: trade=0.08, tax=0.05
+effect pactist_cortes: vassal_opinion=10, stability_cost=-0.06

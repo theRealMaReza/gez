@@ -26,6 +26,8 @@ estate | nayakas | Amara-Nayakas | fixed:0.22 |
 estate | temple_mathas | Temple mathas | fixed:0.10 |
 estate | condottieri | Condottieri captains | fixed:0.15 |
 estate | pomeshchiki | Service gentry | fixed:0.18 |
+estate | mesta | Honrado Concejo de la Mesta | fixed:0.12 |
+estate | hermandades | Hermandades | fixed:0.12 |
 estate | rajputs | Rajputs | rajput | 30
 estate | tribes | Tribes | tribes | 3
 estate | dhimmi | Dhimmi | dhimmi | 0.6
@@ -45,6 +47,8 @@ where | nayakas | tags:VIJ
 where | temple_mathas | tags:VIJ,ORI,CLT,KLT
 where | condottieri | tags:VEN,MLO,FLO,GEN,PAP,NAP,FER,MAN,SIE,LUC,URB,RIM,PIO,FRL
 where | pomeshchiki | tags:MOS,TVE,RYA,YAR,ROS,OKA,PRM
+where | mesta | tags:CAS
+where | hermandades | tags:CAS,ARA,NAV
 where | dhimmi | muslim
 where | rajputs | india
 where | tribes | government:tribal,steppeHorde
@@ -73,6 +77,8 @@ loyal | nayakas | manpower=0.15 army_quality=0.06 fort_defence=0.08
 loyal | temple_mathas | tax=0.06 learning=0.08 build_cost=-0.06
 loyal | condottieri | army_quality=0.1 fort_defence=0.05
 loyal | pomeshchiki | manpower=0.14 army_quality=0.06 crown_power=0.05
+loyal | mesta | trade=0.1 tax=0.06
+loyal | hermandades | stability_cost=-0.1 fort_defence=0.06 manpower=0.06
 loyal | rajputs | manpower=0.15 army_quality=0.05
 loyal | tribes | manpower=0.2
 loyal | dhimmi | tax=0.05 trade=0.03
@@ -90,6 +96,8 @@ disloyal | nayakas | manpower=-0.15 tax=-0.1 vassal_opinion=-12
 disloyal | temple_mathas | stability_cost=0.18 tax=-0.08
 disloyal | condottieri | army_quality=-0.12 tax=-0.08
 disloyal | pomeshchiki | manpower=-0.15 tax=-0.08
+disloyal | mesta | trade=-0.12 tax=-0.06
+disloyal | hermandades | stability_cost=0.18 tax=-0.08
 disloyal | rajputs | manpower=-0.2 tax=-0.05
 disloyal | tribes | tax=-0.1 manpower=-0.2
 disloyal | dhimmi | tax=-0.1

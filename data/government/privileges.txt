@@ -8,6 +8,7 @@ privilege | nobles | officer_corps | Nobles lead the army | 10 | 0.10 | army_qua
 privilege | nobles | hereditary_offices | Hereditary offices | 15 | 0.15 | vassal_opinion=10 crown_power=-0.05 |
 privilege | nobles | land_grants | Crown land sold to nobles | 10 | 0.10 | tax=-0.03 | 3
 privilege | nobles | mestnichestvo_rolls | Mestnichestvo precedence rolls | 15 | 0.14 | vassal_opinion=10 army_quality=-0.04 |
+privilege | nobles | cortes_pactism | Cortes pactism and fueros | 15 | 0.12 | vassal_opinion=10 stability_cost=-0.08 crown_power=-0.06 |
 privilege | clergy | church_courts | Church courts | 10 | 0.10 | stability_cost=-0.1 |
 privilege | clergy | tithe_exemption | Clergy tax exemption | 15 | 0.10 | tax_clergy=-0.8 |
 privilege | clergy | schools | Church controls learning | 10 | 0.05 | learning=0.1 mood_other_faith=-0.03 |
@@ -46,6 +47,10 @@ privilege | condottieri | captain_general_feud | Captain-General fiefs | 15 | 0.
 privilege | condottieri | civic_militia_levy | Civic militia ordinance | 10 | 0.06 | levy_size=0.10 fort_defence=0.06 |
 privilege | pomeshchiki | pomestie_grants | Conditional pomestie estates | 15 | 0.12 | manpower=0.10 army_quality=0.05 crown_power=0.04 |
 privilege | pomeshchiki | streltsy_garrisons | Frontier streltsy garrisons | 10 | 0.10 | fort_defence=0.10 manpower=0.06 | -1
+privilege | mesta | canadas_reales | Royal sheepwalks (Canadas Reales) | 15 | 0.12 | trade=0.08 tax=0.05 mood_peasants=-0.04 |
+privilege | mesta | merino_wool_staple | Burgos wool staple | 10 | 0.10 | trade=0.08 | 2
+privilege | hermandades | santa_hermandad | Santa Hermandad constabulary | 15 | 0.12 | stability_cost=-0.10 crown_power=0.06 |
+privilege | hermandades | municipal_fueros | Municipal fueros and charters | 15 | 0.10 | tax_burghers=-0.15 mood_burghers=0.05 |
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |
