@@ -1756,4 +1756,44 @@ struct GezGodotTests {
         // No battle running: no battle styles.
         #expect(controller.battleModelStyles().isEmpty)
     }
+
+    @Test("Phase 20.8: formablesData and proclaimFormable for Castile -> Spain")
+    func formablesDataAndProclaim() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "CAS"))
+        let data = controller.formablesData()
+        #expect(data["playerTag"] as? String == "CAS")
+        #expect((data["openCount"] as? Int ?? 0) >= 1)
+        #expect(data["canProclaimAny"] as? Bool == false)
+
+        let formables = data["formables"] as? [[String: Any]] ?? []
+        let spain = formables.first { ($0["id"] as? String) == "SPA" }
+        #expect(spain != nil)
+        #expect(spain?["name"] as? String == "Spain")
+        #expect(spain?["canForm"] as? Bool == false)
+        #expect((spain?["provincesTotal"] as? Int ?? 0) == 5)
+        #expect((spain?["provincesHeld"] as? Int ?? 0) == 2)
+        #expect(spain?["isFarOff"] as? Bool == false)
+        let reqs = spain?["requirements"] as? [[String: Any]] ?? []
+        #expect(reqs.count == 6)
+        #expect(controller.proclaimFormable(id: "SPA") == false)
+
+        // Grant Zaragoza, Valencia, and Barcelona to Castile and verify Spain becomes proclaimable.
+        if let session = controller.session, let cas = session.playerCountry {
+            for provName in ["Zaragoza", "Valencia", "Barcelona"] {
+                if let pidx = session.simulation.world.provinces.name.firstIndex(of: provName) {
+                    session.simulation.world.provinces.owner[pidx] = cas
+                }
+            }
+            let ready = controller.formablesData()
+            #expect(ready["canProclaimAny"] as? Bool == true)
+            let readySpain = (ready["formables"] as? [[String: Any]] ?? []).first { ($0["id"] as? String) == "SPA" }
+            #expect(readySpain?["canForm"] as? Bool == true)
+            #expect((readySpain?["provincesHeld"] as? Int ?? 0) == 5)
+            #expect(controller.proclaimFormable(id: "SPA") == true)
+            #expect(controller.countryShieldKey(tag: "CAS") == "SPA")
+            let after = controller.formablesData()
+            #expect(after["formedName"] as? String == "Spain")
+        }
+    }
 }

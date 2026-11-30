@@ -5042,6 +5042,16 @@ public final class GezGodotBridge: RefCounted {
     }
 
     @Callable
+    public func getFormablesData() -> VariantDictionary {
+        Self.toVariantDictionary(controller.formablesData())
+    }
+
+    @Callable
+    public func proclaimFormable(id: String) -> Bool {
+        controller.proclaimFormable(id: id)
+    }
+
+    @Callable
     public func getPlayerTopBarDetails() -> VariantDictionary {
         Self.toVariantDictionary(controller.playerTopBarDetails())
     }

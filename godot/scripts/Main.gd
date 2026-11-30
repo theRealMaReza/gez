@@ -22,6 +22,7 @@ const RebelsPanelScript := preload("res://scripts/RebelsPanel.gd")
 const TechnologyPanelScript := preload("res://scripts/TechnologyPanel.gd")
 const ChroniclePanelScript := preload("res://scripts/ChroniclePanel.gd")
 const ImperialDietPanelScript := preload("res://scripts/ImperialDietPanel.gd")
+const FormablesPanelScript := preload("res://scripts/FormablesPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -102,6 +103,7 @@ var rebels_ui: Control
 var tech_ui: Control
 var chronicle_ui: Control
 var imperial_diet_ui: Control
+var formables_ui: Control
 var ledger_ui: Control
 var timelapse_ui: Control
 var diplomacy_ui: Control
@@ -542,6 +544,13 @@ func _build_scene_ui() -> void:
 	imperial_diet_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_window(imperial_diet_ui)
 	imperial_diet_ui.call("setup", self)
+	formables_ui = Control.new()
+	formables_ui.name = "FormablesUI"
+	formables_ui.set_script(FormablesPanelScript)
+	formables_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	formables_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_window(formables_ui)
+	formables_ui.call("setup", self)
 
 	ledger_ui = Control.new()
 	ledger_ui.name = "LedgerUI"
@@ -794,8 +803,9 @@ func _build_side_bar() -> void:
 	add_side_button("chronicle", "Chronicle", "The history of your realm, chapter by chapter, reign by reign.", _toggle_chronicle_window)
 	add_side_button("ledger", "Ledger & Graphs", "Compare countries over time: population, income, armies, navies, technology, faiths and cultures.", _toggle_ledger_window)
 	add_side_button("timelapse", "Map Timelapse", "Replay how borders and religions changed year by year since 1453.", _toggle_timelapse_window)
-	# Phase 20.8 HRE screen
+	# Phase 20.8 HRE and Formables screens
 	add_side_button("capital", "Imperial Diet", "The Holy Roman Emperor, Imperial Authority, the seven Prince-Electors, and the Reichstag reforms.", _toggle_imperial_diet_window)
+	add_side_button("crowns", "Crowns to Claim", "Formable nations your realm can proclaim.", _toggle_formables_window)
 	# old names, still used by the refresh code
 	trade_btn = null
 	court_btn = null
@@ -812,6 +822,16 @@ func add_side_button(key: String, title: String, summary: String, on_press: Call
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(52.0, 52.0)
 	col.add_child(holder)
+	var glow := TextureRect.new()
+	glow.name = "Glow"
+	glow.texture = GezStyle.tex("res://assets/ui/glow.png")
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.position = Vector2(-11.0, -11.0)
+	glow.size = Vector2(74.0, 74.0)
+	glow.modulate = Color(1.0, 0.85, 0.35, 0.92)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.visible = false
+	holder.add_child(glow)
 	var b := GezStyle.medallion_button(key, 50.0)
 	b.position = Vector2(1.0, 1.0)
 	holder.add_child(b)
@@ -848,6 +868,24 @@ func set_side_badge(key: String, text: String) -> void:
 	badge.text = text
 	badge.visible = not text.is_empty()
 
+## Gold halo behind a side-column medallion (e.g. when a crown can be proclaimed).
+func set_side_glow(key: String, on: bool) -> void:
+	var b: TextureButton = side_bar_buttons.get(key, null)
+	if b == null:
+		return
+	var glow := b.get_parent().get_node_or_null("Glow")
+	if glow is Control:
+		(glow as Control).visible = on
+
+## Show or hide a side-column medallion (used for ruling-system screens).
+func set_side_visible(key: String, vis: bool) -> void:
+	var b: TextureButton = side_bar_buttons.get(key, null)
+	if b == null:
+		return
+	var holder := b.get_parent()
+	if holder is Control:
+		(holder as Control).visible = vis
+
 var _last_side_sig: String = ""
 
 ## Red enamel on the medallion of every open screen.
@@ -860,6 +898,7 @@ func _sync_side_bar() -> void:
 		"wars": _window_open(wars_ui, "wars_panel"), "armies": _window_open(army_ui, "armies_window_panel"),
 		"fleets": _window_open(fleet_ui, "fleets_window_panel"),
 		"capital": _window_open(imperial_diet_ui, "diet_panel"),
+		"crowns": _window_open(formables_ui, "formables_panel"),
 	}
 	var sig := str(open)
 	if sig == _last_side_sig:
@@ -1572,6 +1611,10 @@ func _process(delta: float) -> void:
 				tech_ui.call("refresh_if_open")
 			if diplomacy_ui != null:
 				diplomacy_ui.call("refresh_if_open")
+			if imperial_diet_ui != null and bool(imperial_diet_ui.call("is_open")):
+				imperial_diet_ui.call("refresh")
+			if formables_ui != null:
+				formables_ui.call("refresh_if_open")
 			if current_map_mode == "religion" or current_map_mode == "culture" or current_map_mode == "plague" or current_map_mode == "unrest" or current_map_mode == "institutions":
 				_refresh_styles_and_country_labels()
 				_refresh_faith_overlay()
@@ -1913,6 +1956,8 @@ func _after_world_replaced() -> void:
 	_refresh_fleets()
 	_refresh_trade_routes()
 	_refresh_faith_overlay()
+	if formables_ui != null:
+		formables_ui.call("sync_medallion")
 
 func _refresh_armies(force: bool = false) -> void:
 	if bridge == null:
@@ -2604,6 +2649,8 @@ func _close_top_left_windows(except_key: String = "") -> void:
 		chronicle_ui.call("close_window")
 	if except_key != "imperial_diet" and imperial_diet_ui != null:
 		imperial_diet_ui.call("close_window")
+	if except_key != "formables" and formables_ui != null:
+		formables_ui.call("close_window")
 	if except_key != "ledger" and ledger_ui != null:
 		ledger_ui.call("close_window")
 	if except_key != "timelapse" and timelapse_ui != null:
@@ -2704,6 +2751,14 @@ func _toggle_imperial_diet_window() -> void:
 	if opening:
 		_close_top_left_windows("imperial_diet")
 	imperial_diet_ui.call("toggle_window")
+
+func _toggle_formables_window() -> void:
+	if formables_ui == null:
+		return
+	var opening: bool = not bool(formables_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("formables")
+	formables_ui.call("toggle_window")
 
 func _toggle_ledger_window() -> void:
 	if ledger_ui == null:
@@ -2890,6 +2945,8 @@ func _on_event_resolved() -> void:
 	_refresh_recent_events()
 	_refresh_styles_and_country_labels()
 	_refresh_faith_overlay()
+	if formables_ui != null:
+		formables_ui.call("sync_medallion")
 	_refresh_armies(true)
 	_refresh_fleets(true)
 	if province_panel.visible:

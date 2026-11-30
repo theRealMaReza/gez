@@ -135,4 +135,166 @@ extension GezGodotController {
         guard let session, let player = session.playerCountry else { return false }
         return HRESystem.enactNextReform(&session.simulation.world, by: player, date: session.date)
     }
+
+    // MARK: - Formables ("Crowns to claim")
+
+    private func rulingSystemDisplayName(_ key: String, in w: World) -> String {
+        if let def = w.rulingRules.system(key) { return def.name }
+        switch key {
+        case "hre": return "Holy Roman Empire"
+        case "shogunate": return "Shogunate"
+        case "mandate": return "Mandate of Heaven"
+        case "sejm": return "The Sejm"
+        case "kurultai": return "The Kurultai"
+        case "mandala": return "Mandala"
+        default: return key.replacingOccurrences(of: "_", with: " ").capitalized
+        }
+    }
+
+    private func formatConditionLabel(_ cond: EventCondition, in w: World) -> String {
+        switch cond.kind {
+        case "owns":
+            if let idx = cond.int, idx >= 0 && idx < w.provinces.count {
+                return "Owns \(w.provinces.name[idx])"
+            }
+            if let name = cond.str, !name.isEmpty {
+                return "Owns \(name)"
+            }
+            return "Owns required province"
+        case "ruling_active":
+            return "\(rulingSystemDisplayName(cond.str ?? "", in: w)) is active"
+        case "ruling_member":
+            return "Member of \(rulingSystemDisplayName(cond.str ?? "", in: w))"
+        case "ruling_leader":
+            return "Leader of \(rulingSystemDisplayName(cond.str ?? "", in: w))"
+        case "ruling_role":
+            let parts = (cond.str ?? "").split(separator: ":", maxSplits: 1).map(String.init)
+            if parts.count == 2 {
+                let role = parts[1].replacingOccurrences(of: "_", with: " ").capitalized
+                return "Holds \(role) in \(rulingSystemDisplayName(parts[0], in: w))"
+            }
+            return "Holds required office"
+        case "ruling_flag":
+            let parts = (cond.str ?? "").split(separator: ":", maxSplits: 1).map(String.init)
+            let flagKey = parts.count == 2 ? parts[1] : (cond.str ?? "")
+            switch flagKey {
+            case "tenka_toitsu": return "Tenka Tōitsu proclaimed"
+            case "free_election": return "Free Election active"
+            case "sejm_reformed": return "Sejm reformed"
+            default: return flagKey.replacingOccurrences(of: "_", with: " ").capitalized
+            }
+        case "not_formed":
+            let fid = cond.str ?? ""
+            let fname = w.rulingRules.formable(fid)?.name ?? fid
+            return "\(fname) not yet formed"
+        case "formed", "is_formed":
+            let fid = cond.str ?? ""
+            let fname = w.rulingRules.formable(fid)?.name ?? fid
+            return "\(fname) formed"
+        default:
+            let base = cond.kind.replacingOccurrences(of: "_", with: " ").capitalized
+            if let s = cond.str, !s.isEmpty { return "\(base): \(s)" }
+            if let n = cond.int { return "\(base): \(n)" }
+            return base
+        }
+    }
+
+    /// Data snapshot for the "Crowns to claim" formables window (mock-up A).
+    public func formablesData() -> [String: Any] {
+        guard let session, let player = session.playerCountry else {
+            return ["openCount": 0, "canProclaimAny": false, "formables": [[String: Any]]()]
+        }
+        let w = session.world
+        let date = session.date
+        let openDefs = FormableSystem.open(w, player, date: date)
+        let formedName = FormableSystem.formed(w, player)?.name ?? ""
+
+        var canProclaimAny = false
+        var entries: [[String: Any]] = []
+        entries.reserveCapacity(openDefs.count)
+
+        for def in openDefs {
+            let reqs = FormableSystem.requirements(w, player, def.id, date: date)
+            let canForm = FormableSystem.refusal(w, player, def.id, date: date) == nil
+            if canForm { canProclaimAny = true }
+
+            var provTotal = 0
+            var provHeld = 0
+            var metCount = 0
+            var reqDicts: [[String: Any]] = []
+            reqDicts.reserveCapacity(reqs.count)
+
+            for (cond, met) in reqs {
+                if met { metCount += 1 }
+                if cond.kind == "owns" {
+                    provTotal += 1
+                    if met { provHeld += 1 }
+                }
+                reqDicts.append([
+                    "label": formatConditionLabel(cond, in: w),
+                    "met": met,
+                ])
+            }
+
+            let isFarOff = (provTotal >= 2 && provHeld == 0 && !canForm)
+            let summary: String
+            if canForm {
+                summary = provTotal > 0
+                    ? "\(provHeld) of \(provTotal) provinces held · ready to proclaim"
+                    : "All requirements met · ready to proclaim"
+            } else if provTotal > 0 {
+                summary = "\(provHeld) of \(provTotal) provinces held"
+            } else {
+                summary = "\(metCount) of \(reqs.count) requirements met"
+            }
+
+            let effSummary = EventSystem.effectSummary(for: def.effects, in: w, country: player)
+            entries.append([
+                "id": def.id,
+                "name": def.name,
+                "shield": def.shield,
+                "r": Int(def.color.r),
+                "g": Int(def.color.g),
+                "b": Int(def.color.b),
+                "canForm": canForm,
+                "provincesHeld": provHeld,
+                "provincesTotal": provTotal,
+                "metCount": metCount,
+                "totalCount": reqs.count,
+                "isFarOff": isFarOff,
+                "summary": summary,
+                "effectSummary": effSummary,
+                "requirements": reqDicts,
+            ])
+        }
+
+        entries.sort { a, b in
+            let ca = (a["canForm"] as? Bool) ?? false
+            let cb = (b["canForm"] as? Bool) ?? false
+            if ca != cb { return ca }
+            let fa = (a["isFarOff"] as? Bool) ?? false
+            let fb = (b["isFarOff"] as? Bool) ?? false
+            if fa != fb { return !fa }
+            let ma = Double((a["metCount"] as? Int) ?? 0) / Double(max(1, (a["totalCount"] as? Int) ?? 1))
+            let mb = Double((b["metCount"] as? Int) ?? 0) / Double(max(1, (b["totalCount"] as? Int) ?? 1))
+            if abs(ma - mb) > 0.0001 { return ma > mb }
+            return ((a["name"] as? String) ?? "") < ((b["name"] as? String) ?? "")
+        }
+
+        return [
+            "playerTag": w.countries.tag[player.index],
+            "playerName": w.countries.name[player.index],
+            "formedName": formedName,
+            "openCount": entries.count,
+            "canProclaimAny": canProclaimAny,
+            "formables": entries,
+        ]
+    }
+
+    /// Proclaims the given formable nation for the player if all requirements are met.
+    public func proclaimFormable(id: String) -> Bool {
+        guard let session, let player = session.playerCountry else { return false }
+        let refusal = FormableSystem.form(&session.simulation.world, player, id, date: session.date)
+        return refusal == nil
+    }
 }

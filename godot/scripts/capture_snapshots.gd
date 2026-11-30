@@ -491,5 +491,14 @@ func _run_captures() -> void:
 		bridge.call("chooseEventOption", int(pending_ev.get("instanceID", -1)), 0)
 		root_node.call("_on_event_resolved")
 
+	# Phase 20.8: Crowns to claim (Castile 1453).
+	bridge.call("startNewGame", "CAS")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_select_map_mode", "political")
+	root_node.call("_toggle_formables_window")
+	await _save_shot("godot_crowns.png")
+	root_node.call("_close_top_left_windows", "")
+
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)
