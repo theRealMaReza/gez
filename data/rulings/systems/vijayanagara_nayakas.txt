@@ -1,0 +1,12 @@
+# Vijayanagara Amara-Nayaka System (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks Amara-Nayaka military-governor loyalty and temple matha patronage.
+
+system vijayanagara_nayakas
+name = Vijayanagara Amara-Nayaka System
+leader = VIJ
+roles = nayaka_seat
+value nayaka_loyalty = 60 | 0..100
+value temple_patronage = 60 | 0..100
+effect leader scaled nayaka_loyalty/100: manpower=0.10, fort_defence=0.08
+effect leader scaled temple_patronage/100: tax=0.06, learning=0.06

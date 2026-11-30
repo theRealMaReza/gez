@@ -1694,6 +1694,57 @@
           "divisor": 100
         }
       ]
+    },
+    {
+      "key": "vijayanagara_nayakas",
+      "name": "Vijayanagara Amara-Nayaka System",
+      "leader": "VIJ",
+      "roles": [],
+      "values": [
+        {
+          "key": "nayaka_loyalty",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "temple_patronage",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "nayaka_seat"
+      ],
+      "valueNames": [
+        "nayaka_loyalty",
+        "temple_patronage"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "fort_defence": 0.08,
+            "manpower": 0.1
+          },
+          "scaleBy": "nayaka_loyalty",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "learning": 0.06,
+            "tax": 0.06
+          },
+          "scaleBy": "temple_patronage",
+          "divisor": 100
+        }
+      ],
+      "countryLimits": []
     }
   ],
   "formables": [
