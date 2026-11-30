@@ -12582,6 +12582,460 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rus_sudebnik_1497",
+      "title": "The Sudebnik Law Code and the Prikazy",
+      "text": "Grand princely clerks (diaki) draft a unified Sudebnik law code to replace fragmented appanage customs, bringing land disputes, tax collection, and foreign embassies under permanent prikazy chancelleries in the Kremlin.",
+      "category": "internal",
+      "countries": [
+        "MOS",
+        "TVE",
+        "RYA"
+      ],
+      "dateFrom": {
+        "year": 1480,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "rus_prikazy:sudebnik_codified"
+        }
+      ],
+      "options": [
+        {
+          "label": "Promulgate the Sudebnik and expand the prikazy",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "rus_prikazy",
+              "str2": "sudebnik_codified"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "prikazy_reach",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -10.0
+            }
+          ]
+        },
+        {
+          "label": "Leave local justice in the hands of the appanage boyars",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "prikazy_reach",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rus_novgorod_pomestie_confiscation",
+      "title": "The Pomestie Register of Service Estates",
+      "text": "By granting newly annexed estates as conditional pomestie fiefs rather than hereditary votchiny, the Grand Prince can field thousands of loyal mounted service gentry bound directly to the throne instead of the old boyar clans.",
+      "category": "military",
+      "countries": [
+        "MOS"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "rus_prikazy:pomestie_codified"
+        }
+      ],
+      "options": [
+        {
+          "label": "Distribute conditional pomestie grants to the service gentry",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "rus_prikazy",
+              "str2": "pomestie_codified"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "pomestie_register",
+              "num": 18.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "pomeshchiki",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -10.0
+            },
+            {
+              "kind": "manpower",
+              "num": 3500.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm hereditary votchina charters for the boyar duma",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "pomestie_register",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rus_mestnichestvo_dispute",
+      "title": "Boyar Precedence and Mestnichestvo",
+      "text": "On the eve of campaign, two high-born boyar houses lodge bitter mestnichestvo petitions, refusing to serve beneath a talented service-gentry voivode whose ancestors held lower seats at court.",
+      "category": "internal",
+      "countries": [
+        "MOS",
+        "TVE",
+        "RYA",
+        "YAR",
+        "ROS"
+      ],
+      "dateFrom": {
+        "year": 1456,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 54.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "rus_prikazy"
+        }
+      ],
+      "options": [
+        {
+          "label": "Suspend mestnichestvo for the campaign and promote merit",
+          "aiWeight": 60.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "prikazy_reach",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "pomeshchiki",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -12.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            }
+          ]
+        },
+        {
+          "label": "Uphold the ancestral precedence rolls",
+          "aiWeight": 40.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "pomeshchiki",
+              "num": -8.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rus_veche_bell_tradition",
+      "title": "The Veche Bell and the Baltic Kontor",
+      "text": "Merchants and posadniki gather beneath the great veche bell to renew the city's ancient charter—balancing Hanseatic fur and wax contracts against the growing military shadow of Moscow and Lithuania.",
+      "category": "diplomatic",
+      "countries": [
+        "NOV",
+        "PSK",
+        "VYA"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "rus_prikazy:veche_commune"
+        }
+      ],
+      "options": [
+        {
+          "label": "Renew the Hanseatic Kontor charter and ring the veche bell",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "rus_prikazy",
+              "str2": "veche_charter_renewed"
+            },
+            {
+              "kind": "ducats",
+              "num": 140.0
+            },
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Levy emergency war dues on the merchant guilds",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 200.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": -12.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rus_zasechnaya_cherta",
+      "title": "The Great Abatis Line on the Steppe Frontier",
+      "text": "To shield the Oka heartland from annual Tatar slave raids, the Military Prikaz proposes felling broad forest barricades (zasechnaya cherta) and settling armed pomeshchiki and frontier garrisons along the southern march.",
+      "category": "military",
+      "countries": [
+        "MOS",
+        "RYA",
+        "OKA"
+      ],
+      "dateFrom": {
+        "year": 1485,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1555,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "rus_prikazy"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "rus_prikazy"
+        }
+      ],
+      "options": [
+        {
+          "label": "Construct the abatis line and settle service garrisons",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -100.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "rus_prikazy",
+              "str2": "pomestie_register",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "pomeshchiki",
+              "num": 12.0
+            },
+            {
+              "kind": "manpower",
+              "num": 2500.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Rely on seasonal boyar levies when raids strike",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 80.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,149 @@
+# Russian Regional Flavour Events: Prikazy, Pomestie and Mestnichestvo (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event rus_sudebnik_1497
+title = The Sudebnik Law Code and the Prikazy
+text = Grand princely clerks (diaki) draft a unified Sudebnik law code to replace fragmented appanage customs, bringing land disputes, tax collection, and foreign embassies under permanent prikazy chancelleries in the Kremlin.
+category = internal
+countries = MOS, TVE, RYA
+date_from = 1480-01-01
+date_to = 1530-12-31
+mtth = 42
+fire_once = true
+major = true
+trigger:
+  ruling_active = rus_prikazy
+  ruling_member = rus_prikazy
+  not_ruling_flag = rus_prikazy:sudebnik_codified
+option:
+  label = Promulgate the Sudebnik and expand the prikazy
+  ai_weight = 85
+  effect:
+    ruling_set_flag = rus_prikazy:sudebnik_codified
+    ruling_value = rus_prikazy:prikazy_reach:15
+    ducats = 120
+    prestige = 12
+    stability = 1
+    estate_loyalty = nobles:-10
+option:
+  label = Leave local justice in the hands of the appanage boyars
+  ai_weight = 15
+  effect:
+    ruling_value = rus_prikazy:prikazy_reach:-10
+    estate_loyalty = nobles:15
+
+event rus_novgorod_pomestie_confiscation
+title = The Pomestie Register of Service Estates
+text = By granting newly annexed estates as conditional pomestie fiefs rather than hereditary votchiny, the Grand Prince can field thousands of loyal mounted service gentry bound directly to the throne instead of the old boyar clans.
+category = military
+countries = MOS
+date_from = 1465-01-01
+date_to = 1525-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = rus_prikazy
+  ruling_leader = rus_prikazy
+  not_ruling_flag = rus_prikazy:pomestie_codified
+option:
+  label = Distribute conditional pomestie grants to the service gentry
+  ai_weight = 85
+  effect:
+    ruling_set_flag = rus_prikazy:pomestie_codified
+    ruling_value = rus_prikazy:pomestie_register:18
+    estate_loyalty = pomeshchiki:15
+    estate_loyalty = nobles:-10
+    manpower = 3500
+option:
+  label = Confirm hereditary votchina charters for the boyar duma
+  ai_weight = 15
+  effect:
+    ruling_value = rus_prikazy:pomestie_register:-12
+    estate_loyalty = nobles:15
+    stability = 1
+
+event rus_mestnichestvo_dispute
+title = Boyar Precedence and Mestnichestvo
+text = On the eve of campaign, two high-born boyar houses lodge bitter mestnichestvo petitions, refusing to serve beneath a talented service-gentry voivode whose ancestors held lower seats at court.
+category = internal
+countries = MOS, TVE, RYA, YAR, ROS
+date_from = 1456-01-01
+date_to = 1535-12-31
+mtth = 54
+fire_once = true
+trigger:
+  ruling_active = rus_prikazy
+  ruling_member = rus_prikazy
+option:
+  label = Suspend mestnichestvo for the campaign and promote merit
+  ai_weight = 60
+  effect:
+    ruling_value = rus_prikazy:prikazy_reach:10
+    estate_loyalty = pomeshchiki:12
+    estate_loyalty = nobles:-12
+    manpower = 1500
+option:
+  label = Uphold the ancestral precedence rolls
+  ai_weight = 40
+  effect:
+    estate_loyalty = nobles:15
+    estate_loyalty = pomeshchiki:-8
+    stability = 1
+
+event rus_veche_bell_tradition
+title = The Veche Bell and the Baltic Kontor
+text = Merchants and posadniki gather beneath the great veche bell to renew the city's ancient charter—balancing Hanseatic fur and wax contracts against the growing military shadow of Moscow and Lithuania.
+category = diplomatic
+countries = NOV, PSK, VYA
+date_from = 1455-01-01
+date_to = 1515-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = rus_prikazy
+  ruling_role = rus_prikazy:veche_commune
+option:
+  label = Renew the Hanseatic Kontor charter and ring the veche bell
+  ai_weight = 80
+  effect:
+    ruling_set_flag = rus_prikazy:veche_charter_renewed
+    ducats = 140
+    prestige = 12
+    estate_loyalty = burghers:15
+option:
+  label = Levy emergency war dues on the merchant guilds
+  ai_weight = 20
+  effect:
+    ducats = 200
+    manpower = 1500
+    estate_loyalty = burghers:-12
+
+event rus_zasechnaya_cherta
+title = The Great Abatis Line on the Steppe Frontier
+text = To shield the Oka heartland from annual Tatar slave raids, the Military Prikaz proposes felling broad forest barricades (zasechnaya cherta) and settling armed pomeshchiki and frontier garrisons along the southern march.
+category = military
+countries = MOS, RYA, OKA
+date_from = 1485-01-01
+date_to = 1555-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = rus_prikazy
+  ruling_member = rus_prikazy
+option:
+  label = Construct the abatis line and settle service garrisons
+  ai_weight = 80
+  effect:
+    ducats = -100
+    ruling_value = rus_prikazy:pomestie_register:12
+    estate_loyalty = pomeshchiki:12
+    manpower = 2500
+    stability = 1
+option:
+  label = Rely on seasonal boyar levies when raids strike
+  ai_weight = 20
+  effect:
+    ducats = 80
+    estate_loyalty = nobles:10

@@ -20,6 +20,7 @@ reform | monarchy | 2 | iqta_diwan | Diwan al-Jaysh iqta | manpower=0.08 army_qu
 reform | monarchy | 2 | persian_diwan | Tajik-Turk dual diwan | tax=0.05 learning=0.08 loyalty:tajik_diwan=10 |
 reform | monarchy | 2 | amara_nayaka_system | Amara-Nayaka administration | manpower=0.10 vassal_opinion=8 loyalty:nayakas=10 |
 reform | monarchy | 2 | renaissance_signoria | Renaissance signoria | learning=0.10 trade=0.05 crown_power=0.05 |
+reform | monarchy | 2 | prikazy_chancelleries | Prikazy chancelleries | tax=0.06 crown_power=0.08 reform_progress=0.15 |
 reform | monarchy | 3 | chancery | Royal chancery | tax=0.05 build_cost=-0.05 |
 reform | monarchy | 3 | military_households | Military households | army_quality=0.1 loyalty:nobles=-5 |
 reform | monarchy | 3 | elective_crown | Elective crown | loyalty:nobles=15 power:nobles=0.1 crown_power=-0.1 |
@@ -27,6 +28,7 @@ reform | monarchy | 3 | kapudan_pasha | Kapudan Pasha admiralty | trade=0.05 bui
 reform | monarchy | 3 | burji_sultanate | Burji Circassian sultanate | fort_defence=0.08 army_quality=0.06 crown_power=-0.05 |
 reform | monarchy | 3 | soyurghal_tenures | Soyurghal and tiul tenures | manpower=0.08 vassal_opinion=8 loyalty:tribes=5 |
 reform | monarchy | 3 | rajya_governorships | Royal rajya governorships | crown_power=0.08 tax=0.05 loyalty:nayakas=-5 |
+reform | monarchy | 3 | pomestie_levy | Pomestie service cavalry | manpower=0.12 army_quality=0.06 loyalty:pomeshchiki=10 |
 reform | monarchy | 4 | absolute | Absolute monarchy | crown_power=0.25 tax=0.05 loyalty:nobles=-10 vassal_keep=-0.1 |
 reform | monarchy | 4 | parliamentary | Crown in parliament | interest=-0.15 loyalty:burghers=10 crown_power=-0.1 stability_cost=-0.1 |
 
@@ -37,6 +39,7 @@ tier | republic | 4 | 200
 reform | republic | 1 | merchant_republic | Merchant republic | trade=0.08 loyalty:burghers=10 power:burghers=0.15 |
 reform | republic | 1 | noble_republic | Noble republic | loyalty:nobles=10 power:nobles=0.15 |
 reform | republic | 1 | city_league | Free city | tax_burghers=0.05 trade=0.04 |
+reform | republic | 1 | veche_republic | Veche republic | trade=0.06 loyalty:burghers=10 loyalty:nobles=5 |
 reform | republic | 2 | great_council | Great council | stability_cost=-0.1 loyalty:nobles=5 |
 reform | republic | 2 | banking_houses | Public banks | interest=-0.2 loyalty:burghers=5 |
 reform | republic | 2 | consiglio_dei_dieci | Council of Ten | crown_power=0.08 stability_cost=-0.10 loyalty:burghers=5 |
