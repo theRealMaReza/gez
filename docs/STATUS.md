@@ -183,7 +183,7 @@ balance report, and Imperial Diet window; next: Shogunate).
   transfer), and 7 historical/systemic events (`10_kurultai.txt`).
   Dedicated Steppe Kurultai screen awaits Claude's mock-ups.
 - **20.8 Mandala Tribute Rings** (Gemini, 29 Nov):
-  Mainland & Maritime Southeast Asia Mandala data (30 realms across 122
+  Mainland & Maritime Southeast Asia Mandala data (30 realms across 126
   provinces, excluding Confucian `DAI`; 4 starting `mandala_center`s
   `AVA`/`AYU`/`MAJ`/`MLC`, 7 `outer_ring` subjects, 9 `maritime_entrepot`s;
   5 Southeast Asian formables `BRM` Burma, `SIA` Siam, `NUS` Nusantara,

@@ -10,7 +10,7 @@ struct MandalaSystemTests {
         let world = Scenario1453.makeWorld()
         let def = try #require(world.rulingRules.system("mandala"))
         #expect(def.name == "Mandala Tribute Rings")
-        #expect(def.provinces.count == 122)
+        #expect(def.provinces.count == 126)
 
         let ayu = try #require(world.countries.id(forTag: "AYU"))
         let ava = try #require(world.countries.id(forTag: "AVA"))

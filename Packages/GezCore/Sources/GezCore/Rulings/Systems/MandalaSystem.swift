@@ -494,16 +494,16 @@ public enum MandalaSystem: RulingSystem {
 
         // 1. Update mandala_center role.
         for m in members {
-            let isSubject = world.countries.overlord[m.index] != nil
+            let isSubordinate = isSubordinateForCenter(world, m)
             let aura = RulingEngine.countryValue(world, key, "mandala_aura", m)
             let isCenter = RulingEngine.hasRole(world, key, m, "mandala_center")
 
             if isCenter {
-                if isSubject || (aura < fallAura && sCounts[m.index] == 0) {
+                if isSubordinate || (aura < fallAura && sCounts[m.index] == 0) {
                     RulingEngine.removeRole(&world, key, m, "mandala_center")
                 }
             } else {
-                if !isSubject && aura >= riseAura && (pCounts[m.index] >= 5 || sCounts[m.index] >= 2) {
+                if !isSubordinate && aura >= riseAura && (pCounts[m.index] >= 5 || sCounts[m.index] >= 2) {
                     RulingEngine.addRole(&world, key, m, "mandala_center")
                 }
             }
@@ -598,6 +598,16 @@ public enum MandalaSystem: RulingSystem {
             }
         }
         return best
+    }
+
+    private static func isSubordinateForCenter(_ world: World, _ c: CountryID) -> Bool {
+        guard let ov = world.countries.overlord[c.index] else { return false }
+        if world.countries.subjectType[c.index] == .tributary {
+            // Paying external Chaogong tribute (e.g. Ayutthaya or Malacca to Ming)
+            // does not disqualify a Southeast Asian court from being a Mandala Center.
+            return RulingEngine.isMember(world, key, ov)
+        }
+        return true
     }
 
     private static func provinceCounts(in world: World) -> [Int] {

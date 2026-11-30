@@ -989,7 +989,7 @@ royal elections, kurultai, mandala rings.
 
 - **Mandala Tribute Rings (`mandala`, Phase 20.8, 29 Nov 2026):**
   - **1453 data (`data/rulings/systems/mandala.txt`):** 30 Mainland and
-    Maritime Southeast Asian realms across 122 provinces (excluding
+    Maritime Southeast Asian realms across 126 provinces (excluding
     Sinicized Confucian `DAI` / Dai Viet): 4 starting `mandala_center`
     courts (`AVA`, `AYU`, `MAJ`, `MLC`, with `AYU` as foremost `leader`),
     7 `outer_ring` subjects (`HSE`, `HSI`, `KAL` under `AVA`; `PAT`, `KED`

@@ -972,7 +972,7 @@ Enniskillen.
 - **Mainland and Maritime scope (excluding Dai Viet):** Includes all 30
   Indianized, Malay, and Austronesian polities across Burma, Siam,
   Indochina, the Malay Peninsula, Sumatra, Java, Borneo, Sulawesi, the
-  Philippines, and Maluku (122 provinces). **Dai Viet (`DAI`)** under the
+  Philippines, and Maluku (126 provinces). **Dai Viet (`DAI`)** under the
   Lê dynasty is excluded because its 15th-century Confucian Mandarinat
   operated on a Chinese-style bureaucratic model rather than personal
   Mandala tribute rings (though `DAI` can still form **Dai Nam (`VIE`)**).

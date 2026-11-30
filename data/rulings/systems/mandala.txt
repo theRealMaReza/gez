@@ -41,7 +41,7 @@ param oath_crisis_aura = 40
 param defect_aura_gap = 20
 param attract_aura_gap = 25
 
-# Southeast Asian Mandala lands (122 provinces across Burma, Indochina excl. Dai Viet, and Maritime SEA).
+# Southeast Asian Mandala lands (126 provinces across Burma, Indochina excl. Dai Viet, and Maritime SEA).
 provinces = Mrauk U, Ramu, Sandoway, Ramree
 provinces = Ava, Pagan, Shwebo, Meiktila, Magway, Tagaung, Prome, Toungoo, Taungdwingyi, Tharrawaddy
 provinces = Hsenwi, Mong Mit, Tangyan, Kengtung, Hsipaw, Yawnghwe, Kale, Homalin
