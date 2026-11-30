@@ -1,0 +1,17 @@
+# Russian Prikazy and Pomestie (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks Moscow chancellery (prikazy) centralisation, conditional service-land
+# cavalry (pomestie), and the civic veche republics of northern Rus'.
+
+system rus_prikazy
+name = Russian Prikazy and Pomestie
+leader = MOS
+members = TVE, RYA, YAR, ROS, OKA, PRM, NOV, PSK, VYA
+roles = grand_principality, veche_commune
+role grand_principality = MOS, TVE, RYA
+role veche_commune = NOV, PSK, VYA
+value prikazy_reach = 55 | 0..100
+value pomestie_register = 55 | 0..100
+effect leader scaled prikazy_reach/100: tax=0.06, crown_power=0.08
+effect leader scaled pomestie_register/100: manpower=0.10, army_quality=0.06
+effect veche_commune: trade=0.07, interest=-0.08

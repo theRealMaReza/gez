@@ -1432,6 +1432,96 @@
       ]
     },
     {
+      "key": "rus_prikazy",
+      "name": "Russian Prikazy and Pomestie",
+      "leader": "MOS",
+      "roles": [
+        {
+          "role": "member",
+          "tags": [
+            "TVE",
+            "RYA",
+            "YAR",
+            "ROS",
+            "OKA",
+            "PRM",
+            "NOV",
+            "PSK",
+            "VYA"
+          ]
+        },
+        {
+          "role": "grand_principality",
+          "tags": [
+            "MOS",
+            "TVE",
+            "RYA"
+          ]
+        },
+        {
+          "role": "veche_commune",
+          "tags": [
+            "NOV",
+            "PSK",
+            "VYA"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "prikazy_reach",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "pomestie_register",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "grand_principality",
+        "veche_commune"
+      ],
+      "valueNames": [
+        "prikazy_reach",
+        "pomestie_register"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "crown_power": 0.08,
+            "tax": 0.06
+          },
+          "scaleBy": "prikazy_reach",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "army_quality": 0.06,
+            "manpower": 0.1
+          },
+          "scaleBy": "pomestie_register",
+          "divisor": 100
+        },
+        {
+          "role": "veche_commune",
+          "mods": {
+            "interest": -0.08,
+            "trade": 0.07
+          }
+        }
+      ],
+      "countryLimits": []
+    },
+    {
       "key": "sejm",
       "name": "Sejm of the Crown",
       "leader": "POL",
