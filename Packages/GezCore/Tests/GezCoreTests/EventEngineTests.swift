@@ -97,9 +97,10 @@ struct EventEngineTests {
         #expect(sunniInSeville > 0)
 
         // Modifier expires cleanly after 6 months (200 days); CB expires after 24 months (730 days)
+        #expect(world.events.activeModifiers.contains { $0.key == "test_mod" })
         var rng = GameRandom(seed: 99)
         EventSystem.runMonthly(&world, date: date.adding(days: 200), random: &rng)
-        #expect(world.events.activeModifiers.isEmpty)
+        #expect(!world.events.activeModifiers.contains { $0.key == "test_mod" })
         #expect(!world.events.grantedCBs.isEmpty)
         EventSystem.runMonthly(&world, date: date.adding(days: 730), random: &rng)
         #expect(world.events.grantedCBs.isEmpty)
