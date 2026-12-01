@@ -13480,6 +13480,457 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eth_chewa_frontier_settlement",
+      "title": "Settling Chewa Regiments on the Eastern Marches",
+      "text": "To secure the Rift Valley passes against raids from Adal and Hadiya, the Negusa Nagast orders loyal chewa regiments settled along the frontier, supported by royal gult tribute grants from surrounding highland parishes.",
+      "category": "military",
+      "countries": [
+        "ETH"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 30.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "solomonic_court:chewa_marches_settled"
+        }
+      ],
+      "options": [
+        {
+          "label": "Establish frontier chewa colonies with gult stipends",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "solomonic_court",
+              "str2": "chewa_marches_settled"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "chewa_readiness",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "chewa",
+              "num": 15.0
+            },
+            {
+              "kind": "manpower",
+              "num": 3000.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Rely on provincial levies called up by the local ras",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "chewa_readiness",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 12.0
+            },
+            {
+              "kind": "ducats",
+              "num": 100.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eth_gult_tribute_reassessment",
+      "title": "Gult Tribute Grants and the Highland Mesafint",
+      "text": "Great regional lords in Tigray, Begemder, and Gojjam press to make their revocable gult tribute estates permanent family inheritances—threatening the crown's ability to reassign revenues to loyal chewa captains.",
+      "category": "internal",
+      "countries": [
+        "ETH"
+      ],
+      "dateFrom": {
+        "year": 1456,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "solomonic_court:gult_reassessed"
+        }
+      ],
+      "options": [
+        {
+          "label": "Reassert that every gult grant is held at the crown's pleasure",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "solomonic_court",
+              "str2": "gult_reassessed"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "gult_balance",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "chewa",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -12.0
+            },
+            {
+              "kind": "ducats",
+              "num": 120.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm hereditary gult charters for the great lords",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "gult_balance",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eth_ketema_roving_capital",
+      "title": "The Ketema Royal Camp on the March",
+      "text": "Following Solomonic custom, the Emperor strikes the great tented ketema and leads court, chancery, and chewa guard across Shoa and Amhara—dispensing royal justice in person and collecting tribute straight from the provinces.",
+      "category": "internal",
+      "countries": [
+        "ETH"
+      ],
+      "dateFrom": {
+        "year": 1458,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "solomonic_court"
+        }
+      ],
+      "options": [
+        {
+          "label": "Keep the mobile ketema on royal progress across the highlands",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "gult_balance",
+              "num": 10.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "chewa_readiness",
+              "num": 8.0
+            },
+            {
+              "kind": "ducats",
+              "num": 110.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        },
+        {
+          "label": "Maintain a permanent court seat at Debre Berhan",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eth_council_of_debre_mitmaq",
+      "title": "The Solomonic Monastic Councils",
+      "text": "The rival monastic houses of Debre Libanos and the followers of Ewostatewos convene before the throne to settle disputes over the Sabbath and royal liturgy, seeking gult endowments for their highland scriptoria.",
+      "category": "religious",
+      "countries": [
+        "ETH"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "solomonic_court:monastic_accord"
+        }
+      ],
+      "options": [
+        {
+          "label": "Confirm the monastic accord and endow the highland abbeys",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "solomonic_court",
+              "str2": "monastic_accord"
+            },
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Reserve gult revenues for the chewa regiments instead",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "chewa_readiness",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "chewa",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": -10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eth_amba_geshen_succession",
+      "title": "The Mountain Fortress of Amba Geshen",
+      "text": "High atop the sheer cliff plateau of Amba Geshen, Solomonic royal princes study scripture and wait under heavy chewa guard—sparing the empire the bloody fraternal wars that tear apart neighbouring dynasties.",
+      "category": "dynastic",
+      "countries": [
+        "ETH"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 54.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "solomonic_court"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "solomonic_court"
+        }
+      ],
+      "options": [
+        {
+          "label": "Strengthen the chewa garrison guarding Amba Geshen",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -60.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "solomonic_court",
+              "str2": "chewa_readiness",
+              "num": 10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "chewa",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Grant royal princes provincial governorships in the field",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "manpower",
+              "num": 2000.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

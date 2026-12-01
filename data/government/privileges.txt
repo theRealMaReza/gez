@@ -13,6 +13,7 @@ privilege | clergy | church_courts | Church courts | 10 | 0.10 | stability_cost=
 privilege | clergy | tithe_exemption | Clergy tax exemption | 15 | 0.10 | tax_clergy=-0.8 |
 privilege | clergy | schools | Church controls learning | 10 | 0.05 | learning=0.1 mood_other_faith=-0.03 |
 privilege | clergy | endowments | Pious endowments | 10 | 0.10 | build_cost=-0.05 | -2
+privilege | clergy | monastic_gult | Monastic gult endowments | 15 | 0.10 | learning=0.10 stability_cost=-0.08 | -1
 privilege | burghers | town_charters | Town self-government | 15 | 0.10 | tax_burghers=-0.2 trade=0.05 |
 privilege | burghers | monopolies | Trade monopolies | 10 | 0.10 | trade=0.08 mood_peasants=-0.02 |
 privilege | burghers | crown_loans | Lenders to the crown | 10 | 0.15 | interest=-0.2 | 4
@@ -51,6 +52,9 @@ privilege | mesta | canadas_reales | Royal sheepwalks (Canadas Reales) | 15 | 0.
 privilege | mesta | merino_wool_staple | Burgos wool staple | 10 | 0.10 | trade=0.08 | 2
 privilege | hermandades | santa_hermandad | Santa Hermandad constabulary | 15 | 0.12 | stability_cost=-0.10 crown_power=0.06 |
 privilege | hermandades | municipal_fueros | Municipal fueros and charters | 15 | 0.10 | tax_burghers=-0.15 mood_burghers=0.05 |
+privilege | chewa | gult_estates | Gult tribute grants | 15 | 0.12 | manpower=0.10 levy_size=0.08 tax=-0.04 |
+privilege | chewa | frontier_chewa_colonies | Frontier chewa garrisons | 10 | 0.10 | fort_defence=0.12 army_quality=0.05 |
+privilege | chewa | ketema_royal_camp | Ketema roving court guard | 15 | 0.10 | crown_power=0.06 stability_cost=-0.06 |
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |

@@ -1967,6 +1967,57 @@
       ]
     },
     {
+      "key": "solomonic_court",
+      "name": "Solomonic Ketema and Chewa",
+      "leader": "ETH",
+      "roles": [],
+      "values": [
+        {
+          "key": "chewa_readiness",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "gult_balance",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "monastic_order"
+      ],
+      "valueNames": [
+        "chewa_readiness",
+        "gult_balance"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "leader",
+          "mods": {
+            "fort_defence": 0.08,
+            "manpower": 0.1
+          },
+          "scaleBy": "chewa_readiness",
+          "divisor": 100
+        },
+        {
+          "role": "leader",
+          "mods": {
+            "crown_power": 0.06,
+            "tax": 0.06
+          },
+          "scaleBy": "gult_balance",
+          "divisor": 100
+        }
+      ],
+      "countryLimits": []
+    },
+    {
       "key": "vijayanagara_nayakas",
       "name": "Vijayanagara Amara-Nayaka System",
       "leader": "VIJ",
