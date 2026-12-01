@@ -1,0 +1,149 @@
+# Ethiopian Regional Flavour Events: Chewa, Gult and Solomonic Councils (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event eth_chewa_frontier_settlement
+title = Settling Chewa Regiments on the Eastern Marches
+text = To secure the Rift Valley passes against raids from Adal and Hadiya, the Negusa Nagast orders loyal chewa regiments settled along the frontier, supported by royal gult tribute grants from surrounding highland parishes.
+category = military
+countries = ETH
+date_from = 1454-01-01
+date_to = 1520-12-31
+mtth = 30
+fire_once = true
+major = true
+trigger:
+  ruling_active = solomonic_court
+  ruling_leader = solomonic_court
+  not_ruling_flag = solomonic_court:chewa_marches_settled
+option:
+  label = Establish frontier chewa colonies with gult stipends
+  ai_weight = 85
+  effect:
+    ruling_set_flag = solomonic_court:chewa_marches_settled
+    ruling_value = solomonic_court:chewa_readiness:15
+    estate_loyalty = chewa:15
+    manpower = 3000
+    prestige = 10
+option:
+  label = Rely on provincial levies called up by the local ras
+  ai_weight = 15
+  effect:
+    ruling_value = solomonic_court:chewa_readiness:-10
+    estate_loyalty = nobles:12
+    ducats = 100
+
+event eth_gult_tribute_reassessment
+title = Gult Tribute Grants and the Highland Mesafint
+text = Great regional lords in Tigray, Begemder, and Gojjam press to make their revocable gult tribute estates permanent family inheritances—threatening the crown's ability to reassign revenues to loyal chewa captains.
+category = internal
+countries = ETH
+date_from = 1456-01-01
+date_to = 1525-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = solomonic_court
+  ruling_leader = solomonic_court
+  not_ruling_flag = solomonic_court:gult_reassessed
+option:
+  label = Reassert that every gult grant is held at the crown's pleasure
+  ai_weight = 75
+  effect:
+    ruling_set_flag = solomonic_court:gult_reassessed
+    ruling_value = solomonic_court:gult_balance:15
+    estate_loyalty = chewa:10
+    estate_loyalty = nobles:-12
+    ducats = 120
+option:
+  label = Confirm hereditary gult charters for the great lords
+  ai_weight = 25
+  effect:
+    ruling_value = solomonic_court:gult_balance:-12
+    estate_loyalty = nobles:15
+    stability = 1
+
+event eth_ketema_roving_capital
+title = The Ketema Royal Camp on the March
+text = Following Solomonic custom, the Emperor strikes the great tented ketema and leads court, chancery, and chewa guard across Shoa and Amhara—dispensing royal justice in person and collecting tribute straight from the provinces.
+category = internal
+countries = ETH
+date_from = 1458-01-01
+date_to = 1530-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = solomonic_court
+  ruling_leader = solomonic_court
+option:
+  label = Keep the mobile ketema on royal progress across the highlands
+  ai_weight = 80
+  effect:
+    ruling_value = solomonic_court:gult_balance:10
+    ruling_value = solomonic_court:chewa_readiness:8
+    ducats = 110
+    stability = 1
+option:
+  label = Maintain a permanent court seat at Debre Berhan
+  ai_weight = 20
+  effect:
+    prestige = 12
+    estate_loyalty = burghers:12
+    estate_loyalty = clergy:10
+
+event eth_council_of_debre_mitmaq
+title = The Solomonic Monastic Councils
+text = The rival monastic houses of Debre Libanos and the followers of Ewostatewos convene before the throne to settle disputes over the Sabbath and royal liturgy, seeking gult endowments for their highland scriptoria.
+category = religious
+countries = ETH
+date_from = 1455-01-01
+date_to = 1515-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = solomonic_court
+  ruling_leader = solomonic_court
+  not_ruling_flag = solomonic_court:monastic_accord
+option:
+  label = Confirm the monastic accord and endow the highland abbeys
+  ai_weight = 85
+  effect:
+    ruling_set_flag = solomonic_court:monastic_accord
+    ducats = -80
+    prestige = 15
+    stability = 1
+    estate_loyalty = clergy:15
+option:
+  label = Reserve gult revenues for the chewa regiments instead
+  ai_weight = 15
+  effect:
+    ruling_value = solomonic_court:chewa_readiness:10
+    estate_loyalty = chewa:12
+    estate_loyalty = clergy:-10
+
+event eth_amba_geshen_succession
+title = The Mountain Fortress of Amba Geshen
+text = High atop the sheer cliff plateau of Amba Geshen, Solomonic royal princes study scripture and wait under heavy chewa guard—sparing the empire the bloody fraternal wars that tear apart neighbouring dynasties.
+category = dynastic
+countries = ETH
+date_from = 1465-01-01
+date_to = 1535-12-31
+mtth = 54
+fire_once = true
+trigger:
+  ruling_active = solomonic_court
+  ruling_leader = solomonic_court
+option:
+  label = Strengthen the chewa garrison guarding Amba Geshen
+  ai_weight = 80
+  effect:
+    ducats = -60
+    ruling_value = solomonic_court:chewa_readiness:10
+    stability = 1
+    estate_loyalty = chewa:10
+option:
+  label = Grant royal princes provincial governorships in the field
+  ai_weight = 20
+  effect:
+    manpower = 2000
+    estate_loyalty = nobles:10

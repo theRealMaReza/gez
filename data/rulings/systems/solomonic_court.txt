@@ -1,0 +1,13 @@
+# Ethiopian Solomonic Ketema, Chewa and Gult (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks Chewa royal military colony readiness and Gult tribute balance
+# under the Solomonic crown of Ethiopia.
+
+system solomonic_court
+name = Solomonic Ketema and Chewa
+leader = ETH
+roles = monastic_order
+value chewa_readiness = 60 | 0..100
+value gult_balance = 55 | 0..100
+effect leader scaled chewa_readiness/100: manpower=0.10, fort_defence=0.08
+effect leader scaled gult_balance/100: tax=0.06, crown_power=0.06
