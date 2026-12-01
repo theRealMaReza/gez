@@ -122,19 +122,23 @@ struct FormableTests {
     func aiForms() throws {
         let base = Scenario1453.makeWorld()
         let f = try Self.testFormable("TSTA", for: "POR", in: base)
-        var world = try RulingTestSupport.worldWithTestRing(extraFormables: [f])
+        let noAI = try Self.testFormable("TSTN", for: "NAV", in: base, ai: false)
+        var world = try RulingTestSupport.worldWithTestRing(extraFormables: [f, noAI])
         let por = try #require(world.countries.id(forTag: "POR"))
+        let nav = try #require(world.countries.id(forTag: "NAV"))
         var random = GameRandom(seed: 3)
         RulingEngine.runMonthly(&world, date: date, random: &random)
         #expect(world.countries.name[por.index] == "Test Realm TSTA")
         #expect(world.rulings.missionTree[por.index] == "test_tree")
         // Systems hear about it.
         #expect(RulingEngine.hasFlag(world, TestRingSystem.key, "formed_tsta"))
-        // Spain (ai = false) is never formed by the computer.
+        // An ai = false formable is never formed by the computer.
+        #expect(world.countries.name[nav.index] == "Navarre")
+        // Spain (now ai = true) is formed by the computer once requirements are met.
         let cas = try #require(world.countries.id(forTag: "CAS"))
         try Self.giveSpain(&world, to: cas)
         RulingEngine.runMonthly(&world, date: date.adding(days: 31), random: &random)
-        #expect(world.countries.name[cas.index] == "Castile")
+        #expect(world.countries.name[cas.index] == "Spain")
     }
 
     @Test("A human player is offered a formable once, through the event pop-up")
