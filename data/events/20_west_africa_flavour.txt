@@ -1,0 +1,153 @@
+# West African Regional Flavour Events: Gold Guilds and Caravans (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event waf_wangara_gold_weights
+title = The Wangara Guilds and the Gold Weights of Akan
+text = Wangara and Dyula merchant syndicates linking the Bure and Akan goldfields to the Niger bend petition the court to standardise brass gold weights and guarantee safe passage through the forest-savanna borderlands.
+category = internal
+countries = MAL, BON, SON, WAG, YAT
+date_from = 1454-01-01
+date_to = 1525-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = west_african_gold
+  ruling_member = west_african_gold
+  not_ruling_flag = west_african_gold:wangara_weights_standardised
+option:
+  label = Guarantee Wangara caravan weights and royal protection
+  ai_weight = 85
+  effect:
+    ruling_set_flag = west_african_gold:wangara_weights_standardised
+    ruling_value = west_african_gold:caravan_flow:15
+    ruling_country_value = west_african_gold:guild_standing:20
+    ducats = 160
+    estate_loyalty = gold_guilds:15
+option:
+  label = Impose heavy royal customs on every gold-dust mule train
+  ai_weight = 15
+  effect:
+    ruling_value = west_african_gold:caravan_flow:-10
+    ducats = 240
+    estate_loyalty = gold_guilds:-15
+
+event waf_timbuktu_sankore_scholars
+title = The Sankore Scholars of Timbuktu
+text = Alongside salt slabs and gold dust, Trans-Saharan caravans carry prized North African manuscripts to the madrasas of Sankore, Djinguereber, and Sidi Yahya. Endowing the scholars anchors both moral prestige and caravan trust.
+category = religious
+countries = SON, MAL, TRG
+date_from = 1456-01-01
+date_to = 1530-12-31
+mtth = 42
+fire_once = true
+major = true
+trigger:
+  ruling_active = west_african_gold
+  ruling_member = west_african_gold
+option:
+  label = Endow the Sankore jurists and manuscript guilds
+  ai_weight = 85
+  effect:
+    ducats = -80
+    ruling_country_value = west_african_gold:guild_standing:20
+    ruling_set_flag = west_african_gold:sankore_endowed
+    prestige = 18
+    stability = 1
+    estate_loyalty = clergy:15
+    estate_loyalty = gold_guilds:10
+option:
+  label = Keep the caravan revenues in the military treasury
+  ai_weight = 15
+  effect:
+    ducats = 120
+    manpower = 1500
+
+event waf_benin_ewuare_guilds
+title = Oba Ewuare and the Palace Guilds of Benin
+text = Within the moated walls of Benin City, the Oba reorganises the royal Iwebo and Ibiwe palace societies—granting master brass-casters, ivory carvers, and coral-bead guilds exclusive royal commissions and regional trade charters.
+category = historical
+countries = BEN
+date_from = 1454-01-01
+date_to = 1490-12-31
+mtth = 24
+fire_once = true
+major = true
+trigger:
+  ruling_active = west_african_gold
+  ruling_member = west_african_gold
+  not_ruling_flag = west_african_gold:benin_guilds_chartered
+option:
+  label = Charter the Iwebo bronze and ivory guilds under the Oba
+  ai_weight = 85
+  effect:
+    ruling_set_flag = west_african_gold:benin_guilds_chartered
+    ruling_country_value = west_african_gold:guild_standing:25
+    prestige = 18
+    ducats = 140
+    stability = 1
+    estate_loyalty = gold_guilds:15
+option:
+  label = Levy extra brass and ivory tribute from the wards
+  ai_weight = 15
+  effect:
+    ducats = 200
+    estate_loyalty = gold_guilds:-12
+
+event waf_kano_trans_saharan_gate
+title = Kano and the Hausa Caravan Markets
+text = Wangara merchants from Mali and camel trains from Tripoli converge on the indigo-dye pits and leather workshops of Kano and Katsina, turning the Hausa cities into booming terminals of the central Saharan gold-and-cloth trade.
+category = diplomatic
+countries = KAO, KTS, ZAZ, KBO
+date_from = 1460-01-01
+date_to = 1525-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = west_african_gold
+  ruling_member = west_african_gold
+option:
+  label = Lower market tolls and welcome the Wangara syndicates
+  ai_weight = 80
+  effect:
+    ruling_value = west_african_gold:caravan_flow:12
+    ruling_country_value = west_african_gold:guild_standing:15
+    ducats = 140
+    estate_loyalty = gold_guilds:15
+    estate_loyalty = burghers:10
+option:
+  label = Protect local Hausa merchant families with exclusive quotas
+  ai_weight = 20
+  effect:
+    ducats = 100
+    estate_loyalty = burghers:15
+    estate_loyalty = gold_guilds:-8
+
+event waf_salt_gold_monopoly_crisis
+title = Taghaza Salt and the Caravan Escorts
+text = Desert raiders along the Taghaza and Bilma salt tracks threaten to sever the lifeline that trades Saharan rock salt pound-for-pound against southern gold. Dispatching royal horsemen to escort the guilds will keep bullion flowing into the realm.
+category = military
+countries = MAL, SON, KBO, TRG
+date_from = 1465-01-01
+date_to = 1535-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = west_african_gold
+  ruling_member = west_african_gold
+option:
+  label = Dispatch royal cavalry escorts along the salt tracks
+  ai_weight = 80
+  effect:
+    ducats = -90
+    ruling_value = west_african_gold:caravan_flow:12
+    ruling_country_value = west_african_gold:guild_standing:15
+    estate_loyalty = gold_guilds:15
+    prestige = 10
+option:
+  label = Leave the merchant guilds to hire their own desert guards
+  ai_weight = 20
+  effect:
+    ruling_value = west_african_gold:caravan_flow:-10
+    estate_loyalty = gold_guilds:-12
+    ducats = 80

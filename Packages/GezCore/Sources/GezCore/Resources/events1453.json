@@ -13931,6 +13931,485 @@
           ]
         }
       ]
+    },
+    {
+      "id": "waf_wangara_gold_weights",
+      "title": "The Wangara Guilds and the Gold Weights of Akan",
+      "text": "Wangara and Dyula merchant syndicates linking the Bure and Akan goldfields to the Niger bend petition the court to standardise brass gold weights and guarantee safe passage through the forest-savanna borderlands.",
+      "category": "internal",
+      "countries": [
+        "MAL",
+        "BON",
+        "SON",
+        "WAG",
+        "YAT"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "west_african_gold:wangara_weights_standardised"
+        }
+      ],
+      "options": [
+        {
+          "label": "Guarantee Wangara caravan weights and royal protection",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "west_african_gold",
+              "str2": "wangara_weights_standardised"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "west_african_gold",
+              "str2": "caravan_flow",
+              "num": 15.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "west_african_gold",
+              "str2": "guild_standing",
+              "num": 20.0
+            },
+            {
+              "kind": "ducats",
+              "num": 160.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Impose heavy royal customs on every gold-dust mule train",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "west_african_gold",
+              "str2": "caravan_flow",
+              "num": -10.0
+            },
+            {
+              "kind": "ducats",
+              "num": 240.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": -15.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waf_timbuktu_sankore_scholars",
+      "title": "The Sankore Scholars of Timbuktu",
+      "text": "Alongside salt slabs and gold dust, Trans-Saharan caravans carry prized North African manuscripts to the madrasas of Sankore, Djinguereber, and Sidi Yahya. Endowing the scholars anchors both moral prestige and caravan trust.",
+      "category": "religious",
+      "countries": [
+        "SON",
+        "MAL",
+        "TRG"
+      ],
+      "dateFrom": {
+        "year": 1456,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "west_african_gold"
+        }
+      ],
+      "options": [
+        {
+          "label": "Endow the Sankore jurists and manuscript guilds",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -80.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "west_african_gold",
+              "str2": "guild_standing",
+              "num": 20.0
+            },
+            {
+              "kind": "ruling_set_flag",
+              "str": "west_african_gold",
+              "str2": "sankore_endowed"
+            },
+            {
+              "kind": "prestige",
+              "num": 18.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Keep the caravan revenues in the military treasury",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 120.0
+            },
+            {
+              "kind": "manpower",
+              "num": 1500.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waf_benin_ewuare_guilds",
+      "title": "Oba Ewuare and the Palace Guilds of Benin",
+      "text": "Within the moated walls of Benin City, the Oba reorganises the royal Iwebo and Ibiwe palace societies—granting master brass-casters, ivory carvers, and coral-bead guilds exclusive royal commissions and regional trade charters.",
+      "category": "historical",
+      "countries": [
+        "BEN"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1490,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 24.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "west_african_gold:benin_guilds_chartered"
+        }
+      ],
+      "options": [
+        {
+          "label": "Charter the Iwebo bronze and ivory guilds under the Oba",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "west_african_gold",
+              "str2": "benin_guilds_chartered"
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "west_african_gold",
+              "str2": "guild_standing",
+              "num": 25.0
+            },
+            {
+              "kind": "prestige",
+              "num": 18.0
+            },
+            {
+              "kind": "ducats",
+              "num": 140.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Levy extra brass and ivory tribute from the wards",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 200.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": -12.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waf_kano_trans_saharan_gate",
+      "title": "Kano and the Hausa Caravan Markets",
+      "text": "Wangara merchants from Mali and camel trains from Tripoli converge on the indigo-dye pits and leather workshops of Kano and Katsina, turning the Hausa cities into booming terminals of the central Saharan gold-and-cloth trade.",
+      "category": "diplomatic",
+      "countries": [
+        "KAO",
+        "KTS",
+        "ZAZ",
+        "KBO"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "west_african_gold"
+        }
+      ],
+      "options": [
+        {
+          "label": "Lower market tolls and welcome the Wangara syndicates",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "west_african_gold",
+              "str2": "caravan_flow",
+              "num": 12.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "west_african_gold",
+              "str2": "guild_standing",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 140.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Protect local Hausa merchant families with exclusive quotas",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 100.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": -8.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waf_salt_gold_monopoly_crisis",
+      "title": "Taghaza Salt and the Caravan Escorts",
+      "text": "Desert raiders along the Taghaza and Bilma salt tracks threaten to sever the lifeline that trades Saharan rock salt pound-for-pound against southern gold. Dispatching royal horsemen to escort the guilds will keep bullion flowing into the realm.",
+      "category": "military",
+      "countries": [
+        "MAL",
+        "SON",
+        "KBO",
+        "TRG"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "west_african_gold"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "west_african_gold"
+        }
+      ],
+      "options": [
+        {
+          "label": "Dispatch royal cavalry escorts along the salt tracks",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": -90.0
+            },
+            {
+              "kind": "ruling_value",
+              "str": "west_african_gold",
+              "str2": "caravan_flow",
+              "num": 12.0
+            },
+            {
+              "kind": "ruling_country_value",
+              "str": "west_african_gold",
+              "str2": "guild_standing",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": 15.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Leave the merchant guilds to hire their own desert guards",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "west_african_gold",
+              "str2": "caravan_flow",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "gold_guilds",
+              "num": -12.0
+            },
+            {
+              "kind": "ducats",
+              "num": 80.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

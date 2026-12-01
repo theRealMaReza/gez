@@ -55,6 +55,10 @@ privilege | hermandades | municipal_fueros | Municipal fueros and charters | 15 
 privilege | chewa | gult_estates | Gult tribute grants | 15 | 0.12 | manpower=0.10 levy_size=0.08 tax=-0.04 |
 privilege | chewa | frontier_chewa_colonies | Frontier chewa garrisons | 10 | 0.10 | fort_defence=0.12 army_quality=0.05 |
 privilege | chewa | ketema_royal_camp | Ketema roving court guard | 15 | 0.10 | crown_power=0.06 stability_cost=-0.06 |
+privilege | gold_guilds | wangara_caravans | Wangara salt-gold caravans | 15 | 0.12 | trade=0.10 tax=0.04 | 2
+privilege | gold_guilds | nyamakala_crafts | Nyamakala smith and griot guilds | 15 | 0.10 | build_cost=-0.08 army_quality=0.05 |
+privilege | gold_guilds | benin_palace_guilds | Palace bronze and ivory guilds | 15 | 0.10 | crown_power=0.06 trade=0.06 |
+privilege | gold_guilds | sankore_patronage | Sankore scholars and scribes | 10 | 0.08 | learning=0.12 stability_cost=-0.06 | -1
 privilege | rajputs | watan | Hereditary watan lands | 15 | 0.10 | tax=-0.04 |
 privilege | rajputs | rajput_commands | Rajput commands | 10 | 0.10 | army_quality=0.05 |
 privilege | tribes | tribal_autonomy | Tribal autonomy | 15 | 0.10 | tax=-0.05 |
