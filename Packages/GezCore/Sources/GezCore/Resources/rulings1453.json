@@ -354,6 +354,87 @@
       ]
     },
     {
+      "key": "iberian_cortes",
+      "name": "Iberian Cortes, Mesta and Hermandades",
+      "leader": "CAS",
+      "roles": [
+        {
+          "role": "member",
+          "tags": [
+            "ARA",
+            "POR",
+            "NAV"
+          ]
+        },
+        {
+          "role": "mesta_crown",
+          "tags": [
+            "CAS"
+          ]
+        },
+        {
+          "role": "pactist_cortes",
+          "tags": [
+            "ARA",
+            "NAV"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "hermandad_order",
+          "value": 55,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "mesta_prosperity",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "mesta_crown",
+        "pactist_cortes"
+      ],
+      "valueNames": [
+        "hermandad_order",
+        "mesta_prosperity"
+      ],
+      "countryValueNames": [],
+      "roleEffects": [
+        {
+          "role": "member",
+          "mods": {
+            "stability_cost": -0.1,
+            "tax": 0.05
+          },
+          "scaleBy": "hermandad_order",
+          "divisor": 100
+        },
+        {
+          "role": "mesta_crown",
+          "mods": {
+            "tax": 0.05,
+            "trade": 0.08
+          },
+          "scaleBy": "mesta_prosperity",
+          "divisor": 100
+        },
+        {
+          "role": "pactist_cortes",
+          "mods": {
+            "stability_cost": -0.06,
+            "vassal_opinion": 10
+          }
+        }
+      ],
+      "countryLimits": []
+    },
+    {
       "key": "italian_league",
       "name": "Italian Signorie and Condottieri",
       "leader": "MLO",

@@ -1,0 +1,148 @@
+# Iberian Regional Flavour Events: Mesta, Cortes and Hermandades (Phase 20.8).
+# Compiled by tools/events/eventgen.py -> events1453.json.
+
+event ibe_mesta_grazing_dispute
+title = The Mesta and the Ploughmen of the Meseta
+text = Vast seasonal flocks of Merino sheep belonging to the Honrado Concejo de la Mesta pour along the Canadas Reales, grazing over newly fenced peasant grain fields. Protecting the Mesta fills the crown's wool customs at Burgos, while siding with the villages preserves rural harvests.
+category = internal
+countries = CAS
+date_from = 1454-01-01
+date_to = 1525-12-31
+mtth = 42
+fire_once = true
+major = true
+trigger:
+  ruling_active = iberian_cortes
+  ruling_role = iberian_cortes:mesta_crown
+option:
+  label = Confirm the Mesta's royal grazing privileges
+  ai_weight = 70
+  effect:
+    ruling_value = iberian_cortes:mesta_prosperity:15
+    ducats = 140
+    estate_loyalty = mesta:15
+    estate_loyalty = peasants:-12
+option:
+  label = Protect the peasant ploughlands and enclose the commons
+  ai_weight = 30
+  effect:
+    ruling_value = iberian_cortes:mesta_prosperity:-12
+    estate_loyalty = peasants:15
+    estate_loyalty = mesta:-12
+    stability = 1
+
+event ibe_santa_hermandad_1476
+title = Chartering the Santa Hermandad
+text = Tired of highway brigandage and feuding grandees, the towns of Castile petition the crown to unite their local brotherhoods into a kingdom-wide Santa Hermandad—an armed municipal constabulary answering directly to royal magistrates.
+category = internal
+countries = CAS, ARA
+date_from = 1468-01-01
+date_to = 1520-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = iberian_cortes
+  ruling_member = iberian_cortes
+  not_ruling_flag = iberian_cortes:santa_hermandad_chartered
+option:
+  label = Charter the Santa Hermandad across the realm
+  ai_weight = 85
+  effect:
+    ruling_set_flag = iberian_cortes:santa_hermandad_chartered
+    ruling_value = iberian_cortes:hermandad_order:18
+    estate_loyalty = hermandades:15
+    estate_loyalty = nobles:-10
+    stability = 1
+    manpower = 2000
+option:
+  label = Leave rural policing to the aristocratic houses
+  ai_weight = 15
+  effect:
+    ruling_value = iberian_cortes:hermandad_order:-10
+    estate_loyalty = nobles:15
+    estate_loyalty = hermandades:-10
+
+event ibe_cortes_of_aragon_fueros
+title = The Justicia and the Cortes of Aragon
+text = Summoned to vote a fresh war subsidy, the estates of the Cortes remind the king of the pactist oath: before a single florin is granted, the crown must swear before the Justicia to uphold the ancient fueros and liberties of the realm.
+category = internal
+countries = ARA, NAV
+date_from = 1455-01-01
+date_to = 1530-12-31
+mtth = 42
+fire_once = true
+trigger:
+  ruling_active = iberian_cortes
+  ruling_role = iberian_cortes:pactist_cortes
+option:
+  label = Swear the fueros and receive the Cortes subsidy
+  ai_weight = 80
+  effect:
+    ruling_set_flag = iberian_cortes:fueros_confirmed
+    ducats = 150
+    stability = 1
+    estate_loyalty = nobles:12
+    estate_loyalty = burghers:10
+option:
+  label = Press royal prerogatives over the estates
+  ai_weight = 20
+  effect:
+    prestige = 12
+    estate_loyalty = nobles:-12
+    estate_loyalty = burghers:-10
+
+event ibe_sagres_casa_da_india
+title = Caravels and the Casa da Mina
+text = Portuguese caravels returning from Arguin, Madeira, and the Guinea coast unload cargoes of alluvial gold dust, malagueta pepper, and sugar. Founding a royal trading house in Lisbon will turn oceanic navigation into steady crown revenue.
+category = diplomatic
+countries = POR
+date_from = 1455-01-01
+date_to = 1515-12-31
+mtth = 36
+fire_once = true
+major = true
+trigger:
+  ruling_active = iberian_cortes
+  ruling_member = iberian_cortes
+option:
+  label = Establish the royal Casa da Mina and fund further voyages
+  ai_weight = 85
+  effect:
+    ruling_set_flag = iberian_cortes:casa_da_mina_founded
+    ducats = 160
+    prestige = 15
+    estate_loyalty = burghers:15
+option:
+  label = Lease the Guinea trade to private Lisbon syndicates
+  ai_weight = 15
+  effect:
+    ducats = 240
+    estate_loyalty = burghers:10
+
+event ibe_corregidores_in_towns
+title = Royal Corregidores in the Municipal Councils
+text = Crown jurists propose stationing royal corregidores in every major walled town to oversee local courts, curb noble factions in the cabildos, and align municipal taxes with the royal treasury.
+category = internal
+countries = CAS
+date_from = 1465-01-01
+date_to = 1535-12-31
+mtth = 48
+fire_once = true
+trigger:
+  ruling_active = iberian_cortes
+  ruling_leader = iberian_cortes
+option:
+  label = Dispatch royal corregidores to the cities
+  ai_weight = 75
+  effect:
+    ruling_value = iberian_cortes:hermandad_order:12
+    ducats = 130
+    estate_loyalty = hermandades:10
+    estate_loyalty = burghers:-8
+option:
+  label = Confirm the self-governing charters of the cabildos
+  ai_weight = 25
+  effect:
+    estate_loyalty = burghers:15
+    stability = 1

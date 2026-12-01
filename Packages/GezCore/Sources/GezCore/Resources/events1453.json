@@ -13036,6 +13036,450 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ibe_mesta_grazing_dispute",
+      "title": "The Mesta and the Ploughmen of the Meseta",
+      "text": "Vast seasonal flocks of Merino sheep belonging to the Honrado Concejo de la Mesta pour along the Canadas Reales, grazing over newly fenced peasant grain fields. Protecting the Mesta fills the crown's wool customs at Burgos, while siding with the villages preserves rural harvests.",
+      "category": "internal",
+      "countries": [
+        "CAS"
+      ],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1525,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "iberian_cortes:mesta_crown"
+        }
+      ],
+      "options": [
+        {
+          "label": "Confirm the Mesta's royal grazing privileges",
+          "aiWeight": 70.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "iberian_cortes",
+              "str2": "mesta_prosperity",
+              "num": 15.0
+            },
+            {
+              "kind": "ducats",
+              "num": 140.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mesta",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "peasants",
+              "num": -12.0
+            }
+          ]
+        },
+        {
+          "label": "Protect the peasant ploughlands and enclose the commons",
+          "aiWeight": 30.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "iberian_cortes",
+              "str2": "mesta_prosperity",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "peasants",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "mesta",
+              "num": -12.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibe_santa_hermandad_1476",
+      "title": "Chartering the Santa Hermandad",
+      "text": "Tired of highway brigandage and feuding grandees, the towns of Castile petition the crown to unite their local brotherhoods into a kingdom-wide Santa Hermandad—an armed municipal constabulary answering directly to royal magistrates.",
+      "category": "internal",
+      "countries": [
+        "CAS",
+        "ARA"
+      ],
+      "dateFrom": {
+        "year": 1468,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1520,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "not_ruling_flag",
+          "str": "iberian_cortes:santa_hermandad_chartered"
+        }
+      ],
+      "options": [
+        {
+          "label": "Charter the Santa Hermandad across the realm",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "iberian_cortes",
+              "str2": "santa_hermandad_chartered"
+            },
+            {
+              "kind": "ruling_value",
+              "str": "iberian_cortes",
+              "str2": "hermandad_order",
+              "num": 18.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "hermandades",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -10.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "manpower",
+              "num": 2000.0
+            }
+          ]
+        },
+        {
+          "label": "Leave rural policing to the aristocratic houses",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "iberian_cortes",
+              "str2": "hermandad_order",
+              "num": -10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "hermandades",
+              "num": -10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibe_cortes_of_aragon_fueros",
+      "title": "The Justicia and the Cortes of Aragon",
+      "text": "Summoned to vote a fresh war subsidy, the estates of the Cortes remind the king of the pactist oath: before a single florin is granted, the crown must swear before the Justicia to uphold the ancient fueros and liberties of the realm.",
+      "category": "internal",
+      "countries": [
+        "ARA",
+        "NAV"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1530,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 42.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "ruling_role",
+          "str": "iberian_cortes:pactist_cortes"
+        }
+      ],
+      "options": [
+        {
+          "label": "Swear the fueros and receive the Cortes subsidy",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "iberian_cortes",
+              "str2": "fueros_confirmed"
+            },
+            {
+              "kind": "ducats",
+              "num": 150.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            }
+          ]
+        },
+        {
+          "label": "Press royal prerogatives over the estates",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "prestige",
+              "num": 12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": -12.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": -10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibe_sagres_casa_da_india",
+      "title": "Caravels and the Casa da Mina",
+      "text": "Portuguese caravels returning from Arguin, Madeira, and the Guinea coast unload cargoes of alluvial gold dust, malagueta pepper, and sugar. Founding a royal trading house in Lisbon will turn oceanic navigation into steady crown revenue.",
+      "category": "diplomatic",
+      "countries": [
+        "POR"
+      ],
+      "dateFrom": {
+        "year": 1455,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1515,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "ruling_member",
+          "str": "iberian_cortes"
+        }
+      ],
+      "options": [
+        {
+          "label": "Establish the royal Casa da Mina and fund further voyages",
+          "aiWeight": 85.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_set_flag",
+              "str": "iberian_cortes",
+              "str2": "casa_da_mina_founded"
+            },
+            {
+              "kind": "ducats",
+              "num": 160.0
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            }
+          ]
+        },
+        {
+          "label": "Lease the Guinea trade to private Lisbon syndicates",
+          "aiWeight": 15.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ducats",
+              "num": 240.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibe_corregidores_in_towns",
+      "title": "Royal Corregidores in the Municipal Councils",
+      "text": "Crown jurists propose stationing royal corregidores in every major walled town to oversee local courts, curb noble factions in the cabildos, and align municipal taxes with the royal treasury.",
+      "category": "internal",
+      "countries": [
+        "CAS"
+      ],
+      "dateFrom": {
+        "year": 1465,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1535,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "iberian_cortes"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "iberian_cortes"
+        }
+      ],
+      "options": [
+        {
+          "label": "Dispatch royal corregidores to the cities",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "ruling_value",
+              "str": "iberian_cortes",
+              "str2": "hermandad_order",
+              "num": 12.0
+            },
+            {
+              "kind": "ducats",
+              "num": 130.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "hermandades",
+              "num": 10.0
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": -8.0
+            }
+          ]
+        },
+        {
+          "label": "Confirm the self-governing charters of the cabildos",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 15.0
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }
