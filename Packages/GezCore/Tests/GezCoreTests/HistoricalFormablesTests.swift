@@ -60,7 +60,7 @@ struct HistoricalFormablesTests {
         #expect(world.countries.shield[akk.index] == "PER")
 
         try Self.give(["Moscow", "Novgorod", "Vladimir", "Tver", "Ryazan", "Smolensk"], to: mos, in: &world)
-        FormableSystem.runMonthly(&world, date: date)
+        FormableSystem.runMonthly(&world, date: date, land: Array(repeating: true, count: world.countries.count))
         #expect(world.countries.name[mos.index] == "Russia")
         #expect(world.rulings.formedAs[mos.index] == "RUS")
     }
