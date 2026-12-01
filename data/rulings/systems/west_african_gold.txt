@@ -1,0 +1,17 @@
+# West African Gold Guilds (Phase 20.8).
+# Data-only regional flavour tracker compiled by tools/rulings/rulinggen.py.
+# Tracks Trans-Saharan salt-gold caravan flow, Wangara/Dyula guild standing,
+# goldfield patrons, and Sahelian caravan entrepots across West Africa.
+
+system west_african_gold
+name = West African Gold Guilds
+leader = MAL
+members = SON, KBO, KAO, KTS, ZAZ, BON, BEN, JOL, OYO, NUP, WAG, YAT, TRG
+roles = goldfield_patron, caravan_entrepot
+role goldfield_patron = MAL, BON, BEN
+role caravan_entrepot = SON, KBO, KAO, KTS, TRG
+value caravan_flow = 60 | 0..100
+country_value guild_standing = 0..100
+effect member scaled caravan_flow/100: trade=0.08, tax=0.05
+effect goldfield_patron: tax=0.06, inflation_decay=0.02
+effect caravan_entrepot: trade=0.08, learning=0.06

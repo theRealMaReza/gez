@@ -2067,6 +2067,101 @@
         }
       ],
       "countryLimits": []
+    },
+    {
+      "key": "west_african_gold",
+      "name": "West African Gold Guilds",
+      "leader": "MAL",
+      "roles": [
+        {
+          "role": "member",
+          "tags": [
+            "SON",
+            "KBO",
+            "KAO",
+            "KTS",
+            "ZAZ",
+            "BON",
+            "BEN",
+            "JOL",
+            "OYO",
+            "NUP",
+            "WAG",
+            "YAT",
+            "TRG"
+          ]
+        },
+        {
+          "role": "goldfield_patron",
+          "tags": [
+            "MAL",
+            "BON",
+            "BEN"
+          ]
+        },
+        {
+          "role": "caravan_entrepot",
+          "tags": [
+            "SON",
+            "KBO",
+            "KAO",
+            "KTS",
+            "TRG"
+          ]
+        }
+      ],
+      "values": [
+        {
+          "key": "caravan_flow",
+          "value": 60,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "params": [],
+      "provinces": [],
+      "roleNames": [
+        "goldfield_patron",
+        "caravan_entrepot"
+      ],
+      "valueNames": [
+        "caravan_flow"
+      ],
+      "countryValueNames": [
+        "guild_standing"
+      ],
+      "countryLimits": [
+        {
+          "key": "guild_standing",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "roleEffects": [
+        {
+          "role": "member",
+          "mods": {
+            "tax": 0.05,
+            "trade": 0.08
+          },
+          "scaleBy": "caravan_flow",
+          "divisor": 100
+        },
+        {
+          "role": "goldfield_patron",
+          "mods": {
+            "inflation_decay": 0.02,
+            "tax": 0.06
+          }
+        },
+        {
+          "role": "caravan_entrepot",
+          "mods": {
+            "learning": 0.06,
+            "trade": 0.08
+          }
+        }
+      ]
     }
   ],
   "formables": [
