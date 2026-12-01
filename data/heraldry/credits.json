@@ -703,6 +703,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kingdom_of_Georgia.svg"
  },
+ "GEO_R": {
+  "author": "Mamuka Gongadze; SVG creator Vakhtang Jokhadze from F l a n k e r's Image:Coat of arms of Georgia.svg",
+  "file": "File:Coat of arms of Georgia.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Kingdom of Georgia Bagrationi coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Greater_coat_of_arms_of_Georgia.svg"
+ },
  "GOR": {
   "author": "MostEpic",
   "file": "File:Arms of the house of Gorizia.svg",
@@ -775,6 +783,14 @@
   "note": "Hashemite banner (modern)",
   "page": "https://commons.wikimedia.org/wiki/File:Hashemite_banner.svg"
  },
+ "HEL": {
+  "author": "Redo by User:-xfi-\nCredits:\n\nE Pluribus Anthony\nReisio\nWiki-vr\nZscout370",
+  "file": "File:Coat of arms of Switzerland.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Swiss Confederacy / Helvetia coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Switzerland.svg"
+ },
  "HER": {
   "author": "",
   "file": "File:Kosačegrb.png",
@@ -846,6 +862,14 @@
   "licenseUrl": "",
   "note": "Invented: no historical symbol is known",
   "page": ""
+ },
+ "ITA": {
+  "author": "F l a n k e r and Miguillen (Manto grande de España.svg)",
+  "file": "File:Coat of arms of the Kingdom of Italy (1870).svg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "note": "Kingdom of Italy coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Kingdom_of_Italy_(1870).svg"
  },
  "JAA": {
   "author": "Designed for Gez",
@@ -1071,6 +1095,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Kutch_Flag.png"
  },
+ "KZK": {
+  "author": "Traced by User:Slashme from Image:Kazakh Khanate.gif",
+  "file": "File:Flag of the Kazakh Khanate.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Kazakh Khanate banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kazakh_Khanate.svg"
+ },
  "LAN": {
   "author": "Sir Iain",
   "file": "File:Banner of Bavaria-Landshut.svg",
@@ -1223,6 +1255,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Jodhpur.svg"
  },
+ "MAR_F": {
+  "author": "DarkEvil",
+  "file": "File:Flag of the Maratha Empire.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Maratha Empire Bhagwa Dhwaj banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Maratha_Empire.svg"
+ },
  "MAZ": {
   "author": "Poznaniak",
   "file": "File:Chorągiew księcia mazowieckiego Siemowita.svg",
@@ -1358,6 +1398,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Grandes_Armes_de_Metz.svg"
+ },
+ "MUG": {
+  "author": "TRAJAN 117",
+  "file": "File:Alam of the Mughal Empire.svg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "note": "Mughal Empire imperial standard",
+  "page": "https://commons.wikimedia.org/wiki/File:Alam_of_the_Mughal_Empire.svg"
  },
  "MUN": {
   "author": "David Liuzzo",
@@ -1615,6 +1663,14 @@
   "note": "René of Anjou, 1453-1470",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Ren%C3%A9_of_Anjou_(1453-1470).svg"
  },
+ "PRU": {
+  "author": "David Liuzzo",
+  "file": "File:Coat of arms of Prussia.svg",
+  "license": "Attribution",
+  "licenseUrl": "",
+  "note": "Kingdom of Prussia eagle coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Prussia.svg"
+ },
  "PSH": {
   "author": "Swiãtopôłk",
   "file": "File:1839 Pashtun banner captured at Ghazni.png",
@@ -1703,6 +1759,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Rajpipla.svg"
  },
+ "ROM": {
+  "author": "",
+  "file": "File:Coat of arms of Romania.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Romania coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Romania.svg"
+ },
  "RYA": {
   "author": "Лобачев Владимир",
   "file": "File:Symbol Duchy of Ryazan.svg",
@@ -1742,6 +1806,14 @@
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Elector_of_Saxony.svg"
+ },
+ "SCA": {
+  "author": "ThrashedParanoid",
+  "file": "File:Flag of the Kalmar Union.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Kalmar Union / Scandinavia banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kalmar_Union.svg"
  },
  "SCO": {
   "author": "",
@@ -1895,6 +1967,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Gothia.svg"
  },
+ "TIB": {
+  "author": "Unknown authorUnknown author",
+  "file": "File:Flag of Tibet.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Great Tibet snow lion banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Tibet.svg"
+ },
  "TID": {
   "author": "Fazoffic",
   "file": "File:Flag of the Sultanate of Tidore.png",
@@ -1982,6 +2062,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Kingdom_of_Travancore.svg"
+ },
+ "TTS": {
+  "author": "F l a n k e r",
+  "file": "File:Coat of arms of the Kingdom of the Two Sicilies.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Kingdom of the Two Sicilies coat of arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Kingdom_of_the_Two_Sicilies.svg"
  },
  "TUN": {
   "author": "DrFO.Jr.Tn",
