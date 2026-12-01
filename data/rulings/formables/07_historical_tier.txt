@@ -1,0 +1,388 @@
+# Formable nations — Tier 1: Historical (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+# Existing ruling-system historical formables (SPA, JPN, QNG, PLC, YUA, GLH,
+# BRM, SIA, NUS, MLY, VIE) live in 01..06_*.txt.
+
+formable GBR
+name = Great Britain
+text = The crowns of England and Scotland are joined across the island from the Thames to the Forth. Shall we proclaim the United Kingdom of Great Britain?
+color = 196 42 52
+shield = GBR
+eligible = ENG, SCO
+government = monarchy
+mission_tree = great_britain
+ai = true
+unique = true
+trigger:
+  owns = London
+  owns = York
+  owns = Edinburgh
+  owns = Glasgow
+  owns = Cardiff
+  not_formed = GBR
+effect:
+  prestige = 30
+  stability = 1
+
+formable NED
+name = Netherlands
+text = The rich merchant provinces of Holland, Utrecht, Gelre, Friesland, and Flanders stand united against foreign overlords. Shall we proclaim the United Provinces of the Netherlands?
+color = 228 122 34
+shield = NED
+eligible = UTR, GEL, FRI, HOL, BUR
+government = republic
+mission_tree = netherlands
+ai = true
+unique = true
+trigger:
+  owns = Amsterdam
+  owns = The Hague
+  owns = Antwerp
+  owns = Ghent
+  owns = Utrecht
+  owns = Leeuwarden
+  not_formed = NED
+effect:
+  prestige = 30
+  stability = 1
+  ducats = 250
+
+formable GER
+name = Germany
+text = From the Rhine and the Hanseatic ports to the Danube and the Elbe, the fractured principalities of the German lands bow to a single crown. Shall we proclaim the Kingdom of Germany?
+color = 112 126 138
+shield = GER
+government = monarchy
+mission_tree = germany
+ai = true
+unique = true
+trigger:
+  culture_family = german
+  owns = Cologne
+  owns = Frankfurt
+  owns = Nuremberg
+  owns = Munich
+  owns = Berlin
+  owns = Vienna
+  owns = Hamburg
+  not_formed = GER
+effect:
+  prestige = 40
+  stability = 1
+
+formable PRU
+name = Prussia
+text = Konigsberg, Marienburg, and Berlin are united under one iron-disciplined military state. Shall we proclaim the Kingdom of Prussia?
+color = 58 76 96
+shield = PRU
+eligible = TEU, BRA
+government = monarchy
+mission_tree = prussia
+ai = true
+unique = true
+trigger:
+  owns = Konigsberg
+  owns = Marienburg
+  owns = Berlin
+  not_formed = PRU
+effect:
+  prestige = 30
+  stability = 1
+  manpower = 4000
+
+formable ITA
+name = Italy
+text = From the Alps and the Venetian lagoon to Florence, Genoa, and the Eternal City, the peninsula is united under Italian arms. Shall we proclaim the Kingdom of Italy?
+color = 64 148 76
+shield = ITA
+eligible = VEN, MLO, FLO, GEN, NAP, SAV, FER, MAN, SIE, LUC, URB, RIM, PIO, FRL
+government = monarchy
+mission_tree = italy
+ai = true
+unique = true
+trigger:
+  owns = Milan
+  owns = Venice
+  owns = Florence
+  owns = Genoa
+  owns = Rome
+  not_formed = ITA
+effect:
+  prestige = 35
+  stability = 1
+
+formable TTS
+name = Two Sicilies
+text = Naples, Bari, Palermo, and Messina answer a single Mediterranean crown across the Strait of Messina. Shall we proclaim the Kingdom of the Two Sicilies?
+color = 74 156 168
+shield = TTS
+eligible = NAP, ARA
+government = monarchy
+mission_tree = two_sicilies
+ai = true
+unique = true
+trigger:
+  owns = Naples
+  owns = Palermo
+  owns = Messina
+  owns = Bari
+  not_formed = TTS
+effect:
+  prestige = 25
+  stability = 1
+
+formable HEL
+name = Helvetia
+text = The forest cantons, Zurich, Bern, Basel, Geneva, and the Alpine passes of Graubunden stand bound in a perpetual confederation. Shall we proclaim the Republic of Helvetia?
+color = 204 48 48
+shield = HEL
+eligible = SWI, GRI
+government = republic
+mission_tree = helvetia
+ai = true
+unique = true
+trigger:
+  owns = Zurich
+  owns = Bern
+  owns = Lucerne
+  owns = Basel
+  owns = Geneva
+  owns = Sion
+  owns = Chur
+  not_formed = HEL
+effect:
+  prestige = 25
+  stability = 1
+
+formable SCA
+name = Scandinavia
+text = Denmark, Sweden, and Norway are forged into a permanent Nordic realm commanding the Sound and the Baltic. Shall we proclaim the Empire of Scandinavia?
+color = 52 108 168
+shield = SCA
+eligible = DAN, SWE, NOR
+government = monarchy
+mission_tree = scandinavia
+ai = true
+unique = true
+trigger:
+  owns = Copenhagen
+  owns = Stockholm
+  owns = Oslo
+  owns = Lund
+  owns = Bergen
+  owns = Kalmar
+  not_formed = SCA
+effect:
+  prestige = 35
+  stability = 1
+
+formable IRE
+name = Ireland
+text = From Dungannon and Dublin to Kilkenny, Cork, and Galway, the Irish lordships acknowledge a single High King. Shall we proclaim the Kingdom of Ireland?
+color = 48 136 68
+shield = IRE
+eligible = TYR, TYC, DES, ORM, KID, LEI, TMN, CLA, MNH
+government = monarchy
+mission_tree = ireland
+ai = true
+unique = true
+trigger:
+  owns = Dublin
+  owns = Kilkenny
+  owns = Cork
+  owns = Galway
+  owns = Dungannon
+  not_formed = IRE
+effect:
+  prestige = 25
+  stability = 1
+
+formable KUR
+name = Courland
+text = With the Livonian strongholds of Mitau, Goldingen, and Riga in our hands, we may secularise our rule into a maritime Baltic duchy. Shall we proclaim the Duchy of Courland?
+color = 166 132 72
+shield = KUR
+eligible = LVO, RIG
+government = monarchy
+mission_tree = courland
+ai = true
+unique = true
+trigger:
+  owns = Mitau
+  owns = Goldingen
+  owns = Riga
+  not_formed = KUR
+effect:
+  prestige = 20
+  stability = 1
+  ducats = 150
+
+formable RUS
+name = Russia
+text = Moscow, Novgorod, Vladimir, Tver, Ryazan, and Smolensk are gathered under one sovereign of All the Rus. Shall we proclaim the Tsardom of Russia?
+color = 54 114 58
+shield = RUS
+eligible = MOS, NOV, TVE, RYA, YAR, PSK, OKA, ROS, PRM
+government = monarchy
+mission_tree = russia
+ai = true
+unique = true
+trigger:
+  owns = Moscow
+  owns = Novgorod
+  owns = Vladimir
+  owns = Tver
+  owns = Ryazan
+  owns = Smolensk
+  not_formed = RUS
+effect:
+  prestige = 35
+  stability = 1
+  manpower = 5000
+
+formable ROM
+name = Romania
+text = Wallachia, Moldavia, and Transylvania are joined across the Carpathian arc under a single Danubian banner. Shall we proclaim the Principality of Romania?
+color = 214 176 52
+shield = ROM
+eligible = WAL, MOL
+government = monarchy
+mission_tree = romania
+ai = true
+unique = true
+trigger:
+  owns = Targoviste
+  owns = Bucharest
+  owns = Suceava
+  owns = Iasi
+  owns = Kolozsvar
+  not_formed = ROM
+effect:
+  prestige = 25
+  stability = 1
+
+formable GEO_R
+name = Kingdom of Georgia
+text = Tbilisi, Kutaisi, Akhaltsikhe, and Telavi are reunited beneath the Bagrationi banner across the Caucasus. Shall we proclaim the restored Kingdom of Georgia?
+color = 186 58 58
+shield = GEO_R
+eligible = GEO, SAM
+government = monarchy
+mission_tree = georgia
+ai = true
+unique = true
+trigger:
+  owns = Tbilisi
+  owns = Kutaisi
+  owns = Akhaltsikhe
+  owns = Telavi
+  not_formed = GEO_R
+effect:
+  prestige = 25
+  stability = 1
+
+formable PER
+name = Persia
+text = Tabriz, Qazvin, Isfahan, and Shiraz bow once more to a single Shahanshah on the Iranian plateau. Shall we proclaim the Empire of Persia?
+color = 44 134 94
+shield = PER
+eligible = QAR, AKK, GIL, MZD, LUR, MSH, SIS, LAR, SHI, BIT, TIM, HRT
+government = monarchy
+mission_tree = persia
+ai = true
+unique = true
+trigger:
+  owns = Tabriz
+  owns = Isfahan
+  owns = Shiraz
+  owns = Qazvin
+  not_formed = PER
+effect:
+  prestige = 35
+  stability = 1
+  manpower = 4000
+
+formable MUG
+name = Mughal Empire
+text = Descending from Kabul through Lahore to the thrones of Delhi and Agra, our Timurid banners command the Indo-Gangetic plain. Shall we proclaim the Mughal Empire?
+color = 42 118 68
+shield = MUG
+eligible = TIM, HRT, BDK
+government = monarchy
+mission_tree = mughals
+ai = true
+unique = true
+trigger:
+  owns = Kabul
+  owns = Lahore
+  owns = Delhi
+  owns = Agra
+  not_formed = MUG
+effect:
+  prestige = 40
+  stability = 1
+  manpower = 5000
+
+formable KZK
+name = Kazakh Khanate
+text = Across the Syr Darya, Ulytau, and the pastures of Semirechye, the steppe clans rally beneath the white standard of the Three Juzes. Shall we proclaim the Kazakh Khanate?
+color = 74 162 194
+shield = KZK
+eligible = UZB
+government = steppeHorde
+mission_tree = kazakh
+ai = true
+unique = true
+trigger:
+  owns = Sighnaq
+  owns = Yasi
+  owns = Ulytau
+  owns = Almaty
+  not_formed = KZK
+effect:
+  prestige = 25
+  stability = 1
+
+formable TIB
+name = Great Tibet
+text = Lhasa, Shigatse, Guge, Ladakh, and Kham are united atop the roof of the world under the monastic Ganden Phodrang. Shall we proclaim Great Tibet?
+color = 198 118 46
+shield = TIB
+eligible = PHA, RIN, GUG, LDK
+government = theocracy
+mission_tree = tibet
+ai = true
+unique = true
+trigger:
+  owns = Lhasa
+  owns = Shigatse
+  owns = Tsaparang
+  owns = Ladakh
+  owns = Derge
+  not_formed = TIB
+effect:
+  prestige = 30
+  stability = 1
+
+formable MAR_F
+name = Maratha Empire
+text = From the hill forts of Pune, Satara, and Kolhapur to Daulatabad and the Konkan coast, our light cavalry sweeps the Deccan. Shall we proclaim the Maratha Empire?
+color = 224 128 38
+shield = MAR_F
+government = monarchy
+mission_tree = maratha
+ai = true
+unique = true
+trigger:
+  culture_family = indo_aryan
+  religion = hindu
+  owns = Pune
+  owns = Satara
+  owns = Daulatabad
+  owns = Chaul
+  owns = Kolhapur
+  not_formed = MAR_F
+effect:
+  prestige = 35
+  stability = 1
+  manpower = 4000

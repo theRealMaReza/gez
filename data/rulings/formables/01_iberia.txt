@@ -15,7 +15,7 @@ shield = SPA
 eligible = CAS, ARA
 government = monarchy
 mission_tree = spain
-ai = false
+ai = true
 unique = true
 trigger:
   owns = Toledo
