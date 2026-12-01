@@ -307,3 +307,22 @@ MUG | File:Alam of the Mughal Empire.svg | Mughal Empire imperial standard
 KZK | File:Flag of the Kazakh Khanate.svg | Kazakh Khanate banner
 TIB | File:Flag of Tibet.svg | Great Tibet snow lion banner
 MAR_F | File:Flag of the Maratha Empire.svg | Maratha Empire Bhagwa Dhwaj banner
+
+# Formable nations — Tier 2: Plausible Alternative History (Phase 20.8)
+ANG | File:Royal Arms of England (1399-1603).svg | Angevin Dual Monarchy quartered arms
+LOT | File:Blason duche fr Lorraine.svg | Kingdom of Lotharingia coat of arms
+WLS_F | File:Arms of Owain Glyndwr.svg | Principality of Wales (Owain Glyndwr) arms
+RUT | File:Coat of arms of Ukraine.svg | Ruthenia / Grand Duchy of Rus trident arms
+BYZ | File:Flag of Palaeologus Emperor.svg | Palaiologos Byzantine Empire banner
+LAT | File:Flag of the Latin Empire.svg | Latin Empire of Constantinople banner
+ILY | File:Coat of arms of Illyria.svg | Kingdom of Illyria crescent and star arms
+ARM_F | File:Coat of arms of the Bagratid Armenia.svg | Greater Armenia Bagratid coat of arms
+RUM | File:Flag of the Sultanate of Rum.svg | Seljuk Sultanate of Rum double-headed eagle
+TIM_R | File:Flag of the Timurid Empire.svg | Restored Timurid Empire banner
+AYY | File:Flag of the Ayyubid Dynasty.svg | Ayyubid Sultanate golden banner
+ADU | File:Flag of the Emirate of Granada.svg | Al-Andalus banner
+MGB | File:Flag of the Almohad Dynasty.svg | Maghreb / Almohad banner
+DEC | File:Flag of the Bahmani Sultanate.svg | Deccan Sultanate banner
+RJP_F | File:Flag of Mewar.svg | Rajputana confederacy banner
+NUB | File:Flag of Makuria.svg | United Nubia banner
+AXM | File:Imperial Standard of Ethiopia.svg | Empire of Axum royal standard
