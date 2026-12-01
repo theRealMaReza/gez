@@ -286,3 +286,24 @@ PIO | File:Arms of the house of Appiano.svg | House of Appiani (Piombino) coat o
 FRL | File:Arms of the house of Ordelaffi.svg | House of Ordelaffi (Forlì) coat of arms
 # Ireland Part III detail (Phase 20.7)
 MNH | File:McMahon Coat of Arms.png | MacMahon (Oriel/Monaghan) coat of arms
+
+# Formable nations — Tier 1: Historical (Phase 20.8)
+SPA | File:Coat of Arms of the Catholic Monarchs (1492-1504).svg | Catholic Monarchs of Spain coat of arms
+GBR | File:Royal Coat of Arms of the United Kingdom (1603-1689).svg | Stuart Great Britain royal arms
+NED | File:Coat of arms of the Dutch Republic.svg | Dutch Republic lion coat of arms
+GER | File:Reichsadler der deutschen Kaiserzeit (1889).svg | Imperial German eagle coat of arms
+PRU | File:Coat of arms of Prussia.svg | Kingdom of Prussia eagle coat of arms
+ITA | File:Coat of arms of the Kingdom of Italy (1870).svg | Kingdom of Italy coat of arms
+TTS | File:Coat of arms of the Kingdom of the Two Sicilies.svg | Kingdom of the Two Sicilies coat of arms
+HEL | File:Coat of arms of Switzerland.svg | Swiss Confederacy / Helvetia coat of arms
+SCA | File:Flag of the Kalmar Union.svg | Kalmar Union / Scandinavia banner
+IRE | File:Royal Arms of Ireland.svg | Kingdom of Ireland harp coat of arms
+KUR | File:Coat of arms of Courland.svg | Duchy of Courland coat of arms
+RUS | File:Coat of arms of the Tsardom of Russia.svg | Tsardom of Russia double-headed eagle
+ROM | File:Coat of arms of Romania.svg | Romania coat of arms
+GEO_R | File:Coat of arms of Georgia.svg | Kingdom of Georgia Bagrationi coat of arms
+PER | File:Lion and Sun Flag of Iran.svg | Persian Lion and Sun banner
+MUG | File:Alam of the Mughal Empire.svg | Mughal Empire imperial standard
+KZK | File:Flag of the Kazakh Khanate.svg | Kazakh Khanate banner
+TIB | File:Flag of Tibet.svg | Great Tibet snow lion banner
+MAR_F | File:Flag of the Maratha Empire.svg | Maratha Empire Bhagwa Dhwaj banner

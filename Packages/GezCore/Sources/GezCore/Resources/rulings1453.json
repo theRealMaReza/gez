@@ -2223,7 +2223,7 @@
         }
       ],
       "missionTree": "spain",
-      "ai": false,
+      "ai": true,
       "unique": true
     },
     {
@@ -3053,6 +3053,1170 @@
         }
       ],
       "missionTree": "dai_nam",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "GBR",
+      "name": "Great Britain",
+      "text": "The crowns of England and Scotland are joined across the island from the Thames to the Forth. Shall we proclaim the United Kingdom of Great Britain?",
+      "color": [
+        196,
+        42,
+        52
+      ],
+      "shield": "GBR",
+      "eligible": [
+        "ENG",
+        "SCO"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "London",
+          "int": 147
+        },
+        {
+          "kind": "owns",
+          "str": "York",
+          "int": 171
+        },
+        {
+          "kind": "owns",
+          "str": "Edinburgh",
+          "int": 186
+        },
+        {
+          "kind": "owns",
+          "str": "Glasgow",
+          "int": 187
+        },
+        {
+          "kind": "owns",
+          "str": "Cardiff",
+          "int": 180
+        },
+        {
+          "kind": "not_formed",
+          "str": "GBR"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "great_britain",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "NED",
+      "name": "Netherlands",
+      "text": "The rich merchant provinces of Holland, Utrecht, Gelre, Friesland, and Flanders stand united against foreign overlords. Shall we proclaim the United Provinces of the Netherlands?",
+      "color": [
+        228,
+        122,
+        34
+      ],
+      "shield": "NED",
+      "eligible": [
+        "UTR",
+        "GEL",
+        "FRI",
+        "HOL",
+        "BUR"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Amsterdam",
+          "int": 242
+        },
+        {
+          "kind": "owns",
+          "str": "The Hague",
+          "int": 244
+        },
+        {
+          "kind": "owns",
+          "str": "Antwerp",
+          "int": 238
+        },
+        {
+          "kind": "owns",
+          "str": "Ghent",
+          "int": 232
+        },
+        {
+          "kind": "owns",
+          "str": "Utrecht",
+          "int": 247
+        },
+        {
+          "kind": "owns",
+          "str": "Leeuwarden",
+          "int": 252
+        },
+        {
+          "kind": "not_formed",
+          "str": "NED"
+        }
+      ],
+      "government": "republic",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ducats",
+          "num": 250.0
+        }
+      ],
+      "missionTree": "netherlands",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "GER",
+      "name": "Germany",
+      "text": "From the Rhine and the Hanseatic ports to the Danube and the Elbe, the fractured principalities of the German lands bow to a single crown. Shall we proclaim the Kingdom of Germany?",
+      "color": [
+        112,
+        126,
+        138
+      ],
+      "shield": "GER",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "culture_family",
+          "str": "german"
+        },
+        {
+          "kind": "owns",
+          "str": "Cologne",
+          "int": 256
+        },
+        {
+          "kind": "owns",
+          "str": "Frankfurt",
+          "int": 274
+        },
+        {
+          "kind": "owns",
+          "str": "Nuremberg",
+          "int": 320
+        },
+        {
+          "kind": "owns",
+          "str": "Munich",
+          "int": 336
+        },
+        {
+          "kind": "owns",
+          "str": "Berlin",
+          "int": 313
+        },
+        {
+          "kind": "owns",
+          "str": "Vienna",
+          "int": 362
+        },
+        {
+          "kind": "owns",
+          "str": "Hamburg",
+          "int": 300
+        },
+        {
+          "kind": "not_formed",
+          "str": "GER"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "germany",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "PRU",
+      "name": "Prussia",
+      "text": "Konigsberg, Marienburg, and Berlin are united under one iron-disciplined military state. Shall we proclaim the Kingdom of Prussia?",
+      "color": [
+        58,
+        76,
+        96
+      ],
+      "shield": "PRU",
+      "eligible": [
+        "TEU",
+        "BRA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Konigsberg",
+          "int": 531
+        },
+        {
+          "kind": "owns",
+          "str": "Marienburg",
+          "int": 527
+        },
+        {
+          "kind": "owns",
+          "str": "Berlin",
+          "int": 313
+        },
+        {
+          "kind": "not_formed",
+          "str": "PRU"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 4000.0
+        }
+      ],
+      "missionTree": "prussia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ITA",
+      "name": "Italy",
+      "text": "From the Alps and the Venetian lagoon to Florence, Genoa, and the Eternal City, the peninsula is united under Italian arms. Shall we proclaim the Kingdom of Italy?",
+      "color": [
+        64,
+        148,
+        76
+      ],
+      "shield": "ITA",
+      "eligible": [
+        "VEN",
+        "MLO",
+        "FLO",
+        "GEN",
+        "NAP",
+        "SAV",
+        "FER",
+        "MAN",
+        "SIE",
+        "LUC",
+        "URB",
+        "RIM",
+        "PIO",
+        "FRL"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Milan",
+          "int": 402
+        },
+        {
+          "kind": "owns",
+          "str": "Venice",
+          "int": 418
+        },
+        {
+          "kind": "owns",
+          "str": "Florence",
+          "int": 435
+        },
+        {
+          "kind": "owns",
+          "str": "Genoa",
+          "int": 412
+        },
+        {
+          "kind": "owns",
+          "str": "Rome",
+          "int": 443
+        },
+        {
+          "kind": "not_formed",
+          "str": "ITA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "italy",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "TTS",
+      "name": "Two Sicilies",
+      "text": "Naples, Bari, Palermo, and Messina answer a single Mediterranean crown across the Strait of Messina. Shall we proclaim the Kingdom of the Two Sicilies?",
+      "color": [
+        74,
+        156,
+        168
+      ],
+      "shield": "TTS",
+      "eligible": [
+        "NAP",
+        "ARA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Naples",
+          "int": 449
+        },
+        {
+          "kind": "owns",
+          "str": "Palermo",
+          "int": 465
+        },
+        {
+          "kind": "owns",
+          "str": "Messina",
+          "int": 469
+        },
+        {
+          "kind": "owns",
+          "str": "Bari",
+          "int": 457
+        },
+        {
+          "kind": "not_formed",
+          "str": "TTS"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "two_sicilies",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "HEL",
+      "name": "Helvetia",
+      "text": "The forest cantons, Zurich, Bern, Basel, Geneva, and the Alpine passes of Graubunden stand bound in a perpetual confederation. Shall we proclaim the Republic of Helvetia?",
+      "color": [
+        204,
+        48,
+        48
+      ],
+      "shield": "HEL",
+      "eligible": [
+        "SWI",
+        "GRI"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Zurich",
+          "int": 379
+        },
+        {
+          "kind": "owns",
+          "str": "Bern",
+          "int": 380
+        },
+        {
+          "kind": "owns",
+          "str": "Lucerne",
+          "int": 381
+        },
+        {
+          "kind": "owns",
+          "str": "Basel",
+          "int": 383
+        },
+        {
+          "kind": "owns",
+          "str": "Geneva",
+          "int": 392
+        },
+        {
+          "kind": "owns",
+          "str": "Sion",
+          "int": 388
+        },
+        {
+          "kind": "owns",
+          "str": "Chur",
+          "int": 389
+        },
+        {
+          "kind": "not_formed",
+          "str": "HEL"
+        }
+      ],
+      "government": "republic",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "helvetia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "SCA",
+      "name": "Scandinavia",
+      "text": "Denmark, Sweden, and Norway are forged into a permanent Nordic realm commanding the Sound and the Baltic. Shall we proclaim the Empire of Scandinavia?",
+      "color": [
+        52,
+        108,
+        168
+      ],
+      "shield": "SCA",
+      "eligible": [
+        "DAN",
+        "SWE",
+        "NOR"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Copenhagen",
+          "int": 474
+        },
+        {
+          "kind": "owns",
+          "str": "Stockholm",
+          "int": 503
+        },
+        {
+          "kind": "owns",
+          "str": "Oslo",
+          "int": 485
+        },
+        {
+          "kind": "owns",
+          "str": "Lund",
+          "int": 481
+        },
+        {
+          "kind": "owns",
+          "str": "Bergen",
+          "int": 489
+        },
+        {
+          "kind": "owns",
+          "str": "Kalmar",
+          "int": 510
+        },
+        {
+          "kind": "not_formed",
+          "str": "SCA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "scandinavia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "IRE",
+      "name": "Ireland",
+      "text": "From Dungannon and Dublin to Kilkenny, Cork, and Galway, the Irish lordships acknowledge a single High King. Shall we proclaim the Kingdom of Ireland?",
+      "color": [
+        48,
+        136,
+        68
+      ],
+      "shield": "IRE",
+      "eligible": [
+        "TYR",
+        "TYC",
+        "DES",
+        "ORM",
+        "KID",
+        "LEI",
+        "TMN",
+        "CLA",
+        "MNH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Dublin",
+          "int": 202
+        },
+        {
+          "kind": "owns",
+          "str": "Kilkenny",
+          "int": 210
+        },
+        {
+          "kind": "owns",
+          "str": "Cork",
+          "int": 213
+        },
+        {
+          "kind": "owns",
+          "str": "Galway",
+          "int": 217
+        },
+        {
+          "kind": "owns",
+          "str": "Dungannon",
+          "int": 226
+        },
+        {
+          "kind": "not_formed",
+          "str": "IRE"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "ireland",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "KUR",
+      "name": "Courland",
+      "text": "With the Livonian strongholds of Mitau, Goldingen, and Riga in our hands, we may secularise our rule into a maritime Baltic duchy. Shall we proclaim the Duchy of Courland?",
+      "color": [
+        166,
+        132,
+        72
+      ],
+      "shield": "KUR",
+      "eligible": [
+        "LVO",
+        "RIG"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Mitau",
+          "int": 540
+        },
+        {
+          "kind": "owns",
+          "str": "Goldingen",
+          "int": 539
+        },
+        {
+          "kind": "owns",
+          "str": "Riga",
+          "int": 536
+        },
+        {
+          "kind": "not_formed",
+          "str": "KUR"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 20.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "ducats",
+          "num": 150.0
+        }
+      ],
+      "missionTree": "courland",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "RUS",
+      "name": "Russia",
+      "text": "Moscow, Novgorod, Vladimir, Tver, Ryazan, and Smolensk are gathered under one sovereign of All the Rus. Shall we proclaim the Tsardom of Russia?",
+      "color": [
+        54,
+        114,
+        58
+      ],
+      "shield": "RUS",
+      "eligible": [
+        "MOS",
+        "NOV",
+        "TVE",
+        "RYA",
+        "YAR",
+        "PSK",
+        "OKA",
+        "ROS",
+        "PRM"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Moscow",
+          "int": 597
+        },
+        {
+          "kind": "owns",
+          "str": "Novgorod",
+          "int": 619
+        },
+        {
+          "kind": "owns",
+          "str": "Vladimir",
+          "int": 602
+        },
+        {
+          "kind": "owns",
+          "str": "Tver",
+          "int": 612
+        },
+        {
+          "kind": "owns",
+          "str": "Ryazan",
+          "int": 615
+        },
+        {
+          "kind": "owns",
+          "str": "Smolensk",
+          "int": 576
+        },
+        {
+          "kind": "not_formed",
+          "str": "RUS"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 5000.0
+        }
+      ],
+      "missionTree": "russia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ROM",
+      "name": "Romania",
+      "text": "Wallachia, Moldavia, and Transylvania are joined across the Carpathian arc under a single Danubian banner. Shall we proclaim the Principality of Romania?",
+      "color": [
+        214,
+        176,
+        52
+      ],
+      "shield": "ROM",
+      "eligible": [
+        "WAL",
+        "MOL"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Targoviste",
+          "int": 672
+        },
+        {
+          "kind": "owns",
+          "str": "Bucharest",
+          "int": 673
+        },
+        {
+          "kind": "owns",
+          "str": "Suceava",
+          "int": 676
+        },
+        {
+          "kind": "owns",
+          "str": "Iasi",
+          "int": 677
+        },
+        {
+          "kind": "owns",
+          "str": "Kolozsvar",
+          "int": 658
+        },
+        {
+          "kind": "not_formed",
+          "str": "ROM"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "romania",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "GEO_R",
+      "name": "Kingdom of Georgia",
+      "text": "Tbilisi, Kutaisi, Akhaltsikhe, and Telavi are reunited beneath the Bagrationi banner across the Caucasus. Shall we proclaim the restored Kingdom of Georgia?",
+      "color": [
+        186,
+        58,
+        58
+      ],
+      "shield": "GEO_R",
+      "eligible": [
+        "GEO",
+        "SAM"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Tbilisi",
+          "int": 806
+        },
+        {
+          "kind": "owns",
+          "str": "Kutaisi",
+          "int": 807
+        },
+        {
+          "kind": "owns",
+          "str": "Akhaltsikhe",
+          "int": 812
+        },
+        {
+          "kind": "owns",
+          "str": "Telavi",
+          "int": 811
+        },
+        {
+          "kind": "not_formed",
+          "str": "GEO_R"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "georgia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "PER",
+      "name": "Persia",
+      "text": "Tabriz, Qazvin, Isfahan, and Shiraz bow once more to a single Shahanshah on the Iranian plateau. Shall we proclaim the Empire of Persia?",
+      "color": [
+        44,
+        134,
+        94
+      ],
+      "shield": "PER",
+      "eligible": [
+        "QAR",
+        "AKK",
+        "GIL",
+        "MZD",
+        "LUR",
+        "MSH",
+        "SIS",
+        "LAR",
+        "SHI",
+        "BIT",
+        "TIM",
+        "HRT"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Tabriz",
+          "int": 910
+        },
+        {
+          "kind": "owns",
+          "str": "Isfahan",
+          "int": 926
+        },
+        {
+          "kind": "owns",
+          "str": "Shiraz",
+          "int": 932
+        },
+        {
+          "kind": "owns",
+          "str": "Qazvin",
+          "int": 921
+        },
+        {
+          "kind": "not_formed",
+          "str": "PER"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 4000.0
+        }
+      ],
+      "missionTree": "persia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "MUG",
+      "name": "Mughal Empire",
+      "text": "Descending from Kabul through Lahore to the thrones of Delhi and Agra, our Timurid banners command the Indo-Gangetic plain. Shall we proclaim the Mughal Empire?",
+      "color": [
+        42,
+        118,
+        68
+      ],
+      "shield": "MUG",
+      "eligible": [
+        "TIM",
+        "HRT",
+        "BDK"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Kabul",
+          "int": 959
+        },
+        {
+          "kind": "owns",
+          "str": "Lahore",
+          "int": 1103
+        },
+        {
+          "kind": "owns",
+          "str": "Delhi",
+          "int": 1149
+        },
+        {
+          "kind": "owns",
+          "str": "Agra",
+          "int": 1160
+        },
+        {
+          "kind": "not_formed",
+          "str": "MUG"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 5000.0
+        }
+      ],
+      "missionTree": "mughals",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "KZK",
+      "name": "Kazakh Khanate",
+      "text": "Across the Syr Darya, Ulytau, and the pastures of Semirechye, the steppe clans rally beneath the white standard of the Three Juzes. Shall we proclaim the Kazakh Khanate?",
+      "color": [
+        74,
+        162,
+        194
+      ],
+      "shield": "KZK",
+      "eligible": [
+        "UZB"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Sighnaq",
+          "int": 1072
+        },
+        {
+          "kind": "owns",
+          "str": "Yasi",
+          "int": 1073
+        },
+        {
+          "kind": "owns",
+          "str": "Ulytau",
+          "int": 1076
+        },
+        {
+          "kind": "owns",
+          "str": "Almaty",
+          "int": 1085
+        },
+        {
+          "kind": "not_formed",
+          "str": "KZK"
+        }
+      ],
+      "government": "steppeHorde",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "kazakh",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "TIB",
+      "name": "Great Tibet",
+      "text": "Lhasa, Shigatse, Guge, Ladakh, and Kham are united atop the roof of the world under the monastic Ganden Phodrang. Shall we proclaim Great Tibet?",
+      "color": [
+        198,
+        118,
+        46
+      ],
+      "shield": "TIB",
+      "eligible": [
+        "PHA",
+        "RIN",
+        "GUG",
+        "LDK"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Lhasa",
+          "int": 1688
+        },
+        {
+          "kind": "owns",
+          "str": "Shigatse",
+          "int": 1682
+        },
+        {
+          "kind": "owns",
+          "str": "Tsaparang",
+          "int": 1674
+        },
+        {
+          "kind": "owns",
+          "str": "Ladakh",
+          "int": 1146
+        },
+        {
+          "kind": "owns",
+          "str": "Derge",
+          "int": 1698
+        },
+        {
+          "kind": "not_formed",
+          "str": "TIB"
+        }
+      ],
+      "government": "theocracy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "tibet",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "MAR_F",
+      "name": "Maratha Empire",
+      "text": "From the hill forts of Pune, Satara, and Kolhapur to Daulatabad and the Konkan coast, our light cavalry sweeps the Deccan. Shall we proclaim the Maratha Empire?",
+      "color": [
+        224,
+        128,
+        38
+      ],
+      "shield": "MAR_F",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "culture_family",
+          "str": "indo_aryan"
+        },
+        {
+          "kind": "religion",
+          "str": "hindu"
+        },
+        {
+          "kind": "owns",
+          "str": "Pune",
+          "int": 1352
+        },
+        {
+          "kind": "owns",
+          "str": "Satara",
+          "int": 1353
+        },
+        {
+          "kind": "owns",
+          "str": "Daulatabad",
+          "int": 1350
+        },
+        {
+          "kind": "owns",
+          "str": "Chaul",
+          "int": 1358
+        },
+        {
+          "kind": "owns",
+          "str": "Kolhapur",
+          "int": 1361
+        },
+        {
+          "kind": "not_formed",
+          "str": "MAR_F"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 4000.0
+        }
+      ],
+      "missionTree": "maratha",
       "ai": true,
       "unique": true
     }

@@ -404,7 +404,10 @@ final class HeraldryTests: XCTestCase {
             let parts = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
             XCTAssertGreaterThanOrEqual(parts.count, 2, String(line))
             let tag = parts[0]
-            XCTAssertNotNil(world.countries.id(forTag: tag), "unknown tag \(tag)")
+            XCTAssertTrue(
+                world.countries.id(forTag: tag) != nil || world.rulingRules.formable(tag) != nil,
+                "unknown tag or formable \(tag)"
+            )
             XCTAssertTrue(seen.insert(tag).inserted, "duplicate tag \(tag)")
             XCTAssertTrue(parts[1].hasPrefix("File:"), "\(tag) needs a Commons File: title")
         }
