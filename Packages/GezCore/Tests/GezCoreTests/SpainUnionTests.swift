@@ -11,7 +11,7 @@ struct SpainUnionTests {
         let ara = try #require(world.countries.id(forTag: "ARA"))
         let isabella = try #require(world.people.characters.id(forKey: "isabella_c"))
         let ferdinand = try #require(world.people.characters.id(forKey: "ferdinand_a"))
-        let unionEvent = try #require(world.eventRules.event(forID: "hist_spain_union_1479"))
+        let unionEvent = try #require(world.eventRules.event(id: "hist_spain_union_1479"))
         let date1479 = GameDate(year: 1479, month: 2, day: 1)
 
         // Initially: neither married nor ruling -> does not qualify.
@@ -47,7 +47,7 @@ struct SpainUnionTests {
         var world = Scenario1453.makeWorld()
         let cas = try #require(world.countries.id(forTag: "CAS"))
         let ara = try #require(world.countries.id(forTag: "ARA"))
-        let unionEvent = try #require(world.eventRules.event(forID: "hist_spain_union_1479"))
+        let unionEvent = try #require(world.eventRules.event(id: "hist_spain_union_1479"))
         let date1479 = GameDate(year: 1479, month: 2, day: 1)
 
         #expect(unionEvent.options.count == 2)
