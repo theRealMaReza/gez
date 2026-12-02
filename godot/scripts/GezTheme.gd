@@ -204,7 +204,9 @@ static func build() -> Theme:
 		t.set_color("font_pressed_color", typ, ACCENT)
 		t.set_color("font_hover_pressed_color", typ, ACCENT)
 		t.set_color("font_focus_color", typ, ON_GOLD)
-		t.set_color("font_disabled_color", typ, Color(0.30, 0.28, 0.25))
+		# light parchment on the grey plate: readable, still clearly unavailable
+		# (screen check before "Kayser", owner's pick 2 Dec 2026)
+		t.set_color("font_disabled_color", typ, Color(0.88, 0.85, 0.78))
 		t.set_color("icon_normal_color", typ, Color(1, 1, 1))
 	# Leather tabs (toggles, tab rows)
 	t.set_type_variation("Tab", "Button")
