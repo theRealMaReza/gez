@@ -326,3 +326,17 @@ DEC | File:Flag of the Bahmani Sultanate.svg | Deccan Sultanate banner
 RJP_F | File:Flag of Mewar.svg | Rajputana confederacy banner
 NUB | File:Flag of Makuria.svg | United Nubia banner
 AXM | File:Imperial Standard of Ethiopia.svg | Empire of Axum royal standard
+
+# Formable nations — Tier 3: Broad Sandbox Unions (Phase 20.8)
+ROM_E | File:Vexilloid of the Roman Empire.svg | Restored Roman Empire SPQR standard
+HRE_U | File:Banner of the Holy Roman Emperor with haloes (1400-1806).svg | Unified Holy Roman Empire imperial banner
+CEL | File:Flag of Brittany (Gwenn ha du).svg | Celtic Union banner
+NSE | File:Raven banner.svg | North Sea Empire raven banner
+AUH | File:Coat of arms of Austria-Hungary (1915).svg | Danubian Crown / Austria-Hungary arms
+TRN | File:Flag of the Kokand Khanate.svg | Turan / Turkestan banner
+ARB | File:Flag of the Abbasid Caliphate.svg | Arabia / Caliphate banner
+HND | File:Flag of the Delhi Sultanate.svg | Empire of Hindustan banner
+BHA | File:Flag of Vijayanagara Empire.svg | Empire of Bharat banner
+WSA | File:Flag of the Songhai Empire.svg | Western Sudan imperial banner
+ZIM | File:Zimbabwe Bird.svg | Empire of Great Zimbabwe emblem
+SWA | File:Flag of the Kilwa Sultanate.svg | Swahili Thalassocracy banner

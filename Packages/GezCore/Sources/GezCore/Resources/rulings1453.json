@@ -5274,6 +5274,814 @@
       "missionTree": "axum",
       "ai": true,
       "unique": true
+    },
+    {
+      "id": "ROM_E",
+      "name": "Roman Empire",
+      "text": "Rome, Konstantiniyye, Paris, Toledo, Alexandria, Antioch, and Vienna all bow once more to a single Mediterranean Imperium. Shall we proclaim the restoration of the Roman Empire?",
+      "color": [
+        164,
+        34,
+        62
+      ],
+      "shield": "ROM_E",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Rome",
+          "int": 443
+        },
+        {
+          "kind": "owns",
+          "str": "Konstantiniyye",
+          "int": 721
+        },
+        {
+          "kind": "owns",
+          "str": "Paris",
+          "int": 73
+        },
+        {
+          "kind": "owns",
+          "str": "Toledo",
+          "int": 31
+        },
+        {
+          "kind": "owns",
+          "str": "Alexandria",
+          "int": 849
+        },
+        {
+          "kind": "owns",
+          "str": "Antioch",
+          "int": 832
+        },
+        {
+          "kind": "owns",
+          "str": "Vienna",
+          "int": 362
+        },
+        {
+          "kind": "not_formed",
+          "str": "ROM_E"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 60.0
+        },
+        {
+          "kind": "stability",
+          "int": 2
+        }
+      ],
+      "missionTree": "roman_empire",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "HRE_U",
+      "name": "Holy Roman Empire",
+      "text": "From Vienna and Prague to Frankfurt, Cologne, Nuremberg, and Munich, the ancient patchwork of estates yields to a single Renovatio Imperii. Shall we proclaim the unified Holy Roman Empire?",
+      "color": [
+        212,
+        184,
+        62
+      ],
+      "shield": "HRE_U",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "ruling_active",
+          "str": "hre"
+        },
+        {
+          "kind": "ruling_leader",
+          "str": "hre"
+        },
+        {
+          "kind": "owns",
+          "str": "Vienna",
+          "int": 362
+        },
+        {
+          "kind": "owns",
+          "str": "Prague",
+          "int": 343
+        },
+        {
+          "kind": "owns",
+          "str": "Frankfurt",
+          "int": 274
+        },
+        {
+          "kind": "owns",
+          "str": "Cologne",
+          "int": 256
+        },
+        {
+          "kind": "owns",
+          "str": "Nuremberg",
+          "int": 320
+        },
+        {
+          "kind": "owns",
+          "str": "Munich",
+          "int": 336
+        },
+        {
+          "kind": "not_formed",
+          "str": "HRE_U"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 50.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "holy_roman_empire",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "CEL",
+      "name": "Celtic Union",
+      "text": "Edinburgh, Dublin, Cardiff, Nantes, and Rennes are joined across the Celtic Sea in a pan-Gaelic and Brythonic confederation. Shall we proclaim the Celtic Union?",
+      "color": [
+        44,
+        128,
+        84
+      ],
+      "shield": "CEL",
+      "eligible": [
+        "SCO",
+        "BRI",
+        "LOI",
+        "TYR",
+        "TYC",
+        "DES",
+        "ORM",
+        "KID",
+        "LEI",
+        "TMN",
+        "CLA",
+        "MNH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Edinburgh",
+          "int": 186
+        },
+        {
+          "kind": "owns",
+          "str": "Dublin",
+          "int": 202
+        },
+        {
+          "kind": "owns",
+          "str": "Cardiff",
+          "int": 180
+        },
+        {
+          "kind": "owns",
+          "str": "Nantes",
+          "int": 90
+        },
+        {
+          "kind": "owns",
+          "str": "Rennes",
+          "int": 89
+        },
+        {
+          "kind": "not_formed",
+          "str": "CEL"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "celtic_union",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "NSE",
+      "name": "North Sea Empire",
+      "text": "London, York, Copenhagen, Oslo, and Bergen obey one Anglo-Nordic thalassocracy in the grand tradition of Cnut the Great. Shall we proclaim the North Sea Empire?",
+      "color": [
+        64,
+        96,
+        146
+      ],
+      "shield": "NSE",
+      "eligible": [
+        "DAN",
+        "NOR",
+        "ENG",
+        "SCO"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "London",
+          "int": 147
+        },
+        {
+          "kind": "owns",
+          "str": "Copenhagen",
+          "int": 474
+        },
+        {
+          "kind": "owns",
+          "str": "Oslo",
+          "int": 485
+        },
+        {
+          "kind": "owns",
+          "str": "York",
+          "int": 171
+        },
+        {
+          "kind": "owns",
+          "str": "Bergen",
+          "int": 489
+        },
+        {
+          "kind": "not_formed",
+          "str": "NSE"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "north_sea_empire",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "AUH",
+      "name": "Danubian Crown",
+      "text": "Vienna, Graz, Buda, Prague, and Pozsony are bound beneath a single Central European crown straddling the Danube and the Carpathians. Shall we proclaim the Danubian Crown?",
+      "color": [
+        208,
+        172,
+        58
+      ],
+      "shield": "AUH",
+      "eligible": [
+        "AUS",
+        "HAB",
+        "HUN",
+        "BOH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Vienna",
+          "int": 362
+        },
+        {
+          "kind": "owns",
+          "str": "Graz",
+          "int": 366
+        },
+        {
+          "kind": "owns",
+          "str": "Buda",
+          "int": 649
+        },
+        {
+          "kind": "owns",
+          "str": "Prague",
+          "int": 343
+        },
+        {
+          "kind": "owns",
+          "str": "Pozsony",
+          "int": 643
+        },
+        {
+          "kind": "not_formed",
+          "str": "AUH"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "danubian_crown",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "TRN",
+      "name": "Turan",
+      "text": "Samarkand, Bukhara, Urgench, Sighnaq, and Merv are united across the Silk Road oases and the open Kazakh steppe. Shall we proclaim the Empire of Turan?",
+      "color": [
+        58,
+        148,
+        164
+      ],
+      "shield": "TRN",
+      "eligible": [
+        "UZB",
+        "TKM",
+        "KAZ",
+        "NOG",
+        "MGH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Samarkand",
+          "int": 1091
+        },
+        {
+          "kind": "owns",
+          "str": "Bukhara",
+          "int": 1092
+        },
+        {
+          "kind": "owns",
+          "str": "Urgench",
+          "int": 1100
+        },
+        {
+          "kind": "owns",
+          "str": "Sighnaq",
+          "int": 1072
+        },
+        {
+          "kind": "owns",
+          "str": "Merv",
+          "int": 954
+        },
+        {
+          "kind": "not_formed",
+          "str": "TRN"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "turan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ARB",
+      "name": "Arabia",
+      "text": "Mecca, Medina, Damascus, Cairo, Baghdad, and Sanaa are gathered beneath one banner spanning the Fertile Crescent, Egypt, and the Peninsula. Shall we proclaim the Caliphate of Arabia?",
+      "color": [
+        52,
+        132,
+        74
+      ],
+      "shield": "ARB",
+      "eligible": [
+        "MAM",
+        "HEJ",
+        "JAB",
+        "TAH",
+        "ZAY",
+        "OMN",
+        "SHM",
+        "NJD"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Mecca",
+          "int": 867
+        },
+        {
+          "kind": "owns",
+          "str": "Medina",
+          "int": 869
+        },
+        {
+          "kind": "owns",
+          "str": "Damascus",
+          "int": 839
+        },
+        {
+          "kind": "owns",
+          "str": "Cairo",
+          "int": 848
+        },
+        {
+          "kind": "owns",
+          "str": "Baghdad",
+          "int": 903
+        },
+        {
+          "kind": "owns",
+          "str": "Sanaa",
+          "int": 890
+        },
+        {
+          "kind": "not_formed",
+          "str": "ARB"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 45.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "arabia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "HND",
+      "name": "Hindustan",
+      "text": "Delhi, Lahore, Jaunpur, Gaur, Ahmedabad, and Bidar answer one imperial Indo-Islamic throne across the subcontinent. Shall we proclaim the Empire of Hindustan?",
+      "color": [
+        216,
+        210,
+        184
+      ],
+      "shield": "HND",
+      "eligible": [
+        "DEL",
+        "JNP",
+        "BNG",
+        "GUJ",
+        "MLW",
+        "BAH",
+        "MUL",
+        "SND",
+        "KSH",
+        "KHA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Delhi",
+          "int": 1149
+        },
+        {
+          "kind": "owns",
+          "str": "Lahore",
+          "int": 1103
+        },
+        {
+          "kind": "owns",
+          "str": "Jaunpur",
+          "int": 1182
+        },
+        {
+          "kind": "owns",
+          "str": "Gaur",
+          "int": 1287
+        },
+        {
+          "kind": "owns",
+          "str": "Ahmedabad",
+          "int": 1240
+        },
+        {
+          "kind": "owns",
+          "str": "Bidar",
+          "int": 1332
+        },
+        {
+          "kind": "not_formed",
+          "str": "HND"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 45.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "hindustan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "BHA",
+      "name": "Bharat",
+      "text": "From Vijayanagara and Kanchipuram to Chittor, Cuttack, Gaur, and Delhi, the Chakravartin's wheel turns unchallenged across all India. Shall we proclaim the Empire of Bharat?",
+      "color": [
+        222,
+        132,
+        42
+      ],
+      "shield": "BHA",
+      "eligible": [
+        "VIJ",
+        "ORI",
+        "MEW",
+        "MAR",
+        "GWA",
+        "NEP",
+        "AHO",
+        "GON",
+        "CLT",
+        "KOT"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Delhi",
+          "int": 1149
+        },
+        {
+          "kind": "owns",
+          "str": "Vijayanagara",
+          "int": 1367
+        },
+        {
+          "kind": "owns",
+          "str": "Cuttack",
+          "int": 1319
+        },
+        {
+          "kind": "owns",
+          "str": "Kanchipuram",
+          "int": 1389
+        },
+        {
+          "kind": "owns",
+          "str": "Chittor",
+          "int": 1216
+        },
+        {
+          "kind": "owns",
+          "str": "Gaur",
+          "int": 1287
+        },
+        {
+          "kind": "not_formed",
+          "str": "BHA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 45.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "bharat",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "WSA",
+      "name": "Western Sudan",
+      "text": "Timbuktu, Gao, Niani, Kano, and Birni Gazargamu are united into a single Sahelian empire commanding the gold and salt roads from the Senegal to Lake Chad. Shall we proclaim the Empire of Western Sudan?",
+      "color": [
+        204,
+        152,
+        44
+      ],
+      "shield": "WSA",
+      "eligible": [
+        "MAL",
+        "SON",
+        "JOL",
+        "KAO",
+        "KBO"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Timbuktu",
+          "int": 1921
+        },
+        {
+          "kind": "owns",
+          "str": "Gao",
+          "int": 1924
+        },
+        {
+          "kind": "owns",
+          "str": "Niani",
+          "int": 1914
+        },
+        {
+          "kind": "owns",
+          "str": "Kano",
+          "int": 1953
+        },
+        {
+          "kind": "owns",
+          "str": "Birni Gazargamu",
+          "int": 1962
+        },
+        {
+          "kind": "not_formed",
+          "str": "WSA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "western_sudan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ZIM",
+      "name": "Great Zimbabwe",
+      "text": "The stone citadels of Great Zimbabwe and Khami stand joined with the Zambezi trade posts of Tete and the golden port of Sofala. Shall we proclaim the Empire of Great Zimbabwe?",
+      "color": [
+        186,
+        134,
+        46
+      ],
+      "shield": "ZIM",
+      "eligible": [
+        "MTP",
+        "KIL"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Great Zimbabwe",
+          "int": 2035
+        },
+        {
+          "kind": "owns",
+          "str": "Khami",
+          "int": 2039
+        },
+        {
+          "kind": "owns",
+          "str": "Tete",
+          "int": 2036
+        },
+        {
+          "kind": "owns",
+          "str": "Sofala",
+          "int": 2008
+        },
+        {
+          "kind": "not_formed",
+          "str": "ZIM"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "zimbabwe",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "SWA",
+      "name": "Swahili Thalassocracy",
+      "text": "Kilwa, Mombasa, Malindi, Pate, Mogadishu, and Sofala fly one monsoon standard along the entire Swahili coast. Shall we proclaim the Swahili Thalassocracy?",
+      "color": [
+        54,
+        146,
+        132
+      ],
+      "shield": "SWA",
+      "eligible": [
+        "KIL",
+        "PTE",
+        "MGD",
+        "MLD"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Kilwa",
+          "int": 2000
+        },
+        {
+          "kind": "owns",
+          "str": "Mombasa",
+          "int": 1998
+        },
+        {
+          "kind": "owns",
+          "str": "Malindi",
+          "int": 1996
+        },
+        {
+          "kind": "owns",
+          "str": "Pate",
+          "int": 1051
+        },
+        {
+          "kind": "owns",
+          "str": "Mogadishu",
+          "int": 1041
+        },
+        {
+          "kind": "owns",
+          "str": "Sofala",
+          "int": 2008
+        },
+        {
+          "kind": "not_formed",
+          "str": "SWA"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "swahili",
+      "ai": true,
+      "unique": true
     }
   ]
 }

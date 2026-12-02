@@ -1,0 +1,260 @@
+# Formable nations — Tier 3: Broad Sandbox Unions (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+
+formable ROM_E
+name = Roman Empire
+text = Rome, Konstantiniyye, Paris, Toledo, Alexandria, Antioch, and Vienna all bow once more to a single Mediterranean Imperium. Shall we proclaim the restoration of the Roman Empire?
+color = 164 34 62
+shield = ROM_E
+government = monarchy
+mission_tree = roman_empire
+ai = true
+unique = true
+trigger:
+  owns = Rome
+  owns = Konstantiniyye
+  owns = Paris
+  owns = Toledo
+  owns = Alexandria
+  owns = Antioch
+  owns = Vienna
+  not_formed = ROM_E
+effect:
+  prestige = 60
+  stability = 2
+
+formable HRE_U
+name = Holy Roman Empire
+text = From Vienna and Prague to Frankfurt, Cologne, Nuremberg, and Munich, the ancient patchwork of estates yields to a single Renovatio Imperii. Shall we proclaim the unified Holy Roman Empire?
+color = 212 184 62
+shield = HRE_U
+government = monarchy
+mission_tree = holy_roman_empire
+ai = true
+unique = true
+trigger:
+  ruling_active = hre
+  ruling_leader = hre
+  owns = Vienna
+  owns = Prague
+  owns = Frankfurt
+  owns = Cologne
+  owns = Nuremberg
+  owns = Munich
+  not_formed = HRE_U
+effect:
+  prestige = 50
+  stability = 1
+
+formable CEL
+name = Celtic Union
+text = Edinburgh, Dublin, Cardiff, Nantes, and Rennes are joined across the Celtic Sea in a pan-Gaelic and Brythonic confederation. Shall we proclaim the Celtic Union?
+color = 44 128 84
+shield = CEL
+eligible = SCO, BRI, LOI, TYR, TYC, DES, ORM, KID, LEI, TMN, CLA, MNH
+government = monarchy
+mission_tree = celtic_union
+ai = true
+unique = true
+trigger:
+  owns = Edinburgh
+  owns = Dublin
+  owns = Cardiff
+  owns = Nantes
+  owns = Rennes
+  not_formed = CEL
+effect:
+  prestige = 40
+  stability = 1
+
+formable NSE
+name = North Sea Empire
+text = London, York, Copenhagen, Oslo, and Bergen obey one Anglo-Nordic thalassocracy in the grand tradition of Cnut the Great. Shall we proclaim the North Sea Empire?
+color = 64 96 146
+shield = NSE
+eligible = DAN, NOR, ENG, SCO
+government = monarchy
+mission_tree = north_sea_empire
+ai = true
+unique = true
+trigger:
+  owns = London
+  owns = Copenhagen
+  owns = Oslo
+  owns = York
+  owns = Bergen
+  not_formed = NSE
+effect:
+  prestige = 40
+  stability = 1
+
+formable AUH
+name = Danubian Crown
+text = Vienna, Graz, Buda, Prague, and Pozsony are bound beneath a single Central European crown straddling the Danube and the Carpathians. Shall we proclaim the Danubian Crown?
+color = 208 172 58
+shield = AUH
+eligible = AUS, HAB, HUN, BOH
+government = monarchy
+mission_tree = danubian_crown
+ai = true
+unique = true
+trigger:
+  owns = Vienna
+  owns = Graz
+  owns = Buda
+  owns = Prague
+  owns = Pozsony
+  not_formed = AUH
+effect:
+  prestige = 40
+  stability = 1
+
+formable TRN
+name = Turan
+text = Samarkand, Bukhara, Urgench, Sighnaq, and Merv are united across the Silk Road oases and the open Kazakh steppe. Shall we proclaim the Empire of Turan?
+color = 58 148 164
+shield = TRN
+eligible = UZB, TKM, KAZ, NOG, MGH
+government = monarchy
+mission_tree = turan
+ai = true
+unique = true
+trigger:
+  owns = Samarkand
+  owns = Bukhara
+  owns = Urgench
+  owns = Sighnaq
+  owns = Merv
+  not_formed = TRN
+effect:
+  prestige = 40
+  stability = 1
+
+formable ARB
+name = Arabia
+text = Mecca, Medina, Damascus, Cairo, Baghdad, and Sanaa are gathered beneath one banner spanning the Fertile Crescent, Egypt, and the Peninsula. Shall we proclaim the Caliphate of Arabia?
+color = 52 132 74
+shield = ARB
+eligible = MAM, HEJ, JAB, TAH, ZAY, OMN, SHM, NJD
+government = monarchy
+mission_tree = arabia
+ai = true
+unique = true
+trigger:
+  owns = Mecca
+  owns = Medina
+  owns = Damascus
+  owns = Cairo
+  owns = Baghdad
+  owns = Sanaa
+  not_formed = ARB
+effect:
+  prestige = 45
+  stability = 1
+
+formable HND
+name = Hindustan
+text = Delhi, Lahore, Jaunpur, Gaur, Ahmedabad, and Bidar answer one imperial Indo-Islamic throne across the subcontinent. Shall we proclaim the Empire of Hindustan?
+color = 216 210 184
+shield = HND
+eligible = DEL, JNP, BNG, GUJ, MLW, BAH, MUL, SND, KSH, KHA
+government = monarchy
+mission_tree = hindustan
+ai = true
+unique = true
+trigger:
+  owns = Delhi
+  owns = Lahore
+  owns = Jaunpur
+  owns = Gaur
+  owns = Ahmedabad
+  owns = Bidar
+  not_formed = HND
+effect:
+  prestige = 45
+  stability = 1
+
+formable BHA
+name = Bharat
+text = From Vijayanagara and Kanchipuram to Chittor, Cuttack, Gaur, and Delhi, the Chakravartin's wheel turns unchallenged across all India. Shall we proclaim the Empire of Bharat?
+color = 222 132 42
+shield = BHA
+eligible = VIJ, ORI, MEW, MAR, GWA, NEP, AHO, GON, CLT, KOT
+government = monarchy
+mission_tree = bharat
+ai = true
+unique = true
+trigger:
+  owns = Delhi
+  owns = Vijayanagara
+  owns = Cuttack
+  owns = Kanchipuram
+  owns = Chittor
+  owns = Gaur
+  not_formed = BHA
+effect:
+  prestige = 45
+  stability = 1
+
+formable WSA
+name = Western Sudan
+text = Timbuktu, Gao, Niani, Kano, and Birni Gazargamu are united into a single Sahelian empire commanding the gold and salt roads from the Senegal to Lake Chad. Shall we proclaim the Empire of Western Sudan?
+color = 204 152 44
+shield = WSA
+eligible = MAL, SON, JOL, KAO, KBO
+government = monarchy
+mission_tree = western_sudan
+ai = true
+unique = true
+trigger:
+  owns = Timbuktu
+  owns = Gao
+  owns = Niani
+  owns = Kano
+  owns = Birni Gazargamu
+  not_formed = WSA
+effect:
+  prestige = 40
+  stability = 1
+
+formable ZIM
+name = Great Zimbabwe
+text = The stone citadels of Great Zimbabwe and Khami stand joined with the Zambezi trade posts of Tete and the golden port of Sofala. Shall we proclaim the Empire of Great Zimbabwe?
+color = 186 134 46
+shield = ZIM
+eligible = MTP, KIL
+government = monarchy
+mission_tree = zimbabwe
+ai = true
+unique = true
+trigger:
+  owns = Great Zimbabwe
+  owns = Khami
+  owns = Tete
+  owns = Sofala
+  not_formed = ZIM
+effect:
+  prestige = 35
+  stability = 1
+
+formable SWA
+name = Swahili Thalassocracy
+text = Kilwa, Mombasa, Malindi, Pate, Mogadishu, and Sofala fly one monsoon standard along the entire Swahili coast. Shall we proclaim the Swahili Thalassocracy?
+color = 54 146 132
+shield = SWA
+eligible = KIL, PTE, MGD, MLD
+government = monarchy
+mission_tree = swahili
+ai = true
+unique = true
+trigger:
+  owns = Kilwa
+  owns = Mombasa
+  owns = Malindi
+  owns = Pate
+  owns = Mogadishu
+  owns = Sofala
+  not_formed = SWA
+effect:
+  prestige = 35
+  stability = 1
