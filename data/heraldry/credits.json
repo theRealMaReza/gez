@@ -71,6 +71,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Jaipur_(c._1699-1818).svg"
  },
+ "ANG": {
+  "author": "",
+  "file": "File:Royal Arms of England (1399-1603).svg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "note": "Angevin Dual Monarchy quartered arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Royal_Arms_of_England_(1399-1603).svg"
+ },
  "ANH": {
   "author": "User:Sodacan  This W3C-unspecified vector image was created with Inkscape .",
   "file": "File:Wappen Anhalt.svg",
@@ -862,6 +870,14 @@
   "licenseUrl": "",
   "note": "Invented: no historical symbol is known",
   "page": ""
+ },
+ "ILY": {
+  "author": "DIREKTOR, derived from MaxxL's work.",
+  "file": "File:Coat of arms of Illyria.svg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "note": "Kingdom of Illyria crescent and star arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Illyria.svg"
  },
  "ITA": {
   "author": "F l a n k e r and Miguillen (Manto grande de España.svg)",
@@ -1766,6 +1782,14 @@
   "licenseUrl": "",
   "note": "Romania coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Romania.svg"
+ },
+ "RUT": {
+  "author": "Alex Khristov\nDesign: Vasyl Krychevsky (1873–1952)",
+  "file": "File:Coat of arms of Ukraine.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Ruthenia / Grand Duchy of Rus trident arms",
+  "page": "https://commons.wikimedia.org/wiki/File:Lesser_Coat_of_Arms_of_Ukraine.svg"
  },
  "RYA": {
   "author": "Лобачев Владимир",
