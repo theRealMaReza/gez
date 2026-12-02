@@ -712,6 +712,8 @@ func _build_top_bar() -> void:
 	religion_btn = _add_bar_indicator(hbox, "faith", 70.0, _toggle_religion_window)
 	# the whole faith name ("Theravada", "Confucian"), never cut to "Therav"
 	religion_btn.clip_text = false
+	# a button that may trim to "…" leaves its text out of its minimum width
+	religion_btn.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	bind_tip(religion_btn, "State Religion & Missionaries", "Your state faith and missionaries in use / available. Click for Religion & Cultures.")
 
 	armies_btn = _add_bar_indicator(hbox, "manpower", 62.0, _toggle_armies_window)
