@@ -1,0 +1,304 @@
+# Languages (owner + Claude, 1 Dec 2026). id | Display name | language family | kind
+# kind: spoken (has native speakers) or prestige (court, church and learned use only; no speakers)
+
+# Ainu
+ainu | Ainu | ainu | spoken
+
+# Albanian
+albanian | Albanian | albanian | spoken
+
+# Armenian
+armenian | Armenian | armenian | spoken
+
+# Austroasiatic
+khasi | Khasi | austroasiatic | spoken
+mon | Mon | austroasiatic | spoken
+khmer | Khmer | austroasiatic | spoken
+vietnamese | Vietnamese | austroasiatic | spoken
+
+# Austronesian
+cham | Cham | austronesian | spoken
+malay | Malay | austronesian | spoken
+javanese | Javanese | austronesian | spoken
+sundanese | Sundanese | austronesian | spoken
+balinese | Balinese | austronesian | spoken
+acehnese | Acehnese | austronesian | spoken
+minangkabau | Minangkabau | austronesian | spoken
+dayak | Dayak | austronesian | spoken
+tagalog | Tagalog | austronesian | spoken
+visayan | Visayan | austronesian | spoken
+moro | Moro | austronesian | spoken
+bugis | Bugis | austronesian | spoken
+malagasy | Malagasy | austronesian | spoken
+
+# Baltic
+lithuanian | Lithuanian | baltic | spoken
+latvian | Latvian | baltic | spoken
+
+# Basque
+basque | Basque | basque | spoken
+
+# Berber
+berber | Berber | berber | spoken
+tamasheq | Tamasheq | berber | spoken
+guanche | Guanche | berber | spoken
+
+# Celtic
+breton | Breton | celtic | spoken
+welsh | Welsh | celtic | spoken
+cornish | Cornish | celtic | spoken
+gaelic | Gaelic | celtic | spoken
+
+# Chadic
+hausa | Hausa | chadic | spoken
+
+# Cushitic
+beja | Beja | cushitic | spoken
+agaw | Agaw | cushitic | spoken
+afar | Afar | cushitic | spoken
+somali | Somali | cushitic | spoken
+oromo | Oromo | cushitic | spoken
+sidama | Sidama | cushitic | spoken
+
+# Dravidian
+kannada | Kannada | dravidian | spoken
+telugu | Telugu | dravidian | spoken
+tamil | Tamil | dravidian | spoken
+malayalam | Malayalam | dravidian | spoken
+tulu | Tulu | dravidian | spoken
+gondi | Gondi | dravidian | spoken
+
+# Germanic
+dutch | Dutch | germanic | spoken
+frisian | Frisian | germanic | spoken
+english | English | germanic | spoken
+scots | Scots | germanic | spoken
+low_german | Low German | germanic | spoken
+middle_german | Middle German | germanic | spoken
+upper_german | Upper German | germanic | spoken
+danish | Danish | germanic | spoken
+swedish | Swedish | germanic | spoken
+norwegian | Norwegian | germanic | spoken
+icelandic | Icelandic | germanic | spoken
+yiddish | Yiddish | germanic | spoken
+
+# Hellenic
+greek | Greek | hellenic | spoken
+yevanic | Yevanic | hellenic | spoken
+
+# Hmong-Mien
+hmong | Hmong | hmong_mien | spoken
+
+# Indo-Aryan
+punjabi | Punjabi | indo_aryan | spoken
+sindhi | Sindhi | indo_aryan | spoken
+kashmiri | Kashmiri | indo_aryan | spoken
+dardic | Dardic | indo_aryan | spoken
+hindavi | Hindavi | indo_aryan | spoken
+awadhi | Awadhi | indo_aryan | spoken
+bihari | Bihari | indo_aryan | spoken
+maithili | Maithili | indo_aryan | spoken
+bengali | Bengali | indo_aryan | spoken
+odia | Odia | indo_aryan | spoken
+assamese | Assamese | indo_aryan | spoken
+gujarati | Gujarati | indo_aryan | spoken
+rajasthani | Rajasthani | indo_aryan | spoken
+marathi | Marathi | indo_aryan | spoken
+konkani | Konkani | indo_aryan | spoken
+dakhini | Dakhini | indo_aryan | spoken
+bhili | Bhili | indo_aryan | spoken
+pahari | Pahari | indo_aryan | spoken
+khas | Khas | indo_aryan | spoken
+sinhala | Sinhala | indo_aryan | spoken
+
+# Iranian
+persian | Persian | iranian | spoken
+kurdish | Kurdish | iranian | spoken
+luri | Luri | iranian | spoken
+baloch | Baloch | iranian | spoken
+pashto | Pashto | iranian | spoken
+gilaki | Gilaki | iranian | spoken
+mazandarani | Mazandarani | iranian | spoken
+alan | Alan | iranian | spoken
+
+# Japonic
+japanese | Japanese | japonic | spoken
+ryukyuan | Ryukyuan | japonic | spoken
+
+# Kartvelian
+georgian | Georgian | kartvelian | spoken
+mingrelian | Mingrelian | kartvelian | spoken
+
+# Khoisan
+khoekhoe | Khoekhoe | khoisan | spoken
+
+# Koreanic
+korean | Korean | koreanic | spoken
+
+# Kra-Dai
+ahom | Ahom | kra_dai | spoken
+zhuang | Zhuang | kra_dai | spoken
+tai | Tai | kra_dai | spoken
+hlai | Hlai | kra_dai | spoken
+shan | Shan | kra_dai | spoken
+siamese | Siamese | kra_dai | spoken
+lanna | Lanna | kra_dai | spoken
+lao | Lao | kra_dai | spoken
+
+# Mongolic
+mongolian | Mongolian | mongolic | spoken
+oirat | Oirat | mongolic | spoken
+
+# Niger-Congo
+swahili | Swahili | niger_congo | spoken
+luganda | Luganda | niger_congo | spoken
+kinyarwanda | Kinyarwanda | niger_congo | spoken
+nyamwezi | Nyamwezi | niger_congo | spoken
+makhuwa | Makhuwa | niger_congo | spoken
+kikongo | Kikongo | niger_congo | spoken
+kimbundu | Kimbundu | niger_congo | spoken
+luba | Luba | niger_congo | spoken
+shona | Shona | niger_congo | spoken
+nguni | Nguni | niger_congo | spoken
+sotho | Sotho | niger_congo | spoken
+manding | Manding | niger_congo | spoken
+soninke | Soninke | niger_congo | spoken
+wolof | Wolof | niger_congo | spoken
+fula | Fula | niger_congo | spoken
+moore | Mooré | niger_congo | spoken
+yoruba | Yoruba | niger_congo | spoken
+edo | Edo | niger_congo | spoken
+igbo | Igbo | niger_congo | spoken
+nupe | Nupe | niger_congo | spoken
+akan | Akan | niger_congo | spoken
+
+# Nilo-Saharan
+nubian | Nubian | nilo_saharan | spoken
+songhay | Songhay | nilo_saharan | spoken
+fur | Fur | nilo_saharan | spoken
+nilotic | Nilotic | nilo_saharan | spoken
+kanuri | Kanuri | nilo_saharan | spoken
+
+# Nivkh
+nivkh | Nivkh | nivkh | spoken
+
+# North Caucasian
+circassian | Circassian | north_caucasian | spoken
+abkhaz | Abkhaz | north_caucasian | spoken
+dagestani | Dagestani | north_caucasian | spoken
+vainakh | Vainakh | north_caucasian | spoken
+
+# Omotic
+kafa | Kafa | omotic | spoken
+
+# Romance
+romanian | Romanian | romance | spoken
+ladino | Ladino | romance | spoken
+castilian | Castilian | romance | spoken
+aragonese | Aragonese | romance | spoken
+catalan | Catalan | romance | spoken
+portuguese | Portuguese | romance | spoken
+galician | Galician | romance | spoken
+french | French | romance | spoken
+occitan | Occitan | romance | spoken
+franco_provencal | Franco-Provençal | romance | spoken
+tuscan | Tuscan | romance | spoken
+gallo_italic | Gallo-Italic | romance | spoken
+ligurian | Ligurian | romance | spoken
+venetian | Venetian | romance | spoken
+neapolitan | Neapolitan | romance | spoken
+sicilian | Sicilian | romance | spoken
+sardinian | Sardinian | romance | spoken
+friulian | Friulian | romance | spoken
+dalmatian | Dalmatian | romance | spoken
+
+# Semitic
+maghrebi_arabic | Maghrebi Arabic | semitic | spoken
+arabic | Arabic | semitic | spoken
+maltese | Maltese | semitic | spoken
+amharic | Amharic | semitic | spoken
+tigrinya | Tigrinya | semitic | spoken
+harari | Harari | semitic | spoken
+gurage | Gurage | semitic | spoken
+judeo_arabic | Judeo-Arabic | semitic | spoken
+
+# Sino-Tibetan
+newari | Newari | sino_tibetan | spoken
+ladakhi | Ladakhi | sino_tibetan | spoken
+balti | Balti | sino_tibetan | spoken
+kirati | Kirati | sino_tibetan | spoken
+bodo | Bodo | sino_tibetan | spoken
+kokborok | Kokborok | sino_tibetan | spoken
+meitei | Meitei | sino_tibetan | spoken
+yi | Yi | sino_tibetan | spoken
+naxi | Naxi | sino_tibetan | spoken
+bai | Bai | sino_tibetan | spoken
+burmese | Burmese | sino_tibetan | spoken
+karen | Karen | sino_tibetan | spoken
+jingpho | Jingpho | sino_tibetan | spoken
+chin | Chin | sino_tibetan | spoken
+mandarin | Mandarin | sino_tibetan | spoken
+wu | Wu | sino_tibetan | spoken
+gan | Gan | sino_tibetan | spoken
+xiang | Xiang | sino_tibetan | spoken
+bashu | Bashu | sino_tibetan | spoken
+min | Min | sino_tibetan | spoken
+cantonese | Cantonese | sino_tibetan | spoken
+hakka | Hakka | sino_tibetan | spoken
+tibetan | Tibetan | sino_tibetan | spoken
+khams | Khams | sino_tibetan | spoken
+amdo | Amdo | sino_tibetan | spoken
+dzongkha | Dzongkha | sino_tibetan | spoken
+
+# Slavic
+polish | Polish | slavic | spoken
+czech | Czech | slavic | spoken
+sorbian | Sorbian | slavic | spoken
+pomeranian | Pomeranian | slavic | spoken
+russian | Russian | slavic | spoken
+ruthenian | Ruthenian | slavic | spoken
+slovene | Slovene | slavic | spoken
+serbo_croatian | Serbo-Croatian | slavic | spoken
+bulgarian | Bulgarian | slavic | spoken
+
+# Tungusic
+jurchen | Jurchen | tungusic | spoken
+evenki | Evenki | tungusic | spoken
+
+# Turkic
+turkish | Turkish | turkic | spoken
+kipchak | Kipchak | turkic | spoken
+tatar | Tatar | turkic | spoken
+chuvash | Chuvash | turkic | spoken
+chagatai | Chagatai | turkic | spoken
+kyrgyz | Kyrgyz | turkic | spoken
+siberian_tatar | Siberian Tatar | turkic | spoken
+yakut | Yakut | turkic | spoken
+
+# Uralic
+finnish | Finnish | uralic | spoken
+karelian | Karelian | uralic | spoken
+estonian | Estonian | uralic | spoken
+sami | Sami | uralic | spoken
+komi | Komi | uralic | spoken
+mordvin | Mordvin | uralic | spoken
+mari | Mari | uralic | spoken
+udmurt | Udmurt | uralic | spoken
+mansi | Mansi | uralic | spoken
+khanty | Khanty | uralic | spoken
+hungarian | Hungarian | uralic | spoken
+
+# Prestige languages (no native speakers)
+latin | Latin | romance | prestige   # Catholic and Hussite courts, universities
+classical_arabic | Classical Arabic | semitic | prestige   # Muslim law, religion and learning
+classical_persian | Classical Persian | iranian | prestige   # Persianate courts from Anatolia to Bengal
+church_slavonic | Church Slavonic | slavic | prestige   # Orthodox Slavic church and chancery
+koine_greek | Byzantine Greek | hellenic | prestige   # Orthodox church, Greek learning
+classical_chinese | Classical Chinese | sino_tibetan | prestige   # Ming, Joseon, Dai Viet, Japan (kanbun)
+sanskrit | Sanskrit | indo_aryan | prestige   # Hindu courts and temples
+pali | Pali | indo_aryan | prestige   # Theravada courts
+classical_tibetan | Classical Tibetan | sino_tibetan | prestige   # Tibetan Buddhist courts, Mongol lamas
+geez | Ge'ez | semitic | prestige   # Ethiopian church and court
+hebrew | Hebrew | semitic | prestige   # Jewish communities (never a court language in 1453)
+syriac | Syriac | semitic | prestige   # Syriac and Nestorian churches
+coptic | Coptic | afroasiatic | prestige   # Coptic church

@@ -253,6 +253,12 @@ Broad Sandbox Unions, 58 formables total — are merged on `main`.)
    then 21 mission trees and 19 multiplayer.
    Who writes what: ROADMAP "Plan for the remaining phases".
 
+- **Languages and culture groups designed** (owner + Claude, 1 Dec):
+  `docs/LANGUAGES.md` with the data in `data/map/culture_groups.txt`,
+  `languages.txt` and `culture_languages.txt` (not loaded by the game
+  yet). Gemini builds it with prompt G21 (in the Project). Phase 21
+  mission tree decisions so far: Project `claude/PHASE21_DECISIONS.md`.
+
 ## Saving tokens (owner's choice, 16 Nov 2026)
 - One task per session (a phase part, or one PR review); HANDOFF carries
   memory between sessions.
