@@ -72,7 +72,7 @@ ruling systems and formables** → 21 mission trees and 19 multiplayer
 | 17 3D ✅ | Claude | Built in Godot (not Metal); three parts: map, models, battles. Models from free CC0 kits (KayKit used; Quaternius and Kenney allowed) recoloured by region, plus simple models built in code; **no paid tools** |
 | 18 Chronicle ✅ | Gemini | History is recorded from Phase 18 on (no early recording); timelapse covers games started after it |
 | 20 Art | Claude (pipeline) | Frames, medallions, seals by our art script; building icons rendered from the 3D models; paintings (events, missions, portraits) made by the owner in the Gemini app from Claude's prompts. **No paid tools or per-image API costs** |
-| 20.5 Balance and play-test | Claude (part 1, border fixes, first runs); **Gemini** (the remaining fixes and the Kayser builds), Claude (screen check) | Long AI-only runs plus the owner's play-throughs; fix balance, speed and bugs before Kayser |
+| 20.5 Balance and play-test ✅ | Claude (part 1, border fixes, first runs); **Gemini** (the remaining fixes and the Kayser builds), Claude (screen check) | Long AI-only runs plus the owner's play-throughs; fix balance, speed and bugs before Kayser. Done 2 Dec 2026: alpha **"Kayser"** (`v0.2-kayser`) tagged on `main` and published for Mac, Windows and Linux |
 | 20.6 Polish ✅ | Claude (parts 1–4; Gemini's parts were moved to Claude) | Interface and 3D polish, no rule changes; plan in the Project doc `claude/UI_3D_PROPOSAL_REVIEW.md`. Part 2 Main.gd split (#26); part 3 map-mode dock (#32), outliner (#33; market stays its own window); part 1 label widths (#35), glyphs (#36), drawer margin (#37), Court relatives once (#40, owner's pick A); part 4 models (#38) and battle view (#39) |
 | 20.7 Old World map | Claude (foundation #43, borders and landmarks); **Gemini** (regions, reviewed by Claude) | Before 21, so mission trees are written once for the final list of countries |
 | 20.8 Ruling systems and formables ✅ | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
@@ -404,21 +404,16 @@ tooltip cards; main menu on a parchment panel at the left.
 
 After Phase 20: the **alpha build "Kayser"** (see "Build names" above).
 
-### Phase 20.5: Balance and play-test (Claude, then Gemini)
+### Phase 20.5: Balance and play-test ✅ (Claude, then Gemini — completed 2 Dec 2026)
 Added by the owner on 16 Nov 2026. Long AI-only runs (balance lines in
 the CI logs), the owner's own play-throughs on the Mac, then fixes to
 balance, speed and bugs. Then the alpha build "Kayser".
 
-Done: balance fixes (part 2, #118, Gemini) and the screen check before
-"Kayser" (Claude, 2 Dec 2026, #119–#128; see STATUS). Next: Gemini
-builds "Kayser".
-
-Also in 20.5 (owner, 22 Nov 2026): the **1453 border and vassal fixes on
-the current map** from Part I of `docs/MAP_EXPANSION_RESEARCH.md` (Metz,
-Besançon, Basel as imperial cities; Further Austria under Albert VI;
-Swiss associates; Yemen split between Rasulids and Tahirids; Irish
-lordships; Malatesta, Pomerania and others). Data edits only; read that
-document's "Review notes" first.
+Done:
+- **Part 1, 1453 border fixes** (#19, Claude, 22 Nov): Part I of `docs/MAP_EXPANSION_RESEARCH.md` (Metz, Besançon, Basel; Further Austria; Swiss associates; Yemen split; Irish lordships; Malatesta, Pomerania and others).
+- **Part 2, balance fixes** (#118, Gemini, 1 Dec): Spain 1479 personal union, new rebellion types, and long-run balance adjustments.
+- **Screen check before "Kayser"** (#119–#128, Claude, 2 Dec): 1440×900 and 1280×800 UI/visual fixes across all screens.
+- **Alpha build "Kayser"** (`v0.2-kayser`, Gemini, 2 Dec 2026): fixed `Long simulation tests (Linux)` timeout (#130), verified full green `main` CI (`46971227131`), tagged `v0.2-kayser` on `main` (`1691426`), and published `Gez-Mac.zip`, `Gez-Windows.zip` and `Gez-Linux.tar.gz` via the `theRealMaReza.github.io` Release workflow.
 
 ### Phase 20.7: The Old World map (after Kayser, before 21)
 Decided by the owner on 22 Nov 2026. Grow the map to all of Afro-Eurasia

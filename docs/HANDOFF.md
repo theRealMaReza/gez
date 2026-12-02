@@ -6,7 +6,7 @@ judgment calls) and `CLAUDE.md` (rules). Lessons from past sessions and reviews 
 `docs/SESSION_LOG.md` (read only the part a task needs). This file says where the project
 stands, how to work on it, and what to do next.
 
-Last updated: Phase 18 (22 November 2026). Phases 0–18 and 20 are done; next is 20.5 (balance and play-test), then the alpha "Kayser"; mission trees remain in Phase 21. Phase 18 (Chronicle and stats) was built by Gemini in four PRs (#14–#17): `HistoryState.swift`, `HistorySystem.swift`, `ChronicleRenderer.swift`, `HistoryQueries.swift`, `data/chronicle/templates.txt` (`chronicle_templates.json` via `tools/chronicle/chroniclegen.py`), `GezGodotPhase18Bridge.swift`, and `godot/scripts/{ChroniclePanel,LedgerPanel,TimelapsePanel}.gd`; merged as #18 (squashed onto Phase 20, with review fixes). Next: Phase 20.5 (Claude).
+Last updated: Phase 20.5 & Alpha "Kayser" (2 December 2026). Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), and 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables) are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: Languages & Culture Groups (G21), Phase 21 mission trees, and Phase 19 multiplayer.
 
 How to test Phase 17 by hand on Mac:
 1. `git pull`, `./godot/build_mac.sh`, Cmd+Q Godot, reopen the project.
@@ -94,12 +94,13 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    zoomed in over a busy area and in a big battle.
 2. **Order from here** (who writes what: "Who does what" below): **20.7
    Old World map regions ✅** (optional landmarks remain per "Landmarks"
-   below) and **20.8 ruling systems, screens, regional flavour & formables
+   below), **20.8 ruling systems, screens, regional flavour & formables
    ✅** (engine #70, all six systems, all seven windows #95–#106, all nine
    regional flavour packs #93–#110, and all three formable tiers #111–#113
-   are merged on `main`). **Next:** **20.5 balance fixes and "Kayser"**
-   (Gemini, with Claude's screen check); then **Phase 21 mission trees**,
-   then **Phase 19 multiplayer** (Gemini).
+   are merged on `main`), and **20.5 balance fixes, screen check & alpha
+   "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026). **Next:** Languages &
+   Culture Groups (`docs/LANGUAGES.md`, prompt G21), **Phase 21 mission
+   trees**, then **Phase 19 multiplayer** (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
    Linux; move it to `Core/DetMath.swift` before multiplayer (Phase 19),
@@ -426,21 +427,19 @@ map the thresholds were tuned on. Compare thresholds with
 `MapScale.look(map_zoom)` (in `godot/scripts/MapScale.gd`), and multiply
 sizes given in map pixels by `MapScale.k`.
 
-## Website (session 6)
+## Website (session 6; moved to `theRealMaReza.github.io`, Nov 2026)
 
-Public site at https://yv28f5k922-dot.github.io (downloads live since
-version 0.1, 14 Nov 2026; see "Releasing a download"), from the
-separate public repo `yv28f5k922-dot/yv28f5k922-dot.github.io` (plain HTML,
-no build; GitHub Pages deploys every push to `main`). Owner's choices:
-free github.io address; Mac download free, iPad "later" (needs Apple's
-$99/year account); no download until the first playable version (Phase 8);
+Public site at https://therealmareza.github.io (alpha **"Kayser"** `v0.2-kayser`
+live since 2 Dec 2026; see "Releasing a download"), from the separate public
+repo `theRealMaReza/theRealMaReza.github.io` (plain HTML, no build; GitHub
+Pages deploys every push to `main`). Owner's choices: free github.io address;
+Mac and Windows downloads free, iPad "later" (needs Apple's $99/year account);
 the site never links to this repo, because the owner plans to make the game
-repo **private near release** (watch CI minutes then: private repos get
-about 2,000 free minutes a month and macOS counts 10x). Screenshots come
-from `ci-snapshots`, with the yellow button placeholders painted over.
-When a download exists: build an unsigned Mac app on CI, attach it to a
-GitHub Release on the website repo, and add "how to open an app from an
-unidentified developer" steps to the page.
+repo **private near release** (watch CI minutes then: private repos get about
+2,000 free minutes a month and macOS counts 10x). Screenshots come from
+`ci-snapshots`. When a download exists: build unsigned Godot exports on CI,
+attach them to a GitHub Release on the website repo, and include "how to open
+an unsigned app" steps on the page.
 
 ### Releasing a download (from 14 Nov 2026)
 The **website repo** has `.github/workflows/release.yml` ("Release", run

@@ -288,3 +288,23 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   "A's panels + B's picture" as a choice saved a round.
 - The left column is already full at 900 px tall, so ruling-system
   medallions show only for members.
+
+## Session 20 (2 Dec 2026): Phase 20.5 Alpha "Kayser" (`v0.2-kayser`) (Gemini)
+- Manual `main` CI run `46924790454` passed every job (including all three
+  Godot exports) except `Long simulation tests (Linux)`, which hit the
+  150-minute timeout because it still ran the 10- and 20-year simulations
+  in unoptimised debug mode (whereas the other simulation jobs had been
+  switched to `-c release -Xswiftc -enable-testing` on 1 Dec).
+- Fixed in PR #130 (`1691426`): `Long simulation tests (Linux)` now runs
+  optimised (`-c release -Xswiftc -enable-testing`), while `Simulation
+  tests, debug (Linux)` keeps running all non-long tests in debug mode on
+  `main` and nightly. The resulting full `main` CI run (`46971227131`)
+  passed 100% green.
+- Tagged `v0.2-kayser` on `main` (`1691426`) and dispatched
+  `theRealMaReza/theRealMaReza.github.io/.github/workflows/release.yml`
+  with `version=v0.2-kayser`, publishing `Gez-Mac.zip`, `Gez-Windows.zip`,
+  and `Gez-Linux.tar.gz` from CI run `46971227131`.
+- Note on `theRealMaReza.github.io/release.yml`: it filters for
+  `conclusion == "success" or conclusion == "failure"`, so a `cancelled`
+  run (e.g. from a timeout) is ignored — keeping `main` CI green avoids
+  that cleanly.

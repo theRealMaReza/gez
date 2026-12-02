@@ -4,10 +4,12 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 2 December 2026 (**Phase 20.5 part 2, screen check before
-"Kayser" ✅**: Claude checked every screen in CI shots at 1440x900 and
-1280x800 and fixed what it found, PRs #119–#128; then Gemini builds
-"Kayser". Before that: Phase 20.8 complete, through #113.)
+Last updated: 2 December 2026 (**Phase 20.5 ✅ & Alpha build "Kayser"
+(`v0.2-kayser`) released**: tagged on `main` at `1691426` after full green
+CI run `46971227131`, and published for Mac, Windows and Linux at
+`https://therealmareza.github.io` / `theRealMaReza.github.io` Releases.
+PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
+`main` CI finishes without timing out.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -244,33 +246,32 @@ Last updated: 2 December 2026 (**Phase 20.5 part 2, screen check before
 - **Choices Claude made overnight (owner may overrule):** alerts wrap
   into rows of as many as fit beside a window; timelapse hides army and
   fleet badges; estate names over 140 px end in "…" (full name on hover).
+- **Alpha build "Kayser" (`v0.2-kayser`, 2 Dec 2026) ✅**: Phase 20.5
+  complete. PR #130 switched `Long simulation tests (Linux)` to optimised
+  release mode (`-c release -Xswiftc -enable-testing`) after the debug run
+  hit the 150-minute timeout; full `main` CI run `46971227131` (including
+  debug tests, long simulations, and all three Godot exports) passed green.
+  Tagged `v0.2-kayser` on `main` (`1691426`) and published `Gez-Mac.zip`
+  (105 MB), `Gez-Windows.zip` (104 MB) and `Gez-Linux.tar.gz` (99 MB) via
+  `theRealMaReza/theRealMaReza.github.io` Releases (live at
+  `https://therealmareza.github.io`).
 - **Left for later (small):** the Ural river on the steppe map is a
   straight line; army and fleet badges crowd each other in Southeast
   Asia when zoomed out; fleet admiral names cut with "…" in the fleet
   window.
 
 ## Next
-1. Owner, when convenient: on the M1, `./godot/build_mac.sh`, then
-   `/Applications/Godot.app/Contents/MacOS/Godot --path godot --script
-   res://tools/profile_map.gd` (border speed before/after); the paintings; a look at the new interface on
-   the Mac (`git pull`, `./godot/build_mac.sh`): frame rate on the M1 when
-   zoomed out (painted chart) and when windows open; try the Chronicle,
-   Ledger, Timelapse and ruling-system medallions in the left column.
-2. **20.7 Old World map regions ✅** (remaining 20.7 work is optional
-   landmarks per HANDOFF "Landmarks") and **20.8 ruling systems, screens,
-   regional flavour & formables ✅** (all merged through #113), **20.5
-   balance fixes ✅** (#118) and **the screen check ✅** (#119–#128).
-   **Next: Gemini builds the alpha "Kayser"**, then **Phase 21 mission
-   trees** and **Phase 19 multiplayer**. Also on the Mac: frame rate of
-   the new battle view (smoke, more haze) and of towns on first load.
-3. **20.5 balance and play-test** (Gemini writes the fixes and builds
-   "Kayser", Claude checks the screens; Phases 18 and 20 are both
-   merged; part 1, the 1453 border fixes, is merged as #19; the first
-   six AI-only games to 1550 are in `docs/BALANCE_REPORT.md`; next the
-   fixes listed there, one PR per area), then **alpha "Kayser"**, **20.7 Old
-   World map** (Afro-Eurasia), **20.8 ruling systems and formables**,
-   then 21 mission trees and 19 multiplayer.
-   Who writes what: ROADMAP "Plan for the remaining phases".
+1. Owner, when convenient: download and play-test **Alpha "Kayser"**
+   (`https://therealmareza.github.io`), check frame rate on the M1 when
+   zoomed out (painted chart), zoomed in over towns, in a battle (smoke,
+   haze), and when opening windows (Chronicle, Ledger, Timelapse,
+   ruling-system medallions); optional M1 border benchmark
+   (`res://tools/profile_map.gd`) and paintings (`docs/ART_PROMPTS.md`).
+2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
+   20.7 Old World map regions ✅ (optional landmarks remain), and 20.8
+   ruling systems, screens, regional flavour & formables ✅.
+   **Next:** **Languages & Culture Groups** (`docs/LANGUAGES.md`, prompt
+   G21), **Phase 21 mission trees**, and **Phase 19 multiplayer**.
 
 - **Languages and culture groups designed** (owner + Claude, 1 Dec):
   `docs/LANGUAGES.md` with the data in `data/map/culture_groups.txt`,
