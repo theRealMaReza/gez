@@ -259,6 +259,11 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   straight line; army and fleet badges crowd each other in Southeast
   Asia when zoomed out; fleet admiral names cut with "…" in the fleet
   window.
+- **Fabricate claims, like EU4** (owner, 2 Dec 2026): wanted, but later.
+  Now in ROADMAP "Backlog": a diplomat fabricates a claim on a bordering
+  province in about a year, may be caught, claim lasts 25 years. Until
+  then, without a claim, core, faith difference or size gap, the only
+  war is "No casus belli" (−2 stability, +20 aggressive expansion).
 
 ## Next
 1. Owner, when convenient: download and play-test **Alpha "Kayser"**
