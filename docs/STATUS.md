@@ -4,12 +4,10 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 1 December 2026 (**Phase 20.8 complete ✅**: all 6 bespoke
-ruling systems, all 7 UI windows, all 9 regional flavour packs — #93
-Ottoman, #96 Mamluk, #98 Persianate, #99 Vijayanagara, #103 Italian, #105
-Russian, #108 Iberian, #109 Ethiopian, #110 West African — and all 3
-formable-nation tiers — #111 Historical, #112 Plausible Alt-History, #113
-Broad Sandbox Unions, 58 formables total — are merged on `main`.)
+Last updated: 2 December 2026 (**Phase 20.5 part 2, screen check before
+"Kayser" ✅**: Claude checked every screen in CI shots at 1440x900 and
+1280x800 and fixed what it found, PRs #119–#128; then Gemini builds
+"Kayser". Before that: Phase 20.8 complete, through #113.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -68,8 +66,8 @@ Broad Sandbox Unions, 58 formables total — are merged on `main`.)
   bigger soldiers that fill the rules' rectangle, musket and cannon smoke
   (#39). CI now always shoots a fixed battle (`godot_battle_showcase.png`,
   `godot_battle_closeup.png`).
-- **Paintings still to make** (owner, Gemini app): 97 prompts in
-  `docs/ART_PROMPTS.md` (main menu, loading screen, 66 event pictures,
+- **Paintings still to make** (owner, Gemini app): 183 prompts in
+  `docs/ART_PROMPTS.md` (main menu, loading screen, 152 event pictures,
   29 portraits). Drop them in `godot/assets/paintings/{menu,events,portraits}/`
   or attach them in a chat; stand-ins show until then.
 - **Review rule changes once #85 is merged (owner, 28 Nov 2026):** each
@@ -230,6 +228,27 @@ Broad Sandbox Unions, 58 formables total — are merged on `main`.)
   `ai = true`, with Wikimedia Commons shield mappings in
   `data/heraldry/choices.txt` and `HeraldryTests` updated for formables).
 
+- **Screen check before "Kayser"** (Claude, 2 Dec 2026, PRs #119–#128):
+  more CI shots (Chronicle, Ledger, Timelapse, Africa 3D, long names,
+  a 1280x800 pass: `godot_1280_*.png`, `godot_long_names_*.png`). Fixed:
+  lakes drawn as blank parchment (#120); top bar cut faith names and
+  long country names (#121); windows running off the bottom, Government
+  estate names, Budget "−0.0" (#122); Mandala rings overlapping and
+  shugo starting at loyalty 0, now historical estimates (owner's pick,
+  #123); Chronicle, Ledger and Timelapse in the Phase 20 look, no armies
+  on the timelapse (#124); alerts over the open map, wrapping into rows
+  (owner's pick A, #125); unreadable greyed-out buttons, selected tabs
+  as pressed gold (owner's pick, #127); Cossack rebels only on the East
+  Slavic steppe frontier from 1490 (owner's pick, #128). 86 new painting
+  prompts (#126): **183 paintings** to make in all.
+- **Choices Claude made overnight (owner may overrule):** alerts wrap
+  into rows of as many as fit beside a window; timelapse hides army and
+  fleet badges; estate names over 140 px end in "…" (full name on hover).
+- **Left for later (small):** the Ural river on the steppe map is a
+  straight line; army and fleet badges crowd each other in Southeast
+  Asia when zoomed out; fleet admiral names cut with "…" in the fleet
+  window.
+
 ## Next
 1. Owner, when convenient: on the M1, `./godot/build_mac.sh`, then
    `/Applications/Godot.app/Contents/MacOS/Godot --path godot --script
@@ -239,9 +258,9 @@ Broad Sandbox Unions, 58 formables total — are merged on `main`.)
    Ledger, Timelapse and ruling-system medallions in the left column.
 2. **20.7 Old World map regions ✅** (remaining 20.7 work is optional
    landmarks per HANDOFF "Landmarks") and **20.8 ruling systems, screens,
-   regional flavour & formables ✅** (all merged through #113). **Next:**
-   **20.5 balance and play-test** (fixes from `docs/BALANCE_REPORT.md`,
-   one PR per area, plus "Kayser" alpha builds), then **Phase 21 mission
+   regional flavour & formables ✅** (all merged through #113), **20.5
+   balance fixes ✅** (#118) and **the screen check ✅** (#119–#128).
+   **Next: Gemini builds the alpha "Kayser"**, then **Phase 21 mission
    trees** and **Phase 19 multiplayer**. Also on the Mac: frame rate of
    the new battle view (smoke, more haze) and of towns on first load.
 3. **20.5 balance and play-test** (Gemini writes the fixes and builds

@@ -409,6 +409,10 @@ Added by the owner on 16 Nov 2026. Long AI-only runs (balance lines in
 the CI logs), the owner's own play-throughs on the Mac, then fixes to
 balance, speed and bugs. Then the alpha build "Kayser".
 
+Done: balance fixes (part 2, #118, Gemini) and the screen check before
+"Kayser" (Claude, 2 Dec 2026, #119–#128; see STATUS). Next: Gemini
+builds "Kayser".
+
 Also in 20.5 (owner, 22 Nov 2026): the **1453 border and vassal fixes on
 the current map** from Part I of `docs/MAP_EXPANSION_RESEARCH.md` (Metz,
 Besançon, Basel as imperial cities; Further Austria under Albert VI;
