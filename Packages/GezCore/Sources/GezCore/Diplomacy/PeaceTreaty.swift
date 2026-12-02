@@ -529,7 +529,7 @@ extension World {
         }
     }
 
-    private mutating func cleanupAnnexedCountry(_ country: CountryID) {
+    mutating func cleanupAnnexedCountry(_ country: CountryID) {
         countries.capital[country.index] = nil
         countries.overlord[country.index] = nil
         countries.subjectType[country.index] = nil

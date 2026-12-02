@@ -604,6 +604,24 @@ public enum EventSystem {
         case "cede_province":
             let pname = (eff.int ?? -1) >= 0 && (eff.int ?? -1) < world.provinces.count ? world.provinces.name[eff.int!] : "province"
             return "Cede \(pname) to \(eff.str ?? "")"
+        case "marry_characters":
+            if let k1 = eff.str, let k2 = eff.str2,
+               let c1 = world.people.characters.id(forKey: k1),
+               let c2 = world.people.characters.id(forKey: k2) {
+                return "\(world.people.characters.fullName(c1)) marries \(world.people.characters.fullName(c2))"
+            }
+            return "Royal marriage"
+        case "set_ruler":
+            if let k = eff.str, let cid = world.people.characters.id(forKey: k) {
+                return "\(world.people.characters.fullName(cid)) takes the throne"
+            }
+            return "New ruler takes the throne"
+        case "make_personal_union":
+            let tname = eff.str.flatMap { world.countries.id(forTag: $0) }.map { world.countries.name[$0.index] } ?? (eff.str ?? "")
+            return "Personal union over \(tname)"
+        case "absorb_personal_union":
+            let tname = eff.str.flatMap { world.countries.id(forTag: $0) }.map { world.countries.name[$0.index] } ?? (eff.str ?? "")
+            return "Unite personal union partner \(tname) into the realm"
         case "set_flag", "clear_flag", "set_global_flag", "clear_global_flag":
             return nil
         default:
@@ -660,6 +678,15 @@ public enum EventSystem {
         case "owns":
             guard let p = cond.int, p >= 0, p < world.provinces.count else { return false }
             return world.provinces.owner[p] == country
+        case "owns_or_personal_union":
+            guard let p = cond.int, p >= 0, p < world.provinces.count,
+                  let owner = world.provinces.owner[p] else { return false }
+            if owner == country { return true }
+            guard world.countries.overlord[owner.index] == country,
+                  world.countries.subjectType[owner.index] == .personalUnion else { return false }
+            let warNow = ctx?.atWar[c] ?? !world.diplomacy.activeWars(for: country).isEmpty
+            if warNow { return false }
+            return world.diplomacy.opinion(of: country, by: owner) >= 50
         case "not_owns":
             guard let p = cond.int, p >= 0, p < world.provinces.count else { return true }
             return world.provinces.owner[p] != country
@@ -678,6 +705,10 @@ public enum EventSystem {
             guard let t = cond.str.flatMap({ world.countries.id(forTag: $0) }) else { return false }
             if let ctx { return ctx.isAtWar(country, t) }
             return world.diplomacy.isAtWar(country, t)
+        case "not_at_war_with":
+            guard let t = cond.str.flatMap({ world.countries.id(forTag: $0) }) else { return true }
+            if let ctx { return !ctx.isAtWar(country, t) }
+            return !world.diplomacy.isAtWar(country, t)
         case "at_war":
             let warNow = ctx?.atWar[c] ?? !world.diplomacy.activeWars(for: country).isEmpty
             return warNow == (cond.bool ?? true)
@@ -700,6 +731,24 @@ public enum EventSystem {
         case "is_vassal_of":
             guard let ov = cond.str.flatMap({ world.countries.id(forTag: $0) }) else { return false }
             return world.countries.overlord[c] == ov
+        case "has_personal_union":
+            guard let t = cond.str.flatMap({ world.countries.id(forTag: $0) }) else { return false }
+            return world.countries.overlord[t.index] == country && world.countries.subjectType[t.index] == .personalUnion
+        case "characters_married":
+            guard let raw = cond.str else { return false }
+            let parts = raw.split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2,
+                  let a = world.people.characters.id(forKey: parts[0]),
+                  let b = world.people.characters.id(forKey: parts[1]) else { return false }
+            return world.people.characters.spouses[a.index].contains(b)
+        case "country_ruler_alive":
+            guard let raw = cond.str else { return false }
+            let parts = raw.split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2,
+                  let targetCountry = world.countries.id(forTag: parts[0]),
+                  let targetChar = world.people.characters.id(forKey: parts[1]),
+                  let r = world.countries.ruler[targetCountry.index] else { return false }
+            return r == targetChar && world.people.characters.isAlive(r)
         case "adm_tech":
             return world.tech.level(country, .administrative) >= (cond.int ?? 1)
         case "dip_tech":
@@ -1092,6 +1141,77 @@ public enum EventSystem {
                let fromOwner = world.provinces.owner[p],
                fromOwner != recipient {
                 world.transferProvince(ProvinceID(p), to: recipient, from: fromOwner)
+            }
+
+        case "marry_characters":
+            if let k1 = eff.str, let k2 = eff.str2,
+               let a = world.people.characters.id(forKey: k1),
+               let b = world.people.characters.id(forKey: k2),
+               a != b,
+               world.people.characters.isAlive(a),
+               world.people.characters.isAlive(b) {
+                if !world.people.characters.spouses[a.index].contains(b) {
+                    world.people.characters.spouses[a.index].append(b)
+                }
+                if !world.people.characters.spouses[b.index].contains(a) {
+                    world.people.characters.spouses[b.index].append(a)
+                }
+            }
+
+        case "set_ruler":
+            if let k = eff.str,
+               let cid = world.people.characters.id(forKey: k),
+               world.people.characters.isAlive(cid),
+               world.countries.ruler[c] != cid {
+                world.countries.ruler[c] = cid
+                world.people.characters.court[cid.index] = country
+                for seat in CouncilSeat.allCases where world.countries.council[c][seat.rawValue] == cid {
+                    world.countries.council[c][seat.rawValue] = nil
+                }
+                world.countries.heir[c] = CharacterSystem.heir(world, country, date: date)
+                world.people.record(date, country, "\(world.people.characters.fullName(cid)) is crowned ruler of \(world.countries.name[c]).")
+            }
+
+        case "make_personal_union":
+            if let tag = eff.str,
+               let junior = world.countries.id(forTag: tag),
+               junior != country,
+               world.provinces.owner.contains(junior),
+               world.countries.overlord[junior.index] == nil {
+                world.countries.overlord[junior.index] = country
+                world.countries.subjectType[junior.index] = .personalUnion
+                world.diplomacy.setOpinion(of: country, by: junior, value: max(60, world.diplomacy.opinion(of: country, by: junior)))
+                world.diplomacy.setOpinion(of: junior, by: country, value: max(60, world.diplomacy.opinion(of: junior, by: country)))
+                world.people.record(date, country, "\(world.countries.name[junior.index]) enters a personal union under \(world.countries.name[c]).")
+                world.people.record(date, junior, "\(world.countries.name[junior.index]) enters a personal union under \(world.countries.name[c]).")
+            }
+
+        case "absorb_personal_union":
+            if let tag = eff.str,
+               let junior = world.countries.id(forTag: tag),
+               junior != country,
+               world.countries.overlord[junior.index] == country,
+               world.countries.subjectType[junior.index] == .personalUnion {
+                let juniorProvs = world.provinces(ownedBy: junior)
+                for pid in juniorProvs {
+                    world.transferProvince(pid, to: country, from: junior)
+                    world.provinces.cores[pid.index].insert(country)
+                }
+                // Transfer living non-rebel armies and navies to the united crown.
+                for a in 0..<world.military.armies.count
+                where world.military.armies.alive[a] && !world.military.armies.isRebel[a] && world.military.armies.owner[a] == junior {
+                    world.military.armies.owner[a] = country
+                }
+                for f in 0..<world.navy.fleets.count
+                where world.navy.fleets.alive[f] && world.navy.fleets.owner[f] == junior {
+                    world.navy.fleets.owner[f] = country
+                }
+                if world.countries.treasury[junior.index] > 0 {
+                    world.countries.treasury[c] += world.countries.treasury[junior.index]
+                    world.countries.treasury[junior.index] = 0
+                }
+                world.cleanupAnnexedCountry(junior)
+                world.people.record(date, country, "\(world.countries.name[junior.index]) is united with \(world.countries.name[c]).")
             }
 
         default:

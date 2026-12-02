@@ -193,14 +193,34 @@ def norm_religion(val: str, ctx: str) -> str:
 
 def validate_condition(key: str, val: str, ref: ReferenceData, ctx: str) -> dict:
     v = val.strip()
-    if key in ("tag", "not_tag", "exists", "not_exists", "at_war_with", "is_vassal_of"):
+    if key in ("tag", "not_tag", "exists", "not_exists", "at_war_with", "not_at_war_with", "is_vassal_of", "has_personal_union"):
         if v not in ref.tags:
             raise SystemExit(f"{ctx}: unknown country tag '{v}'")
         return {"kind": key, "str": v}
 
-    if key in ("owns", "not_owns", "controls"):
+    if key in ("owns", "not_owns", "controls", "owns_or_personal_union"):
         pidx = ref.resolve_province(v, ctx)
         return {"kind": key, "str": v, "int": pidx}
+
+    if key == "characters_married":
+        if ":" not in v:
+            raise SystemExit(f"{ctx}: characters_married expects 'char1:char2'")
+        c1, c2 = [x.strip() for x in v.split(":", 1)]
+        if c1 not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{c1}'")
+        if c2 not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{c2}'")
+        return {"kind": key, "str": f"{c1}:{c2}"}
+
+    if key == "country_ruler_alive":
+        if ":" not in v:
+            raise SystemExit(f"{ctx}: country_ruler_alive expects 'TAG:char_id'")
+        tag, cid = [x.strip() for x in v.split(":", 1)]
+        if tag not in ref.tags:
+            raise SystemExit(f"{ctx}: unknown country tag '{tag}'")
+        if cid not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{cid}'")
+        return {"kind": key, "str": f"{tag}:{cid}"}
 
     if key == "province_owner":
         if ":" not in v:
@@ -535,6 +555,26 @@ def validate_effect(key: str, val: str, ref: ReferenceData, ctx: str) -> dict:
         if tag not in ref.tags:
             raise SystemExit(f"{ctx}: unknown country tag '{tag}'")
         return {"kind": key, "str": tag, "int": pidx}
+
+    if key == "marry_characters":
+        if ":" not in v:
+            raise SystemExit(f"{ctx}: marry_characters expects 'char1:char2'")
+        c1, c2 = [x.strip() for x in v.split(":", 1)]
+        if c1 not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{c1}'")
+        if c2 not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{c2}'")
+        return {"kind": key, "str": c1, "str2": c2}
+
+    if key == "set_ruler":
+        if v not in ref.characters:
+            raise SystemExit(f"{ctx}: unknown character id '{v}'")
+        return {"kind": key, "str": v}
+
+    if key in ("make_personal_union", "absorb_personal_union"):
+        if v not in ref.tags:
+            raise SystemExit(f"{ctx}: unknown country tag '{v}'")
+        return {"kind": key, "str": v}
 
     ruling = validate_ruling_effect(key, v, ref, ctx)
     if ruling is not None:

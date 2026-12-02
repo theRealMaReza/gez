@@ -871,10 +871,15 @@
       ],
       "options": [
         {
-          "label": "Celebrate the Iberian Union of Crowns",
+          "label": "Celebrate the marriage of Isabella and Ferdinand",
           "aiWeight": 85.0,
           "aiModifiers": [],
           "effects": [
+            {
+              "kind": "marry_characters",
+              "str": "isabella_c",
+              "str2": "ferdinand_a"
+            },
             {
               "kind": "change_opinion_both",
               "str": "ARA",
@@ -908,6 +913,84 @@
               "kind": "change_opinion",
               "str": "ARA",
               "int": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hist_aragon_cortes_ferdinand",
+      "title": "The Aragonese Succession",
+      "text": "With the Trastámara line in Aragon contested between the Catalan estates and the king's younger son Ferdinand, the Cortes of Aragon must decide whether to recognise Ferdinand's claim to the crown.",
+      "category": "dynastic",
+      "countries": [
+        "ARA"
+      ],
+      "dateFrom": {
+        "year": 1461,
+        "month": 9,
+        "day": 23
+      },
+      "dateTo": {
+        "year": 1479,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 18.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "character_alive",
+          "str": "ferdinand_a"
+        },
+        {
+          "kind": "not_ruler_alive",
+          "str": "alfonso5"
+        },
+        {
+          "kind": "not_ruler_alive",
+          "str": "ferdinand_a"
+        }
+      ],
+      "options": [
+        {
+          "label": "Recognise Ferdinand of Trastámara as King of Aragon",
+          "aiWeight": 75.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "set_ruler",
+              "str": "ferdinand_a"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 5.0
+            },
+            {
+              "kind": "set_global_flag",
+              "str": "ferdinand_crowned_aragon"
+            }
+          ]
+        },
+        {
+          "label": "Uphold the Catalan estates' rival claimant",
+          "aiWeight": 25.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "burghers",
+              "num": 10.0
+            },
+            {
+              "kind": "prestige",
+              "num": -5.0
             }
           ]
         }
@@ -951,10 +1034,14 @@
       ],
       "options": [
         {
-          "label": "Secure the crown by sword and royal cortes",
+          "label": "Secure Isabella's crown by sword and royal cortes",
           "aiWeight": 75.0,
           "aiModifiers": [],
           "effects": [
+            {
+              "kind": "set_ruler",
+              "str": "isabella_c"
+            },
             {
               "kind": "stability",
               "int": 1
@@ -1002,6 +1089,122 @@
               "mods": {
                 "tax": -0.08
               }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hist_spain_union_1479",
+      "title": "The Union of the Two Crowns",
+      "text": "With Isabella enthroned in Castile and her husband Ferdinand crowned King of Aragon, the two great Christian kingdoms of Iberia stand ready to unite their crowns in personal union while preserving each realm's ancient fueros.",
+      "category": "dynastic",
+      "countries": [
+        "CAS"
+      ],
+      "dateFrom": {
+        "year": 1479,
+        "month": 1,
+        "day": 20
+      },
+      "dateTo": {
+        "year": 1495,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 6.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "global_flag",
+          "str": "iberian_wedding"
+        },
+        {
+          "kind": "characters_married",
+          "str": "isabella_c:ferdinand_a"
+        },
+        {
+          "kind": "ruler_alive",
+          "str": "isabella_c"
+        },
+        {
+          "kind": "country_ruler_alive",
+          "str": "ARA:ferdinand_a"
+        },
+        {
+          "kind": "exists",
+          "str": "ARA"
+        },
+        {
+          "kind": "is_subject",
+          "bool": false
+        },
+        {
+          "kind": "not_at_war_with",
+          "str": "ARA"
+        }
+      ],
+      "options": [
+        {
+          "label": "Unite the Crowns of Castile and Aragon in personal union",
+          "aiWeight": 80.0,
+          "aiModifiers": [
+            {
+              "condition": {
+                "kind": "at_war",
+                "bool": false
+              },
+              "op": "mul",
+              "value": 1.2
+            }
+          ],
+          "effects": [
+            {
+              "kind": "make_personal_union",
+              "str": "ARA"
+            },
+            {
+              "kind": "change_opinion_both",
+              "str": "ARA",
+              "int": 50
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "prestige",
+              "num": 15.0
+            },
+            {
+              "kind": "set_global_flag",
+              "str": "spain_crowns_united"
+            }
+          ]
+        },
+        {
+          "label": "Keep the two kingdoms wholly separate",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "change_opinion",
+              "str": "ARA",
+              "int": -20
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 10.0
+            },
+            {
+              "kind": "prestige",
+              "num": -5.0
             }
           ]
         }

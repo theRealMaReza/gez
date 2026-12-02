@@ -246,3 +246,40 @@ Beijing usurpation, `QNG` formable, and 8 historical events).
   northern border goal or strengthen Jurchen levies/forts. Also, Ming's
   treasury still climbs to ~512k–572k by 1550 (pre-existing 20.5 part 2
   economy item).
+
+## Run 6: 1 December 2026, Phase 20.5 part 2 baseline (after all of 20.7 & 20.8)
+
+**How it was tested:** the same six AI-only games from 30 May 1453 to
+1 January 1550 (Historical AI seeds 1–3 and Free AI seeds 1–3, CI workflow
+`46789863480`) on latest `main` (`f7c257a`) with the full 415-country /
+2,097-province Old World map, all 6 Phase 20.8 ruling systems, all 9 regional
+flavour packs, and all 58 formable nations active — **before** any Phase 20.5
+part 2 balance fixes.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | Rebellions (century) | Laws changed (century) | Median / Max treasury | In debt | Pop (M) | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 305 | 110 | 40 / 25 | 6 | 0 | 3,577 / 510,682 | 0 | 387.3 | 1 / 0 yr | 23.7 |
+| Historical, seed 2 | 293 | 122 | 44 / 26 | 7 | 0 | 3,213 / 532,085 | 0 | 393.4 | 3 / 1 yr | 26.0 |
+| Historical, seed 3 | 291 | 124 | 41 / 29 | 11 | 0 | 3,210 / 442,562 | 0 | 393.0 | 1 / 1 yr | 24.7 |
+| Free, seed 1 | 293 | 122 | 46 / 28 | 7 | 0 | 3,624 / 561,785 | 0 | 386.8 | 2 / 1 yr | 19.6 |
+| Free, seed 2 | 298 | 117 | 46 / 25 | 20 | 0 | 3,352 / 576,682 | 0 | 389.8 | 1 / 1 yr | 24.5 |
+| Free, seed 3 | 302 | 113 | 45 / 29 | 16 | 0 | 3,432 / 585,908 | 0 | 389.3 | 3 / 2 yr | 27.0 |
+
+### Baseline findings (the five Phase 20.5 part 2 areas)
+- **Spain never unites:** Castile (`CAS`, 40–46 provinces) and Aragon (`ARA`,
+  25–29 provinces) remain separate in all 6 games; Granada (`GRA`) falls in
+  all 6 games.
+- **Small states vanish outside the HRE:** 110–124 of 415 countries (27–30%)
+  are eliminated by 1550.
+- **Rebellions remain very rare:** only 6–20 risings across the entire world
+  over a full century (0–1 in the 1540–1550 decade).
+- **Laws never change:** `law_changed = 0` in all 6 games over the entire
+  century.
+- **Treasuries climb without bound:** median treasury is 3,210–3,624 ducats
+  by 1550, richest treasury reaches 442k–586k (Ming), and zero countries are
+  in debt (`in_debt = 0`).
+- **Simulation health:** zero crashes, Constantinople stays Ottoman in all
+  6 games, world population steady at 386.8–393.4M, oldest active war 0–2
+  years, median tech 33 across all 6 games.
