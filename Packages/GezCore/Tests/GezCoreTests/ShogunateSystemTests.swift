@@ -138,6 +138,21 @@ struct ShogunateSystemTests {
         #expect(abs(ashFx[.crownPower] - (-0.08)) < 1e-9)
     }
 
+    @Test("1453 shugo start with historical loyalty, not 0 (screen check before Kayser)")
+    func startingLoyalty() throws {
+        let world = Scenario1453.makeWorld()
+        let shugo = RulingEngine.holders(world, "shogunate", "shugo")
+        #expect(shugo.count == 15)
+        for s in shugo {
+            #expect(RulingEngine.countryValue(world, "shogunate", "loyalty", s) > 0)
+        }
+        let hsk = try #require(world.countries.id(forTag: "HSK"))
+        let kmk = try #require(world.countries.id(forTag: "KMK"))
+        #expect(RulingEngine.countryValue(world, "shogunate", "loyalty", hsk) == 75)
+        #expect(RulingEngine.countryValue(world, "shogunate", "loyalty", kmk) == 20)
+        #expect(ShogunateSystem.initialLoyalty.count == 15)
+    }
+
     @Test("Kanrei rotates among Sankanrei on ruler death and falls back to strongest loyal shugo")
     func kanreiRotation() throws {
         var world = Scenario1453.makeWorld()

@@ -205,11 +205,16 @@ func refresh(force: bool = false) -> void:
 		var selected: bool = bool(fo.get("selected", false))
 		var btn := Button.new()
 		btn.text = str(fo.get("name", f_key))
-		btn.disabled = selected
-		if selected:
-			btn.modulate = Color(1.0, 0.90, 0.45)
+		# the chosen focus shows as a pressed gold button, not a disabled grey one
+		btn.toggle_mode = true
+		btn.set_pressed_no_signal(selected)
 		btn.tooltip_text = "Focus 50% of shared research onto " + str(fo.get("name", "")) if f_key != "balanced" else "Split shared research evenly across all three tracks"
-		btn.pressed.connect(func() -> void: _on_focus_pressed(f_key))
+		btn.pressed.connect(func() -> void:
+			if selected:
+				btn.set_pressed_no_signal(true)
+			else:
+				_on_focus_pressed(f_key)
+		)
 		focus_box.add_child(btn)
 
 	# ---------------- LEFT: RESEARCH TRACKS ----------------

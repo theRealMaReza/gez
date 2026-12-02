@@ -50,6 +50,9 @@ func _add_kv_row(parent: VBoxContainer, label_txt: String, value_txt: String, va
 	var l := _make_label(label_txt, Color(0.80, 0.75, 0.66), 12)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
+	# the bridge puts "−" before every cost; nothing to pay reads "0.0"
+	if value_txt == "−0.0" or value_txt == "-0.0":
+		value_txt = "0.0"
 	var v := _make_label(value_txt, val_col, 12)
 	row.add_child(v)
 

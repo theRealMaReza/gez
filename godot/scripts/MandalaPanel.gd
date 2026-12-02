@@ -70,7 +70,41 @@ class MandalaRingsView extends Control:
 		var usable_w := maxf(40.0, size.x - pad_x * 2.0)
 		var usable_h := maxf(40.0, size.y - pad_y * 2.0)
 
+		# Places on the map first, then centres pushed apart where their
+		# rings would overlap (Ayutthaya and Malacca are close in this box).
+		var spots: Array[Vector2] = []
+		var reach: Array[float] = []
 		for c_v in centres:
+			var cd0: Dictionary = c_v if c_v is Dictionary else {}
+			var nx0 := (float(cd0.get("lon", 102.0)) - min_lon) / lon_span if centres.size() > 1 else 0.5
+			var ny0 := (max_lat - float(cd0.get("lat", 10.0))) / lat_span if centres.size() > 1 else 0.5
+			spots.append(Vector2(pad_x + nx0 * usable_w, pad_y + ny0 * usable_h))
+			var g0 := lerpf(24.0, 44.0, clampf(float(cd0.get("aura", 50.0)) / 100.0, 0.0, 1.0))
+			var has_ring: bool = not (cd0.get("subjects", []) as Array).is_empty()
+			reach.append(g0 + (17.0 if has_ring else 0.0))
+		for _pass in range(40):
+			var moved := false
+			for a in range(spots.size()):
+				for b in range(a + 1, spots.size()):
+					var d := spots[b] - spots[a]
+					var need := reach[a] + reach[b] + 4.0
+					var dist := d.length()
+					if dist >= need:
+						continue
+					var dir := d / dist if dist > 0.01 else Vector2(1.0, 0.0)
+					var push := (need - dist) * 0.5
+					spots[a] -= dir * push
+					spots[b] += dir * push
+					moved = true
+			for i in range(spots.size()):
+				spots[i] = Vector2(clampf(spots[i].x, reach[i], size.x - reach[i]),
+					clampf(spots[i].y, minf(reach[i], size.y * 0.5), maxf(size.y - reach[i] - 18.0, size.y * 0.5)))
+			if not moved:
+				break
+
+		var c_i := -1
+		for c_v in centres:
+			c_i += 1
 			if not (c_v is Dictionary):
 				continue
 			var cd: Dictionary = c_v
@@ -81,9 +115,7 @@ class MandalaRingsView extends Control:
 			var prov_idx := int(cd.get("capitalProvIndex", -1))
 			var subjects: Array = cd.get("subjects", [])
 
-			var nx := (lon - min_lon) / lon_span if centres.size() > 1 else 0.5
-			var ny := (max_lat - lat) / lat_span if centres.size() > 1 else 0.5
-			var pos := Vector2(pad_x + nx * usable_w, pad_y + ny * usable_h)
+			var pos: Vector2 = spots[c_i]
 
 			var weak := aura < 40.0
 			var glow_r := lerpf(24.0, 44.0, clampf(aura / 100.0, 0.0, 1.0))

@@ -710,6 +710,10 @@ func _build_top_bar() -> void:
 	bind_breakdown(stability_btn, func() -> Variant: return _call_bridge("getStabilityBreakdown", [], {}), "Realm Stability & Government")
 
 	religion_btn = _add_bar_indicator(hbox, "faith", 70.0, _toggle_religion_window)
+	# the whole faith name ("Theravada", "Confucian"), never cut to "Therav"
+	religion_btn.clip_text = false
+	# a button that may trim to "…" leaves its text out of its minimum width
+	religion_btn.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	bind_tip(religion_btn, "State Religion & Missionaries", "Your state faith and missionaries in use / available. Click for Religion & Cultures.")
 
 	armies_btn = _add_bar_indicator(hbox, "manpower", 62.0, _toggle_armies_window)
@@ -1329,6 +1333,33 @@ func _build_game_menu_panel() -> void:
 func add_window(node: Control) -> void:
 	windows_layer.add_child(node)
 
+var _fit_windows_t := 0.0
+
+## Screen check before "Kayser": while a window fills, its wrapping text
+## briefly asks for a huge height; the window grew to that and never shrank,
+## so Religion, Technology and Rebels ran off the bottom of the screen.
+## Open windows are fitted again a few times a second: those with their own
+## layout() run it; any other window reaching past the bottom is trimmed
+## back towards the height its content needs.
+func _fit_open_windows() -> void:
+	if windows_layer == null:
+		return
+	var vs := get_viewport_rect().size
+	for holder in windows_layer.get_children():
+		var nodes: Array = [holder]
+		nodes.append_array(holder.get_children())
+		for c in nodes:
+			if not (c is PanelContainer) or not (c as Control).is_visible_in_tree():
+				continue
+			var p := c as Control
+			if holder != p and holder.has_method("layout"):
+				holder.call("layout", vs)
+				continue
+			var r := p.get_global_rect()
+			var min_h := p.get_combined_minimum_size().y
+			if r.end.y > vs.y - 4.0 and p.size.y > min_h + 0.5:
+				p.size = Vector2(p.size.x, maxf(min_h, vs.y - 4.0 - r.position.y))
+
 func _make_label(txt: String, col: Color, fsize: int) -> Label:
 	var lbl := Label.new()
 	lbl.text = txt
@@ -1588,6 +1619,10 @@ func _refresh_all_labels() -> void:
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
+	_fit_windows_t -= delta
+	if _fit_windows_t <= 0.0:
+		_fit_windows_t = 0.3
+		_fit_open_windows()
 	map_material.set_shader_parameter("time_sec", elapsed_time)
 	# Ease the camera tilt towards the pitch for the current zoom.
 	if zoom > 0.0:
@@ -1722,6 +1757,13 @@ func _refresh_styles_and_country_labels() -> void:
 func _fit_top_bar() -> void:
 	if top_bar_hbox == null or top_bar_panel == null:
 		return
+	# The country name gets the room it needs (150-300 px); only longer
+	# names end in "…". The whole bar shrinks below if it no longer fits.
+	if top_country_btn != null:
+		var font: Font = top_country_btn.get_theme_font("font")
+		var fsize: int = top_country_btn.get_theme_font_size("font_size")
+		var tw: float = font.get_string_size(top_country_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x if font != null else 190.0
+		top_country_btn.custom_minimum_size.x = clampf(tw + 16.0, 150.0, 300.0)
 	var need := top_bar_hbox.get_combined_minimum_size().x + 32.0
 	var vw := get_viewport_rect().size.x
 	var s := 1.0

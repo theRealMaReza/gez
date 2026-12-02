@@ -2,7 +2,8 @@
 
 Paintings the owner makes in the free Gemini app. One prompt per picture.
 Written 22 Nov 2026 for Phase 20 (main menu, loading screen, the 70 events
-of Phase 14, and 29 painted portraits). Phase 21 will add mission
+of Phase 14, and 29 painted portraits); 86 more event prompts added
+2 Dec 2026 for the ruling-system and regional events. Phase 21 will add mission
 pictures at the end of this file.
 
 ## How to make one
@@ -51,7 +52,8 @@ no signatures, no frames, no borders, no modern objects.
 ## Event pictures (folder `events/`, all **Wide**)
 
 The file name is the event's name. Four events share a picture with
-another (marked "uses …"), so there are 66 pictures for 70 events. Keep
+another (marked "uses …"), so there are 66 pictures for 70 events in the
+first list, and 86 more (one each) in "Added since Phase 20" below. Keep
 the main subject in the middle: the top and bottom may be trimmed to fit
 the pop-up.
 
@@ -148,6 +150,180 @@ famous faces).
 | `chronicle_vassal_plot_success.png` | A great noble slumped over a banquet table after drinking from a gold cup, guests rising in horror, a shadowy figure slipping out of a door in a candlelit hall. |
 | `chronicle_vassal_plot_uncovered.png` | A spymaster in dark robes laying intercepted letters with broken wax seals and a small glass phial on a table before a stern ruler, by candlelight. |
 | `chronicle_ruler_death.png` | A new ruler being crowned in a dim cathedral, the old ruler's funeral bier with candles in the background, nobles, clergy and burghers kneeling. |
+
+### Added since Phase 20 (ruling systems and regional flavour, 2 Dec 2026)
+
+Written in the screen check before "Kayser" for the 86 events added after
+the first list. Same style line, all **Wide**.
+
+#### Iberia (earlier events still missing a picture)
+
+| File | Prompt |
+|---|---|
+| `hist_aragon_cortes_ferdinand.png` | The Cortes of Aragon in a vaulted Gothic hall in Zaragoza: a young prince in a dark velvet doublet standing before rows of nobles, prelates and Catalan city deputies, red-and-gold striped banners on the walls, clerks with charters. |
+| `hist_spain_union_1479.png` | A queen and a king seated side by side under one canopy in a Castilian palace hall, banners of castles and lions beside red-and-gold stripes, nobles of both kingdoms bowing, sunlight through Moorish arches. |
+
+#### Holy Roman Empire
+
+| File | Prompt |
+|---|---|
+| `hre_diet_of_worms_1495.png` | The Imperial Diet at Worms: an emperor enthroned under a black-eagle-on-gold canopy, electors and princes in fur-trimmed robes on benches, scribes at a long table with sealed charters, Romanesque cathedral arches. |
+| `hre_ewiger_landfriede_diet.png` | A herald in a tabard reading a sealed proclamation in a crowded German market square, knights laying their swords on a table, townsfolk and monks listening, half-timbered houses. |
+| `hre_swabian_war_1499.png` | Swiss pikemen with halberds and pikes crashing into German landsknechte in a narrow alpine valley, a river, pine forest and snowy peaks, banners and smoke. |
+| `hre_free_city_roemermonate.png` | Merchant envoys of a free imperial city opening a chest of silver coins before imperial officials, a parchment charter with hanging seals on the table, steep gabled townhouses and a cathedral spire through the window. |
+| `hre_schmalkaldic_league.png` | Protestant princes and armoured knights signing a league at a heavy oak table in a wood-panelled hall, plain-robed preachers with Bibles behind them, winter light. |
+| `hre_peace_of_augsburg.png` | Catholic bishops and Lutheran princes facing each other across a long table in a Renaissance town hall, exchanging a sealed treaty, a crucifix and an open Bible on the table. |
+
+#### Japan (the Bakufu)
+
+| File | Prompt |
+|---|---|
+| `shogunate_kyotoku_incident_1454.png` | A torchlit night attack on a samurai mansion in Kamakura: warriors in lacquered armour with naginata and swords breaking through sliding doors, a fallen lord, snow on the garden. |
+| `shogunate_hatakeyama_crisis_1454.png` | Two rival young lords facing each other across a tatami hall in Kyoto, armed retainers kneeling behind each with hands on their swords, a folding screen with pines. |
+| `shogunate_onin_war_1467.png` | Kyoto burning: temple roofs and mansions in flames, samurai armies fighting in narrow streets under clan banners, smoke drifting over the hills. |
+| `shogunate_ikko_ikki_1488.png` | Armed peasants and shaven-headed monks with spears, bows and long banners storming a provincial castle in Kaga, snowy mountains behind. |
+| `shogunate_gekokujo.png` | A tough retainer captain in plain armour directing ashigaru with long spears building wooden palisades on a mountain fortress, his old lord in court robes watching uneasily below. |
+| `shogunate_tenka_toitsu.png` | A victorious warlord on the balcony of a white castle keep looking over Kyoto and its temples, rows of lords kneeling in the courtyard below, banners lowered in submission. |
+
+#### Ming China (the Tributary Court)
+
+| File | Prompt |
+|---|---|
+| `mandate_tumu_aftermath_1453.png` | Ming officials in red robes and black winged hats on the walls of Beijing looking north at an empty, wind-swept steppe, torn imperial banners on the ground, soldiers repairing the battlements. |
+| `mandate_duomen_restoration_1457.png` | A night palace coup in the Forbidden City: guards with lanterns forcing open a red gate, a pale former emperor led out in yellow robes, officials kneeling in the courtyard. |
+| `mandate_great_wall_reconstruction.png` | Thousands of labourers laying grey bricks on the Great Wall along steep mountain ridges, new watchtowers, officials with plans under parasols, autumn hills. |
+| `mandate_haijin_maritime_ban.png` | Ming officials burning a seized merchant junk on a southern beach, soldiers holding back fishermen, a coastal fort and junks at anchor offshore. |
+| `mandate_prince_of_ning.png` | An imperial prince in a dragon-embroidered robe reviewing his private guards in a palace courtyard in Nanchang, river boats with rough-looking men at the quay beyond the walls. |
+| `mandate_southwest_tusi.png` | A Ming magistrate in red robes meeting mountain chieftains in embroidered tribal dress in a wooden fortress hall, terraced hills and mist outside. |
+| `mandate_ningbo_incident.png` | Two rival delegations of Japanese envoys quarrelling at the Ningbo harbour customs house, torn tally papers, Ming officials stepping back, a warehouse burning by the junks. |
+| `mandate_yellow_river_flood.png` | The Yellow River bursting through broken dikes, villagers on rooftops and boats, officials directing labourers with straw bundles and baskets of earth under a grey sky. |
+
+#### Poland and Lithuania (the Sejm)
+
+| File | Prompt |
+|---|---|
+| `sejm_nieszawa_1454.png` | A king in a field camp of tents granting a sealed charter to armoured Polish nobles kneeling on the grass, banners with the white eagle, horses waiting. |
+| `sejm_nihil_novi_1505.png` | The Sejm meeting in a castle hall in Radom: a king on a dais, senators in fur-trimmed robes and bishops on benches, deputies of the nobility standing, a charter read aloud. |
+| `sejm_mazovia_incorporation_1526.png` | Mazovian nobles kneeling to swear homage to a Polish king in a brick castle hall in Warsaw, a herald holding the old ducal banner being furled. |
+| `sejm_union_of_lublin_1569.png` | Polish and Lithuanian lords raising their hands to swear an oath before a king, a crucifix on a table with the joined charter, white eagle and white knight banners side by side. |
+| `sejm_warsaw_confederation_1573.png` | Nobles of different faiths, a Catholic bishop, a Calvinist in black, an Orthodox lord, signing one act at a long table in a Warsaw hall, candles and sealing wax. |
+| `sejm_liberum_veto_deadlock.png` | A single deputy standing on a bench with his hand raised and shouting, the crowded chamber in uproar, the marshal's staff raised in vain, a king looking on in despair. |
+| `sejm_constitutional_reform.png` | Reformers presenting a bound law book to a king and a calm, attentive assembly in a bright classical hall, quills and seals on the table. |
+
+#### The Steppe (the Kurultai)
+
+| File | Prompt |
+|---|---|
+| `kurultai_esen_khagan_1453.png` | An Oirat warlord in fur and lamellar armour raised on a white felt by tribal chiefs on the open steppe, horse-tail standards, rows of yurts and herds behind. |
+| `kurultai_alag_rebellion_1454.png` | Mounted Mongol warriors bursting into a khan's camp at dawn, yurts overturned, arrows in the air, a fallen golden standard. |
+| `kurultai_dayan_khan_1480.png` | A young khan and a fierce queen in fur hats reviewing six great banners of mounted warriors on a grassy plain under a huge sky. |
+| `kurultai_kazakh_secession_1465.png` | Two sultans leading a long column of families, camels, carts and herds through a green river valley under snowy mountains, riders guarding the flanks. |
+| `kurultai_yasa_vs_sharia.png` | Inside a great felt tent, weathered steppe elders and turbaned judges with books arguing before a khan on a low throne, a brazier smoking between them. |
+| `kurultai_great_stand_ugra_1480.png` | Two armies facing each other across a cold river in late autumn: Muscovite infantry with banners and cannon on one bank, Tatar horsemen on the other, bare birch trees. |
+| `kurultai_succession_crisis.png` | A tense assembly on the steppe: a young ruler standing on a white felt that no one will lift, rival princes turning away with their warriors, a grey sky. |
+
+#### Southeast Asia (the Mandala)
+
+| File | Prompt |
+|---|---|
+| `mandala_trailok_sakdina_1454.png` | A king of Ayutthaya in a gilded hall with tiered roofs, scribes writing ranks on palm-leaf books, officials prostrate on the floor in rows by rank. |
+| `mandala_malacca_undang_1456.png` | Malacca harbour crowded with Chinese junks, Arab dhows and Javanese ships, a minister in silk reading laws from a scroll to merchants on a wooden pier. |
+| `mandala_shin_sawbu_shwedagon_1455.png` | A queen and her attendants climbing scaffolding to lay gold leaf on the great bell-shaped Shwedagon stupa, monks in saffron below, morning light. |
+| `mandala_demak_rise_1475.png` | A Javanese port with a mosque of stacked tiered roofs, armed war boats putting out to sea, merchants and soldiers on the shore, volcanoes behind. |
+| `mandala_toungoo_ascendancy_1530.png` | A Burmese king on a war elephant leading his army past gilded pagodas, foot soldiers with spears and parasols, dust and banners. |
+| `mandala_bunga_mas_embassy.png` | Envoys kneeling before a Siamese king and offering small trees of gold and silver flowers on trays, courtiers prostrate, gilded columns. |
+| `mandala_water_of_allegiance_crisis.png` | Provincial lords drinking sacred water from silver bowls before chanting monks in a temple hall, several mats left empty, a messenger whispering to the king. |
+
+#### Ottoman Empire
+
+| File | Prompt |
+|---|---|
+| `ott_gennadios_millet_1454.png` | A young sultan in a white turban handing a decree and a crozier to an Orthodox patriarch in black robes, Ottoman officials and Greek clergy watching in a palace hall in Constantinople. |
+| `ott_devshirme_expansion_1460.png` | Ottoman officials registering Christian village boys in a Balkan square, a scribe writing in a ledger, mothers watching, red caps being handed out. |
+| `ott_timar_tahrir_survey_1465.png` | Ottoman scribes and surveyors with registers and measuring cords counting houses and fields in an Anatolian village, a cavalryman and villagers watching. |
+| `ott_sephardic_millets_1492.png` | Sephardic families with bundles and books stepping off ships onto an Ottoman quay, officials and merchants welcoming them, minarets over the harbour. |
+| `ott_janissary_timariot_rivalry.png` | Janissaries in tall white felt caps facing provincial cavalrymen in mail and turbans in a palace courtyard, viziers trying to calm them, tense crowd. |
+
+#### Mamluk Sultanate
+
+| File | Prompt |
+|---|---|
+| `mam_inal_accession_1453.png` | An elderly sultan enthroned in the Cairo Citadel, Circassian emirs in fine robes and plumed helmets bowing, domes and minarets through the arches. |
+| `mam_iqta_rotation_crisis.png` | Scribes of the army office handing out land-grant documents to emirs in a crowded hall, some emirs angry, ledgers and seals on low tables. |
+| `mam_julban_riots_cairo.png` | Young Mamluk recruits rioting in a narrow Cairo street, merchants pulling shutters closed, overturned stalls, a mosque gate in the background. |
+| `mam_qaitbay_citadel_works.png` | Masons building a stone fortress and domed madrasa, a patron sultan inspecting the works, scaffolding, camels with stone blocks, blue sea or desert light. |
+| `mam_gunpowder_furusiyya_debate.png` | Mamluk lancers on fine horses watching with contempt as foot soldiers drill with matchlock guns in a dusty parade ground below the Citadel. |
+
+#### Persia and Central Asia
+
+| File | Prompt |
+|---|---|
+| `per_men_of_pen_and_sword.png` | In a Timurid garden pavilion, Persian scribes with pens and books on one side and Turkic emirs with swords on the other, a prince seated between them, tiled arches. |
+| `per_naqshbandi_herat_samarkand.png` | A white-bearded Sufi master seated with disciples in a Samarkand garden, a richly dressed prince bowing to him, turquoise domes beyond the trees. |
+| `per_safaviyya_ardabil_shrine.png` | Sufi disciples in tall red caps gathering at a domed shrine in Ardabil, drums and banners, pilgrims in the courtyard. |
+| `per_soyurghal_fiscal_reform.png` | A judge in a turban with officials reviewing tall stacks of tax registers in a Tabriz palace, nobles frowning, a map of fields on the table. |
+| `per_kubrawiyya_shrines.png` | A caravan of camels arriving at a domed Sufi hospice beside a dusty road, dervishes welcoming travellers, a library of books visible through the door. |
+
+#### Vijayanagara
+
+| File | Prompt |
+|---|---|
+| `vij_mahanavami_festival.png` | The great Mahanavami festival at Hampi: a king on a carved stone platform, decorated elephants, dancers and rows of soldiers, boulders and temple towers behind. |
+| `vij_saluva_narasimha_nayakas.png` | A general on horseback with an army of foot soldiers and elephants marching past a towering temple gateway on the eastern frontier. |
+| `vij_tirupati_temple_endowment.png` | A king presenting gold and jewels to temple priests before a carved gopuram, workers digging a stone-stepped irrigation tank nearby. |
+| `vij_arabian_horse_trade.png` | Arab traders leading fine horses down gangplanks from ships at a palm-lined Malabar port, royal buyers inspecting them. |
+| `vij_nayaka_hereditary_claims.png` | Provincial governors with their young sons kneeling before a king in a pillared hall, presenting petitions, courtiers whispering. |
+
+#### Italy
+
+| File | Prompt |
+|---|---|
+| `ita_peace_of_lodi_1454.png` | Envoys of Milan, Venice and Florence signing a peace at a table in a Renaissance hall, banners with the serpent, the winged lion and the lily. |
+| `ita_condottiere_demands_fief.png` | A mercenary captain in polished armour standing before a city council in an Italian palazzo, his soldiers at the door, councillors uneasy. |
+| `ita_medici_signoria_balance.png` | Wealthy bankers in dark robes meeting in a small panelled room of a Florentine palace, ledgers and gold coins on the table, a larger council hall seen through a door. |
+| `ita_scholar_captains_signorie.png` | A prince-condottiere in a study lined with books and inlaid wood, armour on a stand, painters and an engineer with a fortress plan at his side. |
+| `ita_citizen_militia_debate.png` | Citizens and a scholar in red robes arguing with mercenary captains in a city hall, a drilled citizen militia with pikes visible in the square outside. |
+
+#### Muscovy and the Russian lands
+
+| File | Prompt |
+|---|---|
+| `rus_sudebnik_1497.png` | A grand prince seated in a Kremlin chamber with painted vaults, boyars in tall fur hats and clerks presenting a bound law code. |
+| `rus_novgorod_pomestie_confiscation.png` | Clerks with long scrolls assigning estates to mounted servicemen in a snowy village, a wooden church and log houses behind. |
+| `rus_mestnichestvo_dispute.png` | Boyars in rich kaftans quarrelling over seats at a long feasting table in a palace hall, the grand prince frowning at the head. |
+| `rus_veche_bell_tradition.png` | Merchants and townsmen gathering beneath a great bell on a wooden tower by a river, Hanseatic cogs at the quay, onion domes of Novgorod. |
+| `rus_zasechnaya_cherta.png` | Lines of felled trees and earth ramparts with small wooden forts along a forest edge facing the open steppe, a patrol of horsemen. |
+
+#### Iberia (the Cortes)
+
+| File | Prompt |
+|---|---|
+| `ibe_mesta_grazing_dispute.png` | Shepherds driving a huge flock of merino sheep along a drove road through ploughed fields on the Castilian plateau, farmers with hoes shouting at them. |
+| `ibe_santa_hermandad_1476.png` | Mounted men of an armed brotherhood with crossbows and green crosses gathering in a Castilian town square, townsfolk cheering. |
+| `ibe_cortes_of_aragon_fueros.png` | A judge in black robes holding a book of laws before a king in a Gothic hall in Zaragoza, nobles and deputies watching closely. |
+| `ibe_sagres_casa_da_india.png` | Caravels with red-cross sails in a Portuguese harbour, clerks weighing gold dust and ivory on a quay, a royal warehouse behind. |
+| `ibe_corregidores_in_towns.png` | A royal official with a staff of office presiding over a town council in a Castilian hall, councillors in dark cloaks reluctant. |
+
+#### Ethiopia
+
+| File | Prompt |
+|---|---|
+| `eth_chewa_frontier_settlement.png` | Soldiers with spears and shields settling with their families in a new highland village, round thatched houses being built, a frontier valley below. |
+| `eth_gult_tribute_reassessment.png` | Highland nobles in white cloaks receiving grants from royal officials, tribute of grain and cattle, flat-topped mountains behind. |
+| `eth_ketema_roving_capital.png` | The royal camp spread across a highland plain: hundreds of white and red tents, the emperor's great tent in the centre, soldiers, priests and mules. |
+| `eth_council_of_debre_mitmaq.png` | Monks with processional crosses and illuminated manuscripts debating before an emperor seated under a canopy, priests with prayer staffs. |
+| `eth_amba_geshen_succession.png` | A flat-topped mountain fortress with sheer cliffs, guards on the summit, royal princes held in the stone buildings at the top, clouds. |
+
+#### West Africa
+
+| File | Prompt |
+|---|---|
+| `waf_wangara_gold_weights.png` | Merchants weighing gold dust on small scales with brass weights shaped like animals and symbols, a market under shade trees in a forest town. |
+| `waf_timbuktu_sankore_scholars.png` | Scholars in white robes and turbans reading manuscripts in the shade of a mud-brick mosque with wooden beams sticking out, students around them. |
+| `waf_benin_ewuare_guilds.png` | A king in coral beads in a palace courtyard watching bronze casters and ivory carvers at work, guards with shields. |
+| `waf_kano_trans_saharan_gate.png` | A busy market at the gate of a walled Hausa city, camels unloading salt, traders with cloth and leather, red earth walls. |
+| `waf_salt_gold_monopoly_crisis.png` | A camel caravan carrying slabs of salt across the Sahara, armed escorts on horseback scanning the dunes, a distant mud fort. |
+
 
 ---
 

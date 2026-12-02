@@ -44,6 +44,24 @@ func _save_shot(filename: String) -> void:
 	else:
 		push_error("Failed saving %s (err=%d)" % [path, err])
 
+## Answers every waiting event (first choice) and hides the pop-up, so a
+## window shot after a long run is not covered by it.
+func _clear_events(bridge: Object) -> void:
+	for _i in range(60):
+		if not bool(bridge.call("hasPendingEvent")):
+			break
+		var ev: Dictionary = bridge.call("getPendingEventDetails")
+		bridge.call("chooseEventOption", int(ev.get("instanceID", -1)), 0)
+	root_node.call("_on_event_resolved")
+	root_node.call("_open_event_popup")
+
+## The game window at another size (Main lays itself out again).
+func _set_window_size(sz: Vector2i) -> void:
+	root.size = sz
+	DisplayServer.window_set_size(sz)
+	await _settle(6)
+	root_node.call("_fit_top_bar")
+
 func _run_captures() -> void:
 	await _settle(6)
 	# the world is built a couple of frames after the loading screen (Phase 20 part 9)
@@ -173,6 +191,13 @@ func _run_captures() -> void:
 	var caucasus: Vector2 = bridge.call("getFocusPoint", 42.5, 44.0)
 	root_node.call("focus_map_point", caucasus, 4.0 / MapScale.k)
 	await _save_shot("godot_map_3d_caucasus.png")
+	# Screen check before "Kayser": Africa (Niger bend; Great Lakes with Lake Victoria).
+	var niger: Vector2 = bridge.call("getFocusPoint", 16.5, -3.5)
+	root_node.call("focus_map_point", niger, 4.0 / MapScale.k)
+	await _save_shot("godot_map_3d_westafrica.png")
+	var victoria: Vector2 = bridge.call("getFocusPoint", -1.5, 33.0)
+	root_node.call("focus_map_point", victoria, 2.5 / MapScale.k)
+	await _save_shot("godot_map_3d_eastafrica.png")
 	# Phase 20.7: border and coast close-ups (smooth lines from the baked field).
 	root_node.call("focus_map_point", bosporus, 7.5 / MapScale.k)
 	await _save_shot("godot_map_borders_close.png")
@@ -436,6 +461,7 @@ func _run_captures() -> void:
 	root_node.call("_select_map_mode", "plague")
 	root_node.call("_show_whole_map")
 	await _save_shot("godot_map_plague.png")
+	_clear_events(bridge)
 	root_node.call("_select_map_mode", "unrest")
 	root_node.call("_toggle_rebels_window")
 	await _save_shot("godot_rebels_window.png")
@@ -459,6 +485,17 @@ func _run_captures() -> void:
 		root_node.call("_select_map_mode", "religion")
 	root_node.call("_show_whole_map")
 	await _save_shot("godot_map_religion_1520.png")
+	# Phase 18 screens, with 67 years of history behind them.
+	_clear_events(bridge)
+	root_node.call("_select_map_mode", "political")
+	for entry in [
+		["_toggle_chronicle_window", "godot_chronicle.png"],
+		["_toggle_ledger_window", "godot_ledger.png"],
+		["_toggle_timelapse_window", "godot_timelapse.png"],
+	]:
+		root_node.call(entry[0])
+		await _save_shot(entry[1])
+	root_node.call("_close_top_left_windows", "")
 
 	# Phase 13: Technology window and Institutions map after simulating past Printing Press (1462).
 	bridge.call("startNewGame", "VEN")
@@ -469,6 +506,7 @@ func _run_captures() -> void:
 	root_node.call("_select_map_mode", "institutions")
 	root_node.call("_show_whole_map")
 	await _save_shot("godot_map_institutions.png")
+	_clear_events(bridge)
 	root_node.call("_toggle_tech_window")
 	await _save_shot("godot_technology_window.png")
 	root_node.call("_close_top_left_windows", "")
@@ -539,6 +577,81 @@ func _run_captures() -> void:
 	root_node.call("_toggle_mandala_window")
 	await _save_shot("godot_mandala.png")
 	root_node.call("_close_top_left_windows", "")
+
+	# Screen check before "Kayser": long names. Hildesheim's prince-bishop has
+	# the longest ruler name of 1453 (Bernhard II of Brunswick-Lüneburg); the
+	# top bar also gets the longest crown name, as after forming it.
+	var long_country := "Polish-Lithuanian Commonwealth"
+	bridge.call("startNewGame", "HLD")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_select_map_mode", "political")
+	var hld: Vector2 = bridge.call("getFocusPoint", 52.15, 9.95)
+	root_node.call("focus_map_point", hld, 1.6 / MapScale.k)
+	var tcb: Button = root_node.get("top_country_btn")
+	tcb.text = long_country
+	root_node.call("_fit_top_bar")
+	root_node.call("_toggle_court_window")
+	await _save_shot("godot_long_names_court.png")
+	root_node.call("_toggle_imperial_diet_window")
+	await _save_shot("godot_long_names_diet.png")
+	root_node.call("_close_top_left_windows", "")
+
+	# Screen check before "Kayser": a small laptop screen (1280 x 800).
+	await _set_window_size(Vector2i(1280, 800))
+	tcb.text = long_country
+	root_node.call("_fit_top_bar")
+	root_node.call("_toggle_court_window")
+	await _save_shot("godot_1280_long_names.png")
+	root_node.call("_close_top_left_windows", "")
+	bridge.call("startNewGame", "TUR")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	focus_pt = bridge.call("getFocusPoint", 41.01, 28.95)
+	sel_id = int(bridge.call("selectAt", int(round(focus_pt.x)), int(round(focus_pt.y))))
+	if sel_id >= 2:
+		root_node.call("_select_province_by_index", sel_id - 2)
+		var d2: Dictionary = bridge.call("getSelectedProvinceDetails", false)
+		if int(d2.get("marketIndex", -1)) >= 0:
+			root_node.call("_open_market_panel", int(d2.get("marketIndex", -1)))
+	await _save_shot("godot_1280_main.png")
+	var pp2 = root_node.get("province_panel")
+	if pp2 is Control:
+		(pp2 as Control).visible = false
+	var mp2 = root_node.get("market_panel")
+	if mp2 is Control:
+		(mp2 as Control).visible = false
+	for entry in [
+		["_toggle_religion_window", "godot_1280_religion.png"],
+		["_toggle_government_window", "godot_1280_government.png"],
+		["_toggle_court_window", "godot_1280_court.png"],
+	]:
+		root_node.call(entry[0])
+		await _save_shot(entry[1])
+	root_node.call("_close_top_left_windows", "")
+	for entry in [
+		["AYU", "_toggle_mandala_window", "godot_1280_mandala.png"],
+		["POL", "_toggle_sejm_window", "godot_1280_sejm.png"],
+		["NYU", "_toggle_kurultai_window", "godot_1280_kurultai.png"],
+		["CAS", "_toggle_formables_window", "godot_1280_crowns.png"],
+	]:
+		bridge.call("startNewGame", entry[0])
+		root_node.call("_after_world_replaced")
+		root_node.call("_close_top_left_windows", "")
+		root_node.call(entry[1])
+		await _save_shot(entry[2])
+		root_node.call("_close_top_left_windows", "")
+	bridge.call("startNewGame", "HUN")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	var ev_steps := 0
+	while not bool(bridge.call("hasPendingEvent")) and ev_steps < 120:
+		bridge.call("advanceSimulationDays", 30)
+		ev_steps += 1
+	root_node.call("_refresh_top_bar")
+	root_node.call("_open_event_popup")
+	await _save_shot("godot_1280_event_popup.png")
+	_clear_events(bridge)
 
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)
