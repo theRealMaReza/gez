@@ -54,6 +54,8 @@ var _place_t := 0.0
 ## centred over the open map, between any window open on the left and the
 ## outliner on the right, so it never sits on a window's frame.
 func _place() -> void:
+	if main_view == null:
+		return   # e.g. the theme gallery places the row itself
 	var vw := get_viewport_rect().size.x
 	var left := 0.0
 	var right := vw
