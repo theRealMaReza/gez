@@ -150,8 +150,8 @@ jobs:
       GEZ_LONG_TESTS: "1"
     steps:
       - uses: actions/checkout@v5
-      - name: Long simulations
-        run: swift test --package-path Packages/GezCore --filter 'testTenYearsStaysBounded|tenYearHeadlessRun|testLifeGoesOn|testVassalLinesGoOn|testTwentyYearsStayInBounds'
+      - name: Long simulations (optimised)
+        run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore --filter 'testTenYearsStaysBounded|tenYearHeadlessRun|testLifeGoesOn|testVassalLinesGoOn|testTwentyYearsStayInBounds'
 
   app-build:
     name: Build Mac and iPad apps
