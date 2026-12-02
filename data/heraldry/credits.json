@@ -367,6 +367,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_Crown_of_Castile_(15th_Century).svg"
  },
+ "CEL": {
+  "author": "Gryffindor",
+  "file": "File:Flag of Brittany (Gwenn ha du).svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Celtic Union banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Brittany_(Gwenn_ha_du).svg"
+ },
  "CES": {
   "author": "Roberto.Amerighi",
   "file": "File:Stemma della famiglia Malatesta di Rimini.svg",
@@ -823,6 +831,14 @@
   "note": "Prince-Bishopric of Hildesheim coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Bishopric_of_Hildesheim.svg"
  },
+ "HND": {
+  "author": "8938e",
+  "file": "File:Flag of the Delhi Sultanate.svg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "note": "Empire of Hindustan banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Delhi_Sultanate.svg"
+ },
  "HOL": {
   "author": "Ipankonin",
   "file": "File:Holstein Arms.svg",
@@ -838,6 +854,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Kingdom_of_Hormuz.svg"
+ },
+ "HRE_U": {
+  "author": "David Liuzzo, eagle by N3MO",
+  "file": "File:Banner of the Holy Roman Emperor with haloes (1400-1806).svg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "note": "Unified Holy Roman Empire imperial banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Banner_of_the_Holy_Roman_Emperor_with_haloes_(1430-1806).svg"
  },
  "HRT": {
   "author": "c. 1440 artist",
@@ -1783,6 +1807,14 @@
   "note": "Romania coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Romania.svg"
  },
+ "ROM_E": {
+  "author": "Ssolbergj",
+  "file": "File:Vexilloid of the Roman Empire.svg",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "note": "Restored Roman Empire SPQR standard",
+  "page": "https://commons.wikimedia.org/wiki/File:Vexilloid_of_the_Roman_Empire.svg"
+ },
  "RUT": {
   "author": "Alex Khristov\nDesign: Vasyl Krychevsky (1873–1952)",
   "file": "File:Coat of arms of Ukraine.svg",
@@ -2270,5 +2302,13 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Crnojevi%C4%87_dynasty.svg"
+ },
+ "ZIM": {
+  "author": "Mangwanani",
+  "file": "File:Zimbabwe Bird.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Empire of Great Zimbabwe emblem",
+  "page": "https://commons.wikimedia.org/wiki/File:Zimbabwe_Bird.svg"
  }
 }
