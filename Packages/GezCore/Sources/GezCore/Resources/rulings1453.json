@@ -4219,6 +4219,1061 @@
       "missionTree": "maratha",
       "ai": true,
       "unique": true
+    },
+    {
+      "id": "ANG",
+      "name": "Angevin Kingdom",
+      "text": "Both London and Paris, together with Normandy and Guyenne, answer a single Dual Monarchy across the Channel. Shall we proclaim the Angevin Kingdom?",
+      "color": [
+        158,
+        46,
+        82
+      ],
+      "shield": "ANG",
+      "eligible": [
+        "ENG",
+        "FRA"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "London",
+          "int": 147
+        },
+        {
+          "kind": "owns",
+          "str": "Paris",
+          "int": 73
+        },
+        {
+          "kind": "owns",
+          "str": "Rouen",
+          "int": 77
+        },
+        {
+          "kind": "owns",
+          "str": "Bordeaux",
+          "int": 110
+        },
+        {
+          "kind": "not_formed",
+          "str": "ANG"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "angevin",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "LOT",
+      "name": "Lotharingia",
+      "text": "From Dijon and Besancon through Nancy and Metz to Brussels and Antwerp, the Middle Kingdom of Lothair rises again between France and the Empire. Shall we proclaim the Kingdom of Lotharingia?",
+      "color": [
+        148,
+        54,
+        68
+      ],
+      "shield": "LOT",
+      "eligible": [
+        "BUR",
+        "LOR"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Dijon",
+          "int": 135
+        },
+        {
+          "kind": "owns",
+          "str": "Brussels",
+          "int": 237
+        },
+        {
+          "kind": "owns",
+          "str": "Antwerp",
+          "int": 238
+        },
+        {
+          "kind": "owns",
+          "str": "Nancy",
+          "int": 141
+        },
+        {
+          "kind": "owns",
+          "str": "Metz",
+          "int": 142
+        },
+        {
+          "kind": "owns",
+          "str": "Besancon",
+          "int": 139
+        },
+        {
+          "kind": "not_formed",
+          "str": "LOT"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "lotharingia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "WLS_F",
+      "name": "Wales",
+      "text": "Caernarfon, Cardiff, Pembroke, and Brecon stand free once more under a Brythonic prince in the spirit of Owain Glyndwr. Shall we proclaim the Principality of Wales?",
+      "color": [
+        188,
+        42,
+        42
+      ],
+      "shield": "WLS_F",
+      "eligible": [
+        "BRI",
+        "SCO",
+        "TYR",
+        "TYC",
+        "DES",
+        "ORM",
+        "KID",
+        "LEI",
+        "TMN",
+        "CLA",
+        "MNH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Caernarfon",
+          "int": 184
+        },
+        {
+          "kind": "owns",
+          "str": "Cardiff",
+          "int": 180
+        },
+        {
+          "kind": "owns",
+          "str": "Pembroke",
+          "int": 181
+        },
+        {
+          "kind": "owns",
+          "str": "Brecon",
+          "int": 183
+        },
+        {
+          "kind": "not_formed",
+          "str": "WLS_F"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "wales",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "RUT",
+      "name": "Ruthenia",
+      "text": "Kiev, Lwow, Chernigov, and Smolensk are united as the Grand Duchy of Rus—reclaiming the ancient Kievan legacy. Shall we proclaim Ruthenia?",
+      "color": [
+        64,
+        134,
+        162
+      ],
+      "shield": "RUT",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "culture_family",
+          "str": "east_slavic"
+        },
+        {
+          "kind": "owns",
+          "str": "Kiev",
+          "int": 589
+        },
+        {
+          "kind": "owns",
+          "str": "Lwow",
+          "int": 557
+        },
+        {
+          "kind": "owns",
+          "str": "Chernigov",
+          "int": 581
+        },
+        {
+          "kind": "owns",
+          "str": "Smolensk",
+          "int": 576
+        },
+        {
+          "kind": "not_formed",
+          "str": "RUT"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "ruthenia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "BYZ",
+      "name": "Byzantine Empire",
+      "text": "The double-headed eagle flies once more above the walls of Konstantiniyye, Edirne, Thessaloniki, and Mystras. Shall we proclaim the restoration of the Byzantine Empire?",
+      "color": [
+        132,
+        42,
+        98
+      ],
+      "shield": "BYZ",
+      "eligible": [
+        "MOE",
+        "TRE",
+        "THE",
+        "ATH"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Konstantiniyye",
+          "int": 721
+        },
+        {
+          "kind": "owns",
+          "str": "Edirne",
+          "int": 722
+        },
+        {
+          "kind": "owns",
+          "str": "Thessaloniki",
+          "int": 710
+        },
+        {
+          "kind": "owns",
+          "str": "Mystras",
+          "int": 733
+        },
+        {
+          "kind": "not_formed",
+          "str": "BYZ"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 45.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "byzantium",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "LAT",
+      "name": "Latin Empire",
+      "text": "Catholic banners fly over Konstantiniyye, Thessaloniki, Athens, and Negroponte once more as in 1204. Shall we proclaim the Latin Empire of Romania?",
+      "color": [
+        212,
+        162,
+        46
+      ],
+      "shield": "LAT",
+      "eligible": [
+        "VEN",
+        "NAX",
+        "ATH",
+        "KNI",
+        "CYP",
+        "NAP"
+      ],
+      "trigger": [
+        {
+          "kind": "religion",
+          "str": "catholic"
+        },
+        {
+          "kind": "owns",
+          "str": "Konstantiniyye",
+          "int": 721
+        },
+        {
+          "kind": "owns",
+          "str": "Thessaloniki",
+          "int": 710
+        },
+        {
+          "kind": "owns",
+          "str": "Athens",
+          "int": 730
+        },
+        {
+          "kind": "owns",
+          "str": "Negroponte",
+          "int": 732
+        },
+        {
+          "kind": "not_formed",
+          "str": "LAT"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "latin_empire",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ILY",
+      "name": "Illyria",
+      "text": "Belgrade, Smederevo, Jajce, Zagreb, and Dubrovnik are joined in a single South Slavic realm spanning the Adriatic and the Danube. Shall we proclaim the Kingdom of Illyria?",
+      "color": [
+        96,
+        128,
+        164
+      ],
+      "shield": "ILY",
+      "eligible": [
+        "SER",
+        "BOS",
+        "HER",
+        "ZET",
+        "RAG"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Belgrade",
+          "int": 665
+        },
+        {
+          "kind": "owns",
+          "str": "Smederevo",
+          "int": 694
+        },
+        {
+          "kind": "owns",
+          "str": "Jajce",
+          "int": 686
+        },
+        {
+          "kind": "owns",
+          "str": "Zagreb",
+          "int": 666
+        },
+        {
+          "kind": "owns",
+          "str": "Dubrovnik",
+          "int": 684
+        },
+        {
+          "kind": "not_formed",
+          "str": "ILY"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "illyria",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ARM_F",
+      "name": "Greater Armenia",
+      "text": "From Yerevan, Kars, and Lake Van to the Cilician fortress of Sis, the highlands of Armenia are reunited under a Christian crown. Shall we proclaim Greater Armenia?",
+      "color": [
+        186,
+        78,
+        44
+      ],
+      "shield": "ARM_F",
+      "eligible": [],
+      "trigger": [
+        {
+          "kind": "religion_family",
+          "str": "christian"
+        },
+        {
+          "kind": "owns",
+          "str": "Yerevan",
+          "int": 820
+        },
+        {
+          "kind": "owns",
+          "str": "Kars",
+          "int": 802
+        },
+        {
+          "kind": "owns",
+          "str": "Van",
+          "int": 804
+        },
+        {
+          "kind": "owns",
+          "str": "Sis",
+          "int": 786
+        },
+        {
+          "kind": "not_formed",
+          "str": "ARM_F"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "armenia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "RUM",
+      "name": "Sultanate of Rum",
+      "text": "Konya, Ankara, Bursa, Kayseri, and Sivas are reunited under a single Anatolian sultanate in the tradition of the Seljuks of Rum. Shall we proclaim the Sultanate of Rum?",
+      "color": [
+        74,
+        148,
+        164
+      ],
+      "shield": "RUM",
+      "eligible": [
+        "KAR",
+        "CND",
+        "DUL",
+        "RAM"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Konya",
+          "int": 776
+        },
+        {
+          "kind": "owns",
+          "str": "Ankara",
+          "int": 768
+        },
+        {
+          "kind": "owns",
+          "str": "Bursa",
+          "int": 753
+        },
+        {
+          "kind": "owns",
+          "str": "Kayseri",
+          "int": 781
+        },
+        {
+          "kind": "owns",
+          "str": "Sivas",
+          "int": 772
+        },
+        {
+          "kind": "not_formed",
+          "str": "RUM"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "rum",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "TIM_R",
+      "name": "Timurid Empire",
+      "text": "Samarkand, Herat, Balkh, Tabriz, and Shiraz obey one Gurkani sovereign once more—reuniting the empire of Timur. Shall we proclaim the restored Timurid Empire?",
+      "color": [
+        152,
+        38,
+        42
+      ],
+      "shield": "TIM_R",
+      "eligible": [
+        "TIM",
+        "HRT"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Samarkand",
+          "int": 1091
+        },
+        {
+          "kind": "owns",
+          "str": "Herat",
+          "int": 947
+        },
+        {
+          "kind": "owns",
+          "str": "Balkh",
+          "int": 962
+        },
+        {
+          "kind": "owns",
+          "str": "Tabriz",
+          "int": 910
+        },
+        {
+          "kind": "owns",
+          "str": "Shiraz",
+          "int": 932
+        },
+        {
+          "kind": "not_formed",
+          "str": "TIM_R"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "timurids",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "AYY",
+      "name": "Ayyubid Sultanate",
+      "text": "Cairo, Damascus, Aleppo, Jerusalem, and Hasankeyf stand united beneath the yellow banner of Saladin. Shall we proclaim the restored Ayyubid Sultanate?",
+      "color": [
+        216,
+        174,
+        44
+      ],
+      "shield": "AYY",
+      "eligible": [
+        "BIT",
+        "MAM",
+        "DUL",
+        "RAM"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Cairo",
+          "int": 848
+        },
+        {
+          "kind": "owns",
+          "str": "Damascus",
+          "int": 839
+        },
+        {
+          "kind": "owns",
+          "str": "Aleppo",
+          "int": 831
+        },
+        {
+          "kind": "owns",
+          "str": "Jerusalem",
+          "int": 844
+        },
+        {
+          "kind": "owns",
+          "str": "Hasankeyf",
+          "int": 797
+        },
+        {
+          "kind": "not_formed",
+          "str": "AYY"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "ayyubids",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "ADU",
+      "name": "Al-Andalus",
+      "text": "Granada, Cordoba, Seville, Toledo, and Lisbon return beneath the crescent, reviving the golden age of Andalusi learning and craft. Shall we proclaim Al-Andalus?",
+      "color": [
+        218,
+        214,
+        198
+      ],
+      "shield": "ADU",
+      "eligible": [
+        "GRA",
+        "MOR",
+        "TLE",
+        "HIN"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Granada",
+          "int": 49
+        },
+        {
+          "kind": "owns",
+          "str": "Seville",
+          "int": 40
+        },
+        {
+          "kind": "owns",
+          "str": "Cordoba",
+          "int": 43
+        },
+        {
+          "kind": "owns",
+          "str": "Toledo",
+          "int": 31
+        },
+        {
+          "kind": "owns",
+          "str": "Lisbon",
+          "int": 0
+        },
+        {
+          "kind": "not_formed",
+          "str": "ADU"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 40.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "al_andalus",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "MGB",
+      "name": "Maghreb",
+      "text": "Fez, Marrakesh, Tlemcen, Bejaia, and Tunis are joined under one western caliphate spanning the Atlas and the Mediterranean shore. Shall we proclaim the Empire of the Maghreb?",
+      "color": [
+        166,
+        74,
+        46
+      ],
+      "shield": "MGB",
+      "eligible": [
+        "MOR",
+        "HIN",
+        "TLE",
+        "TUN",
+        "TGT",
+        "SUS"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Fez",
+          "int": 965
+        },
+        {
+          "kind": "owns",
+          "str": "Marrakesh",
+          "int": 972
+        },
+        {
+          "kind": "owns",
+          "str": "Tlemcen",
+          "int": 981
+        },
+        {
+          "kind": "owns",
+          "str": "Tunis",
+          "int": 995
+        },
+        {
+          "kind": "owns",
+          "str": "Bejaia",
+          "int": 989
+        },
+        {
+          "kind": "not_formed",
+          "str": "MGB"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "maghreb",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "DEC",
+      "name": "Deccan Sultanate",
+      "text": "Bidar, Golconda, Bijapur, Daulatabad, and Ellichpur stand united across the basalt plateau of the Deccan. Shall we proclaim the Deccan Sultanate?",
+      "color": [
+        74,
+        114,
+        156
+      ],
+      "shield": "DEC",
+      "eligible": [
+        "BAH",
+        "KHA",
+        "GUJ"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Bidar",
+          "int": 1332
+        },
+        {
+          "kind": "owns",
+          "str": "Golconda",
+          "int": 1339
+        },
+        {
+          "kind": "owns",
+          "str": "Bijapur",
+          "int": 1336
+        },
+        {
+          "kind": "owns",
+          "str": "Daulatabad",
+          "int": 1350
+        },
+        {
+          "kind": "owns",
+          "str": "Ellichpur",
+          "int": 1364
+        },
+        {
+          "kind": "not_formed",
+          "str": "DEC"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "deccan",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "RJP_F",
+      "name": "Rajputana",
+      "text": "Chittor, Mandore, Ajmer, Amber, and Ranthambore rally under one martial confederacy in the spirit of Rana Sanga. Shall we proclaim Rajputana?",
+      "color": [
+        208,
+        86,
+        44
+      ],
+      "shield": "RJP_F",
+      "eligible": [
+        "MEW",
+        "MAR",
+        "AMB",
+        "JSL",
+        "BUN",
+        "DGP",
+        "SRH",
+        "KRL"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Chittor",
+          "int": 1216
+        },
+        {
+          "kind": "owns",
+          "str": "Mandore",
+          "int": 1227
+        },
+        {
+          "kind": "owns",
+          "str": "Ajmer",
+          "int": 1219
+        },
+        {
+          "kind": "owns",
+          "str": "Amber",
+          "int": 1235
+        },
+        {
+          "kind": "owns",
+          "str": "Ranthambore",
+          "int": 1222
+        },
+        {
+          "kind": "not_formed",
+          "str": "RJP_F"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 30.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        },
+        {
+          "kind": "manpower",
+          "num": 4000.0
+        }
+      ],
+      "missionTree": "rajputana",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "NUB",
+      "name": "United Nubia",
+      "text": "Dongola, Soba, Sennar, and the Red Sea port of Suakin are united along the Nubian Nile. Shall we proclaim the Kingdom of United Nubia?",
+      "color": [
+        194,
+        148,
+        56
+      ],
+      "shield": "NUB",
+      "eligible": [
+        "DOT",
+        "ALO",
+        "JAA",
+        "BEJ"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Dongola",
+          "int": 1011
+        },
+        {
+          "kind": "owns",
+          "str": "Soba",
+          "int": 1013
+        },
+        {
+          "kind": "owns",
+          "str": "Sennar",
+          "int": 1014
+        },
+        {
+          "kind": "owns",
+          "str": "Suakin",
+          "int": 1015
+        },
+        {
+          "kind": "not_formed",
+          "str": "NUB"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 25.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "nubia",
+      "ai": true,
+      "unique": true
+    },
+    {
+      "id": "AXM",
+      "name": "Empire of Axum",
+      "text": "From Aksum and Debre Berhan to Harar, Zeila, and Mogadishu, the highlands and coasts of the Horn bow to one throne. Shall we proclaim the Empire of Axum?",
+      "color": [
+        48,
+        118,
+        148
+      ],
+      "shield": "AXM",
+      "eligible": [
+        "ETH",
+        "ADA",
+        "AJU"
+      ],
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Aksum",
+          "int": 1018
+        },
+        {
+          "kind": "owns",
+          "str": "Debre Berhan",
+          "int": 1027
+        },
+        {
+          "kind": "owns",
+          "str": "Harar",
+          "int": 1036
+        },
+        {
+          "kind": "owns",
+          "str": "Zeila",
+          "int": 1037
+        },
+        {
+          "kind": "owns",
+          "str": "Mogadishu",
+          "int": 1041
+        },
+        {
+          "kind": "not_formed",
+          "str": "AXM"
+        }
+      ],
+      "government": "monarchy",
+      "reforms": [],
+      "effects": [
+        {
+          "kind": "prestige",
+          "num": 35.0
+        },
+        {
+          "kind": "stability",
+          "int": 1
+        }
+      ],
+      "missionTree": "axum",
+      "ai": true,
+      "unique": true
     }
   ]
 }

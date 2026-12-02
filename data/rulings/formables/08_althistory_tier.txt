@@ -1,0 +1,355 @@
+# Formable nations — Tier 2: Plausible Alternative History (Phase 20.8).
+# Compiled by tools/rulings/rulinggen.py -> rulings1453.json.
+
+formable ANG
+name = Angevin Kingdom
+text = Both London and Paris, together with Normandy and Guyenne, answer a single Dual Monarchy across the Channel. Shall we proclaim the Angevin Kingdom?
+color = 158 46 82
+shield = ANG
+eligible = ENG, FRA
+government = monarchy
+mission_tree = angevin
+ai = true
+unique = true
+trigger:
+  owns = London
+  owns = Paris
+  owns = Rouen
+  owns = Bordeaux
+  not_formed = ANG
+effect:
+  prestige = 40
+  stability = 1
+
+formable LOT
+name = Lotharingia
+text = From Dijon and Besancon through Nancy and Metz to Brussels and Antwerp, the Middle Kingdom of Lothair rises again between France and the Empire. Shall we proclaim the Kingdom of Lotharingia?
+color = 148 54 68
+shield = LOT
+eligible = BUR, LOR
+government = monarchy
+mission_tree = lotharingia
+ai = true
+unique = true
+trigger:
+  owns = Dijon
+  owns = Brussels
+  owns = Antwerp
+  owns = Nancy
+  owns = Metz
+  owns = Besancon
+  not_formed = LOT
+effect:
+  prestige = 35
+  stability = 1
+
+formable WLS_F
+name = Wales
+text = Caernarfon, Cardiff, Pembroke, and Brecon stand free once more under a Brythonic prince in the spirit of Owain Glyndwr. Shall we proclaim the Principality of Wales?
+color = 188 42 42
+shield = WLS_F
+eligible = BRI, SCO, TYR, TYC, DES, ORM, KID, LEI, TMN, CLA, MNH
+government = monarchy
+mission_tree = wales
+ai = true
+unique = true
+trigger:
+  owns = Caernarfon
+  owns = Cardiff
+  owns = Pembroke
+  owns = Brecon
+  not_formed = WLS_F
+effect:
+  prestige = 25
+  stability = 1
+
+formable RUT
+name = Ruthenia
+text = Kiev, Lwow, Chernigov, and Smolensk are united as the Grand Duchy of Rus—reclaiming the ancient Kievan legacy. Shall we proclaim Ruthenia?
+color = 64 134 162
+shield = RUT
+government = monarchy
+mission_tree = ruthenia
+ai = true
+unique = true
+trigger:
+  culture_family = east_slavic
+  owns = Kiev
+  owns = Lwow
+  owns = Chernigov
+  owns = Smolensk
+  not_formed = RUT
+effect:
+  prestige = 30
+  stability = 1
+
+formable BYZ
+name = Byzantine Empire
+text = The double-headed eagle flies once more above the walls of Konstantiniyye, Edirne, Thessaloniki, and Mystras. Shall we proclaim the restoration of the Byzantine Empire?
+color = 132 42 98
+shield = BYZ
+eligible = MOE, TRE, THE, ATH
+government = monarchy
+mission_tree = byzantium
+ai = true
+unique = true
+trigger:
+  owns = Konstantiniyye
+  owns = Edirne
+  owns = Thessaloniki
+  owns = Mystras
+  not_formed = BYZ
+effect:
+  prestige = 45
+  stability = 1
+
+formable LAT
+name = Latin Empire
+text = Catholic banners fly over Konstantiniyye, Thessaloniki, Athens, and Negroponte once more as in 1204. Shall we proclaim the Latin Empire of Romania?
+color = 212 162 46
+shield = LAT
+eligible = VEN, NAX, ATH, KNI, CYP, NAP
+government = monarchy
+mission_tree = latin_empire
+ai = true
+unique = true
+trigger:
+  religion = catholic
+  owns = Konstantiniyye
+  owns = Thessaloniki
+  owns = Athens
+  owns = Negroponte
+  not_formed = LAT
+effect:
+  prestige = 35
+  stability = 1
+
+formable ILY
+name = Illyria
+text = Belgrade, Smederevo, Jajce, Zagreb, and Dubrovnik are joined in a single South Slavic realm spanning the Adriatic and the Danube. Shall we proclaim the Kingdom of Illyria?
+color = 96 128 164
+shield = ILY
+eligible = SER, BOS, HER, ZET, RAG
+government = monarchy
+mission_tree = illyria
+ai = true
+unique = true
+trigger:
+  owns = Belgrade
+  owns = Smederevo
+  owns = Jajce
+  owns = Zagreb
+  owns = Dubrovnik
+  not_formed = ILY
+effect:
+  prestige = 30
+  stability = 1
+
+formable ARM_F
+name = Greater Armenia
+text = From Yerevan, Kars, and Lake Van to the Cilician fortress of Sis, the highlands of Armenia are reunited under a Christian crown. Shall we proclaim Greater Armenia?
+color = 186 78 44
+shield = ARM_F
+government = monarchy
+mission_tree = armenia
+ai = true
+unique = true
+trigger:
+  religion_family = christian
+  owns = Yerevan
+  owns = Kars
+  owns = Van
+  owns = Sis
+  not_formed = ARM_F
+effect:
+  prestige = 30
+  stability = 1
+
+formable RUM
+name = Sultanate of Rum
+text = Konya, Ankara, Bursa, Kayseri, and Sivas are reunited under a single Anatolian sultanate in the tradition of the Seljuks of Rum. Shall we proclaim the Sultanate of Rum?
+color = 74 148 164
+shield = RUM
+eligible = KAR, CND, DUL, RAM
+government = monarchy
+mission_tree = rum
+ai = true
+unique = true
+trigger:
+  owns = Konya
+  owns = Ankara
+  owns = Bursa
+  owns = Kayseri
+  owns = Sivas
+  not_formed = RUM
+effect:
+  prestige = 35
+  stability = 1
+
+formable TIM_R
+name = Timurid Empire
+text = Samarkand, Herat, Balkh, Tabriz, and Shiraz obey one Gurkani sovereign once more—reuniting the empire of Timur. Shall we proclaim the restored Timurid Empire?
+color = 152 38 42
+shield = TIM_R
+eligible = TIM, HRT
+government = monarchy
+mission_tree = timurids
+ai = true
+unique = true
+trigger:
+  owns = Samarkand
+  owns = Herat
+  owns = Balkh
+  owns = Tabriz
+  owns = Shiraz
+  not_formed = TIM_R
+effect:
+  prestige = 40
+  stability = 1
+
+formable AYY
+name = Ayyubid Sultanate
+text = Cairo, Damascus, Aleppo, Jerusalem, and Hasankeyf stand united beneath the yellow banner of Saladin. Shall we proclaim the restored Ayyubid Sultanate?
+color = 216 174 44
+shield = AYY
+eligible = BIT, MAM, DUL, RAM
+government = monarchy
+mission_tree = ayyubids
+ai = true
+unique = true
+trigger:
+  owns = Cairo
+  owns = Damascus
+  owns = Aleppo
+  owns = Jerusalem
+  owns = Hasankeyf
+  not_formed = AYY
+effect:
+  prestige = 35
+  stability = 1
+
+formable ADU
+name = Al-Andalus
+text = Granada, Cordoba, Seville, Toledo, and Lisbon return beneath the crescent, reviving the golden age of Andalusi learning and craft. Shall we proclaim Al-Andalus?
+color = 218 214 198
+shield = ADU
+eligible = GRA, MOR, TLE, HIN
+government = monarchy
+mission_tree = al_andalus
+ai = true
+unique = true
+trigger:
+  owns = Granada
+  owns = Seville
+  owns = Cordoba
+  owns = Toledo
+  owns = Lisbon
+  not_formed = ADU
+effect:
+  prestige = 40
+  stability = 1
+
+formable MGB
+name = Maghreb
+text = Fez, Marrakesh, Tlemcen, Bejaia, and Tunis are joined under one western caliphate spanning the Atlas and the Mediterranean shore. Shall we proclaim the Empire of the Maghreb?
+color = 166 74 46
+shield = MGB
+eligible = MOR, HIN, TLE, TUN, TGT, SUS
+government = monarchy
+mission_tree = maghreb
+ai = true
+unique = true
+trigger:
+  owns = Fez
+  owns = Marrakesh
+  owns = Tlemcen
+  owns = Tunis
+  owns = Bejaia
+  not_formed = MGB
+effect:
+  prestige = 35
+  stability = 1
+
+formable DEC
+name = Deccan Sultanate
+text = Bidar, Golconda, Bijapur, Daulatabad, and Ellichpur stand united across the basalt plateau of the Deccan. Shall we proclaim the Deccan Sultanate?
+color = 74 114 156
+shield = DEC
+eligible = BAH, KHA, GUJ
+government = monarchy
+mission_tree = deccan
+ai = true
+unique = true
+trigger:
+  owns = Bidar
+  owns = Golconda
+  owns = Bijapur
+  owns = Daulatabad
+  owns = Ellichpur
+  not_formed = DEC
+effect:
+  prestige = 30
+  stability = 1
+
+formable RJP_F
+name = Rajputana
+text = Chittor, Mandore, Ajmer, Amber, and Ranthambore rally under one martial confederacy in the spirit of Rana Sanga. Shall we proclaim Rajputana?
+color = 208 86 44
+shield = RJP_F
+eligible = MEW, MAR, AMB, JSL, BUN, DGP, SRH, KRL
+government = monarchy
+mission_tree = rajputana
+ai = true
+unique = true
+trigger:
+  owns = Chittor
+  owns = Mandore
+  owns = Ajmer
+  owns = Amber
+  owns = Ranthambore
+  not_formed = RJP_F
+effect:
+  prestige = 30
+  stability = 1
+  manpower = 4000
+
+formable NUB
+name = United Nubia
+text = Dongola, Soba, Sennar, and the Red Sea port of Suakin are united along the Nubian Nile. Shall we proclaim the Kingdom of United Nubia?
+color = 194 148 56
+shield = NUB
+eligible = DOT, ALO, JAA, BEJ
+government = monarchy
+mission_tree = nubia
+ai = true
+unique = true
+trigger:
+  owns = Dongola
+  owns = Soba
+  owns = Sennar
+  owns = Suakin
+  not_formed = NUB
+effect:
+  prestige = 25
+  stability = 1
+
+formable AXM
+name = Empire of Axum
+text = From Aksum and Debre Berhan to Harar, Zeila, and Mogadishu, the highlands and coasts of the Horn bow to one throne. Shall we proclaim the Empire of Axum?
+color = 48 118 148
+shield = AXM
+eligible = ETH, ADA, AJU
+government = monarchy
+mission_tree = axum
+ai = true
+unique = true
+trigger:
+  owns = Aksum
+  owns = Debre Berhan
+  owns = Harar
+  owns = Zeila
+  owns = Mogadishu
+  not_formed = AXM
+effect:
+  prestige = 35
+  stability = 1
