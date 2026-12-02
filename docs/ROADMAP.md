@@ -75,7 +75,7 @@ ruling systems and formables** → 21 mission trees and 19 multiplayer
 | 20.5 Balance and play-test | Claude (part 1, border fixes, first runs); **Gemini** (the remaining fixes and the Kayser builds), Claude (screen check) | Long AI-only runs plus the owner's play-throughs; fix balance, speed and bugs before Kayser |
 | 20.6 Polish ✅ | Claude (parts 1–4; Gemini's parts were moved to Claude) | Interface and 3D polish, no rule changes; plan in the Project doc `claude/UI_3D_PROPOSAL_REVIEW.md`. Part 2 Main.gd split (#26); part 3 map-mode dock (#32), outliner (#33; market stays its own window); part 1 label widths (#35), glyphs (#36), drawer margin (#37), Court relatives once (#40, owner's pick A); part 4 models (#38) and battle view (#39) |
 | 20.7 Old World map | Claude (foundation #43, borders and landmarks); **Gemini** (regions, reviewed by Claude) | Before 21, so mission trees are written once for the final list of countries |
-| 20.8 Ruling systems and formables | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
+| 20.8 Ruling systems and formables ✅ | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
 | 21 Mission trees | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, and ruling systems and formables |
 | 19 Multiplayer | **Gemini** (Claude reviews the sync) | After the alpha; Epic Online Services (EOS) with join codes, as decided in session 6 |
 
@@ -483,8 +483,14 @@ requests.
   "The Sejm" with 100-seat chamber (`SejmPanel.gd`), "The Kurultai" with
   vote forecast (`KurultaiPanel.gd`), and "The Mandala" with tribute rings
   diagram (`MandalaPanel.gd`), all verified against CI screenshots.
-- **Next (Gemini):** finish data-driven regional flavour and the formables
-  catalog.
+- **Regional flavour & formables catalog ✅** (Gemini, PRs #93, #96, #98,
+  #99, #103, #105, #108, #109, #110, #111, #112, #113, 30 Nov–1 Dec 2026):
+  all 9 regional flavour packs (Ottoman, Mamluk, Persianate, Vijayanagara,
+  Italian, Russian, Iberian, Ethiopian, West African — regional estates,
+  privileges, reforms, data-only 20.8 trackers, 45 events, tests) and all
+  3 formable-nation tiers (Historical, Plausible Alt-History, Broad Sandbox
+  Unions; 58 formables total with shields and tests). **Phase 20.8 is
+  complete.**
 
 ### Phase 21: Mission trees
 After the Old World map (20.7) and ruling systems and formables (20.8);

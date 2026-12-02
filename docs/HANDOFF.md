@@ -92,15 +92,14 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    Nation Picker `AI behaviour`, Diplomacy `AI Goal:` line; Phase 16:
    tooltips, sounds, Esc volume sliders). Check frame rate on the M1 when
    zoomed in over a busy area and in a big battle.
-2. **Order from here** (who writes what: "Who does what" below): the
-   rest of the 20.7 regions (Gemini; East Asia core is #44) with Claude's
-   borders and landmarks alongside; 20.8 engine (Claude, **done: PR #70**),
-   then flavour, formables, HRE, then the Shogunate and the other systems
-   (Gemini; guide `docs/RULING_SYSTEMS.md`; all six systems and all seven
-   screens — Imperial Diet, Crowns to claim, Bakufu, Tributary Court, Sejm,
-   Kurultai, Mandala — are merged through PR #106, DESIGN "Ruling-system
-   screens"; regional flavour in progress); 20.5 balance fixes and
-   "Kayser" (Gemini, with Claude's screen check); 21, then 19 (Gemini).
+2. **Order from here** (who writes what: "Who does what" below): **20.7
+   Old World map regions ✅** (optional landmarks remain per "Landmarks"
+   below) and **20.8 ruling systems, screens, regional flavour & formables
+   ✅** (engine #70, all six systems, all seven windows #95–#106, all nine
+   regional flavour packs #93–#110, and all three formable tiers #111–#113
+   are merged on `main`). **Next:** **20.5 balance fixes and "Kayser"**
+   (Gemini, with Claude's screen check); then **Phase 21 mission trees**,
+   then **Phase 19 multiplayer** (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
    Linux; move it to `Core/DetMath.swift` before multiplayer (Phase 19),

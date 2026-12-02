@@ -4,12 +4,12 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 30 November 2026 (Phase 20.8 screens ✅: Gemini built,
-checked on CI screenshots, and merged all six new windows — Medallions &
-`Warning` theme variation #95, Crowns to claim #97, The Bakufu #100, The
-Tributary Court #101, The Sejm #102, The Kurultai #104, and The Mandala
-#106. Alongside this, regional flavour PRs #93, #96, #98, #99, #103
-merged on `main`.)
+Last updated: 1 December 2026 (**Phase 20.8 complete ✅**: all 6 bespoke
+ruling systems, all 7 UI windows, all 9 regional flavour packs — #93
+Ottoman, #96 Mamluk, #98 Persianate, #99 Vijayanagara, #103 Italian, #105
+Russian, #108 Iberian, #109 Ethiopian, #110 West African — and all 3
+formable-nation tiers — #111 Historical, #112 Plausible Alt-History, #113
+Broad Sandbox Unions, 58 formables total — are merged on `main`.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -219,6 +219,16 @@ merged on `main`.)
   survived, all A–M electors & `HAB` survived), and the **"Imperial Diet"
   window** (#77: mock-up A in Phase 20 Theme, `godot_imperial_diet.png`
   verified).
+- **20.8 regional flavour & formables catalog ✅** (Gemini, #93, #96, #98,
+  #99, #103, #105, #108, #109, #110, #111, #112, #113, merged 30 Nov–1 Dec):
+  all 9 regional flavour packs (Ottoman, Mamluk, Persianate, Vijayanagara,
+  Italian, Russian, Iberian, Ethiopian, West African — each with regional
+  estates, privileges, reforms, a data-only 20.8 tracker, 5 historical
+  events, and tests) plus all 3 formable-nation tiers (Tier 1 Historical
+  #111, Tier 2 Plausible Alt-History #112, Tier 3 Broad Sandbox Unions #113;
+  58 total formables including the 11 ruling-system formables, all
+  `ai = true`, with Wikimedia Commons shield mappings in
+  `data/heraldry/choices.txt` and `HeraldryTests` updated for formables).
 
 ## Next
 1. Owner, when convenient: on the M1, `./godot/build_mac.sh`, then
@@ -226,14 +236,14 @@ merged on `main`.)
    res://tools/profile_map.gd` (border speed before/after); the paintings; a look at the new interface on
    the Mac (`git pull`, `./godot/build_mac.sh`): frame rate on the M1 when
    zoomed out (painted chart) and when windows open; try the Chronicle,
-   Ledger, Timelapse and Imperial Diet medallions in the left column.
-2. **20.7 Old World map regions ✅** (all regions and Part III HRE/Italy/Ireland/India
-   detail merged through #68; remaining 20.7 work is optional landmarks per
-   HANDOFF "Landmarks"). **20.8 systems & screens ✅** (HRE, Shogunate,
-   Mandate, Sejm, Kurultai, Mandala, and all six windows + "Crowns to claim"
-   merged through #106). Next (Gemini): the remaining regional flavour and
-   formables catalog; then the rest of **20.5 balance and play-test**. Also on the Mac: frame rate
-   of the new battle view (smoke, more haze) and of towns on first load.
+   Ledger, Timelapse and ruling-system medallions in the left column.
+2. **20.7 Old World map regions ✅** (remaining 20.7 work is optional
+   landmarks per HANDOFF "Landmarks") and **20.8 ruling systems, screens,
+   regional flavour & formables ✅** (all merged through #113). **Next:**
+   **20.5 balance and play-test** (fixes from `docs/BALANCE_REPORT.md`,
+   one PR per area, plus "Kayser" alpha builds), then **Phase 21 mission
+   trees** and **Phase 19 multiplayer**. Also on the Mac: frame rate of
+   the new battle view (smoke, more haze) and of towns on first load.
 3. **20.5 balance and play-test** (Gemini writes the fixes and builds
    "Kayser", Claude checks the screens; Phases 18 and 20 are both
    merged; part 1, the 1453 border fixes, is merged as #19; the first
