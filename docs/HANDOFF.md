@@ -204,7 +204,20 @@ preview shots.
 6. Looks: CI screenshots match the owner's pick.
 7. Docs and `docs/HISTORY_NOTES.md` updated; CI green; then merge.
 
-### CI and workflow plan (owner, 28 Nov 2026; not built yet)
+### CI and workflow plan (owner, 28 Nov 2026; part built 1 Dec)
+**Built (Claude, 1 Dec 2026):** a first "What changed" job reads the pull
+request's files. Docs-only pull requests run nothing heavy; simulation
+tests run when `Packages/`, `data/`, `tools/`, `godot/swift/` or CI
+change; the Linux Godot export and screenshots when `godot/`,
+`Packages/` or `data/` change; the Mac and iPad app, the Godot extension
+and the Mac and Windows exports only when Swift, `App/`, build or export
+scripts or CI change. Pushes to main, hand runs and the nightly run
+still run everything. Simulation tests run optimised (`-c release
+-Xswiftc -enable-testing`); a debug run of every test ("Simulation
+tests, debug (Linux)") stays on main and nightly. Still to do: caching,
+the separate Godot test job, deleting `App/`, `tools/check.sh`.
+
+Original plan:
 From Gemini's proposals, reviewed by Claude:
 - Fast checks on every pull request. The full Mac/Windows/Linux exports,
   exported-binary smoke tests and Godot snapshots run on `main`, by hand
