@@ -47,8 +47,10 @@ func _build_panel() -> void:
 	var top_row := HBoxContainer.new()
 	outer.add_child(top_row)
 
+	# Phase 20 look: a red heading and the close medallion
 	var title := Label.new()
 	title.text = "Map Timelapse"
+	title.theme_type_variation = "Heading"
 	top_row.add_child(title)
 
 	year_label = Label.new()
@@ -72,10 +74,8 @@ func _build_panel() -> void:
 	mode_btn.pressed.connect(_on_mode_pressed)
 	top_row.add_child(mode_btn)
 
-	var close_btn := Button.new()
-	close_btn.text = "X"
+	var close_btn := GezStyle.close_button(close_window)
 	close_btn.tooltip_text = "Close Timelapse and return to live map"
-	close_btn.pressed.connect(close_window)
 	top_row.add_child(close_btn)
 
 	year_slider = HSlider.new()
@@ -191,3 +191,9 @@ func _set_country_names_visible(on: bool) -> void:
 	var layer = main_view.get("labels_layer")
 	if layer is CanvasItem:
 		layer.visible = on
+	# Screen check before "Kayser": today's army and fleet badges would sit
+	# on the old borders, so they hide while the timelapse is open.
+	for key in ["armies_layer", "fleets_layer"]:
+		var l = main_view.get(key)
+		if l is CanvasItem:
+			(l as CanvasItem).visible = on
