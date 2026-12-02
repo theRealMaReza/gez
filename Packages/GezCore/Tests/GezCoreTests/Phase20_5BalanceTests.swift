@@ -9,7 +9,7 @@ struct Phase20_5BalanceTests {
         var world = Scenario1453.makeWorld()
         let fra = try #require(world.countries.id(forTag: "FRA"))
         let bur = try #require(world.countries.id(forTag: "BUR"))
-        let eng = try #require(world.countries.id(forTag: "ENG"))
+        let ara = try #require(world.countries.id(forTag: "ARA"))
         let cas = try #require(world.countries.id(forTag: "CAS"))
         let mng = try #require(world.countries.id(forTag: "MNG"))
 
@@ -20,8 +20,8 @@ struct Phase20_5BalanceTests {
         #expect(aeBur > 35.0)
         #expect(aeMng < 5.0)
 
-        // 3 outraged countries at 40+ AE form a coalition against FRA.
-        for member in [bur, eng, cas] {
+        // 3 outraged peacetime countries at 40+ AE form a coalition against FRA.
+        for member in [bur, ara, cas] {
             world.diplomacy.addAggressiveExpansion(target: fra, observer: member, amount: 45.0)
             world.diplomacy.setOpinion(of: fra, by: member, value: -50)
             world.diplomacy.removeTreaty(.truce, between: member, and: fra)
@@ -29,7 +29,7 @@ struct Phase20_5BalanceTests {
         DiplomacySystem.updateCoalitions(&world)
         let coalition = try #require(world.diplomacy.coalitions[fra])
         #expect(coalition.contains(bur))
-        #expect(coalition.contains(eng))
+        #expect(coalition.contains(ara))
         #expect(coalition.contains(cas))
     }
 
@@ -121,8 +121,9 @@ struct Phase20_5BalanceTests {
         #expect(world.countries.treasury[bur.index] == 300)
         #expect(world.diplomacy.opinion(of: fra, by: bur) > opBefore)
 
-        // Unlock admin tech 12 (maxBuilding = 5) and pre-set a building at level 3 -> AI upgrades to level 4!
+        // Unlock admin tech 12 (maxBuilding = 5), ensure free building slots, and pre-set a building at level 3 -> AI upgrades to level 4!
         world.tech.setLevel(fra, .administrative, 12)
+        world.provinces.development[cap.index] += 4
         world.countries.treasury[fra.index] = 5000
         world.countries.lastMonthlyIncome[fra.index] = 40
         if let farmIdx = world.economy.buildingTypes.firstIndex(where: { $0.effect != .fort && !$0.requiresCoast && $0.requiresGoods.isEmpty && $0.requiresTerrain.isEmpty && $0.requiresFamily == nil }) {
