@@ -1704,52 +1704,113 @@ public enum ArmySystem {
                 }
             }
 
-            // 4. Periodic recruitment of standing regiments (more frequent when building up army).
+            // 4. Periodic recruitment of standing regiments & mercenary hiring (Phase 20.5).
             let buildFocus = isFree ? nil : AIGoalSystem.activeBuildFocus(for: c, date: date, in: world)
             let traits = AIGoalSystem.traitProfile(for: c, in: world)
-            let income = world.countries.lastMonthlyIncome[c.index]
+            let income = max(1.0, world.countries.lastMonthlyIncome[c.index])
             let expenses = world.countries.lastMonthlyExpenses[c.index]
             let surplus = income - expenses
-            // Phase 20.5: a realm sitting on more than two years of income
-            // recruits every month, deficit or not (treasuries piled up).
-            let rich = world.countries.treasury[c.index] > max(200.0, income * ArmyModel.richTreasuryMonths)
+            let treasury = world.countries.treasury[c.index]
+            let atWar = !world.diplomacy.activeWars(for: c).isEmpty
+            let rich = treasury > max(200.0, income * 15.0)
+            let superRich = treasury > max(600.0, income * ArmyModel.richTreasuryMonths)
             let wantFastRecruit = (buildFocus == .army) || !defendProvs.isEmpty || (isFree && traits.warMultiplier >= 1.15)
-            let recruitTurn = rich || (wantFastRecruit ? ((c.index + month) % 4 == 0) : (c.index % 12 == month % 12))
+            let recruitTurn = rich || atWar || (wantFastRecruit ? ((c.index + month) % 3 == 0) : (c.index % 6 == month % 6))
             guard recruitTurn else { continue }
-            let reserve = max(80.0, income * (buildFocus == .army ? 6.0 : 8.0))
-            guard surplus > 1.5 || rich,
-                  world.countries.treasury[c.index] > reserve,
-                  world.military.manpower[c.index] >= 2_000 else { continue }
-
-            let standingRatio = (buildFocus == .army || !defendProvs.isEmpty) ? 0.65 : 0.55
-            let targetStanding = Int((world.military.maxManpower[c.index] * standingRatio).rounded())
-            guard world.military.totalMen(of: c) < targetStanding,
-                  let cap = world.countries.capital[c.index],
+            let reserve = max(60.0, income * (buildFocus == .army ? 4.0 : 6.0))
+            guard let cap = world.countries.capital[c.index],
                   world.provinces.owner[cap.index] == c else { continue }
 
+            let standingRatio: Double
+            if superRich {
+                standingRatio = 1.0
+            } else if rich || buildFocus == .army || !defendProvs.isEmpty {
+                standingRatio = 0.85
+            } else {
+                standingRatio = 0.65
+            }
+            let targetStanding = Int((world.military.maxManpower[c.index] * standingRatio).rounded())
             let unlocked = availableUnits(world, for: c)
-            var totalRegs = 0
-            var artRegs = 0
-            for aid in crownArmies {
-                for r in world.military.armies.regiments[Int(aid.rawValue)] {
-                    totalRegs += 1
-                    if world.military.unit(r.type).category == .artillery { artRegs += 1 }
+
+            // 4a. Recruit standing professional regiments (up to 3/month when rich).
+            if (surplus > 1.0 || rich) && world.countries.treasury[c.index] > reserve && world.military.manpower[c.index] >= 2_000 {
+                let maxRecruits = superRich ? 3 : (rich ? 2 : 1)
+                for _ in 0..<maxRecruits {
+                    guard world.military.totalMen(of: c) < targetStanding,
+                          world.countries.treasury[c.index] > reserve,
+                          world.military.manpower[c.index] >= 1_500 else { break }
+                    var totalRegs = 0
+                    var artRegs = 0
+                    for aid in world.military.armies(of: c) {
+                        for r in world.military.armies.regiments[Int(aid.rawValue)] {
+                            totalRegs += 1
+                            if world.military.unit(r.type).category == .artillery { artRegs += 1 }
+                        }
+                    }
+                    let wantArtillery = totalRegs >= 4 && Double(artRegs) / Double(max(1, totalRegs)) < 0.14
+                        && world.countries.treasury[c.index] > reserve + 60.0
+                    let pool = unlocked.filter { wantArtillery ? $0.category == .artillery : $0.category != .artillery }
+                    let affordable = (pool.isEmpty ? unlocked.filter { $0.category != .artillery } : pool)
+                        .filter { recruitRefusal(world, c, in: cap, unit: $0.id) == nil }
+                    guard let chosen = affordable.max(by: { ($0.attack + $0.defence) < ($1.attack + $1.defence) }) else { break }
+                    if soldiersDirty { recountSoldiers() }
+                    var recProv = cap
+                    if soldiersInProv[cap.index] + chosen.maxMen > supplyLimit(world, in: cap) {
+                        if let alt = world.provinces(ownedBy: c).first(where: {
+                            soldiersInProv[$0.index] + chosen.maxMen <= supplyLimit(world, in: $0)
+                        }) {
+                            recProv = alt
+                        } else {
+                            break
+                        }
+                    }
+                    let existingArmy = world.military.armies(of: c).first {
+                        world.military.armies.alive[Int($0.rawValue)]
+                            && world.military.armies.province[Int($0.rawValue)] == recProv
+                    }
+                    if case .success = recruitProfessional(&world, c, in: recProv, unit: chosen.id, intoArmy: existingArmy) {
+                        soldiersDirty = true
+                    } else {
+                        break
+                    }
                 }
             }
-            let wantArtillery = totalRegs >= 4 && Double(artRegs) / Double(max(1, totalRegs)) < 0.12
-                && world.countries.treasury[c.index] > reserve + 80.0
-            let pool = unlocked.filter { wantArtillery ? $0.category == .artillery : $0.category != .artillery }
-            let affordable = (pool.isEmpty ? unlocked.filter { $0.category != .artillery } : pool)
-                .filter { recruitRefusal(world, c, in: cap, unit: $0.id) == nil }
-            guard let chosen = affordable.max(by: { ($0.attack + $0.defence) < ($1.attack + $1.defence) }) else { continue }
-            if soldiersDirty { recountSoldiers() }
-            if soldiersInProv[cap.index] + chosen.maxMen <= supplyLimit(world, in: cap) {
-                let existingCapArmy = crownArmies.first {
-                    world.military.armies.alive[Int($0.rawValue)]
-                        && world.military.armies.province[Int($0.rawValue)] == cap
+
+            // 4b. Hire mercenaries during war (when manpower is low or under target) or when super-rich.
+            let needMercs = (atWar && (world.military.totalMen(of: c) < targetStanding || world.military.manpower[c.index] < world.military.maxManpower[c.index] * 0.35))
+                || (superRich && world.military.totalMen(of: c) < targetStanding + mercenaryLimit(world, c) / 2)
+            if needMercs && world.countries.treasury[c.index] > max(120.0, reserve) {
+                let mercHires = superRich ? 2 : 1
+                let mercPool = unlocked.filter { $0.category != .artillery }
+                if let mercUnit = mercPool.max(by: { ($0.attack + $0.defence) < ($1.attack + $1.defence) }) {
+                    for _ in 0..<mercHires {
+                        let mCost = mercenaryCost(world, c, mercUnit.id)
+                        guard world.countries.treasury[c.index] - mCost > reserve * 0.5 else { break }
+                        let existingCapArmy = world.military.armies(of: c).first {
+                            world.military.armies.alive[Int($0.rawValue)]
+                                && world.military.armies.province[Int($0.rawValue)] == cap
+                        }
+                        if case .success = hireMercenary(&world, c, in: cap, unit: mercUnit.id, intoArmy: existingCapArmy) {
+                            soldiersDirty = true
+                        } else {
+                            break
+                        }
+                    }
                 }
-                if case .success = recruitProfessional(&world, c, in: cap, unit: chosen.id, intoArmy: existingCapArmy) {
-                    soldiersDirty = true
+            } else if !atWar && surplus < -2.0 && world.countries.treasury[c.index] < max(150.0, income * 8.0) {
+                // Trim mercenary contracts in peacetime if running a sustained deficit.
+                for aid in world.military.armies(of: c) {
+                    let a = Int(aid.rawValue)
+                    guard world.military.armies.alive[a], !world.military.isInBattle(aid) else { continue }
+                    let before = world.military.armies.regiments[a].count
+                    world.military.armies.regiments[a].removeAll { $0.origin == .mercenary }
+                    if world.military.armies.regiments[a].count != before {
+                        if world.military.armies.regiments[a].isEmpty {
+                            world.military.armies.alive[a] = false
+                        }
+                        soldiersDirty = true
+                        break
+                    }
                 }
             }
         }

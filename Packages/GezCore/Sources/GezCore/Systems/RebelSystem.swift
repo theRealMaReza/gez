@@ -17,6 +17,14 @@ public enum RebelSystem {
         case .peasants:
             return "Peasant Rebels"
         case .zealots:
+            if f.religion == .twelver {
+                let tag = world.countries.tag[f.country.index]
+                let reg = world.countries.capital[f.country.index].map { world.regionName(of: $0) } ?? ""
+                if tag == "TUR" || tag == "AKK" || tag == "QAR"
+                    || reg == "Anatolia" || reg == "Persia" || reg == "Caucasus" {
+                    return "Qizilbash Rebels"
+                }
+            }
             return "\(f.religion?.displayName ?? "Religious") Zealots"
         case .separatists:
             let culture = f.culture.flatMap { $0.index < world.cultures.count ? world.cultures.name[$0.index] : nil }
@@ -27,6 +35,20 @@ public enum RebelSystem {
         case .pretender:
             let who = f.pretender.map { world.people.characters.fullName($0) }
             return who.map { "Pretender \($0)" } ?? "Pretender"
+        case .janissaries:
+            return "Janissary Rebels"
+        case .tribal:
+            return "Tribal Rebels"
+        case .urban:
+            let tag = world.countries.tag[f.country.index]
+            if tag == "CAS" || tag == "ARA" || tag == "POR" {
+                return "Comunero Rebels"
+            }
+            return "Urban Guild Rebels"
+        case .cossacks:
+            return "Cossack Rebels"
+        case .mamluks:
+            return "Mamluk Rebels"
         }
     }
 
@@ -55,6 +77,16 @@ public enum RebelSystem {
             return "Three months of the crown's income."
         case .pretender:
             return "The throne."
+        case .janissaries:
+            return "An accession donative and back pay from the royal treasury."
+        case .tribal:
+            return "Tribal autonomy and reduced crown taxation for five years."
+        case .urban:
+            return "Chartered municipal liberties and lower burgher taxes."
+        case .cossacks:
+            return "Frontier autonomy and exemption from peasant dues."
+        case .mamluks:
+            return "A palace donative and Mamluk dominance at court."
         }
     }
 
@@ -74,7 +106,21 @@ public enum RebelSystem {
             return "Pay them two months of income."
         case .pretender:
             return "Buy off the pretender (\(Int(payoff(world, f.country).rounded())) ducats)."
+        case .janissaries:
+            return "Pay the Janissary accession gift (\(Int(accessionGiftCost(world, f.country).rounded())) ducats)."
+        case .tribal:
+            return "Confirm clan grazing rights and ease taxes for three years."
+        case .urban:
+            return "Charter the cities and ease burgher taxes."
+        case .cossacks:
+            return "Grant Cossack frontier privileges and ease dues for three years."
+        case .mamluks:
+            return "Pay the Mamluk donative (\(Int(accessionGiftCost(world, f.country).rounded())) ducats)."
         }
+    }
+
+    static func accessionGiftCost(_ world: World, _ c: CountryID) -> Double {
+        max(80, world.countries.lastMonthlyIncome[c.index] * 4.0)
     }
 
     /// Months until victory if nobody beats them (nil = not risen).
@@ -130,6 +176,16 @@ public enum RebelSystem {
             guard world.countries.treasury[c] >= cost else { return .noMoney }
             world.countries.treasury[c] -= cost
             if let x = f.pretender { world.people.characters.gold[x.index] += cost }
+        case .janissaries, .mamluks:
+            let cost = accessionGiftCost(world, country)
+            guard world.countries.treasury[c] >= cost else { return .noMoney }
+            world.countries.treasury[c] -= cost
+        case .tribal, .cossacks:
+            capPeasantTax(&world, country, UnrestModel.concededPeasantTax, months: UnrestModel.concededTaxMonths)
+        case .urban:
+            let bk = TaxClass.burghers.rawValue
+            world.countries.taxLevel[c][bk] = min(world.countries.taxLevel[c][bk], 0.75)
+            charterTowns(&world, country)
         }
         world.countries.prestige[c] = max(-100, world.countries.prestige[c] - UnrestModel.concessionPrestige)
         world.people.record(date, country, "The crown gives way to the \(name(world, f)).")
@@ -254,17 +310,19 @@ public enum RebelSystem {
         case .peasants:
             return max(0, points[p * K + UnrestCause.tax.rawValue]) + pt(.famine) + pt(.devastation) + pt(.hardship) + pt(.war) + pt(.plague)
         case .zealots:
-            return world.provinces.religion[p] == f.religion ? world.provinces.religiousUnrest[p] : 0
+            guard world.provinces.religion[p] == f.religion else { return 0 }
+            let extra = max(0, points[p * K + UnrestCause.religion.rawValue])
+            return max(world.provinces.religiousUnrest[p], extra * 1.5)
         case .separatists:
             guard world.provinces.majorityCulture[p] == f.culture else { return 0 }
             return pt(.culture) + 0.5 * (pt(.tax) + pt(.religion) + pt(.devastation) + pt(.famine) + pt(.war) + pt(.hardship))
-        case .nobles, .pretender:
+        case .nobles, .pretender, .janissaries, .tribal, .urban, .cossacks, .mamluks:
             return 0
         }
     }
 
     private static func grievance(
-        _ world: World, _ f: RebelFaction, owned: [Int], points: [Double], date: GameDate
+        _ world: World, _ f: RebelFaction, owned: [Int], points: [Double], ctx: UnrestContext, date: GameDate
     ) -> Grievance {
         var g = Grievance()
         let c = f.country.index
@@ -298,8 +356,200 @@ public enum RebelSystem {
             g.pressure = pretenderPressure(world, f.country, x, date: date)
             g.support = 1
             g.provinces = angriest(world, owned)
+        case .janissaries:
+            guard isJanissaryRealm(world, f.country) else { return g }
+            g.pressure = militaryElitePressure(world, f.country, ctx: ctx, estateKey: "janissaries")
+            g.support = 1
+            g.provinces = capitalFirst(world, f.country, owned: owned)
+        case .mamluks:
+            guard isMamlukRealm(world, f.country) else { return g }
+            g.pressure = militaryElitePressure(world, f.country, ctx: ctx, estateKey: "mamluks")
+            g.support = 1
+            g.provinces = capitalFirst(world, f.country, owned: owned)
+        case .tribal:
+            let tribalProvs = owned.filter {
+                let t = world.provinces.terrain[$0]
+                return t == .steppe || t == .desert || t == .mountains
+            }
+            guard isTribalRealm(world, f.country, tribalProvinces: tribalProvs) else { return g }
+            g.pressure = tribalPressure(world, f.country, date: date)
+            g.support = 1
+            g.provinces = tribalProvs.isEmpty ? angriest(world, owned) : Array(tribalProvs.prefix(UnrestModel.risingProvinces))
+        case .urban:
+            let cities = urbanProvinces(world, owned: owned)
+            guard !cities.isEmpty else { return g }
+            g.pressure = urbanPressure(world, f.country, ctx: ctx)
+            g.support = 1
+            g.provinces = Array(cities.prefix(UnrestModel.risingProvinces))
+        case .cossacks:
+            let steppe = owned.filter { world.provinces.terrain[$0] == .steppe }
+            guard !steppe.isEmpty,
+                  world.countries.government[c] != .steppeHorde,
+                  world.countries.government[c] != .tribal else { return g }
+            g.pressure = cossackPressure(world, f.country, ctx: ctx)
+            g.support = 1
+            g.provinces = Array(steppe.prefix(UnrestModel.risingProvinces))
         }
         return g
+    }
+
+    private static func isJanissaryRealm(_ world: World, _ country: CountryID) -> Bool {
+        let c = country.index
+        if world.countries.tag[c] == "TUR" { return true }
+        if let e = world.government.rules.estate(forKey: "janissaries"), world.government.has(country, estate: e) {
+            return true
+        }
+        return false
+    }
+
+    private static func isMamlukRealm(_ world: World, _ country: CountryID) -> Bool {
+        let c = country.index
+        if world.countries.tag[c] == "MAM" { return true }
+        if let e = world.government.rules.estate(forKey: "mamluks"), world.government.has(country, estate: e) {
+            return true
+        }
+        return false
+    }
+
+    private static func isTribalRealm(_ world: World, _ country: CountryID, tribalProvinces: [Int]) -> Bool {
+        let c = country.index
+        let gov = world.countries.government[c]
+        if gov == .steppeHorde || gov == .tribal { return true }
+        if let e = world.government.rules.estate(forKey: "tribes"), world.government.has(country, estate: e) {
+            return true
+        }
+        return tribalProvinces.count >= 2
+    }
+
+    private static func urbanProvinces(_ world: World, owned: [Int]) -> [Int] {
+        let centres = Set(world.economy.markets.centre.map(\.index))
+        return owned.filter { world.provinces.development[$0] >= 5 || centres.contains($0) }
+            .sorted { world.provinces.development[$0] != world.provinces.development[$1]
+                ? world.provinces.development[$0] > world.provinces.development[$1] : $0 < $1 }
+    }
+
+    private static func capitalFirst(_ world: World, _ country: CountryID, owned: [Int]) -> [Int] {
+        if let cap = world.countries.capital[country.index]?.index, owned.contains(cap) {
+            return [cap] + owned.filter { $0 != cap }.prefix(UnrestModel.risingProvinces - 1)
+        }
+        return angriest(world, owned)
+    }
+
+    /// Janissaries & Mamluks: unpaid troops / deficit, accession without gift, instability, long wars.
+    private static func militaryElitePressure(
+        _ world: World, _ country: CountryID, ctx: UnrestContext, estateKey: String
+    ) -> Double {
+        let c = country.index
+        var pressure = 0.0
+        let income = max(1.0, world.countries.lastMonthlyIncome[c])
+        let expenses = world.countries.lastMonthlyExpenses[c]
+        let treasury = world.countries.treasury[c]
+        if treasury < income * 2.0 || expenses > income * 1.05 {
+            pressure += 16.0
+        }
+        if ctx.recentSuccession[c] {
+            let stab = c < world.government.count ? world.government.stability[c] : 0
+            if treasury < accessionGiftCost(world, country) || stab < 1 {
+                pressure += 18.0
+            }
+        }
+        if c < world.government.count && world.government.stability[c] < 0 {
+            pressure += Double(-world.government.stability[c]) * 6.0
+        }
+        if c < world.unrest.warMonths.count && world.unrest.warMonths[c] > 24 {
+            pressure += min(10.0, Double(world.unrest.warMonths[c] - 24) * 0.4)
+        }
+        if let e = world.government.rules.estate(forKey: estateKey),
+           world.government.has(country, estate: e),
+           c < world.government.count {
+            let loy = world.government.loyalty[c][e.index]
+            if loy < 45 { pressure += (45 - loy) * 0.5 }
+        }
+        return pressure
+    }
+
+    /// Tribal clans: weak ruler, instability, heavy taxes, disloyal tribes estate.
+    private static func tribalPressure(_ world: World, _ country: CountryID, date: GameDate) -> Double {
+        let c = country.index
+        let ch = world.people.characters
+        var pressure = 0.0
+        if let r = world.countries.ruler[c], ch.isAlive(r) {
+            if ch.age(r, on: date) < CharacterSystem.adultAge {
+                pressure += 16.0
+            } else if ch.skill(r, .martial) + ch.skill(r, .diplomacy) < 10 {
+                pressure += 14.0
+            }
+        } else {
+            pressure += 16.0
+        }
+        if c < world.government.count && world.government.stability[c] < 0 {
+            pressure += Double(-world.government.stability[c]) * 7.0
+        }
+        let taxLevel = world.countries.taxLevel[c][TaxClass.peasants.rawValue]
+        if taxLevel > 1.0 {
+            pressure += (taxLevel - 1.0) * 20.0
+        }
+        if let e = world.government.rules.estate(forKey: "tribes"),
+           world.government.has(country, estate: e),
+           c < world.government.count {
+            let loy = world.government.loyalty[c][e.index]
+            if loy < 45 { pressure += (45 - loy) * 0.6 }
+        }
+        return pressure
+    }
+
+    /// Urban guilds / Comuneros: heavy burgher taxes, royal-town centralisation, disloyal burghers.
+    private static func urbanPressure(_ world: World, _ country: CountryID, ctx: UnrestContext) -> Double {
+        let c = country.index
+        var pressure = 0.0
+        let bTax = world.countries.taxLevel[c][TaxClass.burghers.rawValue]
+        if bTax > 1.0 {
+            pressure += (bTax - 1.0) * 28.0
+        }
+        if let e = world.government.rules.estate(forKey: "burghers"),
+           world.government.has(country, estate: e),
+           c < world.government.count {
+            let loy = world.government.loyalty[c][e.index]
+            if loy < 45 {
+                pressure += (45 - loy) * 0.6
+                if ctx.hasRoyalTowns[c] { pressure += 8.0 }
+            }
+        }
+        if c < world.government.count && world.government.stability[c] < 0 {
+            pressure += Double(-world.government.stability[c]) * 5.0
+        }
+        if c < world.unrest.warMonths.count && world.unrest.warMonths[c] > 30 {
+            pressure += min(8.0, Double(world.unrest.warMonths[c] - 30) * 0.3)
+        }
+        return pressure
+    }
+
+    /// Cossacks / frontier borderlands: serfdom, high peasant dues, instability.
+    private static func cossackPressure(_ world: World, _ country: CountryID, ctx: UnrestContext) -> Double {
+        let c = country.index
+        var pressure = 0.0
+        if ctx.hasSerfdom[c] { pressure += 12.0 }
+        let pTax = world.countries.taxLevel[c][TaxClass.peasants.rawValue]
+        if pTax > 1.0 { pressure += (pTax - 1.0) * 20.0 }
+        if c < world.government.count && world.government.stability[c] < 0 {
+            pressure += Double(-world.government.stability[c]) * 5.0
+        }
+        if c < world.unrest.warMonths.count && world.unrest.warMonths[c] > 24 {
+            pressure += min(8.0, Double(world.unrest.warMonths[c] - 24) * 0.3)
+        }
+        return pressure
+    }
+
+    private static func charterTowns(_ world: inout World, _ country: CountryID) {
+        let c = country.index
+        guard c < world.government.count,
+              let area = world.government.rules.lawArea(forKey: "towns"),
+              area < world.government.laws[c].count else { return }
+        let options = world.government.rules.lawAreas[area].options
+        if let chartered = options.firstIndex(where: { $0.key == "chartered" }) {
+            world.government.laws[c][area] = chartered
+            GovernmentSystem.refreshEffects(&world, country)
+        }
     }
 
     /// The realm's most restless provinces (not the capital), worst first.
@@ -426,10 +676,16 @@ public enum RebelSystem {
                     guard c < world.government.count, world.government.stability[c] < 0 || world.countries.heir[c] == nil,
                           let x = pretenderCandidate(world, country, date: date) else { continue }
                     faction.pretender = x
+                case .janissaries:
+                    guard isJanissaryRealm(world, country) else { continue }
+                case .mamluks:
+                    guard isMamlukRealm(world, country) else { continue }
+                case .tribal, .urban, .cossacks:
+                    break
                 }
             }
 
-            let g = grievance(world, faction, owned: owned, points: points, date: date)
+            let g = grievance(world, faction, owned: owned, points: points, ctx: ctx, date: date)
             var delta = (g.pressure - UnrestModel.threshold(kind)) * UnrestModel.rate(kind)
             if delta > 0 {
                 delta *= min(1, g.support / UnrestModel.fullSupportShare)
@@ -499,6 +755,13 @@ public enum RebelSystem {
                     if cls == .peasants { share = UnrestModel.retinueShare }
                 case .pretender:
                     if cls == .peasants || cls == .nobles { share = UnrestModel.pretenderShare }
+                case .janissaries, .mamluks:
+                    if cls == .nobles || cls == .burghers || cls == .peasants { share = UnrestModel.pretenderShare }
+                case .tribal, .cossacks:
+                    if cls == .peasants || cls == .nobles { share = UnrestModel.zealotShare }
+                case .urban:
+                    if cls == .burghers { share = UnrestModel.nobleShare * 0.5 }
+                    if cls == .peasants { share = UnrestModel.retinueShare }
                 }
                 let men = Int(world.pops.size[i] * share)
                 if men > 0 { plan.append(Muster(province: p, pop: i, men: men)) }
@@ -541,7 +804,7 @@ public enum RebelSystem {
                 // A small remainder joins the last regiment instead of standing alone.
                 let chunk = left < 1_300 ? left : 1_000
                 left -= chunk
-                let mounted = (f.kind == .nobles || f.kind == .pretender) && regiments.count % 3 == 0
+                let mounted = (f.kind == .nobles || f.kind == .pretender || f.kind == .tribal || f.kind == .cossacks || f.kind == .mamluks) && regiments.count % 2 == 0
                 let unit = mounted ? cavalry : (regiments.count % 4 == 1 ? archers : infantry)
                 regiments.append(Regiment(type: unit.id, origin: .levy, men: chunk, morale: unit.morale * 0.85,
                                           homeProvince: ProvinceID(p)))
@@ -843,6 +1106,21 @@ public enum RebelSystem {
             } else {
                 outcome = "their claimant is dead and they go home"
             }
+        case .janissaries, .mamluks:
+            let cost = accessionGiftCost(world, country) * 1.5
+            world.countries.treasury[c] -= cost
+            world.countries.prestige[c] = max(-100, world.countries.prestige[c] - 10)
+            outcome = "the palace yields \(Int(cost.rounded())) ducats in forced donatives"
+        case .tribal, .cossacks:
+            capPeasantTax(&world, country, UnrestModel.enforcedPeasantTax, months: UnrestModel.enforcedTaxMonths)
+            world.countries.prestige[c] = max(-100, world.countries.prestige[c] - 8)
+            outcome = "frontier autonomy is conceded and taxes halved for five years"
+        case .urban:
+            let bk = TaxClass.burghers.rawValue
+            world.countries.taxLevel[c][bk] = min(world.countries.taxLevel[c][bk], 0.5)
+            charterTowns(&world, country)
+            world.countries.prestige[c] = max(-100, world.countries.prestige[c] - 6)
+            outcome = "the cities win chartered liberties and lower burgher dues"
         }
         if c < world.government.count {
             GovernmentSystem.changeStability(&world, country, by: -1)
@@ -876,14 +1154,24 @@ public enum RebelSystem {
             world.countries.taxLevel[c][k] = 1
             return
         }
+        if f.kind == .urban && world.countries.taxLevel[c][TaxClass.burghers.rawValue] > 1 {
+            world.countries.taxLevel[c][TaxClass.burghers.rawValue] = 1
+            return
+        }
         guard f.progress >= 85 else { return }
         let expected = expectedMen(world, f)
-        if crownMen >= max(2_000, expected * 2) {
-            if sendTroops(&world, country, faction: f.id) == nil { return }
-            // Troops already there and it still grows: give way near the end.
-            if f.progress < 95 { return }
+        // Phase 20.5: proud/strong realms dispatch troops and fight rather than silently
+        // buying off every brewing faction; only weak or war-exhausted realms concede early.
+        if crownMen >= max(1_500, Int(Double(expected) * 0.85)) {
+            _ = sendTroops(&world, country, faction: f.id)
+            return
         }
-        if concede(&world, country, faction: f.id, date: date) == .noMoney {
+        let atWar = !world.diplomacy.activeWars(for: country).isEmpty
+        if atWar || crownMen < expected / 2 {
+            if concede(&world, country, faction: f.id, date: date) == .noMoney {
+                sendTroops(&world, country, faction: f.id)
+            }
+        } else {
             sendTroops(&world, country, faction: f.id)
         }
     }

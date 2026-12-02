@@ -95,19 +95,29 @@ extension Diplomacy {
     /// Generates aggressive expansion by `country` across other nations based on religious and geographic proximity.
     public mutating func generateAggressiveExpansion(by country: CountryID, amount: Double, world: World) {
         guard countryCount > 0 else { return }
+        let relCountry = world.countries.religion[country.index]
+        let countryRegion = world.countries.capital[country.index].map { world.regionName(of: $0) }
         for other in world.countries.ids where other != country {
-            var factor = 0.5
-            let relCountry = world.countries.religion[country.index]
             let relOther = world.countries.religion[other.index]
-            if relCountry.family == relOther.family {
-                factor += 0.3
-            }
-            if world.areNeighbors(country, other) {
-                factor += 0.2
+            let sameFaith = relCountry.family == relOther.family
+            let isNeighbor = world.areNeighbors(country, other)
+            let otherRegion = world.countries.capital[other.index].map { world.regionName(of: $0) }
+            let sameRegion = countryRegion != nil && otherRegion == countryRegion
+
+            let factor: Double
+            if isNeighbor {
+                factor = sameFaith ? 1.55 : 1.15
+            } else if sameRegion {
+                factor = sameFaith ? 1.15 : 0.80
+            } else if sameFaith {
+                factor = 0.25
+            } else {
+                factor = 0.05
             }
             let generated = amount * factor
+            guard generated >= 0.5 else { continue }
             addAggressiveExpansion(target: country, observer: other, amount: generated)
-            modifyOpinion(of: country, by: other, delta: -Int(generated))
+            modifyOpinion(of: country, by: other, delta: -Int((generated * 1.15).rounded()))
         }
     }
 
@@ -260,16 +270,16 @@ extension Diplomacy {
             }
         }
 
-        // 7. Coalition: Defender in coalition against defender (50+ AE with 4+ outraged countries)
+        // 7. Coalition: Defender in coalition against defender (40+ AE with 3+ outraged countries)
         let inCoalition = coalitions[defender]?.contains(attacker) ?? false
-        if inCoalition || aggressiveExpansion(of: defender, by: attacker) >= 50.0 {
+        if inCoalition || aggressiveExpansion(of: defender, by: attacker) >= 40.0 {
             var outragedCount = 0
             for c in world.countries.ids where c != defender {
-                if aggressiveExpansion(of: defender, by: c) >= 50.0 && opinion(of: defender, by: c) < 0 {
+                if aggressiveExpansion(of: defender, by: c) >= 40.0 && opinion(of: defender, by: c) < 0 {
                     outragedCount += 1
                 }
             }
-            if inCoalition || outragedCount >= 4 {
+            if inCoalition || outragedCount >= 3 {
                 let defName = world.countries.name[defender.index]
                 result.append(CasusBelliInstance(
                     type: .coalition,

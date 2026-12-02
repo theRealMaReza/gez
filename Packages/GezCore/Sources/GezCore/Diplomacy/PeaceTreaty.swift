@@ -335,6 +335,8 @@ extension World {
         }
 
         let truceYears = diplomacy.truceDurationYears(forPeaceCost: totalCost)
+        let loserProvsBefore = provinces(ownedBy: offer.loser).count
+        let loserCapitalRegion = countries.capital[offer.loser.index].map { regionName(of: $0) }
         var aeGenerated = diplomacy.aggressiveExpansionForPeace(offer, war: war, in: self)
 
         // 1. Apply each peace demand
@@ -421,6 +423,23 @@ extension World {
             }
             if RulingEngine.isMember(self, HRESystem.key, offer.winner) {
                 RulingEngine.addCountryValue(&self, HRESystem.key, "favour", offer.winner, -20)
+            }
+        } else if !loserWasHREMember && loserProvsBefore <= 4 && aeGenerated > 0 {
+            // Phase 20.5: lighter non-HRE small-state protection — swallowing small
+            // neighbours raises extra AE and angers nearby realms into coalitions.
+            aeGenerated *= 1.35
+            if loserFullyAnnexed {
+                aeGenerated += 18.0
+                let winnerRegion = countries.capital[offer.winner.index].map { regionName(of: $0) }
+                for other in countries.ids where other != offer.winner && other != offer.loser {
+                    guard countries.capital[other.index] != nil else { continue }
+                    let otherRegion = countries.capital[other.index].map { regionName(of: $0) }
+                    if areNeighbors(offer.winner, other)
+                        || (winnerRegion != nil && otherRegion == winnerRegion)
+                        || (loserCapitalRegion != nil && otherRegion == loserCapitalRegion) {
+                        diplomacy.modifyOpinion(of: offer.winner, by: other, delta: -20)
+                    }
+                }
             }
         }
 

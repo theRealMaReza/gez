@@ -927,17 +927,17 @@
         "ARA"
       ],
       "dateFrom": {
-        "year": 1461,
-        "month": 9,
-        "day": 23
+        "year": 1468,
+        "month": 1,
+        "day": 1
       },
       "dateTo": {
-        "year": 1479,
+        "year": 1495,
         "month": 12,
         "day": 31
       },
       "exactDate": null,
-      "mtth": 18.0,
+      "mtth": 12.0,
       "mtthModifiers": [],
       "fireOnce": true,
       "perCountry": false,
@@ -999,7 +999,7 @@
     {
       "id": "hist_castilian_succession_war",
       "title": "The War of the Castilian Succession",
-      "text": "Following the death of Henry IV, rival claimants backed by Lisbon and Aragon contest the Castilian throne across the meseta and the Atlantic islands.",
+      "text": "As rival factions backed by Lisbon and Aragon contest the Castilian throne across the meseta, Isabella of Trastámara claims the crown before the royal cortes.",
       "category": "dynastic",
       "countries": [
         "CAS"
@@ -1010,12 +1010,12 @@
         "day": 11
       },
       "dateTo": {
-        "year": 1481,
+        "year": 1495,
         "month": 12,
         "day": 31
       },
       "exactDate": null,
-      "mtth": 14.0,
+      "mtth": 10.0,
       "mtthModifiers": [],
       "fireOnce": true,
       "perCountry": false,
@@ -1023,8 +1023,12 @@
       "major": false,
       "trigger": [
         {
+          "kind": "character_alive",
+          "str": "isabella_c"
+        },
+        {
           "kind": "not_ruler_alive",
-          "str": "henry4_c"
+          "str": "isabella_c"
         },
         {
           "kind": "owns",
@@ -1108,7 +1112,7 @@
         "day": 20
       },
       "dateTo": {
-        "year": 1495,
+        "year": 1505,
         "month": 12,
         "day": 31
       },
