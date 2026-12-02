@@ -501,6 +501,24 @@ trees for all other nations, reusing the Phase 14 event conditions and
 effects; the Phase 15 historical AI then follows them.
 
 ### Backlog (decide later)
+- **Fabricate claims, like EU4** (owner, 2 Dec 2026: wanted, but later;
+  found while playing Kayser). Today a claim only comes from the 1453
+  start or an event, so between two neighbours of the same faith and
+  similar size the only war is "No casus belli" (−2 stability, +20
+  aggressive expansion). Plan, EU4-style:
+  - In Diplomacy, a diplomat is sent to **fabricate a claim** on one
+    province that borders you or your subjects (or lies within reach by
+    sea). The diplomat is busy until it is done (about a year, longer
+    for large or distant provinces).
+  - The diplomat may be **caught**: the target's opinion of you drops
+    and you lose a little prestige; the claim is not made.
+  - A fabricated claim gives the normal **Claim** casus belli and lasts
+    **25 years** unless the province is taken (claims from the 1453 data
+    and events stay permanent).
+  - The AI uses it too, through the same rules; the Historical AI mainly
+    for its historical goals.
+  - Tests: deterministic (`GameRandom`), saved with the game, no claim on
+    your own or your subjects' provinces.
 - **Windows** version: decided, through Godot (Phase 8.5).
 - Playable naval battles, iCloud saves, guided tutorial, music: not wanted
   for now.
