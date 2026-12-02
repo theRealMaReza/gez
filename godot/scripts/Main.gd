@@ -710,6 +710,8 @@ func _build_top_bar() -> void:
 	bind_breakdown(stability_btn, func() -> Variant: return _call_bridge("getStabilityBreakdown", [], {}), "Realm Stability & Government")
 
 	religion_btn = _add_bar_indicator(hbox, "faith", 70.0, _toggle_religion_window)
+	# the whole faith name ("Theravada", "Confucian"), never cut to "Therav"
+	religion_btn.clip_text = false
 	bind_tip(religion_btn, "State Religion & Missionaries", "Your state faith and missionaries in use / available. Click for Religion & Cultures.")
 
 	armies_btn = _add_bar_indicator(hbox, "manpower", 62.0, _toggle_armies_window)
@@ -1722,6 +1724,13 @@ func _refresh_styles_and_country_labels() -> void:
 func _fit_top_bar() -> void:
 	if top_bar_hbox == null or top_bar_panel == null:
 		return
+	# The country name gets the room it needs (150-300 px); only longer
+	# names end in "…". The whole bar shrinks below if it no longer fits.
+	if top_country_btn != null:
+		var font: Font = top_country_btn.get_theme_font("font")
+		var fsize: int = top_country_btn.get_theme_font_size("font_size")
+		var tw: float = font.get_string_size(top_country_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x if font != null else 190.0
+		top_country_btn.custom_minimum_size.x = clampf(tw + 16.0, 150.0, 300.0)
 	var need := top_bar_hbox.get_combined_minimum_size().x + 32.0
 	var vw := get_viewport_rect().size.x
 	var s := 1.0
