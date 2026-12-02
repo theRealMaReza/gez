@@ -2972,9 +2972,9 @@ func _build_alerts_bar() -> void:
 	alerts_row = AlertsRowScript.new()
 	alerts_row.call("setup", self)
 	add_child(alerts_row)
-	alerts_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
-	alerts_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	alerts_row.offset_top = 54.0
+	# AlertsRow places itself over the open map (owner's pick A, 2 Dec 2026)
+	alerts_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
+	alerts_row.position = Vector2(get_viewport_rect().size.x * 0.5, 54.0)
 
 func _refresh_alerts_bar() -> void:
 	if alerts_row == null or bridge == null:
