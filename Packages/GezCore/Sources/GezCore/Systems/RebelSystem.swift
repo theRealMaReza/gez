@@ -382,7 +382,7 @@ public enum RebelSystem {
             g.support = 1
             g.provinces = Array(cities.prefix(UnrestModel.risingProvinces))
         case .cossacks:
-            let steppe = owned.filter { world.provinces.terrain[$0] == .steppe }
+            let steppe = cossackProvinces(world, owned: owned, date: date)
             guard !steppe.isEmpty,
                   world.countries.government[c] != .steppeHorde,
                   world.countries.government[c] != .tribal else { return g }
@@ -522,6 +522,25 @@ public enum RebelSystem {
             pressure += min(8.0, Double(world.unrest.warMonths[c] - 30) * 0.3)
         }
         return pressure
+    }
+
+    /// First year Cossack hosts can rise (Zaporozhian and Don hosts appear in
+    /// the sources from the 1490s; owner's pick, 2 Dec 2026).
+    static let cossackFirstYear = 1490
+
+    /// Where Cossacks can rise: East Slavic (Russian, Ruthenian, Belarusian,
+    /// Novgorodian) provinces on or beside the steppe, from 1490. Before the
+    /// screen check before "Kayser" any steppe province qualified, so the
+    /// Ottomans saw "Cossack Rebels" in Ankara and Sivas in 1454.
+    static func cossackProvinces(_ world: World, owned: [Int], date: GameDate) -> [Int] {
+        guard date.year >= cossackFirstYear else { return [] }
+        let fam = world.cultures.family
+        return owned.filter { p in
+            let cul = world.provinces.majorityCulture[p].index
+            guard cul >= 0, cul < fam.count, fam[cul] == "east_slavic" else { return false }
+            if world.provinces.terrain[p] == .steppe { return true }
+            return world.provinces.neighbors[p].contains { world.provinces.terrain[$0.index] == .steppe }
+        }
     }
 
     /// Cossacks / frontier borderlands: serfdom, high peasant dues, instability.

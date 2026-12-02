@@ -433,4 +433,26 @@ final class UnrestTests: XCTestCase {
         }
         print(CalamityReport.line(w, label: "two years"))
     }
+
+    /// Screen check before "Kayser" (owner's pick, 2 Dec 2026): Cossacks rise
+    /// only on the East Slavic steppe frontier, and not before 1490.
+    func testCossacksOnlyOnTheEastSlavicSteppeFrontierFrom1490() throws {
+        let world = Scenario1453.makeWorld()
+        let tur = try XCTUnwrap(world.countries.id(forTag: "TUR"))
+        let lit = try XCTUnwrap(world.countries.id(forTag: "LIT"))
+        let turOwned = world.provinces(ownedBy: tur).map(\.index)
+        let litOwned = world.provinces(ownedBy: lit).map(\.index)
+        let early = GameDate(year: 1454, month: 9, day: 1)
+        let late = GameDate(year: 1500, month: 1, day: 1)
+        XCTAssertTrue(RebelSystem.cossackProvinces(world, owned: turOwned, date: early).isEmpty)
+        XCTAssertTrue(RebelSystem.cossackProvinces(world, owned: turOwned, date: late).isEmpty,
+                      "Anatolian steppe is not Cossack land")
+        XCTAssertTrue(RebelSystem.cossackProvinces(world, owned: litOwned, date: early).isEmpty,
+                      "no Cossack hosts before 1490")
+        let litLate = RebelSystem.cossackProvinces(world, owned: litOwned, date: late)
+        XCTAssertFalse(litLate.isEmpty, "Lithuania's Ruthenian steppe border (Cherkasy, Bratslav)")
+        for p in litLate {
+            XCTAssertEqual(world.cultures.family[world.provinces.majorityCulture[p].index], "east_slavic")
+        }
+    }
 }

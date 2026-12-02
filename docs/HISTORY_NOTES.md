@@ -1001,3 +1001,11 @@ Enniskillen.
   peacefully on Aura collapse or weak successions, while closer `.vassal`
   dependencies (`KAL`, `BAL`) remain bound unless freed by war or events.
 
+
+### Cossack rebels (screen check before "Kayser", 2 Dec 2026)
+- Owner's pick: Cossack risings only in East Slavic (Russian, Ruthenian,
+  Belarusian, Novgorodian) provinces on or beside the steppe, and not
+  before 1490. Zaporozhian and Don Cossack hosts appear in the sources
+  from the 1490s (Crimean and Lithuanian complaints of 1492); earlier
+  "Cossack" bands were Tatar freebooters. Before this, any steppe province
+  qualified, so the Ottomans met "Cossack Rebels" in Ankara and Sivas.
