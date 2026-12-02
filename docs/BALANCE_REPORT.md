@@ -246,3 +246,97 @@ Beijing usurpation, `QNG` formable, and 8 historical events).
   northern border goal or strengthen Jurchen levies/forts. Also, Ming's
   treasury still climbs to ~512k–572k by 1550 (pre-existing 20.5 part 2
   economy item).
+
+## Run 6: 1 December 2026, Phase 20.5 part 2 baseline (after all of 20.7 & 20.8)
+
+**How it was tested:** the same six AI-only games from 30 May 1453 to
+1 January 1550 (Historical AI seeds 1–3 and Free AI seeds 1–3, CI workflow
+`46789863480`) on latest `main` (`f7c257a`) with the full 415-country /
+2,097-province Old World map, all 6 Phase 20.8 ruling systems, all 9 regional
+flavour packs, and all 58 formable nations active — **before** any Phase 20.5
+part 2 balance fixes.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | Rebellions (century) | Laws changed (century) | Median / Max treasury | In debt | Pop (M) | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 305 | 110 | 40 / 25 | 6 | 0 | 3,577 / 510,682 | 0 | 387.3 | 1 / 0 yr | 23.7 |
+| Historical, seed 2 | 293 | 122 | 44 / 26 | 7 | 0 | 3,213 / 532,085 | 0 | 393.4 | 3 / 1 yr | 26.0 |
+| Historical, seed 3 | 291 | 124 | 41 / 29 | 11 | 0 | 3,210 / 442,562 | 0 | 393.0 | 1 / 1 yr | 24.7 |
+| Free, seed 1 | 293 | 122 | 46 / 28 | 7 | 0 | 3,624 / 561,785 | 0 | 386.8 | 2 / 1 yr | 19.6 |
+| Free, seed 2 | 298 | 117 | 46 / 25 | 20 | 0 | 3,352 / 576,682 | 0 | 389.8 | 1 / 1 yr | 24.5 |
+| Free, seed 3 | 302 | 113 | 45 / 29 | 16 | 0 | 3,432 / 585,908 | 0 | 389.3 | 3 / 2 yr | 27.0 |
+
+### Baseline findings (the five Phase 20.5 part 2 areas)
+- **Spain never unites:** Castile (`CAS`, 40–46 provinces) and Aragon (`ARA`,
+  25–29 provinces) remain separate in all 6 games; Granada (`GRA`) falls in
+  all 6 games.
+- **Small states vanish outside the HRE:** 110–124 of 415 countries (27–30%)
+  are eliminated by 1550.
+- **Rebellions remain very rare:** only 6–20 risings across the entire world
+  over a full century (0–1 in the 1540–1550 decade).
+- **Laws never change:** `law_changed = 0` in all 6 games over the entire
+  century.
+- **Treasuries climb without bound:** median treasury is 3,210–3,624 ducats
+  by 1550, richest treasury reaches 442k–586k (Ming), and zero countries are
+  in debt (`in_debt = 0`).
+- **Simulation health:** zero crashes, Constantinople stays Ottoman in all
+  6 games, world population steady at 386.8–393.4M, oldest active war 0–2
+  years, median tech 33 across all 6 games.
+
+## Run 7: 1 December 2026, after Phase 20.5 part 2 (all five balance fixes)
+
+**How it was tested:** the same six AI-only games from 30 May 1453 to
+1 January 1550 (Historical AI seeds 1–3 and Free AI seeds 1–3, CI workflow
+`46808726659`), on the 415-country / 2,097-province Old World map with all
+five Phase 20.5 part 2 balance fixes active:
+1. **1479 Spain union (`hist_spain_union_1479`):** fires only if Ferdinand
+   and Isabella married and both inherited their crowns (personal union
+   first; proclaiming Spain absorbs Aragon; can fail).
+2. **Non-HRE small-state protection & coalitions:** extra AE and regional
+   opinion penalties for conquering/annexing small states (`<= 4` provinces)
+   outside the HRE, proximity-weighted regional AE, 40 AE / 3-country
+   coalition formation, and AI small-state coalition deterrence.
+3. **Historical rebellion types:** Janissary, Tribal, Urban/Guild
+   (Comuneros in Iberia), Cossack, and Mamluk revolts, plus Qizilbash naming
+   for Twelver zealots, serfdom/orthodoxy/unpaid-troop/accession-gift/weak-ruler
+   causes, and reduced AI early auto-concession.
+4. **AI law changes:** deterministic yearly utility evaluation weighing
+   economic, military, learning, and stability gains against cost, estate
+   loyalty, unrest, and a 10-year cooldown.
+5. **AI treasury spending:** quarterly building & level 4–5 upgrades across
+   empires, larger standing armies, wartime/wealthy mercenary hiring, and
+   diplomatic gifts/bribes.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | Rebellions (century) | Laws changed (century) | Median / Max treasury | In debt | Pop (M) | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 332 | 83 | 50 / 23 | 185 | 1,667 | 343 / 43,297 | 0 | 384.5 | 2 / 1 yr | 31.3 |
+| Historical, seed 2 | 341 | 74 | 41 / 26 | 225 | 1,670 | 369 / 56,534 | 0 | 403.7 | 2 / 2 yr | 23.1 |
+| Historical, seed 3 | 334 | 81 | 39 / 25 | 170 | 1,728 | 381 / 38,303 | 2 | 395.1 | 1 / 1 yr | 23.5 |
+| Free, seed 1 | 341 | 74 | 56 / 6 | 132 | 1,695 | 465 / 37,963 | 0 | 414.5 | 2 / 2 yr | 44.0 |
+| Free, seed 2 | 341 | 74 | 53 / gone (Spain united) | 177 | 1,683 | 438 / 135,857 | 0 | 395.4 | 2 / 2 yr | 28.4 |
+| Free, seed 3 | 349 | 66 | 47 / 33 | 180 | 1,752 | 336 / 42,539 | 0 | 401.6 | 6 / 2 yr | 29.4 |
+
+### Run 6 → Run 7 comparison
+- **Small states survive far better:** vanished countries dropped from
+  **110–124** (27–30%) down to **66–83** (16–20%) across all 6 games.
+- **Rebellions are alive and grounded in real causes:** risings rose from
+  **6–20** per century (0–1/decade) to **132–225** per century (~13–23 per
+  decade worldwide across 330+ active countries).
+- **AI actively updates laws:** `law_changed` rose from **0** to
+  **1,667–1,752** over the century (~4–5 purposeful changes per realm over
+  97 years, respecting the 10-year cooldown).
+- **Treasuries are spent instead of hoarded:** median treasury dropped from
+  **3,210–3,624** down to **336–465**, and richest treasury dropped from
+  **442k–586k** down to **38k–136k**; rich realms now invest in level 4–5
+  buildings (pushing max tech from 36 up to 45–53), larger armies,
+  mercenaries, and diplomatic gifts.
+- **Spain union fires conditionally and can fail:** Castile and Aragon
+  united in Free seed 2 (`ARA` absorbed into `CAS`), while remaining
+  separate in the other seeds when marriage, crown inheritance, or union
+  acceptance went another way.
+- **Simulation health:** zero crashes across all 6 games; world population
+  healthy at 384.5–414.5M; oldest active war 1–2 years; median tech steady
+  at 33.

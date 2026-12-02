@@ -9,6 +9,11 @@ struct UnrestContext {
     /// Loyal (non-rebel) soldiers of the owner standing in each province.
     var crownSoldiers: [Int]
     var standing: CultureStanding
+    /// Per-country law & succession flags (Phase 20.5 historical revolts).
+    var hasSerfdom: [Bool]
+    var hasOrthodoxy: [Bool]
+    var hasRoyalTowns: [Bool]
+    var recentSuccession: [Bool]
 
     init(_ world: World, date: GameDate) {
         let C = world.countries.count
@@ -19,11 +24,51 @@ struct UnrestContext {
         successionPoints = Array(repeating: 0, count: C)
         crownSoldiers = Array(repeating: 0, count: P)
         standing = CultureStanding(world)
+        hasSerfdom = Array(repeating: false, count: C)
+        hasOrthodoxy = Array(repeating: false, count: C)
+        hasRoyalTowns = Array(repeating: false, count: C)
+        recentSuccession = Array(repeating: false, count: C)
+
+        let landArea = world.government.rules.lawArea(forKey: "land")
+        let faithArea = world.government.rules.lawArea(forKey: "faith")
+        let townsArea = world.government.rules.lawArea(forKey: "towns")
+        let ev = world.history.events
+        if ev.count > 0 {
+            let cutoffYear = date.year - 2
+            for idx in stride(from: ev.count - 1, through: 0, by: -1) {
+                let d = ev.date(at: idx)
+                if d.year < cutoffYear { break }
+                if ev.eventKind(at: idx) == .rulerCrowned {
+                    let ci = Int(ev.primaryCountry[idx])
+                    if ci >= 0 && ci < C { recentSuccession[ci] = true }
+                }
+            }
+        }
 
         let weights: [(TaxClass, Double)] = [(.peasants, 0.6), (.burghers, 0.2), (.nobles, 0.1), (.clergy, 0.1)]
         let g = world.government
         let ch = world.people.characters
         for c in 0..<C {
+            if c < g.count {
+                if let a = landArea, a < g.laws[c].count {
+                    let opt = g.laws[c][a]
+                    if opt < g.rules.lawAreas[a].options.count && g.rules.lawAreas[a].options[opt].key == "serfdom" {
+                        hasSerfdom[c] = true
+                    }
+                }
+                if let a = faithArea, a < g.laws[c].count {
+                    let opt = g.laws[c][a]
+                    if opt < g.rules.lawAreas[a].options.count && g.rules.lawAreas[a].options[opt].key == "orthodoxy" {
+                        hasOrthodoxy[c] = true
+                    }
+                }
+                if let a = townsArea, a < g.laws[c].count {
+                    let opt = g.laws[c][a]
+                    if opt < g.rules.lawAreas[a].options.count && g.rules.lawAreas[a].options[opt].key == "royal" {
+                        hasRoyalTowns[c] = true
+                    }
+                }
+            }
             var tax = 0.0
             for (tc, w) in weights {
                 let level = world.countries.taxLevel[c][tc.rawValue]
@@ -86,7 +131,11 @@ public enum UnrestSystem {
         guard total > 0 else { return out }
 
         out[UnrestCause.tax.rawValue] = ctx.taxPoints[o]
-        out[UnrestCause.religion.rawValue] = world.provinces.religiousUnrest[p] * UnrestModel.religionShare
+        var relUnrest = world.provinces.religiousUnrest[p] * UnrestModel.religionShare
+        if ctx.hasOrthodoxy[o] && world.provinces.religion[p] != world.countries.religion[o] {
+            relUnrest += UnrestModel.orthodoxyUnrest
+        }
+        out[UnrestCause.religion.rawValue] = relUnrest
         out[UnrestCause.culture.rawValue] = culture / total
         out[UnrestCause.estates.rawValue] = ctx.estatePoints[o]
         out[UnrestCause.devastation.rawValue] = world.provinces.devastation[p] * UnrestModel.devastation
@@ -95,6 +144,7 @@ public enum UnrestSystem {
         out[UnrestCause.war.rawValue] = ctx.warPoints[o]
         out[UnrestCause.succession.rawValue] = ctx.successionPoints[o]
         out[UnrestCause.hardship.rawValue] = max(0, 0.6 - mood / total) * UnrestModel.hardship
+            + (ctx.hasSerfdom[o] ? UnrestModel.serfdomUnrest : 0)
         let soldiers = Double(ctx.crownSoldiers[p]) / 1000 * UnrestModel.soldiersPerThousand
         out[UnrestCause.garrison.rawValue] = -min(UnrestModel.garrisonCap,
                                                   soldiers + Double(world.provinces.fortLevel[p]) * UnrestModel.fortLevel)

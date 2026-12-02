@@ -18,12 +18,14 @@ mission_tree = spain
 ai = true
 unique = true
 trigger:
-  owns = Toledo
-  owns = Seville
-  owns = Zaragoza
-  owns = Valencia
-  owns = Barcelona
+  owns_or_personal_union = Toledo
+  owns_or_personal_union = Seville
+  owns_or_personal_union = Zaragoza
+  owns_or_personal_union = Valencia
+  owns_or_personal_union = Barcelona
   not_formed = SPA
 effect:
+  absorb_personal_union = ARA
+  absorb_personal_union = CAS
   prestige = 20
   stability = 1

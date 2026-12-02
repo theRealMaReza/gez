@@ -161,6 +161,14 @@ extension GezGodotController {
                 return "Owns \(name)"
             }
             return "Owns required province"
+        case "owns_or_personal_union":
+            if let idx = cond.int, idx >= 0 && idx < w.provinces.count {
+                return "Owns or unites \(w.provinces.name[idx])"
+            }
+            if let name = cond.str, !name.isEmpty {
+                return "Owns or unites \(name)"
+            }
+            return "Owns or unites required province"
         case "ruling_active":
             return "\(rulingSystemDisplayName(cond.str ?? "", in: w)) is active"
         case "ruling_member":
@@ -226,7 +234,7 @@ extension GezGodotController {
 
             for (cond, met) in reqs {
                 if met { metCount += 1 }
-                if cond.kind == "owns" {
+                if cond.kind == "owns" || cond.kind == "owns_or_personal_union" {
                     provTotal += 1
                     if met { provHeld += 1 }
                 }

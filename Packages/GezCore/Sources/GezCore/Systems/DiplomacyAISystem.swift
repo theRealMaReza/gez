@@ -112,6 +112,15 @@ public enum DiplomacyAISystem {
                     date: date,
                     random: &random
                 )
+                if (c.index + date.month) % 3 == 0 {
+                    evaluateGiftsAI(
+                        &world,
+                        country: c,
+                        landNeighbors: cbNeighbors[c.index],
+                        ownedProvinces: cbOwned,
+                        date: date
+                    )
+                }
             }
 
             guard (c.index + date.month) % 2 == 0 else { continue }
@@ -751,6 +760,21 @@ public enum DiplomacyAISystem {
             let isVassalGoal = vassalTargets.contains(target)
             let isGoalTarget = (goalProv != nil) || isVassalGoal
 
+            // Phase 20.5: Deter opportunistic conquest of small states when a coalition
+            // is already formed against the attacker or neighbors are alarmed by AE.
+            if defenderProvs.count <= 3 && !isGoalTarget {
+                if let coal = world.diplomacy.coalitions[attacker], !coal.isEmpty {
+                    continue
+                }
+                var alarmedNeighbors = 0
+                for nb in cbNeighbors where world.diplomacy.aggressiveExpansion(of: attacker, by: nb) >= 28.0 {
+                    alarmedNeighbors += 1
+                }
+                if alarmedNeighbors >= 2 {
+                    continue
+                }
+            }
+
             var chosenCB = bestCasusBelliAI(
                 attacker: attacker,
                 defender: target,
@@ -988,16 +1012,16 @@ public enum DiplomacyAISystem {
                 description: "Lead the international coalition to punish aggressive expansion."
             )
         }
-        if world.diplomacy.aggressiveExpansion(of: defender, by: attacker) >= 50.0 {
+        if world.diplomacy.aggressiveExpansion(of: defender, by: attacker) >= 40.0 {
             var outragedCount = 0
             for c in world.countries.ids where c != defender {
-                if world.diplomacy.aggressiveExpansion(of: defender, by: c) >= 50.0
+                if world.diplomacy.aggressiveExpansion(of: defender, by: c) >= 40.0
                     && world.diplomacy.opinion(of: defender, by: c) < 0 {
                     outragedCount += 1
-                    if outragedCount >= 4 { break }
+                    if outragedCount >= 3 { break }
                 }
             }
-            if outragedCount >= 4 {
+            if outragedCount >= 3 {
                 return CasusBelliInstance(
                     type: .coalition,
                     target: defender,
@@ -1084,6 +1108,77 @@ public enum DiplomacyAISystem {
         }
 
         return nil
+    }
+
+    /// Phase 20.5: Rich AI realms spend surplus treasury on diplomatic gifts and bribes
+    /// (soothing coalition/high-AE neighbors, keeping subjects loyal, courting HRE electors & allies).
+    private static func evaluateGiftsAI(
+        _ world: inout World,
+        country c: CountryID,
+        landNeighbors: Set<CountryID>,
+        ownedProvinces: [[ProvinceID]],
+        date: GameDate
+    ) {
+        let income = max(1.0, world.countries.lastMonthlyIncome[c.index])
+        let treasury = world.countries.treasury[c.index]
+        let reserve = max(300.0, income * 16.0)
+        guard treasury > reserve else { return }
+
+        let giftAmount = min(treasury - reserve, max(60.0, min(treasury * 0.12, income * 6.0)))
+        guard giftAmount >= 50.0 else { return }
+
+        var target: CountryID?
+        // 1. Bribe coalition members or outraged neighbors to cool down coalitions.
+        if let coal = world.diplomacy.coalitions[c], !coal.isEmpty {
+            target = coal.sorted(by: { $0.index < $1.index }).first { m in
+                !ownedProvinces[m.index].isEmpty
+                    && !world.diplomacy.isAtWar(c, m)
+                    && world.diplomacy.opinion(of: c, by: m) >= -90
+                    && world.diplomacy.opinion(of: c, by: m) < 25
+            }
+        }
+        if target == nil {
+            target = landNeighbors.sorted(by: { $0.index < $1.index }).first { nb in
+                !ownedProvinces[nb.index].isEmpty
+                    && !world.diplomacy.isAtWar(c, nb)
+                    && world.diplomacy.aggressiveExpansion(of: c, by: nb) >= 25.0
+                    && world.diplomacy.opinion(of: c, by: nb) >= -80
+                    && world.diplomacy.opinion(of: c, by: nb) < 20
+            }
+        }
+        // 2. Soothe disloyal subjects or personal union partners.
+        if target == nil {
+            target = world.countries.subjects(of: c).first { s in
+                !ownedProvinces[s.index].isEmpty
+                    && world.diplomacy.opinion(of: c, by: s) < 60
+            }
+        }
+        // 3. Court HRE electors if c is an HRE member.
+        if target == nil, RulingEngine.isActive(world, HRESystem.key),
+           RulingEngine.isMember(world, HRESystem.key, c) {
+            target = RulingEngine.holders(world, HRESystem.key, "elector").first { e in
+                e != c && !ownedProvinces[e.index].isEmpty
+                    && !world.diplomacy.isAtWar(c, e)
+                    && world.diplomacy.opinion(of: c, by: e) < 80
+            }
+        }
+        // 4. Strengthen ties with allies.
+        if target == nil {
+            var allies: [CountryID] = []
+            for t in world.diplomacy.treaties where t.type == .alliance {
+                if t.first == c { allies.append(t.second) }
+                else if t.second == c { allies.append(t.first) }
+            }
+            target = allies.sorted(by: { $0.index < $1.index }).first { ally in
+                !ownedProvinces[ally.index].isEmpty
+                    && !world.diplomacy.isAtWar(c, ally)
+                    && world.diplomacy.opinion(of: c, by: ally) < 70
+            }
+        }
+
+        if let recipient = target {
+            DiplomacySystem.sendGift(&world, from: c, to: recipient, amount: giftAmount, date: date)
+        }
     }
 
     private static func computeLoanCounts(_ world: World, countryCount: Int) -> [Int] {

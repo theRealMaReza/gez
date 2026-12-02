@@ -2181,27 +2181,27 @@
       ],
       "trigger": [
         {
-          "kind": "owns",
+          "kind": "owns_or_personal_union",
           "str": "Toledo",
           "int": 31
         },
         {
-          "kind": "owns",
+          "kind": "owns_or_personal_union",
           "str": "Seville",
           "int": 40
         },
         {
-          "kind": "owns",
+          "kind": "owns_or_personal_union",
           "str": "Zaragoza",
           "int": 57
         },
         {
-          "kind": "owns",
+          "kind": "owns_or_personal_union",
           "str": "Valencia",
           "int": 67
         },
         {
-          "kind": "owns",
+          "kind": "owns_or_personal_union",
           "str": "Barcelona",
           "int": 61
         },
@@ -2213,6 +2213,14 @@
       "government": "monarchy",
       "reforms": [],
       "effects": [
+        {
+          "kind": "absorb_personal_union",
+          "str": "ARA"
+        },
+        {
+          "kind": "absorb_personal_union",
+          "str": "CAS"
+        },
         {
           "kind": "prestige",
           "num": 20.0

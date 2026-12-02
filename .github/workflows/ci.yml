@@ -91,7 +91,7 @@ jobs:
     needs: changes
     if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && needs.changes.outputs.sim == 'true'
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: compnerd/gha-setup-swift@main
         with:

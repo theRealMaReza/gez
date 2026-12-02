@@ -487,6 +487,130 @@ public enum GovernmentSystem {
                 if let p = options.first, grantPrivilege(&world, c, p, date: date) { break }
             }
         }
+        // Phase 20.5: Evaluate law changes once a year per country (deterministic utility vs cost & unrest).
+        if date.month == (i % 12) + 1 {
+            evaluateLawChange(&world, c, date: date)
+        }
+    }
+
+    /// Evaluates whether `c` clearly benefits from changing a law, weighing economic/military/stability
+    /// gains against cost, estate anger, unrest, and a 10-year cooldown. Never random.
+    static func evaluateLawChange(_ world: inout World, _ c: CountryID, date: GameDate) {
+        let i = c.index
+        guard i < world.government.count,
+              world.government.pending[i].isEmpty else { return }
+
+        // Cooldown: do not change laws more than once every 10 years.
+        let ev = world.history.events
+        if ev.count > 0 {
+            let cutoffYear = date.year - 10
+            for idx in stride(from: ev.count - 1, through: 0, by: -1) {
+                if ev.date(at: idx).year < cutoffYear { break }
+                if ev.eventKind(at: idx) == .lawChanged && Int(ev.primaryCountry[idx]) == i {
+                    return
+                }
+            }
+        }
+
+        let cost = lawChangeCost(world, c)
+        let income = max(1.0, world.countries.lastMonthlyIncome[i])
+        let treasury = world.countries.treasury[i]
+        guard treasury >= max(25.0, cost * 3.0) else { return }
+
+        // Gather country situation metrics once.
+        let owned = world.provinces(ownedBy: c)
+        guard !owned.isEmpty else { return }
+        let stateFaith = world.countries.religion[i]
+        var totalPop = 0.0
+        var otherFaithPop = 0.0
+        var coastalCount = 0
+        var avgUnrest = 0.0
+        for p in owned {
+            let pop = world.provinces.population[p.index]
+            totalPop += pop
+            if world.provinces.religion[p.index] != stateFaith { otherFaithPop += pop }
+            if world.provinces.isCoastal[p.index] { coastalCount += 1 }
+            avgUnrest += world.unrest.unrest(p.index)
+        }
+        let otherFaithShare = totalPop > 0 ? otherFaithPop / totalPop : 0
+        let coastalShare = Double(coastalCount) / Double(owned.count)
+        avgUnrest /= Double(owned.count)
+        let hasSubjects = !world.countries.subjects(of: c).isEmpty
+        let wealthy = treasury > max(200.0, income * 15.0)
+        let inflation = world.countries.inflation[i]
+        let stability = world.government.stability[i]
+        let rules = world.government.rules
+
+        func score(_ opt: LawOption) -> Double {
+            let eff = opt.effects
+            var s = 0.0
+            s += eff[.tax] * 4.5
+            s += eff[.taxPeasants] * 2.5
+            s += eff[.taxBurghers] * 1.8
+            s += eff[.trade] * (2.5 + coastalShare * 3.0)
+            s -= eff[.buildCost] * (wealthy ? 2.5 : 1.0)
+            s += eff[.learning] * (wealthy ? 2.8 : 1.0)
+            s += eff[.reformProgress] * 1.2
+            s += eff[.crownPower] * 1.8
+            s -= eff[.stabilityCost] * 1.2
+            s += eff[.armyQuality] * (wealthy || income >= 15.0 ? 4.5 : 1.5)
+            s += eff[.levySize] * (income < 12.0 ? 2.0 : 0.4)
+            s += eff[.manpower] * 1.8
+            if hasSubjects {
+                s += eff[.vassalOpinion] * 0.04
+                s -= eff[.vassalKeep] * 1.5
+            }
+            if inflation > 0.03 {
+                s += eff[.inflationDecay] * 400.0
+            }
+            // Religious & peasant unrest trade-offs.
+            if otherFaithShare >= 0.15 {
+                s += eff[.moodOtherFaith] * (12.0 * otherFaithShare)
+                s += eff[.acceptedCultures] * 0.25
+            } else {
+                s += eff[.moodOtherFaith] * 1.0
+            }
+            let peasantUnrestWeight = avgUnrest >= 12.0 ? 10.0 : 4.0
+            s += eff[.moodPeasants] * peasantUnrestWeight
+            s += eff[.moodBurghers] * 3.0
+
+            // Estate loyalty impact: strongly penalize angering already-disloyal estates.
+            for e in world.government.estates[i] {
+                let delta = eff.loyalty[e.index]
+                guard delta != 0 else { continue }
+                let loy = world.government.loyalty[i][e.index]
+                let pwr = world.government.power[i][e.index]
+                if delta < 0 && loy + delta < 40.0 {
+                    s += delta * 0.035 * (1.0 + 2.0 * pwr)
+                } else {
+                    s += delta * 0.008 * (0.5 + pwr)
+                }
+            }
+            return s
+        }
+
+        let costPenalty = 0.15 * (cost / max(10.0, treasury))
+        var best: (area: Int, option: Int, gain: Double)?
+        for area in 0..<rules.lawAreas.count {
+            let isSuccession = (area == rules.successionArea)
+            if isSuccession && stability < 2 { continue }
+            let cur = world.government.laws[i][area]
+            let options = rules.lawAreas[area].options
+            guard cur < options.count else { continue }
+            let curScore = score(options[cur])
+            let hurdle = isSuccession ? 0.85 : 0.35
+            for optIdx in 0..<options.count where optIdx != cur {
+                guard lawRefusal(world, c, area: area, option: optIdx) == nil else { continue }
+                let gain = score(options[optIdx]) - curScore - costPenalty
+                if gain >= hurdle, best == nil || gain > best!.gain {
+                    best = (area, optIdx, gain)
+                }
+            }
+        }
+
+        if let pick = best {
+            changeLaw(&world, c, area: pick.area, option: pick.option, date: date)
+        }
     }
 }
 

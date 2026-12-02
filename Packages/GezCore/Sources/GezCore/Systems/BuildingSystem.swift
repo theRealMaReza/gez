@@ -156,12 +156,11 @@ public enum BuildingSystem {
 
     // MARK: - AI
 
-    /// Each month a twelfth of the computer-run countries consider building
-    /// one thing: the best yearly return for the cost, if it pays back
-    /// within about 15 years and leaves a reserve.
+    /// Each quarter a third of the computer-run countries consider building
+    /// or upgrading buildings (including levels 4 and 5 when tech unlocks them).
     public static func runAI(_ world: inout World, month: Int, date: GameDate = Scenario1453.startDate) {
-        let baseReserveMonths = 6.0
-        for c in world.countries.ids where c.index % 12 == month % 12 && !world.humanCountries.contains(c) {
+        let baseReserveMonths = 4.0
+        for c in world.countries.ids where c.index % 3 == month % 3 && !world.humanCountries.contains(c) {
             let isFree = AIGoalSystem.isFreeMode(for: c, in: world)
             let buildFocus = isFree ? nil : AIGoalSystem.activeBuildFocus(for: c, date: date, in: world)
             let defendProvs = isFree ? [] : Set(AIGoalSystem.activeDefendProvinces(for: c, date: date, in: world))
@@ -169,60 +168,95 @@ public enum BuildingSystem {
 
             var reserveMonths = baseReserveMonths
             if buildFocus == .economy {
-                reserveMonths = 4.0
+                reserveMonths = 3.0
             } else if isFree {
-                reserveMonths = max(3.5, baseReserveMonths / traits.economyWeight)
+                reserveMonths = max(2.5, baseReserveMonths / traits.economyWeight)
             }
-            let income = world.countries.lastMonthlyIncome[c.index]
-            let reserve = max(30, income * reserveMonths)
-            guard world.countries.treasury[c.index] > reserve else { continue }
-            // Phase 20.5: a realm with more than two years of income saved
-            // builds up to three things a year and accepts slower payback.
-            let rich = world.countries.treasury[c.index] > max(200.0, income * ArmyModel.richTreasuryMonths)
-            let builds = rich ? 3 : 1
-            let payback = rich ? 25.0 : 15.0
+            let income = max(1.0, world.countries.lastMonthlyIncome[c.index])
+            let reserve = max(25.0, income * reserveMonths)
+            let treasury = world.countries.treasury[c.index]
+            guard treasury > reserve else { continue }
+
+            let allOwned = world.provinces(ownedBy: c)
+            guard !allOwned.isEmpty else { continue }
+
+            let rich = treasury > max(200.0, income * 15.0)
+            let superRich = treasury > max(600.0, income * ArmyModel.richTreasuryMonths)
+            let builds: Int
+            if superRich {
+                builds = min(8, max(4, allOwned.count / 8))
+            } else if rich {
+                builds = min(4, max(2, allOwned.count / 12))
+            } else {
+                builds = 1
+            }
+            let payback = superRich ? 85.0 : (rich ? 38.0 : 18.0)
+            let maxInspect = superRich ? 40 : (rich ? 24 : (buildFocus == .economy ? 14 : 10))
+            let sortedOwned = allOwned.sorted {
+                let a = world.provinces.production[$0.index] + Double(world.provinces.development[$0.index]) * 2.0
+                let b = world.provinces.production[$1.index] + Double(world.provinces.development[$1.index]) * 2.0
+                return a != b ? a > b : $0.index < $1.index
+            }
+            // Rotate inspection window across large empires so provinces beyond the top few get developed too.
+            let offset = sortedOwned.count > maxInspect ? ((date.year * 4 + month / 3) * (maxInspect / 2)) % sortedOwned.count : 0
+            var inspected: [ProvinceID] = []
+            inspected.reserveCapacity(min(maxInspect, sortedOwned.count))
+            for k in 0..<min(maxInspect, sortedOwned.count) {
+                inspected.append(sortedOwned[(offset + k) % sortedOwned.count])
+            }
+
             for _ in 0..<builds {
-            guard world.countries.treasury[c.index] > reserve else { break }
-            var best: (score: Double, p: ProvinceID, t: BuildingTypeID)?
-            let maxInspect = (buildFocus == .economy) ? 12 : 8
-            let owned = world.provinces(ownedBy: c)
-                .sorted { world.provinces.production[$0.index] > world.provinces.production[$1.index] }
-                .prefix(maxInspect)
-            for p in owned {
-                for t in world.economy.buildingTypes.indices.map(BuildingTypeID.init) {
-                    guard refusal(world, c, p, t) == nil else { continue }
-                    let cost = cost(world, p, t)
-                    guard world.countries.treasury[c.index] - cost > reserve else { continue }
-                    var gain = yearlyGain(world, p, t)
-                    let eff = world.economy.buildingTypes[t.index].effect
-                    if case .fort = eff, defendProvs.contains(p) {
-                        gain *= 2.5
-                    } else if buildFocus == .economy {
-                        switch eff {
-                        case .staple, .trade, .fish, .workshop, .crafts, .tax, .routes:
-                            gain *= 1.35
-                        default:
-                            break
+                guard world.countries.treasury[c.index] > reserve else { break }
+                var best: (score: Double, p: ProvinceID, t: BuildingTypeID)?
+                for p in inspected {
+                    for t in world.economy.buildingTypes.indices.map(BuildingTypeID.init) {
+                        guard refusal(world, c, p, t) == nil else { continue }
+                        let cost = cost(world, p, t)
+                        guard world.countries.treasury[c.index] - cost > reserve else { continue }
+                        var gain = yearlyGain(world, p, t)
+                        let next = nextLevel(world, p, t)
+                        let eff = world.economy.buildingTypes[t.index].effect
+                        if case .fort = eff, defendProvs.contains(p) {
+                            gain *= 2.5
+                        } else if buildFocus == .economy {
+                            switch eff {
+                            case .staple, .trade, .fish, .workshop, .crafts, .tax, .routes:
+                                gain *= 1.35
+                            default:
+                                break
+                            }
+                        } else if isFree && traits.economyWeight > 1.1 {
+                            switch eff {
+                            case .staple, .trade, .fish, .workshop, .crafts, .tax, .routes:
+                                gain *= traits.economyWeight
+                            default:
+                                break
+                            }
                         }
-                    } else if isFree && traits.economyWeight > 1.1 {
-                        switch eff {
-                        case .staple, .trade, .fish, .workshop, .crafts, .tax, .routes:
-                            gain *= traits.economyWeight
-                        default:
-                            break
+                        // Phase 20.5: Encourage upgrading to levels 4 and 5 once tech unlocks them,
+                        // and value military/learning infrastructure when rich.
+                        if next >= 4 && rich {
+                            gain *= superRich ? 2.2 : 1.5
                         }
-                    }
-                    let score = gain / cost
-                    if score > 1.0 / payback, best == nil || score > best!.score {
-                        best = (score, p, t)
+                        if rich {
+                            switch eff {
+                            case .learning, .manpower, .fort, .mood, .routes:
+                                gain *= 1.4
+                            default:
+                                break
+                            }
+                        }
+                        let score = gain / max(1.0, cost)
+                        if score > 1.0 / payback, best == nil || score > best!.score {
+                            best = (score, p, t)
+                        }
                     }
                 }
-            }
-            if let b = best {
-                start(&world, c, b.p, b.t)
-            } else {
-                break
-            }
+                if let b = best {
+                    start(&world, c, b.p, b.t)
+                } else {
+                    break
+                }
             }
         }
     }

@@ -29,9 +29,10 @@ public enum UnrestCause: Int, CaseIterable, Sendable {
     }
 }
 
-/// The five kinds of rebels.
+/// The ten kinds of rebels (raw values 0–4 preserved for save compatibility).
 public enum RebelKind: Int, CaseIterable, Sendable, Codable {
     case peasants, zealots, separatists, nobles, pretender
+    case janissaries, tribal, urban, cossacks, mamluks
 
     public var displayName: String {
         switch self {
@@ -40,6 +41,11 @@ public enum RebelKind: Int, CaseIterable, Sendable, Codable {
         case .separatists: return "Cultural Separatists"
         case .nobles: return "Estate Rebels"
         case .pretender: return "Pretender"
+        case .janissaries: return "Janissary Rebels"
+        case .tribal: return "Tribal Rebels"
+        case .urban: return "Urban Guild Rebels"
+        case .cossacks: return "Cossack Rebels"
+        case .mamluks: return "Mamluk Rebels"
         }
     }
 }
@@ -73,37 +79,51 @@ public enum UnrestModel {
     /// Recent settlements fade by this many points a month.
     public static let calmFade = 0.5
 
+    /// Additional unrest from oppressive laws (serfdom, state orthodoxy).
+    public static let serfdomUnrest = 6.0
+    public static let orthodoxyUnrest = 8.0
+
     /// A faction's progress moves by `(pressure − threshold) × rate` a month.
     public static func threshold(_ k: RebelKind) -> Double {
         switch k {
-        case .peasants: return 10
-        case .zealots: return 26
-        case .separatists: return 14
+        case .peasants: return 8
+        case .zealots: return 16
+        case .separatists: return 10
         case .nobles: return 0
-        case .pretender: return 12
+        case .pretender: return 8
+        case .janissaries: return 10
+        case .tribal: return 10
+        case .urban: return 10
+        case .cossacks: return 10
+        case .mamluks: return 10
         }
     }
 
     public static func rate(_ k: RebelKind) -> Double {
         switch k {
-        case .peasants: return 0.20
-        case .zealots: return 0.08
-        case .separatists: return 0.20
-        case .nobles: return 0.10
-        case .pretender: return 0.12
+        case .peasants: return 0.24
+        case .zealots: return 0.16
+        case .separatists: return 0.22
+        case .nobles: return 0.14
+        case .pretender: return 0.16
+        case .janissaries: return 0.22
+        case .tribal: return 0.20
+        case .urban: return 0.20
+        case .cossacks: return 0.22
+        case .mamluks: return 0.22
         }
     }
 
-    public static let maxMonthlyGain = 2.5
+    public static let maxMonthlyGain = 3.5
     public static let maxMonthlyLoss = 3.0
     /// A cause needs this share of the realm's people behind it for full speed.
     public static let fullSupportShare = 0.10
     /// Provinces count as supporting a faction from this many points.
     public static let supportPoints = 10.0
     /// After a rising ends, the realm's factions grow this much slower for a while.
-    public static let quietFactor = 0.3
-    public static let quietMonthsAfterRising = 60
-    public static let quietMonthsAfterConcession = 36
+    public static let quietFactor = 0.35
+    public static let quietMonthsAfterRising = 36
+    public static let quietMonthsAfterConcession = 24
     /// Crown soldiers standing among a brewing faction's provinces slow it.
     public static let troopsPerMonthCap = 1.5
 

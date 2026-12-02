@@ -259,28 +259,28 @@ public enum DiplomacySystem {
                 }
             }
 
-            // Find all eligible countries at 50+ AE with negative opinion (check cheap scalar arrays first)
-            var outraged50: [CountryID] = []
+            // Find all eligible countries at 40+ AE with negative opinion (Phase 20.5: 3+ form a coalition)
+            var outraged40: [CountryID] = []
             for other in countries where other != target {
                 guard ownedCount[other.index] > 0,
                       world.countries.overlord[other.index] == nil else { continue }
                 let ae = world.diplomacy.aggressiveExpansion(of: target, by: other)
-                guard ae >= 50.0 else { continue }
+                guard ae >= 40.0 else { continue }
                 let op = world.diplomacy.opinion(of: target, by: other)
                 guard op < 0,
                       !world.diplomacy.isAtWar(other, target),
                       !world.diplomacy.hasTruce(other, target) else { continue }
-                outraged50.append(other)
+                outraged40.append(other)
             }
 
-            if outraged50.count >= 4 {
-                for m in outraged50 {
+            if outraged40.count >= 3 {
+                for m in outraged40 {
                     currentMembers.insert(m)
                 }
             } else if currentMembers.count < 2 {
                 currentMembers.removeAll()
             } else {
-                for m in outraged50 {
+                for m in outraged40 {
                     currentMembers.insert(m)
                 }
             }
@@ -291,5 +291,27 @@ public enum DiplomacySystem {
                 world.diplomacy.coalitions[target] = currentMembers
             }
         }
+    }
+
+    /// Transfers `amount` ducats from `giver` to `receiver` as a diplomatic gift or bribe,
+    /// improving `receiver`'s opinion of `giver` (and soothing aggressive expansion slightly).
+    @discardableResult
+    public static func sendGift(
+        _ world: inout World,
+        from giver: CountryID,
+        to receiver: CountryID,
+        amount: Double,
+        date: GameDate
+    ) -> Bool {
+        guard giver != receiver, amount >= 10.0,
+              world.countries.treasury[giver.index] >= amount,
+              !world.diplomacy.isAtWar(giver, receiver) else { return false }
+        world.countries.treasury[giver.index] -= amount
+        world.countries.treasury[receiver.index] += amount
+        let receiverScale = max(25.0, world.countries.lastMonthlyIncome[receiver.index] * 6.0)
+        let opinionGain = min(35, max(10, Int((amount / receiverScale * 25.0).rounded())))
+        world.diplomacy.modifyOpinion(of: giver, by: receiver, delta: opinionGain)
+        world.people.record(date, giver, "\(world.countries.name[giver.index]) sends a diplomatic gift of \(Int(amount.rounded())) ducats to \(world.countries.name[receiver.index]).")
+        return true
     }
 }

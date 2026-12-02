@@ -266,9 +266,10 @@ trigger:
   character_alive = isabella_c
   character_alive = ferdinand_a
 option:
-  label = Celebrate the Iberian Union of Crowns
+  label = Celebrate the marriage of Isabella and Ferdinand
   ai_weight = 85
   effect:
+    marry_characters = isabella_c:ferdinand_a
     change_opinion_both = ARA:60
     stability = 1
     prestige = 12
@@ -280,22 +281,51 @@ option:
     estate_loyalty = nobles:10
     change_opinion = ARA:-15
 
+event hist_aragon_cortes_ferdinand
+title = The Aragonese Succession
+text = With the Trastámara line in Aragon contested between the Catalan estates and the king's younger son Ferdinand, the Cortes of Aragon must decide whether to recognise Ferdinand's claim to the crown.
+category = dynastic
+countries = ARA
+date_from = 1468-01-01
+date_to = 1495-12-31
+mtth = 12
+fire_once = true
+trigger:
+  character_alive = ferdinand_a
+  not_ruler_alive = alfonso5
+  not_ruler_alive = ferdinand_a
+option:
+  label = Recognise Ferdinand of Trastámara as King of Aragon
+  ai_weight = 75
+  effect:
+    set_ruler = ferdinand_a
+    estate_loyalty = nobles:5
+    set_global_flag = ferdinand_crowned_aragon
+option:
+  label = Uphold the Catalan estates' rival claimant
+  ai_weight = 25
+  effect:
+    estate_loyalty = burghers:10
+    prestige = -5
+
 event hist_castilian_succession_war
 title = The War of the Castilian Succession
-text = Following the death of Henry IV, rival claimants backed by Lisbon and Aragon contest the Castilian throne across the meseta and the Atlantic islands.
+text = As rival factions backed by Lisbon and Aragon contest the Castilian throne across the meseta, Isabella of Trastámara claims the crown before the royal cortes.
 category = dynastic
 countries = CAS
 date_from = 1474-12-11
-date_to = 1481-12-31
-mtth = 14
+date_to = 1495-12-31
+mtth = 10
 fire_once = true
 trigger:
-  not_ruler_alive = henry4_c
+  character_alive = isabella_c
+  not_ruler_alive = isabella_c
   owns = Toledo
 option:
-  label = Secure the crown by sword and royal cortes
+  label = Secure Isabella's crown by sword and royal cortes
   ai_weight = 75
   effect:
+    set_ruler = isabella_c
     stability = 1
     ducats = -50
     estate_loyalty = nobles:-5
@@ -307,6 +337,42 @@ option:
     estate_loyalty = nobles:15
     prestige = -6
     add_modifier = grandee_concessions:Grandee Concessions:60:tax=-0.08
+
+event hist_spain_union_1479
+title = The Union of the Two Crowns
+text = With Isabella enthroned in Castile and her husband Ferdinand crowned King of Aragon, the two great Christian kingdoms of Iberia stand ready to unite their crowns in personal union while preserving each realm's ancient fueros.
+category = dynastic
+countries = CAS
+date_from = 1479-01-20
+date_to = 1505-12-31
+mtth = 6
+fire_once = true
+major = true
+trigger:
+  global_flag = iberian_wedding
+  characters_married = isabella_c:ferdinand_a
+  ruler_alive = isabella_c
+  country_ruler_alive = ARA:ferdinand_a
+  exists = ARA
+  is_subject = false
+  not_at_war_with = ARA
+option:
+  label = Unite the Crowns of Castile and Aragon in personal union
+  ai_weight = 80
+  ai_mod = at_war=false -> *1.2
+  effect:
+    make_personal_union = ARA
+    change_opinion_both = ARA:50
+    stability = 1
+    prestige = 15
+    set_global_flag = spain_crowns_united
+option:
+  label = Keep the two kingdoms wholly separate
+  ai_weight = 20
+  effect:
+    change_opinion = ARA:-20
+    estate_loyalty = nobles:10
+    prestige = -5
 
 event hist_spanish_inquisition
 title = The Tribunal of the Holy Office
