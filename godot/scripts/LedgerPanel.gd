@@ -334,7 +334,9 @@ func _on_metric_selected(key: String) -> void:
 func _refresh_metric_buttons() -> void:
 	for item in metric_buttons:
 		var btn: Button = item["btn"]
-		btn.disabled = (str(item["key"]) == _active_metric)
+		# the shown graph is a pressed gold button, not a disabled grey one
+		btn.toggle_mode = true
+		btn.set_pressed_no_signal(str(item["key"]) == _active_metric)
 
 func _on_add_country() -> void:
 	if _selected_countries.size() >= 8:
