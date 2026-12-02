@@ -291,11 +291,12 @@ void fragment() {
 			float coast = 1.0 - smoothstep(foam_r - 0.5 * px_per_screen, foam_r + 0.5 * px_per_screen, edge_d);
 			color = mix(color, vec3(0.82, 0.86, 0.80), coast * 0.35);
 
+			// zone 0: a lake, or a gulf with no sea zone (Ob, Spencer Gulf).
+			// Since Phase 20.7 every land pixel is a province or unknown land
+			// (sea map 0xFFFF), so these are water: the terrain is lake blue
+			// here and the chart look washes them like the sea.
 			int zone = id_at(sea_tex, m, map_size);
-			if (zone == 0) {
-				// land outside the map's provinces: blank parchment (terra incognita)
-				color = mix(color, paper(m) * 0.97, max(chart, 0.85));
-			} else if (chart > 0.01) {
+			if (chart > 0.01) {
 				// a pale painted sea with ripple lines following the coasts
 				vec3 sea_wash = vec3(0.64, 0.75, 0.74) * (0.94 + 0.10 * noise2(m * 0.02));
 				// rings 2 and 4 (each 3.5 screen pixels wide) are darker
