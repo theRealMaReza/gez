@@ -138,7 +138,7 @@ var diplomacy_btn: Button
 var wars_btn: Button
 var armies_btn: Button
 var fleets_btn: Button
-var alerts_row: HBoxContainer   # Phase 20 part 5 (AlertsRow.gd)
+var alerts_row: Container   # Phase 20 part 5 (AlertsRow.gd)
 var recent_events_panel: PanelContainer
 var recent_events_toggle_btn: Button
 var recent_events_list_box: VBoxContainer

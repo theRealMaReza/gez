@@ -1,4 +1,4 @@
-extends HBoxContainer
+extends HFlowContainer
 
 # Phase 20 part 5: the alerts row. Glowing gold medallions just under the
 # top bar (unhappy estate, siege, plague, peace offer, new technology...).
@@ -77,7 +77,15 @@ func _place() -> void:
 			var op = (outl as Control).get("panel")
 			if op is Control and (op as Control).is_visible_in_tree():
 				right = minf(right, (op as Control).get_global_rect().position.x)
-	var w := get_combined_minimum_size().x
+	# as many medallions per row as the free space holds; the rest wrap
+	# into further rows below (ten alerts beside a wide window)
+	var n := maxi(1, get_child_count())
+	var per := SIZE + 10.0 + 4.0
+	var cols := clampi(int(floor((right - left + 4.0) / per)), 1, n)
+	var w := cols * per - 4.0
+	custom_minimum_size.x = w
+	# height 0 asks for the rows' real height (a Control never shrinks by itself)
+	size = Vector2(w, 0.0)
 	var cx := (left + right) * 0.5
 	cx = clampf(cx, left + w * 0.5, maxf(left + w * 0.5, vw - w * 0.5))
 	position.x = roundf(cx - w * 0.5)
@@ -85,7 +93,8 @@ func _place() -> void:
 func setup(host: Control) -> void:
 	main_view = host
 	name = "AlertsRow"
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("h_separation", 4)
+	add_theme_constant_override("v_separation", 2)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
