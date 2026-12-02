@@ -948,6 +948,18 @@ Enniskillen.
   `KNO`, `KMK`, `UES`, `TKD`, `IMG`, `DTE`, `AND`) are counted in the
   Shogunate's lands, including Andō's southern Ezo foothold at `Oshima`.
   **Ryukyu** (`RYU`) and the **Ainu** (`AIN`) are outside the Shogunate.
+- **Starting shugo loyalty (estimates, owner's pick 2 Dec 2026):** no
+  source gives numbers, so these follow each house's stance around
+  1453–1455. Hosokawa 75 (Katsumoto is Kanrei); Imagawa 70 (marched for
+  the Bakufu against Shigeuji in 1455); Uesugi 65 (Kantō Kanrei, the
+  Bakufu's man in the east); Hatakeyama 55 (the house splits over
+  Yoshinari and Masanaga from 1454); Yamana 50 (Sōzen powerful and
+  briefly ordered punished in 1454); Ōuchi 50 and Takeda 50 (distant or
+  divided); Shiba 45 (weakened by its own retainers, Kai and Asakura);
+  Kōno 45; Ōtomo 40 and Shōni 40 (Kyushu, Shōni losing ground to Ōuchi);
+  Shimazu 35, Date 35, Andō 30 (far from Kyoto); Kamakura Kubō 20
+  (Shigeuji kills Uesugi Noritada in early 1455 and starts the Kyōtoku
+  War). Uncertain: the middle values are guesses on a 0–100 scale.
 
 ### Ruling systems: Steppe Kurultai & Chinggisid Legitimacy (Phase 20.8, 30 May 1453)
 - **Pan-Steppe scope:** Includes all 11 Mongol and post-Mongol hordes

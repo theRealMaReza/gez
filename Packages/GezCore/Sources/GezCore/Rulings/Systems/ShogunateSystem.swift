@@ -14,6 +14,24 @@ public enum ShogunateSystem: RulingSystem {
 
     // MARK: - Hooks
 
+    /// Starting shugo loyalty to the Bakufu on 30 May 1453 (owner's pick,
+    /// 2 Dec 2026: historical estimates; doubts in docs/HISTORY_NOTES.md).
+    public static let initialLoyalty: [(String, Double)] = [
+        ("HSK", 75), ("IMG", 70), ("UES", 65), ("HTK", 55), ("YMN", 50),
+        ("OUC", 50), ("TKD", 50), ("SHB", 45), ("KNO", 45), ("OTM", 40),
+        ("SHN", 40), ("SMZ", 35), ("DTE", 35), ("AND", 30), ("KMK", 20),
+    ]
+
+    public static func start(_ world: inout World, date: GameDate) {
+        guard RulingEngine.isActive(world, key) else { return }
+        for (tag, score) in initialLoyalty {
+            if let cid = world.countries.id(forTag: tag),
+               RulingEngine.isMember(world, key, cid) {
+                RulingEngine.setCountryValue(&world, key, "loyalty", cid, score)
+            }
+        }
+    }
+
     public static func runMonthly(_ world: inout World, date: GameDate, random: inout GameRandom) {
         guard let state = RulingEngine.state(world, key), state.active else { return }
 
