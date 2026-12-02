@@ -138,7 +138,7 @@ var diplomacy_btn: Button
 var wars_btn: Button
 var armies_btn: Button
 var fleets_btn: Button
-var alerts_row: HBoxContainer   # Phase 20 part 5 (AlertsRow.gd)
+var alerts_row: Container   # Phase 20 part 5 (AlertsRow.gd)
 var recent_events_panel: PanelContainer
 var recent_events_toggle_btn: Button
 var recent_events_list_box: VBoxContainer
@@ -3014,9 +3014,9 @@ func _build_alerts_bar() -> void:
 	alerts_row = AlertsRowScript.new()
 	alerts_row.call("setup", self)
 	add_child(alerts_row)
-	alerts_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
-	alerts_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	alerts_row.offset_top = 54.0
+	# AlertsRow places itself over the open map (owner's pick A, 2 Dec 2026)
+	alerts_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
+	alerts_row.position = Vector2(get_viewport_rect().size.x * 0.5, 54.0)
 
 func _refresh_alerts_bar() -> void:
 	if alerts_row == null or bridge == null:

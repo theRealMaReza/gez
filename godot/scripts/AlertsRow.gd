@@ -1,4 +1,4 @@
-extends HBoxContainer
+extends HFlowContainer
 
 # Phase 20 part 5: the alerts row. Glowing gold medallions just under the
 # top bar (unhappy estate, siege, plague, peace offer, new technology...).
@@ -48,11 +48,55 @@ const SIZE := 40.0
 var main_view: Control = null
 var _glows: Array[TextureRect] = []
 var _t := 0.0
+var _place_t := 0.0
+
+## Screen check before "Kayser" (owner's pick A, 2 Dec 2026): the row is
+## centred over the open map, between any window open on the left and the
+## outliner on the right, so it never sits on a window's frame.
+func _place() -> void:
+	if main_view == null:
+		return   # e.g. the theme gallery places the row itself
+	var vw := get_viewport_rect().size.x
+	var left := 0.0
+	var right := vw
+	if main_view != null:
+		var layer = main_view.get("windows_layer")
+		if layer is Control:
+			left = (layer as Control).get_global_rect().position.x
+			var nodes: Array = []
+			for holder in (layer as Control).get_children():
+				nodes.append(holder)
+				nodes.append_array(holder.get_children())
+			for c in nodes:
+				if not (c is PanelContainer) or not (c as Control).is_visible_in_tree():
+					continue
+				var r := (c as Control).get_global_rect()
+				# windows reaching the top of the map, on the left half
+				if r.position.y < 140.0 and r.get_center().x < vw * 0.6 and r.size.x < vw * 0.8:
+					left = maxf(left, r.end.x)
+		var outl = main_view.get("outliner")
+		if outl is Control:
+			var op = (outl as Control).get("panel")
+			if op is Control and (op as Control).is_visible_in_tree():
+				right = minf(right, (op as Control).get_global_rect().position.x)
+	# as many medallions per row as the free space holds; the rest wrap
+	# into further rows below (ten alerts beside a wide window)
+	var n := maxi(1, get_child_count())
+	var per := SIZE + 10.0 + 4.0
+	var cols := clampi(int(floor((right - left + 4.0) / per)), 1, n)
+	var w := cols * per - 4.0
+	custom_minimum_size.x = w
+	# height 0 asks for the rows' real height (a Control never shrinks by itself)
+	size = Vector2(w, 0.0)
+	var cx := (left + right) * 0.5
+	cx = clampf(cx, left + w * 0.5, maxf(left + w * 0.5, vw - w * 0.5))
+	position.x = roundf(cx - w * 0.5)
 
 func setup(host: Control) -> void:
 	main_view = host
 	name = "AlertsRow"
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("h_separation", 4)
+	add_theme_constant_override("v_separation", 2)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
@@ -99,10 +143,15 @@ func show_alerts(alerts: Array) -> void:
 		)
 	visible = not _glows.is_empty()
 	set_process(visible)
+	_place_t = 0.0
 
 func _process(delta: float) -> void:
 	# a slow, soft pulse; one sine for the whole row keeps it cheap
 	_t += delta
+	_place_t -= delta
+	if _place_t <= 0.0:
+		_place_t = 0.2
+		_place()
 	var k := 0.62 + 0.38 * (0.5 + 0.5 * sin(_t * 2.4))
 	for g in _glows:
 		g.self_modulate.a = k
