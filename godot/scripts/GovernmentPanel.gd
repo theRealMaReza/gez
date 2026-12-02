@@ -198,6 +198,8 @@ func _refresh_stability(d: Dictionary) -> void:
 	)
 	stability_box.add_child(raise_btn)
 
+const ESTATE_NAME_W := 140.0
+
 func _add_power_bar_row(label_txt: String, share: float, has_loyalty: bool, loyalty: float, loyal_at: float, disloyal_below: float, clickable: bool, on_click: Callable) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -208,14 +210,23 @@ func _add_power_bar_row(label_txt: String, share: float, has_loyalty: bool, loya
 		btn.text = label_txt
 		btn.flat = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(108.0, 0.0)
+		# one column for every estate; long regional names ("Honrado Concejo
+		# de la Mesta") end in "…" and show whole on hover
+		btn.custom_minimum_size = Vector2(ESTATE_NAME_W, 0.0)
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		btn.tooltip_text = label_txt
 		btn.add_theme_color_override("font_color", GezStyle.ink(Color(0.96, 0.88, 0.65)))
 		btn.add_theme_font_size_override("font_size", GezStyle.fs(12))
 		btn.pressed.connect(on_click)
 		row.add_child(btn)
 	else:
 		var lbl := _make_label(label_txt, Color(0.90, 0.86, 0.76), 12)
-		lbl.custom_minimum_size = Vector2(108.0, 0.0)
+		lbl.custom_minimum_size = Vector2(ESTATE_NAME_W, 0.0)
+		lbl.clip_text = true
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.tooltip_text = label_txt
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(lbl)
 
 	var bar := ProgressBar.new()
