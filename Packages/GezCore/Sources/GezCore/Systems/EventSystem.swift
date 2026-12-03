@@ -571,6 +571,25 @@ public enum EventSystem {
             let cid = world.cultures.id(forKey: eff.str ?? "")
             let cname = cid.map { world.cultures.name[$0.index] } ?? (eff.str ?? "")
             return "Accept \(cname) culture"
+        case "culture_convert":
+            let fromName = eff.str.flatMap { world.cultures.id(forKey: $0) }.map { world.cultures.name[$0.index] } ?? (eff.str ?? "")
+            let toName = eff.str2.flatMap { world.cultures.id(forKey: $0) }.map { world.cultures.name[$0.index] } ?? (eff.str2 ?? "")
+            let pct = Int(((eff.num ?? 1.0) * 100.0).rounded())
+            if let tgt = eff.target, tgt.hasPrefix("region:") {
+                let reg = String(tgt.dropFirst("region:".count))
+                return "\(pct)% of \(fromName) pops in \(reg) become \(toName)"
+            }
+            return "\(pct)% of \(fromName) pops become \(toName)"
+        case "country_culture":
+            let cname = eff.str.flatMap { world.cultures.id(forKey: $0) }.map { world.cultures.name[$0.index] } ?? (eff.str ?? "")
+            return "Primary culture becomes \(cname)"
+        case "court_language":
+            let lname = eff.str.flatMap { world.languages.id(forKey: $0) }.map { world.languages.name[$0.index] } ?? (eff.str ?? "")
+            return "Court language becomes \(lname)"
+        case "culture_language":
+            let cname = eff.str.flatMap { world.cultures.id(forKey: $0) }.map { world.cultures.name[$0.index] } ?? (eff.str ?? "")
+            let lname = eff.str2.flatMap { world.languages.id(forKey: $0) }.map { world.languages.name[$0.index] } ?? (eff.str2 ?? "")
+            return "\(cname) now speaks \(lname)"
         case "manpower":
             return String(format: "%+.0f manpower", eff.num ?? 0)
         case "sailors":
@@ -814,6 +833,30 @@ public enum EventSystem {
             guard let r = world.countries.ruler[c],
                   let tid = cond.str.flatMap({ world.people.traits.id(forKey: $0) }) else { return false }
             return world.people.characters.traits[r.index].contains(tid)
+        case "has_pop_culture":
+            guard let cid = cond.str.flatMap({ world.cultures.id(forKey: $0) }) else { return false }
+            for p in 0..<world.provinces.count where world.provinces.owner[p] == country {
+                for i in world.pops.range(for: ProvinceID(p))
+                where world.pops.culture[i] == cid && world.pops.size[i] > 1.0 {
+                    return true
+                }
+            }
+            return false
+        case "owns_any":
+            guard let list = cond.str else { return false }
+            for raw in list.split(separator: "|") {
+                if let pid = world.provinces.id(named: String(raw)),
+                   world.provinces.owner[pid.index] == country {
+                    return true
+                }
+            }
+            return false
+        case "court_language":
+            guard let lid = cond.str.flatMap({ world.languages.id(forKey: $0) }) else { return false }
+            return LanguageSystem.courtLanguage(world, country) == lid
+        case "not_court_language":
+            guard let lid = cond.str.flatMap({ world.languages.id(forKey: $0) }) else { return true }
+            return LanguageSystem.courtLanguage(world, country) != lid
         case "ruler_skill_min":
             guard let r = world.countries.ruler[c],
                   let skill = skillFromKey(cond.str) else {
@@ -1032,6 +1075,86 @@ public enum EventSystem {
         case "accept_culture":
             if let key = eff.str, let cid = world.cultures.id(forKey: key) {
                 world.countries.acceptedCultures[c].insert(cid)
+            }
+
+        case "culture_convert":
+            guard let fromKey = eff.str, let toKey = eff.str2,
+                  let fromCID = world.cultures.id(forKey: fromKey),
+                  let toCID = world.cultures.id(forKey: toKey),
+                  fromCID != toCID else { break }
+            let frac = max(0.0, min(1.0, eff.num ?? 1.0))
+            guard frac > 0 else { break }
+            let targets: [ProvinceID]
+            if let tgt = eff.target, tgt.hasPrefix("region:") {
+                let regName = String(tgt.dropFirst("region:".count))
+                targets = world.provinces(ownedBy: country).filter { world.regionName(of: $0) == regName }
+            } else {
+                targets = resolveTargetProvinces(eff.target, pidx: eff.int, world: world, country: country, contextProvince: contextProvince)
+            }
+            guard !targets.isEmpty else { break }
+            var pending: [PopTable.Row] = []
+            var anyZero = false
+            for pid in targets {
+                let range = world.pops.range(for: pid)
+                for i in range where world.pops.culture[i] == fromCID && world.pops.size[i] > 0 {
+                    let sz = world.pops.size[i]
+                    let delta = (frac >= 0.9999 || sz * (1.0 - frac) < 1.0) ? sz : sz * frac
+                    let rel = world.pops.religion[i]
+                    let sect = world.pops.sect[i]
+                    let cls = world.pops.socialClass[i]
+                    let sat = world.pops.satisfaction[i]
+                    world.pops.size[i] -= delta
+                    if world.pops.size[i] <= 1e-9 {
+                        world.pops.size[i] = 0
+                        anyZero = true
+                    }
+                    var mergedIdx: Int?
+                    for j in range where world.pops.culture[j] == toCID
+                        && world.pops.religion[j] == rel
+                        && world.pops.sect[j] == sect
+                        && world.pops.socialClass[j] == cls
+                        && world.pops.size[j] > 0 {
+                        mergedIdx = j
+                        break
+                    }
+                    if let j = mergedIdx {
+                        let prev = world.pops.size[j]
+                        world.pops.satisfaction[j] = (world.pops.satisfaction[j] * prev + sat * delta) / (prev + delta)
+                        world.pops.size[j] = prev + delta
+                    } else {
+                        pending.append(PopTable.Row(
+                            province: pid,
+                            culture: toCID,
+                            religion: rel,
+                            sect: sect,
+                            socialClass: cls,
+                            size: delta,
+                            satisfaction: sat
+                        ))
+                    }
+                }
+            }
+            if !pending.isEmpty || anyZero {
+                world.pops.rebuild(provinceCount: world.provinces.count, extraRows: pending)
+            }
+            world.refreshProvinceSummaries()
+
+        case "country_culture":
+            if let key = eff.str, let cid = world.cultures.id(forKey: key) {
+                world.countries.primaryCulture[c] = cid
+                world.countries.acceptedCultures[c].remove(cid)
+            }
+
+        case "court_language":
+            if let key = eff.str, let lid = world.languages.id(forKey: key) {
+                LanguageSystem.setCourtLanguageForFree(&world, country: country, to: lid, date: date)
+            }
+
+        case "culture_language":
+            if let ckey = eff.str, let lkey = eff.str2,
+               let cid = world.cultures.id(forKey: ckey),
+               let lid = world.languages.id(forKey: lkey) {
+                world.cultures.setLanguage(cid, to: lid)
             }
 
         case "manpower":

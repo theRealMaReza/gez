@@ -109,6 +109,7 @@ class ReferenceData:
         self.regions: set[str] = set(sc["regions"])
         self.cultures: set[str] = {c["id"] for c in sc["cultures"]}
         self.culture_families: set[str] = {c["family"] for c in sc["cultures"]}
+        self.languages: set[str] = {l["id"] for l in sc.get("languages", [])}
         self.prov_index_by_name: dict[str, list[int]] = {}
         for idx, p in enumerate(sc["provinces"]):
             self.prov_index_by_name.setdefault(p["name"], []).append(idx)
@@ -323,6 +324,24 @@ def validate_condition(key: str, val: str, ref: ReferenceData, ctx: str) -> dict
             raise SystemExit(f"{ctx}: unknown safaviyya_phase '{v}'")
         return {"kind": key, "str": v}
 
+    if key == "has_pop_culture":
+        if v not in ref.cultures:
+            raise SystemExit(f"{ctx}: unknown culture '{v}'")
+        return {"kind": key, "str": v}
+
+    if key == "owns_any":
+        names = [x.strip() for x in v.split("|") if x.strip()]
+        if not names:
+            raise SystemExit(f"{ctx}: owns_any expects 'ProvA|ProvB'")
+        for pname in names:
+            ref.resolve_province(pname, ctx)
+        return {"kind": key, "str": "|".join(names)}
+
+    if key in ("court_language", "not_court_language"):
+        if v not in ref.languages:
+            raise SystemExit(f"{ctx}: unknown language '{v}'")
+        return {"kind": key, "str": v}
+
     ruling = validate_ruling_condition(key, v, ref, ctx)
     if ruling is not None:
         return ruling
@@ -480,6 +499,52 @@ def validate_effect(key: str, val: str, ref: ReferenceData, ctx: str) -> dict:
         if v not in ref.cultures:
             raise SystemExit(f"{ctx}: unknown culture '{v}'")
         return {"kind": key, "str": v}
+
+    if key == "culture_convert":
+        parts = [x.strip() for x in v.split(":")]
+        if len(parts) < 2 or len(parts) > 4:
+            raise SystemExit(f"{ctx}: culture_convert expects 'from:to[:fraction[:target]]'")
+        from_c, to_c = parts[0], parts[1]
+        if from_c not in ref.cultures:
+            raise SystemExit(f"{ctx}: unknown culture '{from_c}'")
+        if to_c not in ref.cultures:
+            raise SystemExit(f"{ctx}: unknown culture '{to_c}'")
+        frac = parse_float(parts[2], ctx) if len(parts) >= 3 else 1.0
+        if frac <= 0 or frac > 1.0:
+            raise SystemExit(f"{ctx}: culture_convert fraction must be in (0, 1], got {frac}")
+        out = {"kind": key, "str": from_c, "str2": to_c, "num": frac}
+        if len(parts) == 4:
+            tgt = parts[3]
+            if tgt in ref.regions:
+                out["target"] = f"region:{tgt}"
+            else:
+                t_kind, pidx = parse_prov_target(tgt, ref, ctx)
+                out["target"] = t_kind
+                if pidx is not None:
+                    out["int"] = pidx
+        else:
+            out["target"] = "all"
+        return out
+
+    if key == "country_culture":
+        if v not in ref.cultures:
+            raise SystemExit(f"{ctx}: unknown culture '{v}'")
+        return {"kind": key, "str": v}
+
+    if key == "court_language":
+        if v not in ref.languages:
+            raise SystemExit(f"{ctx}: unknown language '{v}'")
+        return {"kind": key, "str": v}
+
+    if key == "culture_language":
+        if ":" not in v:
+            raise SystemExit(f"{ctx}: culture_language expects 'culture:language'")
+        ckey, lkey = [x.strip() for x in v.split(":", 1)]
+        if ckey not in ref.cultures:
+            raise SystemExit(f"{ctx}: unknown culture '{ckey}'")
+        if lkey not in ref.languages:
+            raise SystemExit(f"{ctx}: unknown language '{lkey}'")
+        return {"kind": key, "str": ckey, "str2": lkey}
 
     if key == "tech_progress":
         if ":" not in v:

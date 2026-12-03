@@ -181,6 +181,7 @@ public struct SaveSnapshot: Sendable, Codable {
         public var socialClass: [SocialClass]
         public var size: [Double]
         public var satisfaction: [Double]
+        public var cultureLanguages: [String]?
     }
 
     public struct EconomySnapshot: Sendable, Codable {
@@ -359,7 +360,10 @@ public struct SaveSnapshot: Sendable, Codable {
             sect: w.pops.sect,
             socialClass: w.pops.socialClass,
             size: w.pops.size,
-            satisfaction: w.pops.satisfaction
+            satisfaction: w.pops.satisfaction,
+            cultureLanguages: w.cultures.language.map {
+                $0.index >= 0 && $0.index < w.languages.count ? w.languages.key[$0.index] : ""
+            }
         )
 
         self.economy = EconomySnapshot(
@@ -560,6 +564,13 @@ public struct SaveSnapshot: Sendable, Codable {
             size: pops.size,
             satisfaction: pops.satisfaction
         )
+        if let langs = pops.cultureLanguages, langs.count == w.cultures.count {
+            for (idx, key) in langs.enumerated() {
+                if let lid = w.languages.id(forKey: key) {
+                    w.cultures.setLanguage(CultureID(idx), to: lid)
+                }
+            }
+        }
 
         w.economy.markets.price = economy.marketPrice
         w.economy.markets.supply = economy.marketSupply
