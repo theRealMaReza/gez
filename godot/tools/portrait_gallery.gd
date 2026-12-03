@@ -5,7 +5,7 @@ extends SceneTree
 # $GEZ_GODOT_SNAPSHOT_DIR (or res://snapshots).
 
 const SAMPLES := [
-	{"key": "mehmed2", "name": "Mehmed II", "age": 21, "cultureFamily": "turkic", "religionFamily": "muslim", "portraitRank": "ruler", "courtTag": "TUR"},
+	{"key": "mehmed2", "name": "Mehmed II", "age": 21, "cultureFamily": "oghuz", "religionFamily": "muslim", "portraitRank": "ruler", "courtTag": "TUR"},
 	{"key": "ladislaus5", "name": "Ladislaus V", "age": 13, "cultureFamily": "german", "religionFamily": "christian", "portraitRank": "ruler"},
 	{"key": "vasily2", "name": "Vasily II", "age": 38, "cultureFamily": "east_slavic", "religionFamily": "christian", "portraitRank": "ruler"},
 	{"key": "zara_yaqob", "name": "Zara Yaqob", "age": 54, "cultureFamily": "ethiopian", "religionFamily": "christian", "portraitRank": "ruler"},
@@ -18,10 +18,10 @@ const SAMPLES := [
 	{"key": "abulkhayr", "name": "Abu'l-Khayr", "age": 41, "cultureFamily": "mongolic", "religionFamily": "pagan", "portraitRank": "ruler"},
 	{"key": "casimir4", "name": "Casimir IV", "age": 25, "cultureFamily": "west_slavic", "religionFamily": "christian", "portraitRank": "ruler"},
 	{"key": "hunyadi", "name": "John Hunyadi", "age": 47, "cultureFamily": "magyar", "religionFamily": "christian", "portraitRank": "court"},
-	{"key": "gulbahar", "name": "Gülbahar Hatun", "age": 21, "female": true, "cultureFamily": "turkic", "religionFamily": "muslim", "portraitRank": "court"},
+	{"key": "gulbahar", "name": "Gülbahar Hatun", "age": 21, "female": true, "cultureFamily": "oghuz", "religionFamily": "muslim", "portraitRank": "court"},
 	{"key": "margaret_an", "name": "Margaret of Anjou", "age": 23, "female": true, "cultureFamily": "french", "religionFamily": "christian", "portraitRank": "court"},
 	{"key": "zoe_p", "name": "Zoe Palaiologina", "age": 4, "female": true, "cultureFamily": "hellenic", "religionFamily": "christian", "portraitRank": "court"},
-	{"key": "bayezid2", "name": "Bayezid (5)", "age": 5, "cultureFamily": "turkic", "religionFamily": "muslim", "portraitRank": "heir"},
+	{"key": "bayezid2", "name": "Bayezid (5)", "age": 5, "cultureFamily": "oghuz", "religionFamily": "muslim", "portraitRank": "heir"},
 	{"key": "foscari", "name": "Francesco Foscari", "age": 80, "cultureFamily": "italian", "religionFamily": "christian", "portraitRank": "court"},
 	{"key": "x_burgher", "name": "a German burgher", "age": 44, "cultureFamily": "german", "religionFamily": "christian", "portraitRank": "common"},
 	{"key": "x_bengal", "name": "a Bengali noble", "age": 33, "cultureFamily": "indo_aryan", "religionFamily": "muslim", "portraitRank": "court"},

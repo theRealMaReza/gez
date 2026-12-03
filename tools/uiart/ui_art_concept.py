@@ -1158,7 +1158,8 @@ SHAPE_BY_FAMILY = {
     'west_slavic': 'heater', 'magyar': 'heater', 'albanian': 'heater',
     'east_slavic': 'kite', 'south_slavic': 'kite', 'eastern_romance': 'kite', 'hellenic': 'kite',
     'kartvelian': 'kite', 'armenian': 'kite', 'caucasian': 'kite',
-    'turkic': 'round', 'iranian': 'round', 'arab': 'round', 'berber': 'round', 'jewish': 'round',
+    'oghuz': 'round', 'kipchak': 'round', 'central_asian_turkic': 'round', 'siberian_turkic': 'round',
+    'iranian': 'round', 'arab': 'round', 'maghrebi': 'round', 'berber': 'round', 'jewish': 'round',
     'indo_aryan': 'cusped', 'dravidian': 'cusped', 'sinhalese': 'cusped', 'himalayan': 'cusped',
     'mongolic': 'steppe', 'volga_ural': 'steppe',
     'ethiopian': 'leaf', 'cushitic': 'leaf', 'nilo_saharan': 'leaf', 'bantu': 'leaf',
@@ -1171,7 +1172,7 @@ def shield_shape_for(family, religion):
     shape = SHAPE_BY_FAMILY.get(family, 'heater')
     if religion in MUSLIM and shape in ('heater', 'kite', 'leaf'):
         return 'round'
-    if religion in ('tengri',) and family in ('turkic', 'volga_ural', 'mongolic'):
+    if religion in ('tengri',) and family in ('oghuz', 'kipchak', 'central_asian_turkic', 'siberian_turkic', 'volga_ural', 'mongolic'):
         return 'steppe'
     if shape == 'kite' and religion in ('catholic', 'hussite', 'protestant', 'reformed'):
         return 'heater'   # e.g. the Knights of Rhodes, Latin lords in Greece
