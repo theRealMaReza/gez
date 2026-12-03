@@ -500,12 +500,12 @@ before mission trees, so missions can use claims and the new war rules.
 Details and the owner's picks: DESIGN "Kayser play-test changes".
 Order (agreed 2 Dec 2026; prompts in the Project's
 `claude/PHASE20_9_PROMPTS.md`): **G21 languages and culture groups ✅**
-(PRs #137, #139, #140, #141, #142, #145 + Run 8 balance report; with
-occupation stripes by Claude alongside) → **G22 diplomats and claims ✅**
-(PRs #144, #146, #149, #150 + Run 9 balance report) →
-soldiers as real people → encirclement and the battle line → culture
-and faith names (Claude) → balance run → a v0.3 play-test build → then
-Phase 21.
+(PRs #137, #139, #140, #141, #142, #145 + Run 8 balance report);
+**occupation stripes ✅ and culture and faith names ✅** (Claude, #151,
+#152, 3 Dec 2026, with the Ural, badge and admiral-name leftovers #154)
+→ **G22 diplomats and claims ✅** (PRs #144, #146, #149, #150 + Run 9
+balance report) → soldiers as real people → encirclement and the battle
+line → balance run → a v0.3 play-test build → then Phase 21.
 1. **Diplomats and fabricated claims (EU4 style) ✅** (Gemini, PRs #144,
    #146, #149, #150, 3 Dec 2026). Every country gets
    2 diplomats (+1 from a skilled chancellor). A diplomat travels to
