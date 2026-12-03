@@ -523,7 +523,12 @@ struct NavyBattleAndBlockadeTests {
 
         // Neither shore controlled by CAS -> hostile fleet blocks path across Gibraltar-Ceuta.
         #expect(!ArmySystem.canCrossStrait(world, from: gibraltar, to: ceuta, for: cas))
-        #expect(ArmySystem.findPath(world, from: gibraltar, to: ceuta, army: army).isEmpty)
+        // Since the Gulf of Sidra coast joined Sirte to Benghazi (Dec 2026) there
+        // is a land road all round the Mediterranean: the army may take it, but
+        // never the blocked crossing.
+        let blockedPath = ArmySystem.findPath(world, from: gibraltar, to: ceuta, army: army)
+        #expect(blockedPath.first != ceuta)
+        #expect(blockedPath.isEmpty || blockedPath.count > 10)
 
         // If CAS controls both shores (Gibraltar and Ceuta), army MAY cross despite hostile fleet!
         world.provinces.occupiedBy[gibraltar.index] = cas
