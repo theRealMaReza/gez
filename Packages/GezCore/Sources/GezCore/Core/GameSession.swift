@@ -1328,6 +1328,7 @@ public final class GameSession {
         let defCmd = bestCommanderSummary(for: battle.defenders)
         let attMen = battle.attackers.reduce(0) { $0 + world.military.armies.totalMen(of: $1) }
         let defMen = battle.defenders.reduce(0) { $0 + world.military.armies.totalMen(of: $1) }
+        let odds = BattleSystem.previewBattleOdds(world: world, battle: battle)
         let pIdx = battle.province.index
         pendingBattlePrompt = PendingBattlePrompt(
             id: battle.id,
@@ -1351,7 +1352,12 @@ public final class GameSession {
             playerSide: pSide,
             fortLevel: world.provinces.fortLevel[pIdx],
             breached: false,
-            attackerAmbushed: battle.isRiverCrossing
+            attackerAmbushed: battle.isRiverCrossing,
+            frontlineWidth: odds.frontlineWidth,
+            attackerFrontRegiments: odds.attackerFrontRegiments,
+            defenderFrontRegiments: odds.defenderFrontRegiments,
+            flankingPreview: odds.flankingPreview,
+            oddsSummary: odds.oddsSummary
         )
     }
 

@@ -739,7 +739,8 @@ public enum BattleCombat {
 
             let mitigation = 10.0 / (5.0 + engine.units.defence[target] * defMods.defence * targetDisc)
             let rawPower = menRatio * engine.units.attack[i] * fireMult * atkMods.rangedAttack * sideDisc * cmdMult * fatigueFactor * elevFactor * distFactor * rngRoll
-            let casualties = max(1, Int((rawPower * mitigation * formIncoming * (1.0 - coverReduction) * ladderExposure * 4.2 * BattleEngine.pace).rounded()))
+            let flankCasMult = directionalCasualtyMultiplier(attackerX: engine.units.posX[i], attackerY: engine.units.posY[i], target: target, engine: engine, defMods: defMods)
+            let casualties = max(1, Int((rawPower * mitigation * flankCasMult * formIncoming * (1.0 - coverReduction) * ladderExposure * 4.2 * BattleEngine.pace).rounded()))
             let actualCas = min(engine.units.men[target], casualties)
 
             engine.units.men[target] -= actualCas
@@ -854,6 +855,7 @@ public enum BattleCombat {
     }
 
     /// Angle between defender's forward vector and incoming threat direction -> casualty multiplier.
+    /// Side hits deal about +25% casualties; rear hits deal about +50% casualties (reduced by Square / Wagon-Laager).
     public static func directionalCasualtyMultiplier(
         attackerX: Double,
         attackerY: Double,
@@ -865,9 +867,9 @@ public enum BattleCombat {
         var diff = abs(angleToAttacker - engine.units.facing[j])
         while diff > Double.pi { diff = abs(diff - 2.0 * Double.pi) }
         if diff > Double.pi * 0.72 { // Rear (>130 deg)
-            return 1.0 + 0.55 * defMods.flankMoraleMultiplier
+            return 1.0 + 0.50 * defMods.flankMoraleMultiplier
         } else if diff > Double.pi * 0.34 { // Flank (>61 deg)
-            return 1.0 + 0.28 * defMods.flankMoraleMultiplier
+            return 1.0 + 0.25 * defMods.flankMoraleMultiplier
         }
         return 1.0
     }
@@ -890,12 +892,82 @@ public enum BattleCombat {
         return 1.0
     }
 
+    /// Returns true when active enemy units enclose `unit` on at least 3 of 4 quadrants
+    /// (front, left, rear, right) within `radius`, or trap it in a front-and-rear pincer
+    /// with at least equal numbers within `pincerRadius`.
+    public static func isUnitSurrounded(
+        unit i: Int,
+        engine: BattleEngine,
+        radius: Double = 95.0,
+        pincerRadius: Double = 75.0
+    ) -> Bool {
+        guard i >= 0, i < engine.units.count, engine.units.men[i] > 0 else { return false }
+        let mySide = engine.units.side[i]
+        let mx = engine.units.posX[i]
+        let my = engine.units.posY[i]
+        let myFacing = engine.units.facing[i]
+        let r2 = radius * radius
+        let p2 = pincerRadius * pincerRadius
+
+        var quadMask: UInt8 = 0
+        var pincerFront = false
+        var pincerRear = false
+        var pincerEnemyMen = 0
+
+        for j in 0..<engine.units.count {
+            guard engine.units.side[j] != mySide,
+                  engine.units.men[j] > 0,
+                  !engine.units.isRouting[j] else { continue }
+            let dx = engine.units.posX[j] - mx
+            let dy = engine.units.posY[j] - my
+            let d2 = dx * dx + dy * dy
+            guard d2 <= r2 else { continue }
+
+            let angle = DetMath.atan2(dy, dx)
+            var rel = angle - myFacing
+            while rel > Double.pi { rel -= 2.0 * Double.pi }
+            while rel < -Double.pi { rel += 2.0 * Double.pi }
+
+            let absRel = abs(rel)
+            if absRel <= Double.pi * 0.25 {
+                quadMask |= 1 // Front
+                if d2 <= p2 { pincerFront = true; pincerEnemyMen += engine.units.men[j] }
+            } else if absRel >= Double.pi * 0.75 {
+                quadMask |= 4 // Rear
+                if d2 <= p2 { pincerRear = true; pincerEnemyMen += engine.units.men[j] }
+            } else if rel > 0 {
+                quadMask |= 2 // Left
+                if d2 <= p2 { pincerEnemyMen += engine.units.men[j] }
+            } else {
+                quadMask |= 8 // Right
+                if d2 <= p2 { pincerEnemyMen += engine.units.men[j] }
+            }
+        }
+
+        if quadMask.nonzeroBitCount >= 3 {
+            return true
+        }
+        if pincerFront && pincerRear && pincerEnemyMen >= max(1, engine.units.men[i]) {
+            return true
+        }
+        return false
+    }
+
     // MARK: - Morale, Routing, Rallying
 
     private static func stepMoraleAndRouting(engine: inout BattleEngine) {
         let uCount = engine.units.count
         let width = engine.battlefield.width
         let dt = BattleEngine.dt
+
+        // Precompute encirclement status for all living units
+        for i in 0..<uCount {
+            if engine.units.men[i] > 0 && !engine.units.surrendered[i] {
+                engine.units.isSurrounded[i] = isUnitSurrounded(unit: i, engine: engine)
+            } else {
+                engine.units.isSurrounded[i] = false
+            }
+        }
 
         // Precompute nearby friendly intact count for passive cohesion
         for i in 0..<uCount {
@@ -906,17 +978,47 @@ public enum BattleCombat {
             let rallyBonus = 1.0 + Double(martial) * 0.04
 
             if !engine.units.isRouting[i] {
+                if engine.units.isSurrounded[i] {
+                    // Encircled troops steadily lose heart knowing there is no way out
+                    engine.units.morale[i] = max(0.0, engine.units.morale[i] - 0.08 * dt)
+                }
                 if engine.units.morale[i] <= 0.15 {
+                    if engine.units.isSurrounded[i] {
+                        // Surrounded with no way out: unit is cut down or surrenders (all men lost/captured)
+                        engine.units.surrendered[i] = true
+                        engine.units.isRouting[i] = true
+                        engine.units.men[i] = 0
+                        engine.units.morale[i] = 0.0
+                        engine.units.velX[i] = 0
+                        engine.units.velY[i] = 0
+                        engine.units.targetUnit[i] = -1
+                        engine.units.hasMoveOrder[i] = false
+                        engine.units.inMeleeWith[i] = -1
+                        continue
+                    }
                     engine.units.isRouting[i] = true
                     engine.units.rallyCooldownTicks[i] = 45 // 4.5s minimum rout before possible rally
                     engine.units.targetUnit[i] = -1
                     engine.units.hasMoveOrder[i] = false
-                } else if engine.units.inMeleeWith[i] < 0 {
+                } else if engine.units.inMeleeWith[i] < 0 && !engine.units.isSurrounded[i] {
                     // Slight morale stabilization out of melee
                     let rec = 0.020 * rallyBonus * dt
                     engine.units.morale[i] = min(engine.units.maxMorale[i], engine.units.morale[i] + rec)
                 }
             } else {
+                // Routing unit trapped by enemies on all sides cannot escape -> surrenders / cut down
+                if engine.units.isSurrounded[i] {
+                    engine.units.surrendered[i] = true
+                    engine.units.men[i] = 0
+                    engine.units.morale[i] = 0.0
+                    engine.units.velX[i] = 0
+                    engine.units.velY[i] = 0
+                    engine.units.targetUnit[i] = -1
+                    engine.units.hasMoveOrder[i] = false
+                    engine.units.inMeleeWith[i] = -1
+                    continue
+                }
+
                 // Check if unit reached edge -> withdrawn/left battlefield
                 if engine.units.posX[i] <= 18.0 || engine.units.posX[i] >= width - 18.0 {
                     // Preserve surviving men & low morale on table? Wait: withdrawing unit leaves fighting (mark targetUnit = -1, keep men intact for Part D survivors!)

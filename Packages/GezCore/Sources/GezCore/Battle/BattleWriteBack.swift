@@ -20,6 +20,7 @@ public enum BattleWriteBack {
             .filter { engine.units.isGarrison[$0] }
             .reduce(0) { $0 + max(0, engine.units.men[$1]) }
         let anyBreach = engine.structures.contains(where: { ($0.kind == .wall || $0.kind == .gate) && $0.breached })
+        let surrenderedUnits = (0..<engine.units.count).filter { engine.units.surrendered[$0] }.count
 
         return TacticalBattleResult(
             province: engine.province,
@@ -47,7 +48,9 @@ public enum BattleWriteBack {
             attackerCommanderName: engine.attackerCommander?.name ?? "Field Captain",
             attackerCommanderFate: engine.attackerCommander?.fate ?? .active,
             defenderCommanderName: engine.defenderCommander?.name ?? "Field Captain",
-            defenderCommanderFate: engine.defenderCommander?.fate ?? .active
+            defenderCommanderFate: engine.defenderCommander?.fate ?? .active,
+            destroyedNoRetreat: false,
+            surrenderedUnitsLost: surrenderedUnits
         )
     }
 
@@ -92,19 +95,28 @@ public enum BattleWriteBack {
 
         // 2. Write exact surviving men & morale back onto campaign army regiments
         // Collecting army IDs in sorted rawValue order ensures cross-platform determinism.
-        var armyRegimentUpdates: [Int32: [Int: (men: Int, morale: Double)]] = [:]
+        var armyRegimentUpdates: [Int32: [Int: (men: Int, morale: Double, surrendered: Bool)]] = [:]
         var armySides: [Int32: BattleSide] = [:]
+        var surrenderedUnitsLost = 0
         for uIdx in 0..<engine.units.count {
+            if engine.units.surrendered[uIdx] {
+                surrenderedUnitsLost += 1
+            }
             guard let aid = engine.units.sourceArmyID[uIdx], !engine.units.isGarrison[uIdx] else { continue }
             let rIdx = engine.units.sourceRegimentIndex[uIdx]
             var regMap = armyRegimentUpdates[aid.rawValue] ?? [:]
             regMap[rIdx] = (
                 men: max(0, engine.units.men[uIdx]),
-                morale: max(0.0, min(engine.units.maxMorale[uIdx], engine.units.morale[uIdx]))
+                morale: max(0.0, min(engine.units.maxMorale[uIdx], engine.units.morale[uIdx])),
+                surrendered: engine.units.surrendered[uIdx]
             )
             armyRegimentUpdates[aid.rawValue] = regMap
             armySides[aid.rawValue] = engine.units.side[uIdx]
         }
+
+        var destroyedNoRetreat = false
+        var finalWasStackwipe = engine.wasStackwipe
+        var extraLostMen = 0
 
         var involvedCountries = Set<CountryID>([engine.attackerCountry, engine.defenderCountry])
         for rawID in armyRegimentUpdates.keys.sorted() {
@@ -116,7 +128,18 @@ public enum BattleWriteBack {
             let owner = world.military.armies.owner[aIdx]
             involvedCountries.insert(owner)
             let fallbackHome = world.countries.capital[owner.index] ?? engine.province
-            let sideIsStackwiped = (!engine.isAssault && uSide != winnerSide && engine.wasStackwipe)
+
+            let isLosingFieldArmy = (!engine.isAssault && uSide != winnerSide)
+            let retreatProv: ProvinceID? = isLosingFieldArmy
+                ? BattleSystem.findRetreatProvince(world: world, for: owner, from: engine.province)
+                : nil
+            let trappedNoRetreat = isLosingFieldArmy && !engine.wasStackwipe && retreatProv == nil
+            if trappedNoRetreat {
+                destroyedNoRetreat = true
+                finalWasStackwipe = true
+            }
+
+            let sideIsStackwiped = (isLosingFieldArmy && engine.wasStackwipe) || trappedNoRetreat
             let woundedRate: Double = sideIsStackwiped
                 ? 0.0
                 : (uSide == winnerSide ? ArmyModel.woundedShareVictory : ArmyModel.woundedShareDefeat)
@@ -124,6 +147,11 @@ public enum BattleWriteBack {
             var surviving: [Regiment] = []
             for (rIdx, var reg) in world.military.armies.regiments[aIdx].enumerated() {
                 if sideIsStackwiped {
+                    if let upd = regMap[rIdx] {
+                        extraLostMen += max(0, upd.men)
+                    } else {
+                        extraLostMen += reg.men
+                    }
                     if reg.origin != .mercenary && reg.men > 0 {
                         let home = reg.homeProvince ?? fallbackHome
                         ArmySystem.recordCasualties(
@@ -143,13 +171,15 @@ public enum BattleWriteBack {
                         let clsLoss = reg.takeLosses(loss)
                         if reg.origin != .mercenary {
                             let home = reg.homeProvince ?? fallbackHome
+                            // Surrounded unit that surrendered/was cut down: 0% wounded (dead or captured).
+                            let regWoundedRate = upd.surrendered ? 0.0 : woundedRate
                             ArmySystem.recordCasualties(
                                 &world,
                                 province: home,
                                 peasants: clsLoss.peasants,
                                 nobles: clsLoss.nobles,
                                 burghers: clsLoss.burghers,
-                                woundedRate: woundedRate
+                                woundedRate: regWoundedRate
                             )
                         }
                     } else {
@@ -166,16 +196,13 @@ public enum BattleWriteBack {
                 world.military.armies.remove(aid)
             } else {
                 // Surviving losing armies shatter-retreat in field battles (floor morale so they survive retreat)
-                if !engine.isAssault && uSide != winnerSide {
+                if isLosingFieldArmy, let targetProv = retreatProv {
                     for r in surviving.indices {
                         surviving[r].morale = max(0.45, surviving[r].morale)
                     }
                     world.military.armies.regiments[aIdx] = surviving
-                    let retreatProv = BattleSystem.findRetreatProvince(world: world, for: owner, from: engine.province)
-                    if retreatProv != engine.province {
-                        world.military.armies.isRetreating[aIdx] = true
-                        ArmySystem.orderMove(&world, army: aid, to: retreatProv)
-                    }
+                    world.military.armies.isRetreating[aIdx] = true
+                    ArmySystem.orderMove(&world, army: aid, to: targetProv)
                 } else {
                     world.military.armies.regiments[aIdx] = surviving
                 }
@@ -184,6 +211,11 @@ public enum BattleWriteBack {
         for cid in involvedCountries.sorted(by: { $0.index < $1.index }) {
             ArmySystem.refreshManpower(&world, cid)
         }
+
+        let finalAttLosses = attLosses + (winnerSide == .defender ? extraLostMen : 0)
+        let finalDefLosses = defLosses + (winnerSide == .attacker ? extraLostMen : 0)
+        let finalAttSurv = max(0, attInit - finalAttLosses)
+        let finalDefSurv = max(0, defInit - finalDefLosses)
 
         // 3. Apply siege assault garrison, breaches & fort capture back into World
         var remainingGarrison = (0..<engine.units.count)
@@ -226,11 +258,17 @@ public enum BattleWriteBack {
             attacker: engine.attackerCountry,
             defender: engine.defenderCountry,
             winner: winnerCountry,
-            totalCasualties: attLosses + defLosses
+            totalCasualties: finalAttLosses + finalDefLosses
         )
 
         let reportID = engine.mapBattleID ?? "tactical_\(engine.province.index)_\(simulation.ticksRun)"
         let daysFought = max(1, (mapBattle?.dayCount ?? 1))
+        let attTech = world.tech.level(engine.attackerCountry, .military)
+        let defTech = world.tech.level(engine.defenderCountry, .military)
+        let width = mapBattle?.frontlineWidth ?? BattleModel.frontlineWidth(
+            terrain: world.provinces.terrain[engine.province.index],
+            militaryTechLevel: max(attTech, defTech)
+        )
         let report = BattleReport(
             id: reportID,
             province: engine.province,
@@ -241,10 +279,13 @@ public enum BattleWriteBack {
             winner: winnerCountry,
             attackerInitialMen: attInit,
             defenderInitialMen: defInit,
-            attackerLosses: attLosses,
-            defenderLosses: defLosses,
+            attackerLosses: finalAttLosses,
+            defenderLosses: finalDefLosses,
             daysFought: daysFought,
-            wasStackwipe: engine.wasStackwipe
+            wasStackwipe: finalWasStackwipe,
+            frontlineWidth: width,
+            flankingSide: "none",
+            destroyedNoRetreat: destroyedNoRetreat
         )
         world.military.recentBattles.append(report)
         if world.military.recentBattles.count > 50 {
@@ -252,12 +293,13 @@ public enum BattleWriteBack {
         }
 
         let actionNoun = engine.isAssault ? "Storm Assault of" : "Battle of"
-        let summary = "\(winnerName) wins the \(actionNoun) \(engine.provinceName) (\(attLosses) attacker / \(defLosses) defender casualties)."
+        let trapSuffix = destroyedNoRetreat ? " Surrounded: army lost." : ""
+        let summary = "\(winnerName) wins the \(actionNoun) \(engine.provinceName) (\(finalAttLosses) attacker / \(finalDefLosses) defender casualties).\(trapSuffix)"
         world.people.record(date, engine.attackerCountry, summary)
         world.people.record(date, engine.defenderCountry, summary)
 
         let totalMen = attInit + defInit
-        let totalLosses = attLosses + defLosses
+        let totalLosses = finalAttLosses + finalDefLosses
         if totalMen >= 2000 || totalLosses >= 500 {
             let loseCountry = winnerCountry == engine.attackerCountry ? engine.defenderCountry : engine.attackerCountry
             HistorySystem.recordEvent(
@@ -284,12 +326,12 @@ public enum BattleWriteBack {
             attackerName: engine.attackerName,
             defenderName: engine.defenderName,
             attackerInitialMen: attInit,
-            attackerSurvivors: attSurv,
-            attackerLosses: attLosses,
+            attackerSurvivors: finalAttSurv,
+            attackerLosses: finalAttLosses,
             defenderInitialMen: defInit,
-            defenderSurvivors: defSurv,
-            defenderLosses: defLosses,
-            wasStackwipe: engine.wasStackwipe,
+            defenderSurvivors: finalDefSurv,
+            defenderLosses: finalDefLosses,
+            wasStackwipe: finalWasStackwipe,
             fortCaptured: fortCaptured,
             newBreachCreated: engine.isAssault && anyBreach,
             remainingGarrison: remainingGarrison,
@@ -298,7 +340,9 @@ public enum BattleWriteBack {
             attackerCommanderName: engine.attackerCommander?.name ?? "Field Captain",
             attackerCommanderFate: attFate,
             defenderCommanderName: engine.defenderCommander?.name ?? "Field Captain",
-            defenderCommanderFate: defFate
+            defenderCommanderFate: defFate,
+            destroyedNoRetreat: destroyedNoRetreat,
+            surrenderedUnitsLost: surrenderedUnitsLost
         )
     }
 
