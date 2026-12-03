@@ -13,7 +13,7 @@
 ! Air | 18.5 9.0
 ! Tenere | 19.0 12.5
 ! Tibesti | 21.0 17.0
-! Sirte Desert | 28.5 18.0
+! Sirte Desert | 27.3 18.0
 ! Libyan Sand Sea | 26.0 24.0
 ! Kufra | 24.0 23.0
 ! Great Sand Sea | 27.0 26.5
