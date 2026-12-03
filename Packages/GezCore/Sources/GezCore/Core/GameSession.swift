@@ -770,12 +770,36 @@ public final class GameSession {
         revision &+= 1
     }
 
-    public func improveRelations(with target: CountryID) {
-        guard let p = playerCountry, target != p else { return }
-        let cur = world.diplomacy.opinion(of: p, by: target)
-        guard cur < 100 else { return }
-        simulation.world.diplomacy.modifyOpinion(of: p, by: target, delta: 15)
-        revision &+= 1
+    @discardableResult
+    public func improveRelations(with target: CountryID) -> Bool {
+        guard let p = playerCountry, target != p else { return false }
+        let res = DiplomacySystem.sendDiplomatImproveRelations(&simulation.world, from: p, with: target, date: date)
+        if res != nil {
+            revision &+= 1
+            return true
+        }
+        return false
+    }
+
+    @discardableResult
+    public func fabricateClaim(on province: ProvinceID) -> Bool {
+        guard let p = playerCountry else { return false }
+        let res = DiplomacySystem.sendDiplomatFabricateClaim(&simulation.world, from: p, on: province, date: date)
+        if res != nil {
+            revision &+= 1
+            return true
+        }
+        return false
+    }
+
+    @discardableResult
+    public func recallDiplomat(missionID: Int) -> Bool {
+        guard let p = playerCountry else { return false }
+        let ok = DiplomacySystem.recallDiplomat(&simulation.world, sender: p, missionID: missionID, date: date)
+        if ok {
+            revision &+= 1
+        }
+        return ok
     }
 
     @discardableResult

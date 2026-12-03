@@ -911,11 +911,13 @@ struct GezGodotTests {
         #expect(targetInfo["hasTarget"] as? Bool == true)
         #expect(!(targetInfo["casusBelli"] as? [[String: Any]] ?? []).isEmpty)
 
-        // Improve relations, toggle guarantee/access/NAP/alliance
+        // Improve relations now dispatches a diplomat (Phase 20.9), then toggle guarantee/access/NAP/alliance
         s.simulation.world.diplomacy.setOpinion(of: player, by: CountryID(targetIdx), value: 10)
+        let freeBefore = s.world.diplomacy.availableDiplomats(for: player, in: s.world)
         #expect(controller.improveRelations(countryIndex: targetIdx))
-        let afterImprove = (controller.diplomacyDetails(targetCountryIndex: targetIdx)["target"] as? [String: Any])?["opinion"] as? Int ?? 0
-        #expect(afterImprove == 25)
+        #expect(s.world.diplomacy.isImprovingRelations(by: player, with: CountryID(targetIdx)))
+        #expect(s.world.diplomacy.availableDiplomats(for: player, in: s.world) == freeBefore - 1)
+        #expect(!controller.improveRelations(countryIndex: targetIdx))
 
         #expect(controller.toggleAlliance(countryIndex: targetIdx))
         #expect(((controller.diplomacyDetails(targetCountryIndex: targetIdx)["target"] as? [String: Any])?["isAllied"] as? Bool) == true)

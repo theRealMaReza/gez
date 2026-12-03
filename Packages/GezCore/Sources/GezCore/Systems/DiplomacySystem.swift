@@ -5,7 +5,7 @@ import Foundation
 /// war reparations, coalition formation, and diplomatic relation slot upkeep.
 public enum DiplomacySystem {
 
-    /// Daily diplomatic tick: expires truces and updates active war scores & ticking war goals.
+    /// Daily diplomatic tick: expires truces, advances diplomats, expires fabricated claims, and updates active war scores & ticking war goals.
     public static func runDaily(_ world: inout World, date: GameDate) {
         var toRemove: [(CountryID, CountryID)] = []
         for t in world.diplomacy.treaties where t.type == .truce {
@@ -17,11 +17,19 @@ public enum DiplomacySystem {
             world.diplomacy.removeTreaty(.truce, between: a, and: b)
         }
 
+        updateDiplomatsDaily(&world, date: date)
+        expireFabricatedClaims(&world, date: date)
         updateWarScores(&world)
     }
 
-    /// Monthly diplomatic tick: trust drift, AE decay, war reparations, coalitions, and slot upkeep.
+    /// Monthly diplomatic tick convenience overload for callers without an explicit RNG stream.
     public static func runMonthly(_ world: inout World, date: GameDate) {
+        var localRandom = GameRandom(seed: UInt64(max(1, date.ordinal)))
+        runMonthly(&world, date: date, random: &localRandom)
+    }
+
+    /// Monthly diplomatic tick: trust drift, AE decay, war reparations, coalitions, diplomat tasks, and slot upkeep.
+    public static func runMonthly(_ world: inout World, date: GameDate, random: inout GameRandom) {
         let n = world.countries.count
         guard n > 0 && world.diplomacy.countryCount == n else { return }
 
@@ -77,6 +85,9 @@ public enum DiplomacySystem {
 
         // 4. Coalitions update
         updateCoalitions(&world)
+
+        // 4b. Diplomat monthly tasks (improve relations tick & claim discovery roll)
+        updateDiplomatsMonthly(&world, date: date, random: &random)
 
         // 5. Diplomatic relation slot upkeep
         for c in world.countries.ids {
@@ -313,5 +324,277 @@ public enum DiplomacySystem {
         world.diplomacy.modifyOpinion(of: giver, by: receiver, delta: opinionGain)
         world.people.record(date, giver, "\(world.countries.name[giver.index]) sends a diplomatic gift of \(Int(amount.rounded())) ducats to \(world.countries.name[receiver.index]).")
         return true
+    }
+
+    // MARK: - Diplomats & Fabricated Claims (Phase 20.9)
+
+    /// Dispatches a diplomat from `sender` to fabricate a claim on `province`.
+    @discardableResult
+    public static func sendDiplomatFabricateClaim(
+        _ world: inout World,
+        from sender: CountryID,
+        on province: ProvinceID,
+        date: GameDate
+    ) -> DiplomatMission? {
+        guard case .valid(let travelDays, let workDays) = DiplomatRules.validateFabricateClaim(
+            by: sender,
+            on: province,
+            in: world
+        ), let owner = world.provinces.owner[province.index] else {
+            return nil
+        }
+
+        let id = world.diplomacy.nextDiplomatMissionID
+        world.diplomacy.nextDiplomatMissionID += 1
+        let mission = DiplomatMission(
+            id: id,
+            sender: sender,
+            task: .fabricateClaim(province: province, targetCountry: owner),
+            phase: .travelingOut,
+            startDate: date,
+            arrivalDate: date.adding(days: travelDays),
+            travelDays: travelDays,
+            workDaysElapsed: 0,
+            workDaysRequired: workDays,
+            improvedAmount: 0
+        )
+        world.diplomacy.diplomatMissions.append(mission)
+        return mission
+    }
+
+    /// Dispatches a diplomat from `sender` to improve relations with `target`.
+    @discardableResult
+    public static func sendDiplomatImproveRelations(
+        _ world: inout World,
+        from sender: CountryID,
+        with target: CountryID,
+        date: GameDate
+    ) -> DiplomatMission? {
+        guard case .valid(let travelDays) = DiplomatRules.validateImproveRelations(
+            by: sender,
+            with: target,
+            in: world
+        ) else {
+            return nil
+        }
+
+        let id = world.diplomacy.nextDiplomatMissionID
+        world.diplomacy.nextDiplomatMissionID += 1
+        let mission = DiplomatMission(
+            id: id,
+            sender: sender,
+            task: .improveRelations(targetCountry: target),
+            phase: .travelingOut,
+            startDate: date,
+            arrivalDate: date.adding(days: travelDays),
+            travelDays: travelDays,
+            workDaysElapsed: 0,
+            workDaysRequired: 0,
+            improvedAmount: 0
+        )
+        world.diplomacy.diplomatMissions.append(mission)
+        return mission
+    }
+
+    /// Recalls an active diplomat mission belonging to `sender`. Returns `true` if recalled.
+    @discardableResult
+    public static func recallDiplomat(
+        _ world: inout World,
+        sender: CountryID,
+        missionID: Int,
+        date: GameDate
+    ) -> Bool {
+        guard let idx = world.diplomacy.diplomatMissions.firstIndex(where: {
+            $0.id == missionID && $0.sender == sender
+        }) else {
+            return false
+        }
+        var mission = world.diplomacy.diplomatMissions[idx]
+        guard mission.phase != .returning else { return false }
+
+        let returnDays: Int
+        switch mission.phase {
+        case .travelingOut:
+            let elapsed = max(1, date.ordinal - mission.startDate.ordinal)
+            returnDays = min(mission.travelDays, elapsed)
+        case .working:
+            returnDays = max(1, mission.travelDays)
+        case .returning:
+            return false
+        }
+        mission.phase = .returning
+        mission.arrivalDate = date.adding(days: returnDays)
+        world.diplomacy.diplomatMissions[idx] = mission
+        return true
+    }
+
+    /// Daily diplomat update: handles travel arrival, mission validity, claim fabrication progress, and returning home.
+    public static func updateDiplomatsDaily(_ world: inout World, date: GameDate) {
+        guard !world.diplomacy.diplomatMissions.isEmpty else { return }
+
+        var finishedReturningIDs = Set<Int>()
+
+        for idx in world.diplomacy.diplomatMissions.indices {
+            var m = world.diplomacy.diplomatMissions[idx]
+
+            switch m.phase {
+            case .returning:
+                if date >= m.arrivalDate {
+                    finishedReturningIDs.insert(m.id)
+                }
+
+            case .travelingOut:
+                if !isMissionStillValid(m, in: world) {
+                    let elapsed = max(1, date.ordinal - m.startDate.ordinal)
+                    m.phase = .returning
+                    m.arrivalDate = date.adding(days: min(m.travelDays, elapsed))
+                    world.diplomacy.diplomatMissions[idx] = m
+                    continue
+                }
+                if date >= m.arrivalDate {
+                    m.phase = .working
+                    world.diplomacy.diplomatMissions[idx] = m
+                }
+
+            case .working:
+                if !isMissionStillValid(m, in: world) {
+                    m.phase = .returning
+                    m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                    world.diplomacy.diplomatMissions[idx] = m
+                    continue
+                }
+                switch m.task {
+                case .fabricateClaim(let province, _):
+                    m.workDaysElapsed += 1
+                    if m.workDaysElapsed >= m.workDaysRequired {
+                        let expiry = date.adding(days: DiplomatRules.fabricatedClaimDurationYears * 365)
+                        world.provinces.addFabricatedClaim(by: m.sender, on: province, expires: expiry)
+                        let sName = world.countries.name[m.sender.index]
+                        let pName = world.provinces.name[province.index]
+                        world.people.record(date, m.sender, "\(sName) fabricated a claim on \(pName).")
+                        m.phase = .returning
+                        m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                    }
+                    world.diplomacy.diplomatMissions[idx] = m
+                case .improveRelations:
+                    // Relations tick on the 1st of each month in updateDiplomatsMonthly.
+                    break
+                }
+            }
+        }
+
+        if !finishedReturningIDs.isEmpty {
+            world.diplomacy.diplomatMissions.removeAll { finishedReturningIDs.contains($0.id) }
+        }
+    }
+
+    /// Monthly diplomat update: ticks Improve Relations and rolls discovery chance for Fabricate Claim.
+    public static func updateDiplomatsMonthly(_ world: inout World, date: GameDate, random: inout GameRandom) {
+        guard !world.diplomacy.diplomatMissions.isEmpty else { return }
+
+        for idx in world.diplomacy.diplomatMissions.indices {
+            var m = world.diplomacy.diplomatMissions[idx]
+            guard m.phase == .working else { continue }
+            guard isMissionStillValid(m, in: world) else {
+                m.phase = .returning
+                m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                world.diplomacy.diplomatMissions[idx] = m
+                continue
+            }
+
+            switch m.task {
+            case .improveRelations(let target):
+                let current = world.diplomacy.opinion(of: m.sender, by: target)
+                if current >= 100 || m.improvedAmount >= DiplomatRules.maxImproveRelationsPerMission {
+                    m.phase = .returning
+                    m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                } else {
+                    let gain = DiplomatRules.monthlyImproveRelationsGain(for: m.sender, in: world)
+                    let applied = min(gain, 100 - current, DiplomatRules.maxImproveRelationsPerMission - m.improvedAmount)
+                    if applied > 0 {
+                        world.diplomacy.modifyOpinion(of: m.sender, by: target, delta: applied)
+                        m.improvedAmount += applied
+                    }
+                    if world.diplomacy.opinion(of: m.sender, by: target) >= 100
+                        || m.improvedAmount >= DiplomatRules.maxImproveRelationsPerMission {
+                        m.phase = .returning
+                        m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                    }
+                }
+                world.diplomacy.diplomatMissions[idx] = m
+
+            case .fabricateClaim(let province, let targetCountry):
+                let chance = DiplomatRules.monthlyDiscoveryChance(
+                    sender: m.sender,
+                    target: targetCountry,
+                    in: world
+                )
+                if Double.random(in: 0.0..<1.0, using: &random) < chance {
+                    // Caught fabricating a claim: no claim, diplomat comes home, opinion drops, prestige lost.
+                    world.diplomacy.modifyOpinion(
+                        of: m.sender,
+                        by: targetCountry,
+                        delta: DiplomatRules.caughtOpinionPenalty
+                    )
+                    world.countries.prestige[m.sender.index] = max(
+                        -100.0,
+                        world.countries.prestige[m.sender.index] - DiplomatRules.caughtPrestigePenalty
+                    )
+                    let sName = world.countries.name[m.sender.index]
+                    let pName = world.provinces.name[province.index]
+                    world.people.record(date, m.sender, "\(sName)'s diplomat was caught fabricating a claim on \(pName)!")
+                    m.phase = .returning
+                    m.arrivalDate = date.adding(days: max(1, m.travelDays))
+                    world.diplomacy.diplomatMissions[idx] = m
+                }
+            }
+        }
+    }
+
+    /// Expires temporary fabricated claims whose expiry date has been reached.
+    /// Permanent claims (absent from `claimExpiry`) are untouched.
+    public static func expireFabricatedClaims(_ world: inout World, date: GameDate) {
+        let count = min(world.provinces.claims.count, world.provinces.claimExpiry.count)
+        for p in 0..<count {
+            guard !world.provinces.claimExpiry[p].isEmpty else { continue }
+            var expired: [CountryID] = []
+            for (country, expiryDate) in world.provinces.claimExpiry[p] where date >= expiryDate {
+                expired.append(country)
+            }
+            for country in expired {
+                world.provinces.claimExpiry[p].removeValue(forKey: country)
+                world.provinces.claims[p].remove(country)
+            }
+        }
+    }
+
+    private static func isMissionStillValid(_ mission: DiplomatMission, in world: World) -> Bool {
+        let sender = mission.sender
+        guard sender.index >= 0 && sender.index < world.countries.count else { return false }
+
+        switch mission.task {
+        case .fabricateClaim(let province, let targetCountry):
+            guard province.index >= 0 && province.index < world.provinces.count else { return false }
+            guard let owner = world.provinces.owner[province.index], owner == targetCountry else { return false }
+            guard owner != sender,
+                  world.countries.overlord[owner.index] != sender,
+                  world.countries.overlord[sender.index] != owner,
+                  !world.diplomacy.areAllies(sender, owner),
+                  !world.diplomacy.isAtWar(sender, owner),
+                  !world.provinces.cores[province.index].contains(sender),
+                  !world.provinces.claims[province.index].contains(sender) else {
+                return false
+            }
+            return true
+
+        case .improveRelations(let target):
+            guard target.index >= 0 && target.index < world.countries.count,
+                  target != sender,
+                  !world.diplomacy.isAtWar(sender, target) else {
+                return false
+            }
+            // Cancel if target was completely annexed.
+            return world.provinces.owner.contains(target)
+        }
     }
 }
