@@ -46,26 +46,50 @@ public enum NavySystem {
 
     // MARK: - Settle & Sailors
 
-    /// Recomputes `maxSailors` from coastal peasant/burgher pops and docks,
-    /// seeding or clamping national `sailors`.
+    /// Recomputes `maxSailors` (total coastal fit sailors) and `sailors` (available
+    /// coastal fit sailors minus currently serving ship crews) for every country.
     public static func settle(_ world: inout World, seedPool: Bool = false) {
         let C = world.countries.count
         if world.navy.sailors.count != C {
             world.navy.resize(countries: C)
         }
+        ArmySystem.ensureProvinceManpower(&world)
         for c in world.countries.ids {
-            let maxS = calculateMaxSailors(world, c)
-            world.navy.maxSailors[c.index] = maxS
-            if seedPool {
-                world.navy.sailors[c.index] = (maxS * 0.75).rounded()
-            } else {
-                world.navy.sailors[c.index] = min(world.navy.sailors[c.index], maxS)
-            }
+            refreshSailors(&world, c)
         }
     }
 
-    /// Computes national maximum sailors from owned coastal provinces' peasant
-    /// and burgher populations plus Shipyard / Docks bonuses.
+    /// Recomputes `maxSailors` and available `sailors` for a single country.
+    public static func refreshSailors(_ world: inout World, _ country: CountryID) {
+        let c = country.index
+        guard c >= 0 && c < world.countries.count else { return }
+        if world.navy.sailors.count != world.countries.count {
+            world.navy.resize(countries: world.countries.count)
+        }
+        let comp = sailorComponents(world, country)
+        let serving = servingCrew(world, for: country)
+        world.navy.maxSailors[c] = comp.maxSailors
+        world.navy.sailors[c] = max(0.0, (comp.maxSailors - Double(serving)).rounded())
+    }
+
+    /// Total ship crews currently serving on living ships and active ship constructions.
+    public static func servingCrew(_ world: World, for country: CountryID) -> Int {
+        var total = 0
+        for sIdx in 0..<world.navy.ships.count where world.navy.ships.alive[sIdx] {
+            let fIdx = world.navy.ships.fleet[sIdx].index
+            guard fIdx >= 0 && fIdx < world.navy.fleets.count && world.navy.fleets.alive[fIdx],
+                  world.navy.fleets.owner[fIdx] == country else { continue }
+            total += world.navy.ships.crew[sIdx]
+        }
+        for job in world.navy.constructions where job.country == country {
+            total += world.navy.shipType(job.shipType).maxCrew
+        }
+        return total
+    }
+
+    /// Computes national maximum sailors from owned coastal provinces' burgher
+    /// (and fallback peasant) populations plus Shipyard / Docks bonuses, minus
+    /// coastal war dead and wounded.
     public struct SailorComponents: Sendable, Equatable {
         public let hasCoast: Bool
         public let coastalPopBase: Double
@@ -80,10 +104,14 @@ public enum NavySystem {
             return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, floorDelta: 0, maxSailors: 0)
         }
 
-        var coastalWorkforce = 0.0
+        var coastalBurghers = 0.0
+        var coastalPeasants = 0.0
         var dockBonus = 0.0
+        var warDeadAndWounded = 0.0
         var hasCoast = false
         let T = world.economy.buildings.typeCount
+        let pm = world.military.provinceManpower
+        let hasPM = pm.count == world.provinces.count
 
         for pid in owned {
             let p = pid.index
@@ -94,18 +122,21 @@ public enum NavySystem {
             }
             hasCoast = true
             let range = world.pops.range(for: pid)
-            var provMaritimePop = 0.0
-            for k in range {
-                let cls = world.pops.socialClass[k]
-                if cls == .peasants || cls == .burghers {
-                    let weight = (cls == .burghers) ? 1.5 : 1.0
-                    provMaritimePop += world.pops.size[k] * weight
+            if range.isEmpty {
+                coastalBurghers += world.provinces.population[p] * 0.25
+            } else {
+                for k in range {
+                    switch world.pops.socialClass[k] {
+                    case .burghers: coastalBurghers += world.pops.size[k]
+                    case .peasants: coastalPeasants += world.pops.size[k]
+                    case .nobles, .clergy, .slaves: break
+                    }
                 }
             }
-            if range.isEmpty {
-                provMaritimePop = world.provinces.population[p]
+
+            if hasPM {
+                warDeadAndWounded += pm.warDeadBurghers[p] + pm.woundedBurghers(in: pid)
             }
-            coastalWorkforce += provMaritimePop
 
             for t in 0..<T {
                 if case .ships(let x) = world.economy.buildingTypes[t].effect {
@@ -120,9 +151,10 @@ public enum NavySystem {
         guard hasCoast else {
             return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, floorDelta: 0, maxSailors: 0)
         }
-        let popBase = coastalWorkforce * NavyModel.sailorCoastalPopShare
-        let raw = popBase + dockBonus
-        let total = max(200.0, raw.rounded())
+        let serving = Double(servingCrew(world, for: country))
+        let popBase = (coastalBurghers + serving) * ArmyModel.burgherFitShare + coastalPeasants * 0.006
+        let raw = max(0.0, popBase + dockBonus - warDeadAndWounded)
+        let total = max(0.0, raw.rounded())
         return SailorComponents(
             hasCoast: true,
             coastalPopBase: popBase,
@@ -136,10 +168,9 @@ public enum NavySystem {
         sailorComponents(world, country).maxSailors
     }
 
+    /// Under real-people crews, sailors do not refill on a fixed 60-month timer.
     public static func monthlySailorGain(_ world: World, _ country: CountryID) -> Double {
-        let maxS = world.navy.maxSailors[country.index]
-        guard world.navy.sailors[country.index] < maxS else { return 0 }
-        return (maxS / NavyModel.sailorRecoveryMonths).rounded()
+        0
     }
 
     // MARK: - Ship Unlocks, Costs & Construction
@@ -227,9 +258,21 @@ public enum NavySystem {
             return .failure(ref)
         }
         let s = world.navy.shipType(shipType)
+        let taken = ArmySystem.drawMenFromProvinces(
+            &world,
+            country: country,
+            homeProvince: province,
+            wantPeasants: 0,
+            wantNobles: 0,
+            wantBurghers: s.maxCrew,
+            coastalOnly: true
+        )
+        guard taken.peasants + taken.nobles + taken.burghers > 0 else {
+            return .failure(.notEnoughSailors)
+        }
+
         let cost = shipBuildCost(world, country, in: province, type: shipType)
         world.countries.treasury[country.index] -= cost
-        world.navy.sailors[country.index] = max(0, world.navy.sailors[country.index] - Double(s.maxCrew))
 
         if let m = world.market(of: province) {
             for (g, amount) in s.goods {
@@ -246,18 +289,21 @@ public enum NavySystem {
             monthsLeft: s.buildMonths
         )
         world.navy.constructions.append(job)
+        refreshSailors(&world, country)
+        ArmySystem.refreshManpower(&world, country)
         return .success(job)
     }
 
-    /// Cancels a queued ship construction in `province` (returns partial ducats and sailors).
+    /// Cancels a queued ship construction in `province` (returns partial ducats and drawn crew back to pops).
     @discardableResult
     public static func cancelShipConstruction(_ world: inout World, at index: Int) -> Bool {
         guard index >= 0 && index < world.navy.constructions.count else { return false }
         let job = world.navy.constructions.remove(at: index)
         let s = world.navy.shipType(job.shipType)
         world.countries.treasury[job.country.index] += (s.cost * 0.5).rounded()
-        let maxS = world.navy.maxSailors[job.country.index]
-        world.navy.sailors[job.country.index] = min(maxS, world.navy.sailors[job.country.index] + Double(s.maxCrew))
+        ArmySystem.returnMenToProvince(&world, province: job.province, burghers: Double(s.maxCrew))
+        refreshSailors(&world, job.country)
+        ArmySystem.refreshManpower(&world, job.country)
         return true
     }
 
@@ -271,9 +317,11 @@ public enum NavySystem {
         var remaining: [ShipConstruction] = []
         remaining.reserveCapacity(world.navy.constructions.count)
         for var job in world.navy.constructions {
-            // Cancel if province changed owner or was occupied.
+            // Cancel if province changed owner or was occupied (return crew to province pops).
             guard world.provinces.owner[job.province.index] == job.country,
                   world.provinces.occupiedBy[job.province.index] == nil else {
+                let s = world.navy.shipType(job.shipType)
+                ArmySystem.returnMenToProvince(&world, province: job.province, burghers: Double(s.maxCrew))
                 continue
             }
             job.monthsLeft -= 1
@@ -285,15 +333,8 @@ public enum NavySystem {
         }
         world.navy.constructions = remaining
 
-        // 2. Replenish national sailor pools.
-        for c in world.countries.ids {
-            let gain = monthlySailorGain(world, c)
-            if gain > 0 {
-                world.navy.sailors[c.index] = min(world.navy.maxSailors[c.index], world.navy.sailors[c.index] + gain)
-            }
-        }
-
-        // 3. Repair hull & reinforce crew in friendly ports, and resupply docked fleets.
+        // 2. Repair hull & reinforce crew in friendly ports (drawing burghers from origin port first), and resupply docked fleets.
+        var dirtyCountries = Set<CountryID>()
         for fIdx in 0..<world.navy.fleets.count where world.navy.fleets.alive[fIdx] {
             let owner = world.navy.fleets.owner[fIdx]
             if case .port(let portProv) = world.navy.fleets.location[fIdx] {
@@ -310,9 +351,23 @@ public enum NavySystem {
                         let missing = sType.maxCrew - world.navy.ships.crew[sIdx]
                         if missing > 0 && world.navy.sailors[owner.index] > 0 {
                             let step = max(1, Int((Double(sType.maxCrew) * NavyModel.crewReinforcePerMonth).rounded()))
-                            let transfer = min(missing, min(step, Int(world.navy.sailors[owner.index])))
-                            world.navy.ships.crew[sIdx] += transfer
-                            world.navy.sailors[owner.index] -= Double(transfer)
+                            let want = min(missing, min(step, Int(world.navy.sailors[owner.index])))
+                            let home = world.navy.ships.originProvince[sIdx] ?? portProv
+                            let taken = ArmySystem.drawMenFromProvinces(
+                                &world,
+                                country: owner,
+                                homeProvince: home,
+                                wantPeasants: 0,
+                                wantNobles: 0,
+                                wantBurghers: want,
+                                coastalOnly: true
+                            )
+                            let transfer = taken.peasants + taken.nobles + taken.burghers
+                            if transfer > 0 {
+                                world.navy.ships.crew[sIdx] += transfer
+                                world.navy.sailors[owner.index] = max(0, world.navy.sailors[owner.index] - Double(transfer))
+                                dirtyCountries.insert(owner)
+                            }
                         }
                         if world.navy.ships.morale[sIdx] < 3.0 {
                             world.navy.ships.morale[sIdx] = min(3.0, world.navy.ships.morale[sIdx] + 0.5)
@@ -320,6 +375,10 @@ public enum NavySystem {
                     }
                 }
             }
+        }
+        for cid in dirtyCountries.sorted(by: { $0.index < $1.index }) {
+            refreshSailors(&world, cid)
+            ArmySystem.refreshManpower(&world, cid)
         }
 
         // 4. Deduct monthly naval upkeep.

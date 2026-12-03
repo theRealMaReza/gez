@@ -88,6 +88,9 @@ enum MilitaryLoader {
                 commander = ch
             }
             var regs: [Regiment] = []
+            let homePid: ProvinceID = (world.provinces.owner[pid.index] == cid)
+                ? pid
+                : (world.countries.capital[cid.index] ?? pid)
             for r in a.regiments {
                 guard let uid = mil.unitByKey[r.type] else {
                     throw Scenario1453.LoadError.unknownValue("unit \(r.type)")
@@ -96,12 +99,15 @@ enum MilitaryLoader {
                     throw Scenario1453.LoadError.unknownValue("origin \(r.origin)")
                 }
                 let u = mil.unit(uid)
+                let split = ArmySystem.desiredClassSplit(category: u.category, origin: origin, men: r.men)
                 regs.append(Regiment(
                     type: uid,
                     origin: origin,
                     men: r.men,
                     morale: u.morale,
-                    homeProvince: origin == .levy ? pid : nil
+                    homeProvince: origin == .mercenary ? nil : homePid,
+                    nobleMen: split.nobles,
+                    burgherMen: split.burghers
                 ))
             }
             mil.armies.append(
@@ -113,28 +119,9 @@ enum MilitaryLoader {
             )
         }
 
-        // Seed starting national manpower pools from owned provinces and barracks.
-        let typeCount = world.economy.buildings.typeCount
-        for cid in world.countries.ids {
-            var popSum = 0.0
-            var barracksBonus = 0.0
-            for pid in world.provinces(ownedBy: cid) {
-                popSum += world.provinces.population[pid.index]
-                for t in 0..<typeCount {
-                    if case .manpower(let x) = world.economy.buildingTypes[t].effect {
-                        let lvl = world.economy.buildings.level(pid, BuildingTypeID(t))
-                        if lvl > 0 {
-                            barracksBonus += Double(lvl) * x * 1_000.0
-                        }
-                    }
-                }
-            }
-            let base = max(1_000.0, (popSum * 0.012 + barracksBonus).rounded())
-            mil.maxManpower[cid.index] = base
-            mil.manpower[cid.index] = (base * 0.75).rounded()
-        }
-
+        mil.provinceManpower.resize(provinces: world.provinces.count)
         world.military = mil
+        ArmySystem.settle(&world)
     }
 }
 

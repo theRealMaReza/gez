@@ -13,6 +13,21 @@ public enum BattlePhase: String, Sendable, Codable, CaseIterable {
     }
 }
 
+/// Accumulated casualties of one home province by social class during an active battle.
+public struct ProvinceClassLoss: Sendable, Equatable, Codable {
+    public var province: ProvinceID
+    public var peasants: Int
+    public var nobles: Int
+    public var burghers: Int
+
+    public init(province: ProvinceID, peasants: Int = 0, nobles: Int = 0, burghers: Int = 0) {
+        self.province = province
+        self.peasants = peasants
+        self.nobles = nobles
+        self.burghers = burghers
+    }
+}
+
 /// An ongoing multi-day field battle taking place in a province.
 public struct Battle: Sendable, Identifiable, Equatable, Codable {
     public var id: String
@@ -39,6 +54,10 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
     /// Current 0...9 commander dice rolls for the active 3-day phase.
     public var attackerDiceRoll: Int
     public var defenderDiceRoll: Int
+    /// Per-province class casualties accumulated by attacking non-mercenary regiments.
+    public var attackerCasualties: [ProvinceClassLoss]
+    /// Per-province class casualties accumulated by defending non-mercenary regiments.
+    public var defenderCasualties: [ProvinceClassLoss]
 
     public init(
         id: String,
@@ -58,7 +77,9 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
         attackerLosses: Int = 0,
         defenderLosses: Int = 0,
         attackerDiceRoll: Int = 5,
-        defenderDiceRoll: Int = 5
+        defenderDiceRoll: Int = 5,
+        attackerCasualties: [ProvinceClassLoss] = [],
+        defenderCasualties: [ProvinceClassLoss] = []
     ) {
         self.id = id
         self.province = province
@@ -78,6 +99,35 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
         self.defenderLosses = defenderLosses
         self.attackerDiceRoll = attackerDiceRoll
         self.defenderDiceRoll = defenderDiceRoll
+        self.attackerCasualties = attackerCasualties
+        self.defenderCasualties = defenderCasualties
+    }
+
+    public mutating func recordCasualty(
+        attacker: Bool,
+        province: ProvinceID,
+        peasants: Int,
+        nobles: Int,
+        burghers: Int
+    ) {
+        guard peasants > 0 || nobles > 0 || burghers > 0 else { return }
+        if attacker {
+            if let idx = attackerCasualties.firstIndex(where: { $0.province == province }) {
+                attackerCasualties[idx].peasants += peasants
+                attackerCasualties[idx].nobles += nobles
+                attackerCasualties[idx].burghers += burghers
+            } else {
+                attackerCasualties.append(ProvinceClassLoss(province: province, peasants: peasants, nobles: nobles, burghers: burghers))
+            }
+        } else {
+            if let idx = defenderCasualties.firstIndex(where: { $0.province == province }) {
+                defenderCasualties[idx].peasants += peasants
+                defenderCasualties[idx].nobles += nobles
+                defenderCasualties[idx].burghers += burghers
+            } else {
+                defenderCasualties.append(ProvinceClassLoss(province: province, peasants: peasants, nobles: nobles, burghers: burghers))
+            }
+        }
     }
 }
 
