@@ -325,3 +325,25 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
 - The owner picked B (tree + page) and two follow-ups in three short
   questions; asking layout, then button place, then how a mission
   completes worked well.
+
+## Session 21 (3 Dec 2026): Phase 20.9 map look (Claude)
+- Three PRs at once share one `ci-snapshots-preview` branch: each hand
+  run's screenshot job force-pushes over the last, so grab the preview
+  as soon as that job (not the whole run) finishes, and check the commit
+  message names the right branch. Artifact downloads stay blocked.
+- A hand run (`gh workflow run`) runs everything, so the same PR's
+  `pull_request` run is a duplicate: cancelling it frees runners.
+- The map pipeline runs here: `tools/mapgen/fetch_coastlines.sh` works
+  through npm, mapgen takes ~1.5 min and reproduces the committed id map
+  exactly, so a barrier edit (the Ural) can be checked by diffing the id
+  map (12 provinces changed) before rebaking terrain and econgen.
+- Shader checks without a Mac: render a tiny made-up map (two provinces,
+  a 3-row style texture) with Godot under `xvfb-run` and look at it.
+- Curved map names were tested for overlap with the bounding box of the
+  whole curve, so a short name on a continent-long curve (Siberian,
+  Catholic) hid Sunni and Orthodox. Now a chain of boxes along the letters
+  (also helps big countries). Look at the zoomed-out shots, not only the
+  close-ups.
+- Style texture is now 3 rows (row 2 = occupier colour); `Main.gd` reads
+  the row count from the bytes, so a fourth row later needs no GDScript.
+

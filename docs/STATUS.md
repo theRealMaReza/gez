@@ -4,7 +4,9 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 3 December 2026 (Phase 21 mission tree screen picked, B;
+Last updated: 3 December 2026 (**Phase 20.9 map look ✅**: occupation
+stripes, culture and faith names, Ural, badges, admiral names, PRs #151,
+#152, #154; Phase 21 mission tree screen picked, B;
 before that 2 December: **Phase 20.5 ✅ & Alpha build "Kayser"
 (`v0.2-kayser`) released**: tagged on `main` at `1691426` after full green
 CI run `46971227131`, and published for Mac, Windows and Linux at
@@ -256,10 +258,18 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   (105 MB), `Gez-Windows.zip` (104 MB) and `Gez-Linux.tar.gz` (99 MB) via
   `theRealMaReza/theRealMaReza.github.io` Releases (live at
   `https://therealmareza.github.io`).
-- **Left for later (small):** the Ural river on the steppe map is a
-  straight line; army and fleet badges crowd each other in Southeast
-  Asia when zoomed out; fleet admiral names cut with "…" in the fleet
-  window.
+- **Phase 20.9 map look ✅** (Claude, 3 Dec 2026, from the owner's
+  Kayser play-test): **occupation stripes** on the political map only,
+  owner's colour with diagonal stripes in the occupier's (rebels: their
+  badge red) (#151, `godot_occupation_war*.png`); **culture and faith
+  names** on the culture and religion maps, curved like country names,
+  one per culture or faith at every zoom, none for small or scattered
+  areas (#152, `godot_names_*.png`); the **Ural** follows its real course
+  (map regenerated, only 12 provinces along it change a little), **army
+  and fleet badges** merge per country when zoomed out and other
+  countries' are nudged apart (**owner's pick A**), the fleet window
+  shows the admiral's whole name (#154, `godot_map_ural.png`,
+  `godot_badges_seasia.png`).
 - **Owner played Kayser (2 Dec 2026) and liked it.** Changes wanted
   before mission trees, planned as **Phase 20.9** (ROADMAP; details in
   DESIGN "Kayser play-test changes"): EU4-style diplomats and fabricated
@@ -286,8 +296,8 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed).
    **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`):
    soldiers as real people,
-   encirclement and the battle line, culture and faith names on their
-   maps (Claude), a balance run and a **v0.3 play-test build**, then
+   encirclement and the battle line (culture and faith names and
+   occupation stripes ✅, Claude), a balance run and a **v0.3 play-test build**, then
    **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).

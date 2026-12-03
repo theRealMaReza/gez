@@ -100,7 +100,9 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    are merged on `main`), and **20.5 balance fixes, screen check & alpha
    "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026), and **Phase 20.9 G21 Languages &
    Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance
-   report). **Next:** remaining Phase 20.9 items, **Phase 21 mission
+   report), and **Phase 20.9 map look ✅** (Claude: occupation stripes #151,
+   culture and faith names #152, Ural / merged badges / admiral names
+   #154). **Next:** remaining Phase 20.9 items, **Phase 21 mission
    trees** (screen picked: DESIGN "Mission tree screen", mock-up B,
    `docs/mockups/missions_B.jpg`; Gemini builds it in G19), then
    **Phase 19 multiplayer** (Gemini).
