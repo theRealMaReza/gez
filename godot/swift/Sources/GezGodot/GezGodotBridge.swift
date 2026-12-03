@@ -3334,7 +3334,7 @@ public final class GezGodotController {
             guard optionIndex >= 0, optionIndex < s.world.languages.count else {
                 return ["ok": false, "reason": "Invalid court language"]
             }
-            if let err = LanguageSystem.changeCourtLanguage(&s.world, country: player, to: LanguageID(optionIndex), date: s.date) {
+            if let err = s.changeCourtLanguage(to: LanguageID(optionIndex)) {
                 return ["ok": false, "reason": err.reason]
             }
             return ["ok": true, "reason": ""]
