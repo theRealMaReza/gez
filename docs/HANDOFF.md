@@ -6,7 +6,7 @@ judgment calls) and `CLAUDE.md` (rules). Lessons from past sessions and reviews 
 `docs/SESSION_LOG.md` (read only the part a task needs). This file says where the project
 stands, how to work on it, and what to do next.
 
-Last updated: Phase 20.5 & Alpha "Kayser" (2 December 2026). Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), and 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables) are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: Languages & Culture Groups (G21), Phase 21 mission trees, and Phase 19 multiplayer.
+Last updated: Languages & Culture Groups (3 December 2026). Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), and Phase 20.9 G21 **Languages & Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance report) are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: Phase 20.9 remaining items (diplomats/claims, soldiers as real people, encirclement, culture/faith map names), Phase 21 mission trees, and Phase 19 multiplayer.
 
 How to test Phase 17 by hand on Mac:
 1. `git pull`, `./godot/build_mac.sh`, Cmd+Q Godot, reopen the project.
@@ -98,8 +98,9 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    ✅** (engine #70, all six systems, all seven windows #95–#106, all nine
    regional flavour packs #93–#110, and all three formable tiers #111–#113
    are merged on `main`), and **20.5 balance fixes, screen check & alpha
-   "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026). **Next:** Languages &
-   Culture Groups (`docs/LANGUAGES.md`, prompt G21), **Phase 21 mission
+   "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026), and **Phase 20.9 G21 Languages &
+   Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance
+   report). **Next:** remaining Phase 20.9 items, **Phase 21 mission
    trees**, then **Phase 19 multiplayer** (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
