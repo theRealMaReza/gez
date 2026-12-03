@@ -345,7 +345,7 @@ func refresh_selected_army_panel() -> void:
 		disband_btn.text = "Disband"
 		disband_btn.disabled = not bool(d.get("canDisband", false))
 		disband_btn.modulate = Color(1.0, 0.65, 0.60)
-		disband_btn.tooltip_text = "Disband army (levies return to home pops; 50% of professionals return to manpower)"
+		disband_btn.tooltip_text = "Disband army (surviving soldiers return home to their province's people)"
 		disband_btn.pressed.connect(func() -> void:
 			_call_bridge("disbandArmy", [aid], false)
 			if main_view != null:
@@ -414,10 +414,10 @@ func refresh_armies_window() -> void:
 	# 1. National manpower & force totals
 	_add_kv_row(armies_window_box, "National manpower", str(d.get("manpowerText", "0 / 0")), Color(0.98, 0.92, 0.72))
 	if main_view != null:
-		main_view.call("bind_breakdown", armies_window_box.get_child(armies_window_box.get_child_count() - 1), func() -> Variant: return _call_bridge("getManpowerBreakdown", [], {}), "Maximum Manpower Breakdown")
+		main_view.call("bind_breakdown", armies_window_box.get_child(armies_window_box.get_child_count() - 1), func() -> Variant: return _call_bridge("getManpowerBreakdown", [], {}), "Manpower (Fit Men)")
 	_add_kv_row(armies_window_box, "Standing professionals", "%d men" % int(d.get("standingMen", 0)))
 	if main_view != null:
-		main_view.call("bind_tip", armies_window_box.get_child(armies_window_box.get_child_count() - 1), "Professional Soldiers", "Permanent salaried regiments reinforced from national manpower.")
+		main_view.call("bind_tip", armies_window_box.get_child(armies_window_box.get_child_count() - 1), "Professional Soldiers", "Permanent salaried regiments drawn from and reinforced by their home province's people.")
 	_add_kv_row(armies_window_box, "Raised levies", "%d men" % int(d.get("levyMen", 0)))
 	if main_view != null:
 		main_view.call("bind_tip", armies_window_box.get_child(armies_window_box.get_child_count() - 1), "Province Levies", "Seasonal militia summoned directly from province population. Disbanding returns them home.")

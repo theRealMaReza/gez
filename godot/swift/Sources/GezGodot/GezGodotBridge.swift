@@ -897,6 +897,38 @@ public final class GezGodotController {
         let breakdown = peopleShowState ? w.breakdown(ofState: stateID) : w.breakdown(of: province)
         let peopleTitle = peopleShowState ? "People of \(w.states.name[stateID.index])" : "People"
         let populationText = Self.formatPeople(breakdown.total)
+        let serviceProvinces: [ProvinceID] = peopleShowState ? w.states.provinces[stateID.index] : [province]
+        var serviceStats = ArmySystem.ProvinceServiceStats()
+        for sp in serviceProvinces {
+            let st = ArmySystem.provinceServiceStats(w, province: sp)
+            serviceStats.servingPeasants += st.servingPeasants
+            serviceStats.servingNobles += st.servingNobles
+            serviceStats.servingBurghers += st.servingBurghers
+            serviceStats.woundedPeasants += st.woundedPeasants
+            serviceStats.woundedNobles += st.woundedNobles
+            serviceStats.woundedBurghers += st.woundedBurghers
+        }
+        let militaryServiceText: String
+        if serviceStats.servingTotal == 0 && serviceStats.woundedTotal == 0 {
+            militaryServiceText = "None"
+        } else if serviceStats.woundedTotal > 0 {
+            militaryServiceText = "\(serviceStats.servingTotal) serving · \(serviceStats.woundedTotal) wounded"
+        } else {
+            militaryServiceText = "\(serviceStats.servingTotal) serving"
+        }
+        let militaryServiceTip: String
+        if serviceStats.servingTotal == 0 && serviceStats.woundedTotal == 0 {
+            militaryServiceTip = "No men from here are currently serving in armies or fleets, or recovering from battle wounds."
+        } else {
+            var parts: [String] = []
+            if serviceStats.servingTotal > 0 {
+                parts.append("Serving: \(serviceStats.servingTotal) (\(serviceStats.servingPeasants) peasants · \(serviceStats.servingNobles) nobles · \(serviceStats.servingBurghers) burghers).")
+            }
+            if serviceStats.woundedTotal > 0 {
+                parts.append("Wounded returning home over 3 months: \(serviceStats.woundedTotal) (\(serviceStats.woundedPeasants) peasants · \(serviceStats.woundedNobles) nobles · \(serviceStats.woundedBurghers) burghers).")
+            }
+            militaryServiceTip = parts.joined(separator: " ")
+        }
         let cultures: [[String: Any]] = breakdown.cultureShares().prefix(4).map { entry in
             let cid = entry.0
             let langID = LanguageSystem.cultureLanguage(w, cid)
@@ -1158,6 +1190,10 @@ public final class GezGodotController {
             "classSatisfactions": classSatisfactions,
             "peopleTitle": peopleTitle,
             "populationText": populationText,
+            "servingMen": serviceStats.servingTotal,
+            "woundedMen": serviceStats.woundedTotal,
+            "militaryServiceText": militaryServiceText,
+            "militaryServiceTip": militaryServiceTip,
             "cultures": cultures,
             "religions": religions,
             "classes": classes,
@@ -1848,7 +1884,7 @@ public final class GezGodotController {
             "manpower": mp,
             "maxManpower": maxMP,
             "monthlyManpowerGain": gain,
-            "manpowerText": "\(mp) / \(maxMP) (+\(gain)/mo)",
+            "manpowerText": "\(mp) / \(maxMP) fit men",
             "standingMen": standing,
             "levyMen": levies,
             "mercenaryMen": mercs,
