@@ -1374,3 +1374,72 @@ The owner picked each look from mock-ups (session 13).
 - **Screen check & Alpha "Kayser" (`v0.2-kayser`, 2 Dec 2026):**
   - Alerts wrap into rows over the open map beside an open window (owner's pick A, #125); selected tabs use pressed gold and disabled buttons stay legible (#127); shugo vassals start with historical loyalty estimates (#123); Timelapse hides army and fleet badges (#124); estate names over 140 px truncate with `…` (full name on hover, #122).
   - Alpha build **"Kayser"** (`v0.2-kayser`) tagged on `main` (`1691426`) after a green full CI run (`46971227131`) and published as unsigned Godot exports (`Gez-Mac.zip`, `Gez-Windows.zip`, `Gez-Linux.tar.gz`) via GitHub Releases on `theRealMaReza.github.io`.
+
+## Kayser play-test changes (Phase 20.9, owner's choices, 2 Dec 2026)
+
+The owner played the alpha "Kayser" and liked it. These come before
+mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
+
+### Diplomats and fabricated claims (EU4 style)
+- **Diplomats:** every country has **2** (+1 when its chancellor's
+  diplomacy skill is high). Shown in the top bar or Diplomacy window as
+  "Diplomats 1/2". A diplomat travels to the target (a few days to a few
+  weeks by distance) and is busy until its task ends or is recalled.
+- **Tasks:** *Fabricate claim* and *Improve relations* (improve
+  relations moves to diplomats: it now ties one up while it lasts).
+- **Fabricate claim:** on one province that borders you or your
+  subjects, or that your ships can reach (a coastal province in or next
+  to a sea zone bordering your coast). Takes **about 12 months**,
+  longer for rich or distant provinces. Each month there is a small
+  chance (about 1–2%) of being **caught**: the claim fails, the diplomat
+  comes home, the target's opinion of you drops, you lose a little
+  prestige. Not on your own provinces, your subjects' or your allies'.
+- **Fabricated claims last 25 years** (shown with the years left);
+  claims from the 1453 data and events stay permanent. A claim gives the
+  existing **Claim** casus belli.
+- **AI:** the same rules. The Historical AI fabricates mainly towards
+  its historical goals; the Free AI wherever it wants to expand.
+- Saved with the game; deterministic (`GameRandom`); tests.
+
+### Occupation on the map (EU4 style)
+- On the **political map only**, an occupied province keeps its owner's
+  colour with **diagonal stripes in the occupier's colour**. Other map
+  modes stay clean. Rebel occupation uses the rebels' colour.
+- Built in the map shader from a per-province "controller" texture.
+
+### Culture and faith names
+- The **culture map** names each culture, the **religion map** each
+  faith, across the area where it is the majority, curved and sized like
+  country names on the political map (one name per culture or faith at
+  every zoom; no group names). Small, scattered areas get no name.
+
+### Soldiers are real people (EU5 style)
+- **Every regiment**, not only levies, is raised from a province's
+  people and refilled from them. By unit type: infantry and levies from
+  **peasants**; cavalry partly from **nobles** (knights, sipahis), the
+  rest from peasants; artillery and ships' crews from **townsfolk**
+  (burghers). Losing cavalry thins out your nobles.
+- **Losses:** about **a third are wounded**, not dead, and go back to
+  their home province over a few months; fewer after a lost battle, none
+  from a destroyed army. The dead are gone: fewer taxpayers and workers,
+  and the province's tax and production fall with them.
+- **Manpower** becomes the number of fit men left to call up (a share of
+  the eligible people, minus those already serving). It refills as the
+  population grows back, not on a 10-year timer. A small country that
+  loses army after army runs out of men, as Albania should.
+- Disbanded soldiers go home to their province (as levies already do).
+
+### Encirclement and flanking
+- **Battle mode (Total War style):** a unit hit from the side or from
+  behind loses more **men**, not only morale (side about +25%, rear about
+  +50% casualties). A unit surrounded with no way out is cut down or
+  surrenders (its men are lost or captured).
+- **Auto-resolve (EU4 style):** a battle line with a **frontline
+  width** (set by terrain and military tech), infantry in the centre,
+  cavalry on the **wings**, artillery behind. When one army is wider than
+  the other, its extra units **wrap around the flanks** and hit the end
+  units as well. Cavalry on the wings keeps its bonus. Both ways of
+  fighting then reward the same things: more men, more cavalry, good
+  ground.
+- **No retreat:** a beaten army with no safe province to fall back to
+  (surrounded, or all its nearby land occupied) is lost.

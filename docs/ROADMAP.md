@@ -61,8 +61,10 @@ Decided by the owner on 13 November 2026 (session 6, on claude.ai).
 Order: 14 events → 15 AI setting → 16 sound + tooltips → 17 3D →
 18 chronicle → 20 art → **20.5 balance and play-test** (with the 1453
 border fixes) → **alpha "Kayser"** → **20.7 Old World map** → **20.8
-ruling systems and formables** → 21 mission trees and 19 multiplayer
-(order of 20.7 and 20.8: owner, 22 Nov 2026).
+ruling systems and formables** → **20.9 Kayser play-test changes** →
+21 mission trees → the other phases still to come → **19 multiplayer
+last** (order of 20.7 and 20.8: owner, 22 Nov 2026; 20.9 before 21 and
+multiplayer at the very end: owner, 2 Dec 2026).
 
 | Phase | Who writes | Decisions |
 |---|---|---|
@@ -76,8 +78,9 @@ ruling systems and formables** → 21 mission trees and 19 multiplayer
 | 20.6 Polish ✅ | Claude (parts 1–4; Gemini's parts were moved to Claude) | Interface and 3D polish, no rule changes; plan in the Project doc `claude/UI_3D_PROPOSAL_REVIEW.md`. Part 2 Main.gd split (#26); part 3 map-mode dock (#32), outliner (#33; market stays its own window); part 1 label widths (#35), glyphs (#36), drawer margin (#37), Court relatives once (#40, owner's pick A); part 4 models (#38) and battle view (#39) |
 | 20.7 Old World map | Claude (foundation #43, borders and landmarks); **Gemini** (regions, reviewed by Claude) | Before 21, so mission trees are written once for the final list of countries |
 | 20.8 Ruling systems and formables ✅ | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
-| 21 Mission trees | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, and ruling systems and formables |
-| 19 Multiplayer | **Gemini** (Claude reviews the sync) | After the alpha; Epic Online Services (EOS) with join codes, as decided in session 6 |
+| 20.9 Kayser play-test changes | **Gemini** (rules and screens); Claude (map look: occupation stripes, culture and faith names) | Owner's play-test of Kayser, 2 Dec 2026: diplomats and fabricated claims, occupation shown on the map, culture and faith names, soldiers as real people (EU5), encirclement and flanking |
+| 21 Mission trees | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, ruling systems and formables, and 20.9 |
+| 19 Multiplayer | **Gemini** (Claude reviews the sync) | **Last, after every other phase** (owner, 2 Dec 2026); Epic Online Services (EOS) with join codes, as decided in session 6 |
 
 Who does what from 23 Nov 2026 (owner): **Gemini writes most code and
 tests and merges its own pull requests when CI is green**; Claude does
@@ -352,7 +355,7 @@ Owner's choices: Full regnal Chronicle book recording wars, major battles, peace
 History book of the game (wars, rulers, borders), graphs, and a
 world-history timelapse.
 
-### Phase 19: Multiplayer (on hold for now, per the owner)
+### Phase 19: Multiplayer (last of all, per the owner, 2 Dec 2026)
 Owner's choice (session 6): **Epic Online Services (EOS)**, not Game
 Center. Game Center only works for App Store apps and needs Apple's
 $99/year account; EOS is free, works with the free website download, and
@@ -491,6 +494,38 @@ requests.
   Unions; 58 formables total with shields and tests). **Phase 20.8 is
   complete.**
 
+### Phase 20.9: Kayser play-test changes (before 21)
+The owner played Kayser on 2 Dec 2026 and liked it; these changes come
+before mission trees, so missions can use claims and the new war rules.
+Details and the owner's picks: DESIGN "Kayser play-test changes".
+1. **Diplomats and fabricated claims (EU4 style).** Every country gets
+   2 diplomats (+1 from a skilled chancellor). A diplomat travels to
+   fabricate a claim on a province bordering you or your subjects (or in
+   reach by sea), or to improve relations; busy until done (about a year
+   for a claim). May be caught (opinion and a little prestige lost). A
+   fabricated claim gives the normal Claim casus belli and lasts 25 years.
+   The AI uses the same rules.
+2. **Occupation on the map (EU4 style).** On the political map an
+   occupied province shows its owner's colour with diagonal stripes in
+   the occupier's colour. Other map modes stay clean.
+3. **Culture and faith names on their maps.** The culture map and the
+   religion map name each culture and each faith across its area, curved
+   like country names on the political map (one name per culture or
+   faith, at every zoom).
+4. **Soldiers are real people (EU5 style).** Every regiment is raised
+   from, and refilled from, a province's people: infantry and levies from
+   peasants, cavalry partly from nobles, artillery and ships' crews from
+   townsfolk. About a third of losses are wounded and go home over a few
+   months (fewer after a defeat or a destroyed army); the dead are gone,
+   so fewer taxpayers and workers. Manpower becomes the number of fit men
+   left to call up. A small country can no longer refill army after army.
+5. **Encirclement and flanking.** Battle mode: a unit hit from the side
+   or behind loses more men, not just morale; a unit surrounded with
+   nowhere to run is cut down or surrenders. Auto-resolve: an EU4-style
+   battle line (frontline width, cavalry on the wings, a bigger army
+   wraps around the flanks and hits harder), so both reward the same
+   things. A beaten army with no safe province to retreat to is lost.
+
 ### Phase 21: Mission trees
 After the Old World map (20.7) and ruling systems and formables (20.8);
 missions can lead into formables and the new systems. Moved here from Phase 14 by the owner (16 Nov 2026): after 3D (Phase 17)
@@ -501,24 +536,6 @@ trees for all other nations, reusing the Phase 14 event conditions and
 effects; the Phase 15 historical AI then follows them.
 
 ### Backlog (decide later)
-- **Fabricate claims, like EU4** (owner, 2 Dec 2026: wanted, but later;
-  found while playing Kayser). Today a claim only comes from the 1453
-  start or an event, so between two neighbours of the same faith and
-  similar size the only war is "No casus belli" (−2 stability, +20
-  aggressive expansion). Plan, EU4-style:
-  - In Diplomacy, a diplomat is sent to **fabricate a claim** on one
-    province that borders you or your subjects (or lies within reach by
-    sea). The diplomat is busy until it is done (about a year, longer
-    for large or distant provinces).
-  - The diplomat may be **caught**: the target's opinion of you drops
-    and you lose a little prestige; the claim is not made.
-  - A fabricated claim gives the normal **Claim** casus belli and lasts
-    **25 years** unless the province is taken (claims from the 1453 data
-    and events stay permanent).
-  - The AI uses it too, through the same rules; the Historical AI mainly
-    for its historical goals.
-  - Tests: deterministic (`GameRandom`), saved with the game, no claim on
-    your own or your subjects' provinces.
 - **Windows** version: decided, through Godot (Phase 8.5).
 - Playable naval battles, iCloud saves, guided tutorial, music: not wanted
   for now.
