@@ -1963,7 +1963,7 @@ struct GezGodotTests {
         let dip = controller.diplomacyDetails(targetCountryIndex: hun.index)
         let target = dip["target"] as? [String: Any] ?? [:]
         #expect(target["courtLanguageName"] as? String == "Latin")
-        let relBreak = controller.relationsBreakdown(targetCountryIndex: hun.index)
+        let relBreak = controller.relationsBreakdownData(targetCountryIndex: hun.index)
         let lines = relBreak["lines"] as? [[String: Any]] ?? []
         #expect(lines.contains { ($0["label"] as? String ?? "").contains("Same court language") })
     }
