@@ -320,8 +320,8 @@ struct MissionTests {
 
         // add_permanent_claim_region
         EventSystem.apply([EventEffect(kind: "add_permanent_claim_region", str: "Balkans")], to: &world, country: tur, date: date)
-        let belgrade = try #require(world.provinces.id(named: "Belgrade"))
-        #expect(world.provinces.claims[belgrade.index].contains(tur))
-        #expect(world.provinces.claimExpiry[belgrade.index][tur] == nil)
+        let athens = try #require(world.provinces.id(named: "Athens"))
+        #expect(world.provinces.claims[athens.index].contains(tur))
+        #expect(world.provinces.claimExpiry[athens.index][tur] == nil)
     }
 }
