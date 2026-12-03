@@ -1014,9 +1014,60 @@ public final class GezGodotController {
             assimilationTip = "Share belonging to an accepted or primary culture of the realm."
         }
 
+        var playerHasCore = false
+        var playerHasClaim = false
+        var playerClaimPermanent = false
+        var playerClaimYearsLeft = -1
+        var canFabricateClaim = false
+        var fabricateClaimReason = ""
+        var fabricateClaimMonths = 12
+        var fabricateMissionID = -1
+        var fabricateMissionPhase = ""
+        var fabricateMissionProgressPct = 0
+        var fabricateMissionDaysLeft = 0
+        var canRecallFabricate = false
+        if let player = s.playerCountry {
+            playerHasCore = p.cores[i].contains(player)
+            playerHasClaim = p.hasClaim(player, on: province)
+            playerClaimPermanent = p.isPermanentClaim(player, on: province)
+            playerClaimYearsLeft = p.claimYearsRemaining(for: player, on: province, on: s.date) ?? -1
+            switch DiplomatRules.validateFabricateClaim(by: player, on: province, in: w) {
+            case .valid(_, let workDays):
+                canFabricateClaim = true
+                fabricateClaimMonths = max(1, (workDays + 15) / 30)
+            case .invalid(let reason):
+                canFabricateClaim = false
+                fabricateClaimReason = reason
+            }
+            if let m = w.diplomacy.fabricateClaimMission(by: player, on: province) {
+                fabricateMissionID = m.id
+                fabricateMissionPhase = m.phase.rawValue
+                fabricateMissionProgressPct = Int((m.progress * 100.0).rounded())
+                switch m.phase {
+                case .travelingOut, .returning:
+                    fabricateMissionDaysLeft = max(0, m.arrivalDate.ordinal - s.date.ordinal)
+                case .working:
+                    fabricateMissionDaysLeft = max(0, m.workDaysRequired - m.workDaysElapsed)
+                }
+                canRecallFabricate = (m.phase != .returning)
+            }
+        }
+
         return [
             "hasSelection": true,
             "provinceIndex": i,
+            "playerHasCore": playerHasCore,
+            "playerHasClaim": playerHasClaim,
+            "playerClaimPermanent": playerClaimPermanent,
+            "playerClaimYearsLeft": playerClaimYearsLeft,
+            "canFabricateClaim": canFabricateClaim,
+            "fabricateClaimReason": fabricateClaimReason,
+            "fabricateClaimMonths": fabricateClaimMonths,
+            "fabricateMissionID": fabricateMissionID,
+            "fabricateMissionPhase": fabricateMissionPhase,
+            "fabricateMissionProgressPct": fabricateMissionProgressPct,
+            "fabricateMissionDaysLeft": fabricateMissionDaysLeft,
+            "canRecallFabricate": canRecallFabricate,
             "name": p.name[i],
             "stateName": w.stateName(of: province),
             "regionName": w.regionName(of: province),
@@ -4032,6 +4083,32 @@ public final class GezGodotController {
                 targetCourtLangNote = targetCourtLangName
             }
 
+            let improveValidation = DiplomatRules.validateImproveRelations(by: player, with: target, in: w)
+            let canImprove: Bool
+            let improveReason: String
+            switch improveValidation {
+            case .valid:
+                canImprove = true
+                improveReason = ""
+            case .invalid(let reason):
+                canImprove = false
+                improveReason = reason
+            }
+            let activeImprove = d.improveRelationsMission(by: player, with: target)
+            let improvingMissionID = (activeImprove != nil && activeImprove!.phase != .returning) ? activeImprove!.id : -1
+
+            let targetProvs = w.provinces(ownedBy: target).sorted { w.provinces.name[$0.index] < w.provinces.name[$1.index] }
+            var claimableProvinces: [[String: Any]] = []
+            for pid in targetProvs {
+                if case .valid(_, let workDays) = DiplomatRules.validateFabricateClaim(by: player, on: pid, in: w) {
+                    claimableProvinces.append([
+                        "index": pid.index,
+                        "name": w.provinces.name[pid.index],
+                        "months": max(1, (workDays + 15) / 30)
+                    ])
+                }
+            }
+
             targetInfo = [
                 "hasTarget": true,
                 "index": ti,
@@ -4058,7 +4135,11 @@ public final class GezGodotController {
                 "hasNonAggression": d.hasTreaty(.nonAggression, between: player, and: target),
                 "hasMilitaryAccess": d.hasTreaty(.militaryAccess, between: player, and: target),
                 "isEmbargoed": w.countries.embargoes[player.index].contains(target),
-                "canImproveRelations": opinion < 100,
+                "canImproveRelations": canImprove,
+                "improveRelationsReason": improveReason,
+                "isImprovingRelations": d.isImprovingRelations(by: player, with: target),
+                "improvingRelationsMissionID": improvingMissionID,
+                "claimableProvinces": claimableProvinces,
                 "casusBelli": cbs,
                 "warValidationStatus": validationStatus,
                 "warValidationMessage": validationMessage
@@ -4066,12 +4147,54 @@ public final class GezGodotController {
         }
 
         let coalitionNames = coalitionSet.sorted { $0.index < $1.index }.map { w.countries.name[$0.index] }
+        let diplomatsFree = d.availableDiplomats(for: player, in: w)
+        let diplomatsCap = d.diplomatCapacity(for: player, in: w)
+        let diplomatRows: [[String: Any]] = d.activeMissions(for: player).map { m in
+            let label: String
+            let taskKey: String
+            let daysLeft = max(0, m.arrivalDate.ordinal - s.date.ordinal)
+            switch m.task {
+            case .fabricateClaim(let pid, _):
+                taskKey = "fabricate_claim"
+                let pName = pid.index < w.provinces.count ? w.provinces.name[pid.index] : "Province"
+                switch m.phase {
+                case .travelingOut:
+                    label = "Travelling to \(pName) (\(daysLeft)d)"
+                case .working:
+                    let pct = Int((m.progress * 100.0).rounded())
+                    label = "Fabricating claim on \(pName) (\(pct)%)"
+                case .returning:
+                    label = "Returning from \(pName) (\(daysLeft)d)"
+                }
+            case .improveRelations(let tc):
+                taskKey = "improve_relations"
+                let cName = tc.index < w.countries.count ? w.countries.name[tc.index] : "Country"
+                switch m.phase {
+                case .travelingOut:
+                    label = "Travelling to \(cName) (\(daysLeft)d)"
+                case .working:
+                    label = "Improving relations with \(cName)"
+                case .returning:
+                    label = "Returning from \(cName) (\(daysLeft)d)"
+                }
+            }
+            return [
+                "id": m.id,
+                "task": taskKey,
+                "phase": m.phase.rawValue,
+                "label": label,
+                "canRecall": m.phase != .returning
+            ]
+        }
 
         return [
             "hasPlayer": true,
             "usedRelationSlots": usedSlots,
             "relationSlotsCap": capSlots,
             "overSlotLimit": usedSlots > capSlots,
+            "diplomatsFree": diplomatsFree,
+            "diplomatsCap": diplomatsCap,
+            "diplomats": diplomatRows,
             "coalitionCount": coalitionSet.count,
             "coalitionSummary": coalitionNames.joined(separator: ", "),
             "countries": countryRows,
@@ -4122,6 +4245,19 @@ public final class GezGodotController {
               countryIndex >= 0 && countryIndex < s.world.countries.count,
               countryIndex != player.index else { return false }
         return s.improveRelations(with: CountryID(countryIndex))
+    }
+
+    @discardableResult
+    public func fabricateClaim(provinceIndex: Int) -> Bool {
+        guard let s = session,
+              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else { return false }
+        return s.fabricateClaim(on: ProvinceID(provinceIndex))
+    }
+
+    @discardableResult
+    public func recallDiplomat(missionID: Int) -> Bool {
+        guard let s = session, missionID > 0 else { return false }
+        return s.recallDiplomat(missionID: missionID)
     }
 
     @discardableResult
@@ -6099,6 +6235,16 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func improveRelations(countryIndex: Int) -> Bool {
         controller.improveRelations(countryIndex: countryIndex)
+    }
+
+    @Callable
+    public func fabricateClaim(provinceIndex: Int) -> Bool {
+        controller.fabricateClaim(provinceIndex: provinceIndex)
+    }
+
+    @Callable
+    public func recallDiplomat(missionID: Int) -> Bool {
+        controller.recallDiplomat(missionID: missionID)
     }
 
     @Callable

@@ -3,6 +3,8 @@ extends PanelContainer
 var main: Node = null
 var content_box: VBoxContainer
 var slots_label: Label
+var diplomats_label: Label
+var diplomats_box: VBoxContainer
 var coalition_label: Label
 var search_edit: LineEdit
 var country_picker: OptionButton
@@ -14,6 +16,7 @@ var confirm_break_truce: bool = false
 var feedback_label: Label
 var search_query: String = ""
 var _last_countries_sig: String = ""
+var _last_diplomats_sig: String = ""
 var _last_target_sig: String = ""
 
 func setup(p_main: Node) -> void:
@@ -35,9 +38,15 @@ func setup(p_main: Node) -> void:
 	header.add_child(title_box)
 
 	title_box.add_child(GezStyle.as_title(main.call("_make_label", "Diplomacy", Color(0.97, 0.90, 0.68), 18)))
+	var header_stats := HBoxContainer.new()
+	header_stats.add_theme_constant_override("separation", 12)
+	title_box.add_child(header_stats)
+	diplomats_label = main.call("_make_label", "Diplomats 2/2", Color(0.95, 0.85, 0.56), 12)
+	main.call("bind_tip", diplomats_label, "Diplomats", "Available diplomats out of your total (2 base, +1 with a skilled Chancellor). Diplomats travel to fabricate claims or improve relations.")
+	header_stats.add_child(diplomats_label)
 	slots_label = main.call("_make_label", "Relation Slots: 0 / 0", Color(0.84, 0.80, 0.72), 12)
 	main.call("bind_breakdown", slots_label, func() -> Variant: return main.call("_call_bridge", "getRelationSlotsBreakdown", [], {}), "Diplomatic Relation Slots")
-	title_box.add_child(slots_label)
+	header_stats.add_child(slots_label)
 
 	var close_btn := GezStyle.medallion_button("close", 30.0)
 	close_btn.tooltip_text = "Close Diplomacy window"
@@ -75,6 +84,12 @@ func setup(p_main: Node) -> void:
 	content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_box.add_theme_constant_override("separation", 6)
 	scroll.add_child(content_box)
+
+	diplomats_box = VBoxContainer.new()
+	diplomats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diplomats_box.add_theme_constant_override("separation", 4)
+	diplomats_box.visible = false
+	content_box.add_child(diplomats_box)
 
 	target_box = VBoxContainer.new()
 	target_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -125,11 +140,47 @@ func refresh() -> void:
 	if not bool(d.get("hasPlayer", false)):
 		return
 
+	var dip_free: int = int(d.get("diplomatsFree", 0))
+	var dip_cap: int = int(d.get("diplomatsCap", 2))
+	diplomats_label.text = "Diplomats %d/%d" % [dip_free, dip_cap]
+
 	var used: int = int(d.get("usedRelationSlots", 0))
 	var cap: int = int(d.get("relationSlotsCap", 0))
 	var over: bool = bool(d.get("overSlotLimit", false))
 	slots_label.text = "Relation Slots: %d / %d%s" % [used, cap, " (Over limit)" if over else ""]
 	slots_label.add_theme_color_override("font_color", GezStyle.ink(Color(0.95, 0.42, 0.38) if over else Color(0.84, 0.80, 0.72)))
+
+	var active_dips: Array = d.get("diplomats", [])
+	var dip_sig := var_to_str(active_dips)
+	if dip_sig != _last_diplomats_sig:
+		_last_diplomats_sig = dip_sig
+		main.call("_clear_children", diplomats_box)
+		if active_dips.is_empty():
+			diplomats_box.visible = false
+		else:
+			diplomats_box.visible = true
+			diplomats_box.add_child(main.call("_make_label", "Active Diplomats", Color(0.95, 0.85, 0.56), 12))
+			for dm_v in active_dips:
+				if not (dm_v is Dictionary):
+					continue
+				var dm: Dictionary = dm_v
+				var m_id: int = int(dm.get("id", -1))
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 6)
+				var lbl: Label = main.call("_make_label", "  • " + str(dm.get("label", "")), Color(0.86, 0.84, 0.78), 12)
+				lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				row.add_child(lbl)
+				if bool(dm.get("canRecall", false)) and m_id > 0:
+					var rec_btn := Button.new()
+					rec_btn.text = "Recall"
+					rec_btn.pressed.connect(func() -> void:
+						main.call("_call_bridge", "recallDiplomat", [m_id], false)
+						main.call("_after_diplomacy_action", false)
+					)
+					row.add_child(rec_btn)
+				diplomats_box.add_child(row)
+			diplomats_box.add_child(HSeparator.new())
 
 	var coal_count: int = int(d.get("coalitionCount", 0))
 	if coal_count > 0:
@@ -270,15 +321,31 @@ func _build_target_section(target: Dictionary) -> void:
 	var access: bool = bool(target.get("hasMilitaryAccess", false))
 	var embargoed: bool = bool(target.get("isEmbargoed", false))
 	var can_improve: bool = bool(target.get("canImproveRelations", true))
+	var improve_reason: String = str(target.get("improveRelationsReason", ""))
+	var is_improving: bool = bool(target.get("isImprovingRelations", false))
+	var improving_mission_id: int = int(target.get("improvingRelationsMissionID", -1))
 
 	_add_action_button(grid, "Break Alliance" if allied else "Form Alliance", at_war, func() -> void:
 		main.call("_call_bridge", "toggleAlliance", [t_idx], false)
 		main.call("_after_diplomacy_action", true)
 	)
-	_add_action_button(grid, "Improve Relations (+15)", not can_improve, func() -> void:
-		main.call("_call_bridge", "improveRelations", [t_idx], false)
-		main.call("_after_diplomacy_action", false)
-	)
+	if is_improving and improving_mission_id > 0:
+		_add_action_button(grid, "Recall Diplomat (Relations)", false, func() -> void:
+			main.call("_call_bridge", "recallDiplomat", [improving_mission_id], false)
+			main.call("_after_diplomacy_action", false)
+		)
+	else:
+		var imp_btn := Button.new()
+		imp_btn.text = "Improve Relations"
+		imp_btn.disabled = not can_improve
+		imp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not can_improve and not improve_reason.is_empty():
+			imp_btn.tooltip_text = improve_reason
+		imp_btn.pressed.connect(func() -> void:
+			main.call("_call_bridge", "improveRelations", [t_idx], false)
+			main.call("_after_diplomacy_action", false)
+		)
+		grid.add_child(imp_btn)
 	_add_action_button(grid, "Revoke Guarantee" if guaranteed else "Guarantee", at_war, func() -> void:
 		main.call("_call_bridge", "toggleGuarantee", [t_idx], false)
 		main.call("_after_diplomacy_action", true)
@@ -295,6 +362,27 @@ func _build_target_section(target: Dictionary) -> void:
 		main.call("_call_bridge", "toggleEmbargo", [t_idx], false)
 		main.call("_after_diplomacy_action", false)
 	)
+
+	var claimable: Array = target.get("claimableProvinces", [])
+	if not at_war and not claimable.is_empty():
+		var fab_menu := MenuButton.new()
+		fab_menu.text = "Fabricate Claim..."
+		fab_menu.flat = false
+		fab_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var popup := fab_menu.get_popup()
+		for cp_v in claimable:
+			if not (cp_v is Dictionary):
+				continue
+			var cp: Dictionary = cp_v
+			var p_idx: int = int(cp.get("index", -1))
+			var p_name: String = str(cp.get("name", "Province"))
+			var p_months: int = int(cp.get("months", 12))
+			popup.add_item("%s (~%d mo)" % [p_name, p_months], p_idx)
+		popup.id_pressed.connect(func(prov_id: int) -> void:
+			main.call("_call_bridge", "fabricateClaim", [prov_id], false)
+			main.call("_after_diplomacy_action", false)
+		)
+		target_box.add_child(fab_menu)
 
 	target_box.add_child(HSeparator.new())
 

@@ -328,6 +328,70 @@ func _build_province_overview_tab(d: Dictionary) -> void:
 				holder_row.add_child(grant_menu)
 
 	var prov_idx_here: int = int(d.get("provinceIndex", -1))
+	if bool(d.get("isForeignOwner", false)) and prov_idx_here >= 0:
+		var has_core: bool = bool(d.get("playerHasCore", false))
+		var has_claim: bool = bool(d.get("playerHasClaim", false))
+		var perm_claim: bool = bool(d.get("playerClaimPermanent", false))
+		var claim_yrs: int = int(d.get("playerClaimYearsLeft", -1))
+		var fab_id: int = int(d.get("fabricateMissionID", -1))
+		var fab_phase: String = str(d.get("fabricateMissionPhase", ""))
+		var fab_pct: int = int(d.get("fabricateMissionProgressPct", 0))
+		var fab_days: int = int(d.get("fabricateMissionDaysLeft", 0))
+		var can_recall_fab: bool = bool(d.get("canRecallFabricate", false))
+		var can_fab: bool = bool(d.get("canFabricateClaim", false))
+		var fab_reason: String = str(d.get("fabricateClaimReason", ""))
+		var fab_months: int = int(d.get("fabricateClaimMonths", 12))
+
+		var claim_row := HBoxContainer.new()
+		claim_row.add_theme_constant_override("separation", 6)
+		prov_content_box.add_child(claim_row)
+
+		if has_core:
+			var cl := _make_label("Claim: Your core province", Color(0.95, 0.85, 0.56), 13)
+			cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			claim_row.add_child(cl)
+		elif has_claim:
+			var claim_txt: String = "Claim: Permanent" if perm_claim else "Claim: Fabricated (%d yr left)" % max(1, claim_yrs)
+			var cl := _make_label(claim_txt, Color(0.95, 0.85, 0.56), 13)
+			cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bind_tip(cl, "Territorial Claim", "Grants a Claim casus belli against the province's owner. Fabricated claims expire after 25 years; historical and event claims are permanent.")
+			claim_row.add_child(cl)
+		elif fab_id > 0:
+			var status_txt: String = "Fabricating claim (%d%%)" % fab_pct
+			if fab_phase == "traveling_out":
+				status_txt = "Diplomat travelling (%dd)" % fab_days
+			elif fab_phase == "returning":
+				status_txt = "Diplomat returning (%dd)" % fab_days
+			var fl := _make_label(status_txt, Color(0.95, 0.85, 0.56), 13)
+			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			claim_row.add_child(fl)
+			if can_recall_fab:
+				var rec_btn := Button.new()
+				rec_btn.text = "Recall"
+				rec_btn.pressed.connect(func() -> void:
+					if bool(_call_bridge("recallDiplomat", [fab_id], false)):
+						refresh_province()
+						if main.diplomacy_ui != null:
+							main.diplomacy_ui.call("refresh_if_open")
+				)
+				claim_row.add_child(rec_btn)
+		else:
+			var fab_btn := Button.new()
+			fab_btn.text = "Fabricate Claim (~%d mo)" % fab_months
+			fab_btn.disabled = not can_fab
+			fab_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if not can_fab and not fab_reason.is_empty():
+				fab_btn.tooltip_text = fab_reason
+			else:
+				fab_btn.tooltip_text = "Send a diplomat to fabricate a 25-year territorial claim on this province."
+			fab_btn.pressed.connect(func() -> void:
+				if bool(_call_bridge("fabricateClaim", [prov_idx_here], false)):
+					refresh_province()
+					if main.diplomacy_ui != null:
+						main.diplomacy_ui.call("refresh_if_open")
+			)
+			claim_row.add_child(fab_btn)
+
 	_add_kv_row(prov_content_box, "Development", str(d.get("developmentText", "")), "Province Development", "Raises local tax base, trade production, manpower recovery, fort capacity and building slots.")
 	_add_kv_row(prov_content_box, "Land", str(d.get("landText", "")), "Terrain & Geography", "Affects army combat width, movement speed, attacker terrain penalties and supply capacity.")
 	var river_txt: String = str(d.get("riverBordersText", ""))
