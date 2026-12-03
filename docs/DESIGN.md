@@ -1406,6 +1406,10 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   colour with **diagonal stripes in the occupier's colour**. Other map
   modes stay clean. Rebel occupation uses the rebels' colour.
 - Built in the map shader from a per-province "controller" texture.
+- **Built (Claude, Phase 20.9):** a third row of the style texture holds
+  the occupier's colour (rebels: the red of their army badges, where a
+  risen rebel army stands); stripes about 11 screen pixels apart at every
+  zoom, lying flat on the tilted map. CI shots `godot_occupation_war*.png`.
 
 ### Culture and faith names
 - The **culture map** names each culture, the **religion map** each

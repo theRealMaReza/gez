@@ -180,7 +180,7 @@ extension GezGodotController {
 
     public func timelapseStyleBytes(yearIndex: Int, showReligion: Bool) -> [UInt8] {
         let width = Self.styleTextureWidth
-        var bytes = [UInt8](repeating: 0, count: width * 2 * 4)
+        var bytes = [UInt8](repeating: 0, count: width * Self.styleTextureRows * 4)
         guard let s = session else { return bytes }
         let w = s.world
         let frame = w.history.timelapse.frame(atYearIndex: yearIndex)

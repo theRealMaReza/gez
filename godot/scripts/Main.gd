@@ -1525,7 +1525,7 @@ func _init_bridge_and_map() -> void:
 	sea_tex = ImageTexture.create_from_image(sea_img)
 
 	var style_bytes: PackedByteArray = _call_bridge("getStyleBytes", [], PackedByteArray())
-	var style_img := Image.create_from_data(style_tex_width, 2, false, Image.FORMAT_RGBA8, style_bytes)
+	var style_img := Image.create_from_data(style_tex_width, _style_rows(style_bytes), false, Image.FORMAT_RGBA8, style_bytes)
 	style_tex = ImageTexture.create_from_image(style_img)
 
 	var terrain_path := _find_asset_file("Terrain/terrain.jpg", "res://../App/Resources/Terrain/terrain.jpg")
@@ -1734,15 +1734,21 @@ func _is_text_input_focused() -> bool:
 	var focused := get_viewport().gui_get_focus_owner()
 	return focused is LineEdit
 
+# Rows in the style texture (Phase 20.9: 3, the third holding occupiers'
+# colours for the occupation stripes), read from the size the bridge sent.
+func _style_rows(style_bytes: PackedByteArray) -> int:
+	return maxi(1, style_bytes.size() / maxi(1, style_tex_width * 4))
+
 func _refresh_styles_and_country_labels() -> void:
 	if bridge == null:
 		return
 	var style_bytes: PackedByteArray = _call_bridge("getStyleBytes", [], PackedByteArray())
 	if not style_bytes.is_empty():
+		var rows := _style_rows(style_bytes)
 		if _style_img == null:
-			_style_img = Image.create_from_data(style_tex_width, 2, false, Image.FORMAT_RGBA8, style_bytes)
+			_style_img = Image.create_from_data(style_tex_width, rows, false, Image.FORMAT_RGBA8, style_bytes)
 		else:
-			_style_img.set_data(style_tex_width, 2, false, Image.FORMAT_RGBA8, style_bytes)
+			_style_img.set_data(style_tex_width, rows, false, Image.FORMAT_RGBA8, style_bytes)
 		style_tex.update(_style_img)
 	labels_layer.call("set_country_curves", _call_bridge("getCountryLabelCurves", [], PackedFloat32Array()))
 	labels_layer.call(

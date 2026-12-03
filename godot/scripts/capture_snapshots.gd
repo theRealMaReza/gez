@@ -467,6 +467,30 @@ func _run_captures() -> void:
 	await _save_shot("godot_rebels_window.png")
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 20.9: occupation stripes, mid-war. Run on (a month at a time,
+	# up to two more years) until somewhere has a few occupied provinces,
+	# then look at the biggest cluster with and without the stripes.
+	var occ_focus: Vector3 = bridge.call("getOccupationFocus")
+	var occ_tries := 0
+	while occ_focus.z < 4.0 and occ_tries < 24:
+		bridge.call("advanceSimulationDays", 30)
+		occ_focus = bridge.call("getOccupationFocus")
+		occ_tries += 1
+	_clear_events(bridge)
+	root_node.call("_after_world_replaced")
+	root_node.call("_select_map_mode", "political")
+	if occ_focus.x >= 0.0:
+		var occ_mat: ShaderMaterial = root_node.get("map_material")
+		root_node.call("focus_map_point", Vector2(occ_focus.x, occ_focus.y), 2.6 / MapScale.k)
+		await _save_shot("godot_occupation_war.png")
+		occ_mat.set_shader_parameter("show_occupation", false)
+		await _save_shot("godot_occupation_war_before.png")
+		occ_mat.set_shader_parameter("show_occupation", true)
+		root_node.call("focus_map_point", Vector2(occ_focus.x, occ_focus.y), 0.9 / MapScale.k)
+		await _save_shot("godot_occupation_war_far.png")
+	else:
+		push_warning("No occupied provinces for godot_occupation_war.png")
+
 	# Phase 11 1520 Religion & Culture snapshot (simulate headless to 1520):
 	bridge.call("startNewGame", "TUR")
 	root_node.call("_after_world_replaced")

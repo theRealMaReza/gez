@@ -34,6 +34,8 @@ uniform float relief_light = 0.0;   // 0 = flat look (top-down), up to ~0.5 tilt
 // parchment land washed with the map colours, drawn mountains, a pale sea
 // with ripple lines along the coasts, blank parchment for unknown lands.
 uniform float chart = 0.0;
+// Phase 20.9: diagonal stripes on occupied provinces (political map).
+uniform bool show_occupation = true;
 
 uniform sampler2D id_tex : filter_nearest, repeat_disable;
 uniform sampler2D terrain_tex : filter_linear, repeat_disable;
@@ -186,6 +188,32 @@ ivec2 style_keys(int id) {
 	return ivec2(owner, state);
 }
 
+// Phase 20.9: who holds the province against its owner (style row 2):
+// the occupier's colour, alpha 1 where occupied (political map only).
+vec4 occupier_color(int id) {
+	return texelFetch(style_tex, ivec2(id, 2), 0);
+}
+
+// Diagonal stripes ("/") for occupation, coverage 0..1. About 11 screen
+// pixels apart at every zoom: the stripe spacing doubles in steps with the
+// zoom and the two nearest spacings are blended, so stripes never swim or
+// turn to mush. Measured on the map, so they lie flat on the tilted map.
+float stripe_cover(vec2 m, float px) {
+	float target = 11.0 * px;
+	float l = log2(max(target, 1.0));
+	float lo = exp2(floor(l));
+	float f = fract(l);
+	float u = (m.x + m.y) * 0.70710678;
+	float cov[2];
+	for (int k = 0; k < 2; k++) {
+		float period = lo * (k == 0 ? 1.0 : 2.0);
+		float d = abs(fract(u / period) - 0.5) * period;   // map px from the stripe's middle
+		float half_w = period * 0.24;
+		cov[k] = 1.0 - smoothstep(half_w - 0.6 * px, half_w + 0.6 * px, d);
+	}
+	return mix(cov[0], cov[1], f);
+}
+
 float hash2(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -331,6 +359,14 @@ void fragment() {
 				float lum = luminance(base);
 				vec3 tinted = s_color.rgb * (0.55 + 0.75 * lum);
 				color = mix(base, tinted, tint * s_color.a);
+			}
+			if (show_occupation && mode == 0 && s_owner >= 0) {
+				vec4 occ = occupier_color(id);
+				if (occ.a > 0.5) {
+					float lum_o = luminance(base);
+					vec3 occ_tint = mix(base, occ.rgb * (0.55 + 0.75 * lum_o), max(tint, 0.75));
+					color = mix(color, occ_tint, stripe_cover(m, px_per_screen) * 0.92);
+				}
 			}
 			if (s_owner == -3) {
 				if (id_at(sea_tex, m, map_size) == 65535) {

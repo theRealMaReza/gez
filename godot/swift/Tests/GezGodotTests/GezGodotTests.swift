@@ -23,7 +23,8 @@ struct GezGodotTests {
         let seaBytes = controller.seaIDBytes()
         #expect(seaBytes.count == 8304 * 5112 * 2)
         let styleBytes = controller.styleBytes()
-        #expect(styleBytes.count == GezGodotController.styleTextureWidth * 2 * 4)
+        #expect(styleBytes.count == GezGodotController.styleTextureWidth * GezGodotController.styleTextureRows * 4)
+        #expect(GezGodotController.styleTextureRows == 3)
 
         // Verify water (v = 0) and wasteland (v = 1) owner encodings in row 1.
         let width = GezGodotController.styleTextureWidth
