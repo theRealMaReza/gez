@@ -25,7 +25,7 @@ struct MissionTests {
                     ],
                     effects: [
                         EventEffect(kind: "prestige", num: 15),
-                        EventEffect(kind: "add_permanent_claim_list", str: "Athens|Morea|Trebizond"),
+                        EventEffect(kind: "add_permanent_claim_list", str: "Athens|Kruje|Trebizond"),
                     ]
                 ),
                 MissionDef(
@@ -37,10 +37,10 @@ struct MissionTests {
                     picture: "ott_claims_on_albania",
                     requires: ["ott_the_city_is_ours"],
                     conditions: [
-                        EventCondition(kind: "has_claim_on_any", str: "Durrës|Krujë", int: 1),
+                        EventCondition(kind: "has_claim_on_any", str: "Kruje|Dibra", int: 1),
                     ],
                     effects: [
-                        EventEffect(kind: "add_permanent_claim_list", str: "Krujë|Durrës"),
+                        EventEffect(kind: "add_permanent_claim_list", str: "Kruje|Dibra"),
                     ]
                 ),
                 MissionDef(
@@ -248,23 +248,25 @@ struct MissionTests {
     func inProgressFromDiplomatFabrication() throws {
         var world = Scenario1453.makeWorld()
         let tur = try #require(world.countries.id(forTag: "TUR"))
-        let durres = try #require(world.provinces.id(named: "Durrës"))
-        let target = try #require(world.provinces.owner[durres.index])
+        let kruje = try #require(world.provinces.id(named: "Kruje"))
+        let target = try #require(world.provinces.owner[kruje.index])
         let date = GameDate(year: 1455, month: 6, day: 1)
 
         world.missionRules.setTrees([sampleOttomanTree()])
         #expect(MissionSystem.completeMission(&world, key: "ott_the_city_is_ours", for: tur, date: date))
+        // Clear any claim on Kruje/Dibra so the mission starts open before diplomat work.
+        world.provinces.claims[kruje.index].remove(tur)
 
         // Before sending a diplomat, ott_claims_on_albania is .open.
-        let before = MissionSystem.evaluateTree(for: tur, in: world, date: date).first { $0.mission.key == "ott_claims_on_albania" }!
+        let before = try #require(MissionSystem.evaluateTree(for: tur, in: world, date: date).first { $0.mission.key == "ott_claims_on_albania" })
         #expect(before.state == .open)
         #expect(before.progress == 0.0)
 
-        // Add an active diplomat fabricating a claim on Durrës (7 of 12 months done).
+        // Add an active diplomat fabricating a claim on Kruje (7 of 12 months done).
         world.diplomacy.diplomatMissions.append(DiplomatMission(
             id: 99,
             sender: tur,
-            task: .fabricateClaim(province: durres, targetCountry: target),
+            task: .fabricateClaim(province: kruje, targetCountry: target),
             phase: .working,
             startDate: GameDate(year: 1454, month: 11, day: 1),
             arrivalDate: GameDate(year: 1454, month: 11, day: 10),
@@ -273,10 +275,10 @@ struct MissionTests {
             workDaysRequired: 365
         ))
 
-        let during = MissionSystem.evaluateTree(for: tur, in: world, date: date).first { $0.mission.key == "ott_claims_on_albania" }!
+        let during = try #require(MissionSystem.evaluateTree(for: tur, in: world, date: date).first { $0.mission.key == "ott_claims_on_albania" })
         #expect(during.state == .inProgress)
         #expect(during.progress > 0.5 && during.progress < 0.7)
-        #expect(during.progressText?.contains("Durrës") == true)
+        #expect(during.progressText?.contains("Kruje") == true)
     }
 
     @Test("AI auto-completes ready missions on monthly tick; Historical AI picks historical branch")
@@ -303,7 +305,7 @@ struct MissionTests {
         let date = GameDate(year: 1455, month: 6, day: 1)
 
         // owns_all with partial count
-        let cond = EventCondition(kind: "owns_all", str: "Konstantiniyye|Edirne|Athens|Morea", int: 2)
+        let cond = EventCondition(kind: "owns_all", str: "Konstantiniyye|Edirne|Athens|Trebizond", int: 2)
         #expect(EventSystem.evaluate([cond], in: world, for: tur, date: date))
         let desc = MissionSystem.describeCondition(cond, in: world, for: tur, date: date)
         #expect(desc.met)
