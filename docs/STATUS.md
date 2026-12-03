@@ -292,15 +292,28 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    ruling systems, screens, regional flavour & formables ✅,
    **20.9 G21 Languages & Culture Groups ✅** (Gemini, PRs #137, #139,
    #140, #141, #142, #145 + Run 8 balance report: 6/6 games to 1550 passed),
-   and **20.9 part 1 G22 Diplomats & Fabricated Claims ✅** (Gemini, PRs
-   #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed).
+   **20.9 part 1 G22 Diplomats & Fabricated Claims ✅** (Gemini, PRs
+   #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed),
+   and **20.9 part 2 Soldiers Are Real People ✅** (Gemini, PRs #148, #159 +
+   Run 10 balance report: 6/6 games to 1550 passed).
    **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`):
-   soldiers as real people,
    encirclement and the battle line (culture and faith names and
    occupation stripes ✅, Claude), a balance run and a **v0.3 play-test build**, then
    **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
+
+- **Soldiers are real people ✅** (Gemini, 3 Dec, PRs #148, #159): every
+  non-mercenary regiment remembers its home province and social-class mix
+  (infantry/ranged/levies from peasants; cavalry 25% nobles / 75% peasants;
+  artillery and ship crews from burghers; peasants fill gaps per owner's
+  pick A), home-province-first reinforcement, battle wounded returning over
+  3 months (33.3% victory, 15% defeat, 0% stackwipe/sunk ship/attrition),
+  permanent war dead shrinking workforce/tax until population grows back,
+  real-people manpower (fit men minus serving, no timer), manpower tooltip
+  by class & province panel `In service` row in Phase 20 Theme, save format
+  v3 (older saves refused), and Run 10 balance report (`docs/BALANCE_REPORT.md`:
+  6/6 games to 1550, 0 crashes, 0–1 in debt).
 
 - **Diplomats and fabricated claims ✅** (Gemini, 3 Dec, PRs #144, #146,
   #149, #150): 2 diplomats per country (+1 with chancellor Diplomacy >= 12),

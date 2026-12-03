@@ -504,7 +504,8 @@ Order (agreed 2 Dec 2026; prompts in the Project's
 **occupation stripes ✅ and culture and faith names ✅** (Claude, #151,
 #152, 3 Dec 2026, with the Ural, badge and admiral-name leftovers #154)
 → **G22 diplomats and claims ✅** (PRs #144, #146, #149, #150 + Run 9
-balance report) → soldiers as real people → encirclement and the battle
+balance report) → **soldiers as real people ✅** (PRs #148, #159 + Run 10
+balance report) → encirclement and the battle
 line → balance run → a v0.3 play-test build → then Phase 21.
 1. **Diplomats and fabricated claims (EU4 style) ✅** (Gemini, PRs #144,
    #146, #149, #150, 3 Dec 2026). Every country gets
@@ -522,13 +523,15 @@ line → balance run → a v0.3 play-test build → then Phase 21.
    religion map name each culture and each faith across its area, curved
    like country names on the political map (one name per culture or
    faith, at every zoom).
-4. **Soldiers are real people (EU5 style).** Every regiment is raised
-   from, and refilled from, a province's people: infantry and levies from
-   peasants, cavalry partly from nobles, artillery and ships' crews from
-   townsfolk. About a third of losses are wounded and go home over a few
-   months (fewer after a defeat or a destroyed army); the dead are gone,
-   so fewer taxpayers and workers. Manpower becomes the number of fit men
-   left to call up. A small country can no longer refill army after army.
+4. **Soldiers are real people (EU5 style) ✅** (Gemini, PRs #148, #159,
+   3 Dec 2026). Every regiment is raised
+   from, and refilled from, a province's people: infantry, ranged, and levies
+   from peasants, cavalry partly from nobles (25%, peasants fill gaps),
+   artillery and ships' crews from townsfolk (burghers). About a third of
+   winning losses (15% on defeat, 0% on stackwipe/attrition) are wounded and
+   go home over 3 months; the dead are gone, so fewer taxpayers and workers.
+   Manpower is the number of fit men left to call up (no timer). Saved in
+   format v3; Run 10 balance report (6/6 games to 1550 passed).
 5. **Encirclement and flanking.** Battle mode: a unit hit from the side
    or behind loses more men, not just morale; a unit surrounded with
    nowhere to run is cut down or surrenders. Auto-resolve: an EU4-style
