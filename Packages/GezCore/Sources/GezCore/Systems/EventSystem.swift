@@ -505,11 +505,11 @@ public enum EventSystem {
         return parts.isEmpty ? "No direct realm change" : parts.joined(separator: " · ")
     }
 
-    private static func describeEffect(
+    public static func describeEffect(
         _ eff: EventEffect,
         in world: World,
         country: CountryID,
-        contextProvince: ProvinceID?
+        contextProvince: ProvinceID? = nil
     ) -> String? {
         switch eff.kind {
         case "ducats":
@@ -641,6 +641,39 @@ public enum EventSystem {
         case "absorb_personal_union":
             let tname = eff.str.flatMap { world.countries.id(forTag: $0) }.map { world.countries.name[$0.index] } ?? (eff.str ?? "")
             return "Unite personal union partner \(tname) into the realm"
+        case "add_permanent_modifier":
+            let mname = eff.str2 ?? (eff.str ?? "Modifier")
+            let statsText = (eff.mods ?? [:]).sorted(by: { $0.key < $1.key }).map { k, v in
+                if let m = Modifier(key: k) {
+                    if m.isPoints || m.isMood {
+                        return "\(m.displayName) \(String(format: "%+.0f", m.isMood ? v * 100 : v))"
+                    }
+                    return "\(m.displayName) \(String(format: "%+.0f%%", v * 100))"
+                }
+                return "\(k) \(v)"
+            }.joined(separator: ", ")
+            return "\(mname) (lasting: \(statsText))"
+        case "add_permanent_claim_region":
+            return "Permanent claims on every province of \(eff.str ?? "region")"
+        case "add_permanent_claim_state":
+            return "Permanent claims on every province of \(eff.str ?? "state")"
+        case "add_permanent_claim_list":
+            let names = (eff.str ?? "").split(separator: "|").map(String.init)
+            if names.isEmpty { return "Permanent claims" }
+            if names.count == 1 { return "Permanent claim on \(names[0])" }
+            return "Permanent claims on \(names.dropLast().joined(separator: ", ")) and \(names.last!)"
+        case "add_diplomat":
+            let d = eff.int ?? 1
+            return String(format: "%+d diplomat%@ (lasting)", d, abs(d) == 1 ? "" : "s")
+        case "trigger_event":
+            if let eid = eff.str, let ev = world.eventRules.event(id: eid) {
+                return "Triggers event: \(ev.title)"
+            }
+            return "Triggers event"
+        case "add_building":
+            let bname = world.economy.buildingTypes.first(where: { $0.key == eff.str })?.name ?? (eff.str ?? "Building")
+            let pname = targetName(eff.target, pidx: eff.int, in: world, country: country, contextProvince: contextProvince)
+            return "Build \(bname) in \(pname)"
         case "set_flag", "clear_flag", "set_global_flag", "clear_global_flag":
             return nil
         default:
@@ -879,6 +912,162 @@ public enum EventSystem {
             return date.year >= (cond.int ?? 1453)
         case "year_max":
             return date.year <= (cond.int ?? 9999)
+        case "owns_all":
+            guard let list = cond.str else { return false }
+            let names = list.split(separator: "|").map(String.init)
+            guard !names.isEmpty else { return false }
+            let required = cond.int ?? names.count
+            var count = 0
+            for raw in names {
+                if let pid = world.provinces.id(named: raw),
+                   world.provinces.owner[pid.index] == country {
+                    count += 1
+                }
+            }
+            return count >= required
+        case "owns_region_count":
+            guard let reg = cond.str else { return false }
+            let required = max(1, cond.int ?? 1)
+            var count = 0
+            for p in 0..<world.provinces.count where world.provinces.owner[p] == country {
+                if world.regionName(of: ProvinceID(p)) == reg {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return false
+        case "owns_state":
+            guard let st = cond.str else { return false }
+            var total = 0
+            var owned = 0
+            for p in 0..<world.provinces.count {
+                if world.stateName(of: ProvinceID(p)) == st {
+                    total += 1
+                    if world.provinces.owner[p] == country { owned += 1 }
+                }
+            }
+            guard total > 0 else { return false }
+            let required = cond.int ?? total
+            return owned >= required
+        case "has_claim":
+            let pid: ProvinceID?
+            if let p = cond.int, p >= 0, p < world.provinces.count {
+                pid = ProvinceID(p)
+            } else if let name = cond.str {
+                pid = world.provinces.id(named: name)
+            } else {
+                pid = nil
+            }
+            guard let p = pid else { return false }
+            return world.provinces.owner[p.index] == country || world.provinces.claims[p.index].contains(country)
+        case "has_claim_on_any":
+            guard let list = cond.str else { return false }
+            let names = list.split(separator: "|").map(String.init)
+            let required = max(1, cond.int ?? 1)
+            var count = 0
+            for raw in names {
+                if let pid = world.provinces.id(named: raw),
+                   world.provinces.owner[pid.index] == country || world.provinces.claims[pid.index].contains(country) {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return false
+        case "has_core":
+            guard let p = cond.int, p >= 0, p < world.provinces.count else { return false }
+            return world.provinces.cores[p].contains(country)
+        case "has_building":
+            guard let key = cond.str,
+                  let btid = world.economy.buildingType(key: key) else { return false }
+            let required = max(1, cond.int ?? 1)
+            var count = 0
+            for p in 0..<world.provinces.count where world.provinces.owner[p] == country {
+                if world.economy.buildings.level(ProvinceID(p), btid) > 0 {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return false
+        case "army_size_min":
+            let required = max(0, cond.int ?? 1000)
+            var total = 0
+            for a in 0..<world.military.armies.count
+            where world.military.armies.alive[a] && !world.military.armies.isRebel[a] && world.military.armies.owner[a] == country {
+                total += world.military.armies.totalMen(of: ArmyID(Int32(a)))
+                if total >= required { return true }
+            }
+            return total >= required
+        case "navy_size_min":
+            let required = max(0, cond.int ?? 1)
+            return world.navy.totalShips(of: country) >= required
+        case "ally_count_min":
+            let required = max(0, cond.int ?? 1)
+            var count = 0
+            for other in world.countries.ids where other != country {
+                if world.diplomacy.areAllies(country, other) {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return count >= required
+        case "allied_with":
+            guard let tag = cond.str, let other = world.countries.id(forTag: tag) else { return false }
+            return world.diplomacy.areAllies(country, other)
+        case "subject_count_min":
+            let required = max(0, cond.int ?? 1)
+            var count = 0
+            for other in 0..<world.countries.count where world.countries.overlord[other] == country {
+                if ctx?.ownedCount[other] ?? 1 > 0 {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return count >= required
+        case "prestige_min":
+            return world.countries.prestige[c] >= (cond.num ?? 0)
+        case "monthly_income_min":
+            return world.countries.lastMonthlyIncome[c] >= (cond.num ?? 0)
+        case "manpower_min":
+            return c < world.military.manpower.count && world.military.manpower[c] >= (cond.num ?? 0)
+        case "province_dev_min":
+            let required = Int((cond.num ?? 1).rounded())
+            if cond.str == "capital" {
+                guard let cap = world.countries.capital[c], cap.index < world.provinces.count else { return false }
+                return world.provinces.development[cap.index] >= required
+            }
+            guard let p = cond.int, p >= 0, p < world.provinces.count else { return false }
+            return world.provinces.owner[p] == country && world.provinces.development[p] >= required
+        case "province_fort_min":
+            let required = Int((cond.num ?? 1).rounded())
+            if cond.str == "capital" {
+                guard let cap = world.countries.capital[c], cap.index < world.provinces.count else { return false }
+                return world.provinces.fortLevel[cap.index] >= required
+            }
+            guard let p = cond.int, p >= 0, p < world.provinces.count else { return false }
+            return world.provinces.owner[p] == country && world.provinces.fortLevel[p] >= required
+        case "accepted_cultures_min":
+            return world.countries.acceptedCultures[c].count >= (cond.int ?? 1)
+        case "formed_nation":
+            guard let id = cond.str else { return false }
+            return c < world.rulings.formedAs.count && world.rulings.formedAs[c] == id
+        case "mission_completed":
+            guard let key = cond.str else { return false }
+            return world.missions.isCompleted(key, for: country)
+        case "opinion_min":
+            guard let tag = cond.str, let other = world.countries.id(forTag: tag) else { return false }
+            return world.diplomacy.opinion(of: country, by: other) >= (cond.int ?? 0)
+        case "culture_group_provinces_min":
+            guard let fam = cond.str else { return false }
+            let required = max(1, cond.int ?? 1)
+            var count = 0
+            for p in 0..<world.provinces.count where world.provinces.owner[p] == country {
+                let cid = world.provinces.majorityCulture[p]
+                if cid.index < world.cultures.count && world.cultures.family[cid.index] == fam {
+                    count += 1
+                    if count >= required { return true }
+                }
+            }
+            return false
         default:
             // Phase 20.8 ruling-system and formable conditions.
             return RulingEngine.matches(cond, in: world, for: country, date: date) ?? false
@@ -1338,6 +1527,85 @@ public enum EventSystem {
                 }
                 world.cleanupAnnexedCountry(junior)
                 world.people.record(date, country, "\(world.countries.name[junior.index]) is united with \(world.countries.name[c]).")
+            }
+
+        case "add_permanent_modifier":
+            if let key = eff.str {
+                var values = Array(repeating: 0.0, count: Modifier.allCases.count)
+                for (mk, mv) in (eff.mods ?? [:]) {
+                    if let m = Modifier(key: mk) {
+                        values[m.rawValue] = mv
+                    }
+                }
+                world.events.activeModifiers.removeAll { $0.country == country && $0.key == key }
+                world.events.activeModifiers.append(ActiveEventModifier(
+                    country: country,
+                    key: key,
+                    name: eff.str2 ?? key,
+                    expiry: GameDate(year: 9999, month: 12, day: 31),
+                    values: values
+                ))
+                if c < world.government.count {
+                    GovernmentSystem.refreshEffects(&world, country)
+                }
+            }
+
+        case "add_permanent_claim_region":
+            if let reg = eff.str {
+                for p in 0..<world.provinces.count where world.provinces.owner[p] != country {
+                    if world.regionName(of: ProvinceID(p)) == reg {
+                        world.provinces.claims[p].insert(country)
+                        if p < world.provinces.claimExpiry.count {
+                            world.provinces.claimExpiry[p].removeValue(forKey: country)
+                        }
+                    }
+                }
+            }
+
+        case "add_permanent_claim_state":
+            if let st = eff.str {
+                for p in 0..<world.provinces.count where world.provinces.owner[p] != country {
+                    if world.stateName(of: ProvinceID(p)) == st {
+                        world.provinces.claims[p].insert(country)
+                        if p < world.provinces.claimExpiry.count {
+                            world.provinces.claimExpiry[p].removeValue(forKey: country)
+                        }
+                    }
+                }
+            }
+
+        case "add_permanent_claim_list":
+            if let list = eff.str {
+                for raw in list.split(separator: "|") {
+                    if let pid = world.provinces.id(named: String(raw)),
+                       world.provinces.owner[pid.index] != country {
+                        world.provinces.claims[pid.index].insert(country)
+                        if pid.index < world.provinces.claimExpiry.count {
+                            world.provinces.claimExpiry[pid.index].removeValue(forKey: country)
+                        }
+                    }
+                }
+            }
+
+        case "add_diplomat":
+            world.missions.resize(countries: world.countries.count)
+            world.missions.bonusDiplomats[c] = max(0, world.missions.bonusDiplomats[c] + (eff.int ?? 1))
+
+        case "trigger_event":
+            if let eid = eff.str {
+                _ = EventSystem.trigger(&world, eventID: eid, for: country, date: date, contextProvince: contextProvince)
+            }
+
+        case "add_building":
+            if let key = eff.str,
+               let btid = world.economy.buildingType(key: key) {
+                let targets = resolveTargetProvinces(eff.target, pidx: eff.int, world: world, country: country, contextProvince: contextProvince)
+                for pid in targets where world.provinces.owner[pid.index] == country {
+                    let cur = world.economy.buildings.level(pid, btid)
+                    if cur < 5 {
+                        world.economy.buildings.setLevel(pid, btid, cur + 1)
+                    }
+                }
             }
 
         default:
