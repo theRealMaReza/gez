@@ -501,17 +501,20 @@ Details and the owner's picks: DESIGN "Kayser play-test changes".
 Order (agreed 2 Dec 2026; prompts in the Project's
 `claude/PHASE20_9_PROMPTS.md`): **G21 languages and culture groups ✅**
 (PRs #137, #139, #140, #141, #142, #145 + Run 8 balance report; with
-occupation stripes by Claude alongside) → G22 diplomats and claims →
+occupation stripes by Claude alongside) → **G22 diplomats and claims ✅**
+(PRs #144, #146, #149, #150 + Run 9 balance report) →
 soldiers as real people → encirclement and the battle line → culture
 and faith names (Claude) → balance run → a v0.3 play-test build → then
 Phase 21.
-1. **Diplomats and fabricated claims (EU4 style).** Every country gets
+1. **Diplomats and fabricated claims (EU4 style) ✅** (Gemini, PRs #144,
+   #146, #149, #150, 3 Dec 2026). Every country gets
    2 diplomats (+1 from a skilled chancellor). A diplomat travels to
    fabricate a claim on a province bordering you or your subjects (or in
    reach by sea), or to improve relations; busy until done (about a year
    for a claim). May be caught (opinion and a little prestige lost). A
    fabricated claim gives the normal Claim casus belli and lasts 25 years.
-   The AI uses the same rules.
+   The AI uses the same rules. Saved in format v2; Run 9 balance report
+   (6/6 games to 1550 passed).
 2. **Occupation on the map (EU4 style).** On the political map an
    occupied province shows its owner's colour with diagonal stripes in
    the occupier's colour. Other map modes stay clean.

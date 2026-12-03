@@ -279,16 +279,29 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    (`res://tools/profile_map.gd`) and paintings (`docs/ART_PROMPTS.md`).
 2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
    20.7 Old World map regions ✅ (optional landmarks remain), 20.8
-   ruling systems, screens, regional flavour & formables ✅, and
+   ruling systems, screens, regional flavour & formables ✅,
    **20.9 G21 Languages & Culture Groups ✅** (Gemini, PRs #137, #139,
-   #140, #141, #142, #145 + Run 8 balance report: 6/6 games to 1550 passed).
+   #140, #141, #142, #145 + Run 8 balance report: 6/6 games to 1550 passed),
+   and **20.9 part 1 G22 Diplomats & Fabricated Claims ✅** (Gemini, PRs
+   #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed).
    **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`):
-   **G22 diplomats and fabricated claims**, soldiers as real people,
+   soldiers as real people,
    encirclement and the battle line, culture and faith names on their
    maps (Claude), a balance run and a **v0.3 play-test build**, then
    **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
+
+- **Diplomats and fabricated claims ✅** (Gemini, 3 Dec, PRs #144, #146,
+  #149, #150): 2 diplomats per country (+1 with chancellor Diplomacy >= 12),
+  distance travel (4–45 days), Fabricate Claim (~12 months base + richness
+  and distance, 1–2% monthly discovery via `GameRandom`, 25-year expiry;
+  1453/event claims permanent), diplomat-tied Improve Relations, Historical
+  and Free AI diplomat rules with anti-spam caps, Diplomacy window
+  (`Diplomats X/Y`, active missions + Recall, `Fabricate Claim...`) and
+  Province drawer (claim years left / `Fabricate Claim` / `Recall`) in
+  Phase 20 Theme, save format v2 (older saves refused), and Run 9 balance
+  report (`docs/BALANCE_REPORT.md`: 6/6 games to 1550, 0 crashes, 0 in debt).
 
 - **Languages and culture groups ✅** (Gemini, 2–3 Dec, PRs #137, #139,
   #140, #141, #142, #145): 58 culture groups, 230 languages (217 spoken,

@@ -1400,6 +1400,19 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
 - **AI:** the same rules. The Historical AI fabricates mainly towards
   its historical goals; the Free AI wherever it wants to expand.
 - Saved with the game; deterministic (`GameRandom`); tests.
+- **Built (Gemini, Phase 20.9 part 1, PRs #144, #146, #149, #150, 3 Dec
+  2026):** `Diplomats.swift` (`DiplomatMission`, `DiplomatTask`,
+  `DiplomatRules`, `DetMath` travel 4–45 days), base 2 diplomats (+1 with
+  chancellor Diplomacy >= 12), Fabricate Claim (365 days base + richness &
+  distance, 1–2% monthly discovery via `GameRandom` dropping opinion -20 &
+  prestige -5, 25-year expiry in `ProvinceTable.claimExpiry`; 1453/event
+  claims permanent), diplomat-tied Improve Relations (+2–3/month),
+  Historical/Free AI diplomat rules (max 1 active fabrication, max 3
+  fabricated claims, every 3rd month), Diplomacy window (`Diplomats X/Y`,
+  active missions + Recall, `Fabricate Claim...` menu) & Province drawer
+  (claim years left / `Fabricate Claim` / `Recall`) in Phase 20 Theme,
+  save format v2 (non-optional `claimExpiry`, v1 refused), `DiplomatTests`
+  + `GezGodotTests`, and Run 9 balance report (6/6 games to 1550 passed).
 
 ### Occupation on the map (EU4 style)
 - On the **political map only**, an occupied province keeps its owner's
