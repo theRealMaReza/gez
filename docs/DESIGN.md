@@ -1424,6 +1424,15 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   risen rebel army stands); stripes about 11 screen pixels apart at every
   zoom, lying flat on the tilted map. CI shots `godot_occupation_war*.png`.
 
+### Army and fleet badges when zoomed out (owner's pick A, 3 Dec 2026)
+- When zoomed out (no province names), **one country's armies whose badges
+  would overlap become one badge**: the total men (fleets: "TAG ships")
+  with a small round count of how many. Badges of different countries are
+  **nudged apart** so none cover another; the selected army keeps its own
+  badge; yours, enemies' and the biggest are placed first. Clicking a
+  merged badge zooms in, where every army has its own badge again.
+  Zoomed in nothing changes. (`godot/scripts/BadgeDeclutter.gd`.)
+
 ### Culture and faith names
 - The **culture map** names each culture, the **religion map** each
   faith, across the area where it is the majority, curved and sized like

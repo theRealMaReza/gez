@@ -198,6 +198,14 @@ func _run_captures() -> void:
 	var victoria: Vector2 = bridge.call("getFocusPoint", -1.5, 33.0)
 	root_node.call("focus_map_point", victoria, 2.5 / MapScale.k)
 	await _save_shot("godot_map_3d_eastafrica.png")
+	# Phase 20.9: Southeast Asia zoomed out (army badges merge per country
+	# instead of piling up) and the Ural on the steppe.
+	var seasia: Vector2 = bridge.call("getFocusPoint", 15.0, 101.0)
+	root_node.call("focus_map_point", seasia, 0.75 / MapScale.k)
+	await _save_shot("godot_badges_seasia.png")
+	var ural: Vector2 = bridge.call("getFocusPoint", 49.5, 52.5)
+	root_node.call("focus_map_point", ural, 2.0 / MapScale.k)
+	await _save_shot("godot_map_ural.png")
 	# Phase 20.7: border and coast close-ups (smooth lines from the baked field).
 	root_node.call("focus_map_point", bosporus, 7.5 / MapScale.k)
 	await _save_shot("godot_map_borders_close.png")

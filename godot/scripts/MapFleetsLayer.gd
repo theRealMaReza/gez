@@ -132,6 +132,7 @@ func _draw() -> void:
 		draw_string(font, b_base, "BLK", HORIZONTAL_ALIGNMENT_CENTER, bw, max(8, font_size - 1), Color(1.0, 0.90, 0.72))
 
 	# 3. Fleet counters
+	var badges: Array = []
 	for c_item in counters:
 		if not (c_item is Dictionary):
 			continue
@@ -139,28 +140,46 @@ func _draw() -> void:
 		var fid: int = int(c.get("fleetId", -1))
 		if fid < 0:
 			continue
-		var p := _ms(float(c.get("x", 0.0)), float(c.get("y", 0.0)))
+		var mp := Vector2(float(c.get("x", 0.0)), float(c.get("y", 0.0)))
+		var p := _msv(mp)
 		if not bounds.has_point(p):
 			continue
-
 		var ship_cnt: int = int(c.get("shipCount", 0))
-		var embarked: int = int(c.get("embarkedMen", 0))
 		var tag: String = str(c.get("ownerTag", ""))
 		var label_txt := "%s %d" % [tag, ship_cnt]
-		if embarked > 0:
+		if int(c.get("embarkedMen", 0)) > 0:
 			label_txt += "+"
+		var in_battle: bool = bool(c.get("inBattle", false))
+		badges.append({
+			"ids": [fid], "lead": fid, "p": p, "map": mp, "men": ship_cnt,
+			"label": label_txt, "fleet": true, "tag": tag, "key": tag,
+			"marker": "B" if in_battle else "",
+			"docked": bool(c.get("isDocked", false)),
+			"player": bool(c.get("isPlayer", false)),
+			"enemy": bool(c.get("isEnemy", false)),
+			"sel": bool(c.get("isSelected", false)) or (fid == selected_fleet_id),
+			"col": Color(float(int(c.get("colorR", 120))) / 255.0, float(int(c.get("colorG", 140))) / 255.0, float(int(c.get("colorB", 160))) / 255.0),
+		})
+
+	# Phase 20.9 (owner's pick A): zoomed out, one country's overlapping
+	# fleet badges merge and different countries' are nudged apart.
+	if MapScale.look(map_zoom) < 1.1:
+		badges = BadgeDeclutter.merge_and_spread(badges, font_size, h, scale_factor)
+
+	for b in badges:
+		var p: Vector2 = b["p"]
+		var count: int = (b["ids"] as Array).size()
+		var label_txt: String = BadgeDeclutter.label_of(b)
 		var w: float = maxf(32.0 * scale_factor, float(label_txt.length()) * float(font_size) * 0.62 + 12.0 * scale_factor)
 		var rect := Rect2(p.x - w * 0.5, p.y - h * 0.5, w, h)
 
-		var is_player: bool = bool(c.get("isPlayer", false))
-		var is_enemy: bool = bool(c.get("isEnemy", false))
-		var is_sel: bool = bool(c.get("isSelected", false)) or (fid == selected_fleet_id)
-		var in_battle: bool = bool(c.get("inBattle", false))
-		var cr: float = float(int(c.get("colorR", 120))) / 255.0
-		var cg: float = float(int(c.get("colorG", 140))) / 255.0
-		var cb: float = float(int(c.get("colorB", 160))) / 255.0
+		var is_player: bool = b["player"]
+		var is_enemy: bool = b["enemy"]
+		var is_sel: bool = b["sel"]
+		var in_battle: bool = str(b["marker"]) == "B"
+		var col: Color = b["col"]
 
-		var fill_col := Color(cr * 0.68 + 0.08, cg * 0.68 + 0.08, cb * 0.68 + 0.14, 0.96)
+		var fill_col := Color(col.r * 0.68 + 0.08, col.g * 0.68 + 0.08, col.b * 0.68 + 0.14, 0.96)
 		var border_col: Color = selected_gold if is_sel else (player_gold if is_player else (enemy_red if is_enemy else ink))
 		var border_w: float = 2.4 if is_sel else (1.8 if (is_player or is_enemy) else 1.2)
 
@@ -171,16 +190,20 @@ func _draw() -> void:
 
 		if in_battle:
 			draw_circle(Vector2(rect.position.x + 3.0, rect.position.y + 3.0), 3.0, Color(0.98, 0.30, 0.22))
-		elif bool(c.get("isDocked", false)):
+		elif count == 1 and bool(b.get("docked", false)):
 			draw_circle(Vector2(rect.position.x + 3.0, rect.position.y + 3.0), 2.5, Color(0.42, 0.88, 0.98))
 
 		var baseline := Vector2(rect.position.x, p.y + float(font_size) * 0.32)
 		draw_string_outline(font, baseline, label_txt, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, 2, ink)
 		draw_string(font, baseline, label_txt, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, Color.WHITE)
+		if count > 1:
+			BadgeDeclutter.draw_count(self, font, rect, count, font_size, ink)
 
 		counter_hit_boxes.append({
-			"fleet_id": fid,
-			"rect": rect.grow(3.0)
+			"fleet_id": int(b["lead"]),
+			"rect": rect.grow(3.0),
+			"merged": count > 1,
+			"center": b["map"]
 		})
 
 	# 4. Naval battle banners on sea zones
@@ -199,3 +222,12 @@ func _draw() -> void:
 		var base := Vector2(brect.position.x, bp.y + float(font_size) * 0.30)
 		draw_string_outline(font, base, txt, HORIZONTAL_ALIGNMENT_CENTER, bw, font_size, 2, ink)
 		draw_string(font, base, txt, HORIZONTAL_ALIGNMENT_CENTER, bw, font_size, Color(1.0, 0.94, 0.78))
+
+# Phase 20.9: the map point to zoom to when a merged badge is clicked,
+# or Vector2(-1, -1) when the badge there is a single fleet.
+func merged_center_at(screen_pos: Vector2) -> Vector2:
+	for idx in range(counter_hit_boxes.size() - 1, -1, -1):
+		var item: Dictionary = counter_hit_boxes[idx]
+		if (item["rect"] as Rect2).has_point(screen_pos):
+			return item["center"] if bool(item.get("merged", false)) else Vector2(-1, -1)
+	return Vector2(-1, -1)
