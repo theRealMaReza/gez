@@ -1475,9 +1475,12 @@ Rules decided by the owner on 1 Dec 2026 (also in the Project doc
 - **Length:** at least 300 years of play, about 60–80 missions per full
   tree. Few full trees at first.
 - **Dates:** case by case; generally no deadline.
-- **First full trees:** Spain (Castile / Aragon), England, France,
-  Muscovy → Russia, Ottomans, Mamluks, Aq Qoyunlu, Qara Qoyunlu, Iran
-  (Persia formable), Granada → Al-Andalus, Timurids.
+- **Full trees (owner, 1 and 3 Dec 2026):** first Spain (Castile /
+  Aragon), England, France, Muscovy → Russia, Ottomans, Mamluks, Aq
+  Qoyunlu, Qara Qoyunlu, Iran (Persia formable), Granada → Al-Andalus,
+  Timurids; then the other major powers: Portugal, Austria, Hungary,
+  Venice, Delhi, Vijayanagara, Ming, Joseon, Ashikaga, Ayutthaya, Mali
+  and Songhai (23 full trees).
 - **Everyone else:** shared regional trees (Italian city, steppe horde,
   Indian sultanate, …) until they get their own.
 - **Rewards:** a mix, mostly lasting: claims (permanent, unlike

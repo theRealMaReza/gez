@@ -408,7 +408,10 @@ and the rest show the plain parchment placeholder until painted. When
 Gemini writes the trees (G19) it uses these keys for these missions and
 adds a prompt here for any other mission it thinks deserves a painting.
 
-**64 pictures** in this first list (11 first full trees).
+**64 pictures** in this first list (the 11 first full trees). The other
+major powers (Portugal, Austria, Hungary, Venice, Delhi, Vijayanagara,
+Ming, Joseon, Ashikaga, Ayutthaya, Mali, Songhai) get theirs when
+Gemini writes their trees.
 
 #### Ottoman Empire (the missions in the mock-up)
 
