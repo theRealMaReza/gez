@@ -277,10 +277,11 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    ruling-system medallions); optional M1 border benchmark
    (`res://tools/profile_map.gd`) and paintings (`docs/ART_PROMPTS.md`).
 2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
-   20.7 Old World map regions ✅ (optional landmarks remain), and 20.8
-   ruling systems, screens, regional flavour & formables ✅.
-   **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`): **G21
-   languages and culture groups** (with occupation stripes by Claude),
+   20.7 Old World map regions ✅ (optional landmarks remain), 20.8
+   ruling systems, screens, regional flavour & formables ✅, and
+   **20.9 G21 Languages & Culture Groups ✅** (Gemini, PRs #137, #139,
+   #140, #141, #142, #145 + Run 8 balance report: 6/6 games to 1550 passed).
+   **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`):
    **G22 diplomats and fabricated claims**, soldiers as real people,
    encirclement and the battle line, culture and faith names on their
    maps (Claude), a balance run and a **v0.3 play-test build**, then
@@ -288,11 +289,14 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
 
-- **Languages and culture groups designed** (owner + Claude, 1 Dec):
-  `docs/LANGUAGES.md` with the data in `data/map/culture_groups.txt`,
-  `languages.txt` and `culture_languages.txt` (not loaded by the game
-  yet). Gemini builds it with prompt G21 (in the Project). Phase 21
-  mission tree decisions so far: Project `claude/PHASE21_DECISIONS.md`.
+- **Languages and culture groups ✅** (Gemini, 2–3 Dec, PRs #137, #139,
+  #140, #141, #142, #145): 58 culture groups, 230 languages (217 spoken,
+  13 prestige), rule-over-speakers & diplomacy/marriage rules, court
+  language law + 1453 defaults + deterministic AI, new event words &
+  culture-change events (`21_culture_language.txt`), Government/People/
+  Religion/Diplomacy UI lines & math tooltips, non-optional save fields
+  (per PR #143), and Run 8 balance report (`docs/BALANCE_REPORT.md`).
+  Phase 21 mission tree decisions so far: Project `claude/PHASE21_DECISIONS.md`.
 
 ## Saving tokens (owner's choice, 16 Nov 2026)
 - One task per session (a phase part, or one PR review); HANDOFF carries

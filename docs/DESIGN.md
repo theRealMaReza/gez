@@ -1443,3 +1443,17 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   ground.
 - **No retreat:** a beaten army with no safe province to fall back to
   (surrounded, or all its nearby land occupied) is lost.
+
+---
+
+## Languages and culture groups (Phase 20.9, G21 ✅ — PRs #137, #139, #140, #141, #142, #145)
+
+Full specification in `docs/LANGUAGES.md`; data in `data/map/culture_groups.txt`, `data/map/languages.txt`, and `data/map/culture_languages.txt`.
+
+- **Culture groups (58 groups, 277 cultures):** replace the old third column of `cultures.txt` everywhere (accepted cultures, character names, portraits, shields by culture, events, and `RebelSystem.cossackProvinces` restricted to `east_slavic`). Split `maghrebi` out of `arab`, and split `turkic` into `oghuz`, `kipchak`, `central_asian_turkic`, and `siberian_turkic`.
+- **Languages (230 total: 217 spoken, 13 prestige, 36 language families):** every culture speaks one spoken language; every country has a primary language (from primary culture) and a **court language** law.
+- **Rule over speakers (`LanguageSystem`):** "your languages" = primary language + active spoken court language. Speakers of your languages get satisfaction `+0.02`, same-group non-accepted tax (`0.90`) and manpower (`0.80`), assimilation `×1.5`, and Cultural Separatists strength `×0.75`. Same language family: satisfaction `0`, assimilation `×1.0`. Unrelated language: satisfaction `−0.02`, assimilation `×0.6`.
+- **Diplomacy & marriages:** same active court language gives opinion `+10` and marriage acceptance `+10`; same language family gives opinion `+5`.
+- **Court language law & prestige languages:** eligible choices are primary language, any spoken language of ≥15% of realm pops, or a state-religion-allowed prestige language (Hebrew never allowed). Law change: 24-month transition (court-language bonuses paused), one-time −10 Nobles loyalty, 20-year cooldown. Active prestige court language grants `+0.05` monthly prestige (scaled to Gez's prestige units) and `+5` Clergy target loyalty, without counting as a spoken language for rule over speakers. 1453 historical overrides in `LanguageSystem.startingCourtLanguageOverrides` (Kazan and Kasimov use Volga Tatar `tatar` as their primary language). Deterministic AI keeps its historical court language unless another choice clearly pays (`aiSwitchMargin = 25`).
+- **Culture-change events (`data/events/21_culture_language.txt`):** new event words `culture_convert`, `country_culture`, `court_language` (free), and `culture_language`, plus historical events for Andalusi Moriscos & Maghreb exiles, Novgorodian → Russian, Uzbek adopting Chagatai speech, Anatolian Turkmen → Turkish, and the Ottoman Turkish/Classical Persian court choice after 1520.
+- **UI & saves:** Court Language shown as the 12th law in Government; `"speaks <Language>"` lines and satisfaction/assimilation math tooltips in People tab and Religion & Culture; court language in Diplomacy header/tooltip and opinion breakdown. Non-optional save fields in `SaveGame.swift` (per PR #143). Verified across 6 balance games to 1550 (`docs/BALANCE_REPORT.md` Run 8).
