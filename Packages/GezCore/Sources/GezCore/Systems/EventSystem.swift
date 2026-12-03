@@ -968,6 +968,9 @@ public enum EventSystem {
         case "add_claim":
             if let p = eff.int, p >= 0, p < world.provinces.count {
                 world.provinces.claims[p].insert(country)
+                if p < world.provinces.claimExpiry.count {
+                    world.provinces.claimExpiry[p].removeValue(forKey: country)
+                }
             }
 
         case "add_core":

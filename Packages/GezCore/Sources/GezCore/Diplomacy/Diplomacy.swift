@@ -166,6 +166,11 @@ public struct Diplomacy: Sendable, Codable {
     /// Pending peace offers sent to human-controlled countries awaiting acceptance/rejection.
     public var pendingPeaceOffers: [PeaceOffer] = []
 
+    /// Active diplomat missions across all countries (Phase 20.9).
+    public var diplomatMissions: [DiplomatMission] = []
+    /// Next deterministic ID for newly dispatched diplomat missions.
+    public var nextDiplomatMissionID: Int = 1
+
     public init() {}
 
     public mutating func resize(countries n: Int) {
@@ -452,5 +457,90 @@ public struct Diplomacy: Sendable, Codable {
 
     public mutating func endWar(id: String) {
         wars.removeAll { $0.id == id }
+    }
+
+    // MARK: - Diplomats (Phase 20.9)
+
+    /// Breakdown of a country's total diplomat count: base 2, +1 when chancellor diplomacy is high.
+    public func diplomatCapacityComponents(for country: CountryID, in world: World) -> DiplomatCapacityComponents {
+        let base = DiplomatRules.baseDiplomats
+        var chancellorBonus = 0
+        if country.index >= 0 && country.index < world.countries.count,
+           let chanID = world.countries.council[country.index][CouncilSeat.chancellor.rawValue],
+           chanID.index < world.people.characters.count {
+            let dip = world.people.characters.skills[chanID.index][Skill.diplomacy.rawValue]
+            if dip >= DiplomatRules.chancellorBonusSkillThreshold {
+                chancellorBonus = 1
+            }
+        }
+        return DiplomatCapacityComponents(base: base, chancellorBonus: chancellorBonus, total: base + chancellorBonus)
+    }
+
+    /// Total number of diplomats a country has (2 base, +1 with a skilled chancellor).
+    public func diplomatCapacity(for country: CountryID, in world: World) -> Int {
+        diplomatCapacityComponents(for: country, in: world).total
+    }
+
+    /// All active diplomat missions belonging to `country`.
+    public func activeMissions(for country: CountryID) -> [DiplomatMission] {
+        diplomatMissions.filter { $0.sender == country }
+    }
+
+    /// Number of diplomats currently busy (travelling out, working, or returning).
+    public func busyDiplomats(for country: CountryID) -> Int {
+        var count = 0
+        for m in diplomatMissions where m.sender == country {
+            count += 1
+        }
+        return count
+    }
+
+    /// Number of idle diplomats currently free for a new assignment.
+    public func availableDiplomats(for country: CountryID, in world: World) -> Int {
+        max(0, diplomatCapacity(for: country, in: world) - busyDiplomats(for: country))
+    }
+
+    /// Active claim-fabrication mission by `country` on `province`, if any.
+    public func fabricateClaimMission(by country: CountryID, on province: ProvinceID) -> DiplomatMission? {
+        diplomatMissions.first { m in
+            guard m.sender == country else { return false }
+            if case .fabricateClaim(let p, _) = m.task {
+                return p == province
+            }
+            return false
+        }
+    }
+
+    /// True if `country` already has a diplomat fabricating a claim on `province` (travelling or working).
+    public func isFabricatingClaim(by country: CountryID, on province: ProvinceID) -> Bool {
+        diplomatMissions.contains { m in
+            guard m.sender == country && m.phase != .returning else { return false }
+            if case .fabricateClaim(let p, _) = m.task {
+                return p == province
+            }
+            return false
+        }
+    }
+
+    /// Active improve-relations mission by `country` with `target`, if any.
+    public func improveRelationsMission(by country: CountryID, with target: CountryID) -> DiplomatMission? {
+        diplomatMissions.first { m in
+            guard m.sender == country else { return false }
+            if case .improveRelations(let t) = m.task {
+                return t == target
+            }
+            return false
+        }
+    }
+
+    /// True if `country` already has a diplomat improving relations with `target` (travelling or working).
+    public func isImprovingRelations(by country: CountryID, with target: CountryID) -> Bool {
+        diplomatMissions.contains { m in
+            guard m.sender == country && m.phase != .returning else { return false }
+            if case .improveRelations(let t) = m.task {
+                return t == target
+            }
+            return false
+        }
     }
 }

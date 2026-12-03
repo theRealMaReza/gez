@@ -344,12 +344,12 @@ extension World {
             switch demand {
             case .cedeProvince(let pid, let recipient):
                 transferProvince(pid, to: recipient, from: offer.loser)
-                provinces.claims[pid.index].remove(recipient)
+                provinces.removeClaim(by: recipient, on: pid)
 
             case .returnCore(let pid, let recipient):
                 transferProvince(pid, to: recipient, from: offer.loser)
                 provinces.cores[pid.index].insert(recipient)
-                provinces.claims[pid.index].remove(recipient)
+                provinces.removeClaim(by: recipient, on: pid)
 
             case .ducatIndemnity(let amount):
                 let transfer = max(0.0, amount)

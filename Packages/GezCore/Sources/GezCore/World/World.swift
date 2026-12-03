@@ -43,6 +43,8 @@ public struct ProvinceTable: Sendable {
     public var cores: [Set<CountryID>] = []
     /// Countries that have an active territorial claim on this province.
     public var claims: [Set<CountryID>] = []
+    /// Expiry dates for fabricated claims (nil / absent entry = permanent claim from 1453 data or events).
+    public var claimExpiry: [[CountryID: GameDate]] = []
     /// Country currently occupying this province in a war (nil = controlled by legal owner).
     public var occupiedBy: [CountryID?] = []
     /// Hostile country currently advancing unfortified takeover or liberation in this province.
@@ -107,6 +109,7 @@ public struct ProvinceTable: Sendable {
         self.holder.append(nil)
         self.cores.append(owner != nil ? [owner!] : [])
         self.claims.append([])
+        self.claimExpiry.append([:])
         self.occupiedBy.append(nil)
         self.occupationTarget.append(nil)
         self.occupationProgressDays.append(0)
@@ -138,6 +141,55 @@ public struct ProvinceTable: Sendable {
 
     public func id(named name: String) -> ProvinceID? {
         self.name.firstIndex(of: name).map(ProvinceID.init)
+    }
+
+    /// True if `country` holds an active claim (permanent or fabricated) on `province`.
+    public func hasClaim(_ country: CountryID, on province: ProvinceID) -> Bool {
+        guard province.index >= 0 && province.index < claims.count else { return false }
+        return claims[province.index].contains(country)
+    }
+
+    /// Expiry date for a fabricated claim, or `nil` if permanent or no claim exists.
+    public func claimExpiryDate(for country: CountryID, on province: ProvinceID) -> GameDate? {
+        guard province.index >= 0 && province.index < claimExpiry.count else { return nil }
+        return claimExpiry[province.index][country]
+    }
+
+    /// True if `country` has a permanent claim (1453 scenario or event) on `province`.
+    public func isPermanentClaim(_ country: CountryID, on province: ProvinceID) -> Bool {
+        hasClaim(country, on: province) && claimExpiryDate(for: country, on: province) == nil
+    }
+
+    /// Whole years remaining on a fabricated claim (rounded up, minimum 1 while active),
+    /// or `nil` if the claim is permanent or absent.
+    public func claimYearsRemaining(for country: CountryID, on province: ProvinceID, on date: GameDate) -> Int? {
+        guard hasClaim(country, on: province),
+              let expiry = claimExpiryDate(for: country, on: province) else {
+            return nil
+        }
+        let daysLeft = expiry.ordinal - date.ordinal
+        guard daysLeft > 0 else { return 0 }
+        return (daysLeft + 364) / 365
+    }
+
+    /// Adds a temporary fabricated claim that expires on `expires` (unless a permanent claim already exists).
+    public mutating func addFabricatedClaim(by country: CountryID, on province: ProvinceID, expires: GameDate) {
+        guard province.index >= 0 && province.index < claims.count else { return }
+        if claims[province.index].contains(country) && claimExpiry[province.index][country] == nil {
+            // Keep existing permanent claim permanent.
+            return
+        }
+        claims[province.index].insert(country)
+        claimExpiry[province.index][country] = expires
+    }
+
+    /// Removes any claim (permanent or fabricated) by `country` on `province`.
+    public mutating func removeClaim(by country: CountryID, on province: ProvinceID) {
+        guard province.index >= 0 && province.index < claims.count else { return }
+        claims[province.index].remove(country)
+        if province.index < claimExpiry.count {
+            claimExpiry[province.index].removeValue(forKey: country)
+        }
     }
 }
 

@@ -4020,10 +4020,7 @@ public final class GezGodotController {
         guard let s = session, let player = s.playerCountry,
               countryIndex >= 0 && countryIndex < s.world.countries.count,
               countryIndex != player.index else { return false }
-        let before = s.world.diplomacy.opinion(of: player, by: CountryID(countryIndex))
-        s.improveRelations(with: CountryID(countryIndex))
-        let after = s.world.diplomacy.opinion(of: player, by: CountryID(countryIndex))
-        return after > before
+        return s.improveRelations(with: CountryID(countryIndex))
     }
 
     @discardableResult

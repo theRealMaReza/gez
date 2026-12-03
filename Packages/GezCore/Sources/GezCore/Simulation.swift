@@ -107,7 +107,7 @@ public final class Simulation {
             GovernmentSystem.runMonthly(&world, date: date, random: &random)
             TechSystem.runMonthly(&world, date: date, random: &random)
             UnrestSystem.runMonthly(&world, date: date, random: &random)
-            DiplomacySystem.runMonthly(&world, date: date)
+            DiplomacySystem.runMonthly(&world, date: date, random: &random)
             DiplomacyAISystem.runMonthly(&world, date: date, random: &random)
             EventSystem.runMonthly(&world, date: date, random: &random)
         }
