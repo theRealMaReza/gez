@@ -269,11 +269,11 @@ final class RealPeopleSoldiersTests: XCTestCase {
         var world = Scenario1453.makeWorld()
         let ven = try XCTUnwrap(world.countries.id(forTag: "VEN"))
         let port = try XCTUnwrap(world.provinces(ownedBy: ven).first { world.hasSeaAccess($0) && world.dockCapacity(in: $0) > 0 })
-        let galley = try XCTUnwrap(world.navy.shipType("galley"))
+        let galleyId = try XCTUnwrap(world.navy.shipByKey["galley"])
         world.countries.treasury[ven.index] = 10_000
 
         let burghersBefore = classPop(world, in: port, .burghers)
-        let res = NavySystem.startShipConstruction(&world, ven, in: port, type: galley.id)
+        let res = NavySystem.startShipConstruction(&world, ven, in: port, type: galleyId)
         if case .failure(let err) = res {
             XCTFail("Expected Venice to build galley, got \(err)")
             return
