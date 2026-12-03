@@ -134,20 +134,26 @@ struct MajorMissionTreesTests {
         #expect(MissionSystem.completeMission(&world, key: "ott_kayser_i_rum", for: tur, date: date))
 
         let sim = Simulation(restoringWorld: world, date: date, random: GameRandom(seed: 1453), ticksRun: 42)
-        let data = try SaveGame.encode(sim, playerTag: "TUR", slotName: "mission_test")
-        let (restored, meta) = try SaveGame.decode(data)
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GezMissionSaveTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let url = try SaveStorage.save(sim, name: "mission_test", playerTag: "TUR", in: tempDir)
+        let (restored, meta) = try SaveStorage.load(from: url)
         #expect(meta.formatVersion == 5)
         #expect(restored.world.missions.completionDate(of: "ott_kayser_i_rum", for: tur) == date)
         #expect(restored.world.missions.chosenFork(group: "ott_imperial_title", for: tur) == "ott_kayser_i_rum")
         #expect(restored.world.missions.extraDiplomats(for: tur) == 1)
 
         // Older v4 saves are refused cleanly.
+        let data = try Data(contentsOf: url)
         var oldArchive = try JSONDecoder().decode(SaveArchive.self, from: data)
         oldArchive.metadata.formatVersion = 4
         oldArchive.snapshot.formatVersion = 4
-        let oldData = try JSONEncoder().encode(oldArchive)
+        let oldURL = tempDir.appendingPathComponent("old_v4.gezsave")
+        try JSONEncoder().encode(oldArchive).write(to: oldURL)
         #expect(throws: SaveGameError.self) {
-            _ = try SaveGame.decode(oldData)
+            _ = try SaveStorage.load(from: oldURL)
         }
     }
 }
