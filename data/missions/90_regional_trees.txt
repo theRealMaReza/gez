@@ -1,0 +1,7536 @@
+# Phase 21 Regional Mission Trees (covering every non-major country)
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree regional_italian
+name = Italian States
+regional_regions = Italy
+regional_priority = 60
+columns = Peninsular Marches | Signoria & Crown | Condottieri | Renaissance Trade | Italian League
+
+mission reg_ita_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Italian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_ita_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_ita_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_ita_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_ita_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_ita_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_ita_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_ita_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_ita_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_ita_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Italy
+
+mission reg_ita_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_ita_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ita_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_ita_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_ita_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_ita_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_ita_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_ita_guilds:Craft Guilds:trade=0.06
+
+mission reg_ita_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_ita_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_ita_regional_power
+name = Italian Hegemon
+column = 0
+row = 2
+requires = reg_ita_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_ita_hegemon:Italian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_ita_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_ita_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_ita_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_ita_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_ita_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_ita_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_ita_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_ita_trade:Trade Network:trade=0.08
+
+mission reg_ita_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_ita_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_ita_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_ita_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ita_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_ita_renaissance_league
+name = Italian League
+column = 1
+row = 3
+requires = reg_ita_rising_crown
+fork_group = reg_ita_path_fork
+fork_label = Italian League
+text = Champion the balance of power and Renaissance splendour among Italian states.
+trigger:
+  ally_count_min = 2
+  adm_tech = 5
+effect:
+  add_permanent_modifier = reg_ita_league:Italian League:learning=0.10,trade=0.08
+
+mission reg_ita_unite_italy
+name = Crown of Italy
+column = 2
+row = 3
+requires = reg_ita_rising_crown
+fork_group = reg_ita_path_fork
+fork_label = Crown of Italy
+ai_historical = false
+text = March across Lombardy, Tuscany, and Naples to forge a united Italian realm.
+trigger:
+  owns_region_count = Italy:15
+effect:
+  add_permanent_modifier = reg_ita_crown:Italian Ambition:manpower=0.10,army_quality=0.06
+  add_permanent_claim_region = Italy
+
+mission reg_ita_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_ita_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_ita_mint:Sound Mint:interest=-0.02
+
+mission reg_ita_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_ita_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_ita_arts:Patronage of Arts:learning=0.08
+
+mission reg_ita_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_ita_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_ita_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_ita_renaissance_league
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_ita_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_ita_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_ita_unite_italy
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_ita_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_ita_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_ita_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_ita_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_ita_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_ita_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_ita_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_ita_grand_dominion
+name = Master of the Italian Lands
+column = 0
+row = 5
+requires = reg_ita_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ita_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_ita_golden_era
+name = Golden Age of the Italian
+column = 1
+row = 5
+requires = reg_ita_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_ita_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_ita_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_ita_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_ita_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_ita_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_ita_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_ita_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_ita_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_ita_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_ita_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_german_hre
+name = German Princes
+regional_regions = Germany, Alps, Low Countries
+regional_priority = 55
+columns = Imperial Marches | Princely Court | Landsknechts | Guilds & Hansa | Imperial Diet
+
+mission reg_ger_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring German lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_ger_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_ger_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_ger_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_ger_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_ger_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_ger_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_ger_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_ger_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_ger_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Germany
+
+mission reg_ger_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_ger_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ger_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_ger_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_ger_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_ger_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_ger_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_ger_guilds:Craft Guilds:trade=0.06
+
+mission reg_ger_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_ger_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_ger_regional_power
+name = German Hegemon
+column = 0
+row = 2
+requires = reg_ger_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_ger_hegemon:German Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_ger_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_ger_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_ger_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_ger_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_ger_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_ger_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_ger_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_ger_trade:Caravan Network:trade=0.08
+
+mission reg_ger_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_ger_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_ger_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_ger_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ger_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_ger_imperial_loyalist
+name = Pillar of the Empire
+column = 1
+row = 3
+requires = reg_ger_rising_crown
+fork_group = reg_ger_path_fork
+fork_label = Pillar of the Empire
+text = Win electors, free cities, and influence within the Imperial Diet.
+trigger:
+  ally_count_min = 2
+  prestige_min = 15
+effect:
+  add_permanent_modifier = reg_ger_imp:Imperial Voice:vassal_opinion=12,tax=0.06
+
+mission reg_ger_sovereign_germany
+name = Sovereign Kingdom
+column = 2
+row = 3
+requires = reg_ger_rising_crown
+fork_group = reg_ger_path_fork
+fork_label = Sovereign Kingdom
+ai_historical = false
+text = Carve out an independent German kingdom across the Rhine and Elbe.
+trigger:
+  owns_region_count = Germany:12
+effect:
+  add_permanent_modifier = reg_ger_king:Princely Sovereignty:army_quality=0.08,manpower=0.10
+  add_permanent_claim_region = Germany
+
+mission reg_ger_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_ger_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_ger_mint:Sound Mint:interest=-0.02
+
+mission reg_ger_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_ger_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_ger_arts:Patronage of Arts:learning=0.08
+
+mission reg_ger_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_ger_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_ger_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_ger_imperial_loyalist
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_ger_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_ger_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_ger_sovereign_germany
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_ger_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_ger_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_ger_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_ger_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_ger_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_ger_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_ger_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_ger_grand_dominion
+name = Master of the German Lands
+column = 0
+row = 5
+requires = reg_ger_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ger_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_ger_golden_era
+name = Golden Age of the German
+column = 1
+row = 5
+requires = reg_ger_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_ger_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_ger_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_ger_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_ger_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_ger_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_ger_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_ger_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_ger_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_ger_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_ger_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_balkans
+name = Balkan States
+regional_regions = Balkans, Carpathians and Danube
+regional_priority = 55
+columns = Mountain Passes | Balkan Crown | Border Warriors | Adriatic & Danube | Faith & Bulwark
+
+mission reg_bal_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Balkan lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_bal_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_bal_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_bal_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_bal_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_bal_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_bal_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_bal_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_bal_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_bal_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Balkans
+
+mission reg_bal_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_bal_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_bal_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_bal_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_bal_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_bal_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_bal_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_bal_guilds:Craft Guilds:trade=0.06
+
+mission reg_bal_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_bal_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_bal_regional_power
+name = Balkan Hegemon
+column = 0
+row = 2
+requires = reg_bal_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_bal_hegemon:Balkan Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_bal_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_bal_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_bal_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_bal_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_bal_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_bal_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_bal_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_bal_trade:Caravan Network:trade=0.08
+
+mission reg_bal_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_bal_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_bal_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_bal_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_bal_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_bal_balkan_bulwark
+name = Bulwark of the Mountains
+column = 1
+row = 3
+requires = reg_bal_rising_crown
+fork_group = reg_bal_path_fork
+fork_label = Bulwark of the Mountains
+text = Fortify mountain passes and forge alliances to resist great empires.
+trigger:
+  stability_min = 1
+  ally_count_min = 1
+effect:
+  add_permanent_modifier = reg_bal_bulwark:Mountain Bulwark:fort_defence=0.14,army_quality=0.06
+
+mission reg_bal_balkan_empire
+name = Balkan Hegemony
+column = 2
+row = 3
+requires = reg_bal_rising_crown
+fork_group = reg_bal_path_fork
+fork_label = Balkan Hegemony
+ai_historical = false
+text = Unite the Balkan highlands and plains under one sovereign banner.
+trigger:
+  owns_region_count = Balkans:12
+effect:
+  add_permanent_modifier = reg_bal_emp:Balkan Crown:manpower=0.12,tax=0.06
+  add_permanent_claim_region = Balkans
+
+mission reg_bal_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_bal_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_bal_mint:Sound Mint:interest=-0.02
+
+mission reg_bal_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_bal_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_bal_arts:Patronage of Arts:learning=0.08
+
+mission reg_bal_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_bal_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_bal_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_bal_balkan_bulwark
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_bal_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_bal_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_bal_balkan_empire
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_bal_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_bal_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_bal_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_bal_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_bal_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_bal_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_bal_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_bal_grand_dominion
+name = Master of the Balkan Lands
+column = 0
+row = 5
+requires = reg_bal_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_bal_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_bal_golden_era
+name = Golden Age of the Balkan
+column = 1
+row = 5
+requires = reg_bal_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_bal_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_bal_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_bal_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_bal_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_bal_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_bal_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_bal_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_bal_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_bal_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_bal_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_steppe
+name = Steppe Khanates
+regional_regions = Pontic Steppe, Volga Steppe, Kazakh Steppe, Mongolia, Tarim Basin
+regional_priority = 60
+columns = Open Steppe | The Kurultai | Horse Archers | Caravan Tributes | Legacy of Chinggis
+
+mission reg_stp_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Steppe lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_stp_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_stp_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_stp_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_stp_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_stp_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_stp_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_stp_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_stp_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_stp_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_stp_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_stp_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_stp_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_stp_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_stp_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_stp_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_stp_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_stp_guilds:Craft Guilds:trade=0.06
+
+mission reg_stp_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_stp_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_stp_regional_power
+name = Steppe Hegemon
+column = 0
+row = 2
+requires = reg_stp_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_stp_hegemon:Steppe Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_stp_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_stp_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_stp_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_stp_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_stp_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_stp_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_stp_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_stp_trade:Caravan Network:trade=0.08
+
+mission reg_stp_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_stp_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_stp_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_stp_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_stp_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_stp_great_horde_path
+name = Revive the Great Horde
+column = 1
+row = 3
+requires = reg_stp_rising_crown
+fork_group = reg_stp_path_fork
+fork_label = Revive the Great Horde
+text = Rally the steppe tumens to restore Chinggisid supremacy across the grasslands.
+trigger:
+  army_size_min = 14000
+  provinces_min = 12
+effect:
+  add_permanent_modifier = reg_stp_horde:Tumens of the Steppe:army_quality=0.08,manpower=0.12
+
+mission reg_stp_settled_khanate
+name = Settled Khanate
+column = 2
+row = 3
+requires = reg_stp_rising_crown
+fork_group = reg_stp_path_fork
+fork_label = Settled Khanate
+ai_historical = false
+text = Build walled caravan cities and reform the khanate into a prosperous realm.
+trigger:
+  adm_tech = 6
+  monthly_income_min = 12
+effect:
+  add_permanent_modifier = reg_stp_settled:Caravan Khanate:tax=0.10,trade=0.10
+
+mission reg_stp_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_stp_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_stp_mint:Sound Mint:interest=-0.02
+
+mission reg_stp_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_stp_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_stp_arts:Patronage of Arts:learning=0.08
+
+mission reg_stp_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_stp_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_stp_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_stp_great_horde_path
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_stp_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_stp_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_stp_settled_khanate
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_stp_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_stp_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_stp_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_stp_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_stp_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_stp_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_stp_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_stp_grand_dominion
+name = Master of the Steppe Lands
+column = 0
+row = 5
+requires = reg_stp_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_stp_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_stp_golden_era
+name = Golden Age of the Steppe
+column = 1
+row = 5
+requires = reg_stp_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_stp_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_stp_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_stp_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_stp_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_stp_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_stp_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_stp_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_stp_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_stp_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_stp_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_steppe_gov
+name = Nomadic Hordes
+regional_governments = steppeHorde
+regional_priority = 52
+columns = Frontier Raids | The Kurultai | Mounted Tumens | Steppe Routes | Clan Loyalty
+
+mission reg_hrd_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Steppe lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_hrd_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_hrd_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_hrd_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_hrd_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_hrd_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_hrd_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_hrd_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_hrd_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_hrd_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_hrd_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_hrd_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_hrd_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_hrd_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_hrd_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_hrd_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_hrd_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_hrd_guilds:Craft Guilds:trade=0.06
+
+mission reg_hrd_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_hrd_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_hrd_regional_power
+name = Steppe Hegemon
+column = 0
+row = 2
+requires = reg_hrd_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_hrd_hegemon:Steppe Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_hrd_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_hrd_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_hrd_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_hrd_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_hrd_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_hrd_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_hrd_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_hrd_trade:Caravan Network:trade=0.08
+
+mission reg_hrd_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_hrd_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_hrd_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_hrd_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_hrd_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_hrd_nomad_conquest
+name = Riders of the Horizon
+column = 1
+row = 3
+requires = reg_hrd_rising_crown
+fork_group = reg_hrd_path_fork
+fork_label = Riders of the Horizon
+text = Lead swift cavalry campaigns against settled neighbours.
+trigger:
+  army_size_min = 12000
+effect:
+  add_permanent_modifier = reg_hrd_ride:Swift Tumens:army_quality=0.08,manpower=0.10
+
+mission reg_hrd_nomad_reform
+name = Laws of the City
+column = 2
+row = 3
+requires = reg_hrd_rising_crown
+fork_group = reg_hrd_path_fork
+fork_label = Laws of the City
+ai_historical = false
+text = Adopt settled administration and permanent marketplaces.
+trigger:
+  adm_tech = 6
+effect:
+  add_permanent_modifier = reg_hrd_city:Settled Administration:tax=0.10,trade=0.08
+
+mission reg_hrd_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_hrd_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_hrd_mint:Sound Mint:interest=-0.02
+
+mission reg_hrd_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_hrd_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_hrd_arts:Patronage of Arts:learning=0.08
+
+mission reg_hrd_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_hrd_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_hrd_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_hrd_nomad_conquest
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_hrd_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_hrd_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_hrd_nomad_reform
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_hrd_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_hrd_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_hrd_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_hrd_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_hrd_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_hrd_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_hrd_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_hrd_grand_dominion
+name = Master of the Steppe Lands
+column = 0
+row = 5
+requires = reg_hrd_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_hrd_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_hrd_golden_era
+name = Golden Age of the Steppe
+column = 1
+row = 5
+requires = reg_hrd_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_hrd_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_hrd_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_hrd_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_hrd_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_hrd_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_hrd_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_hrd_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_hrd_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_hrd_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_hrd_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_indian_sultanate
+name = Indian Sultanates
+regional_regions = Hindustan, Deccan, Bengal, Gujarat, Central India, Northwest India, Rajputana, South India
+regional_religion_families = muslim
+regional_priority = 65
+columns = Frontier Conquests | Sultan's Court | Sowars & Elephants | Monsoon Markets | Indo-Persian Letters
+
+mission reg_isu_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Indo-Islamic lands.
+trigger:
+  stability_min = 0
+  army_size_min = 7000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_isu_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_isu_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 7000
+effect:
+  manpower = 1500
+  add_modifier = reg_isu_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_isu_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_isu_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_isu_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_isu_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_isu_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_isu_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_isu_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_isu_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_isu_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_isu_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_isu_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_isu_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_isu_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_isu_guilds:Craft Guilds:trade=0.06
+
+mission reg_isu_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_isu_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_isu_regional_power
+name = Indo-Islamic Hegemon
+column = 0
+row = 2
+requires = reg_isu_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_isu_hegemon:Indo-Islamic Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_isu_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_isu_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_isu_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_isu_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 14000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_isu_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_isu_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_isu_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_isu_trade:Caravan Network:trade=0.08
+
+mission reg_isu_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_isu_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_isu_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_isu_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_isu_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_isu_regional_sultanate
+name = Jewel of the Sultanate
+column = 1
+row = 3
+requires = reg_isu_rising_crown
+fork_group = reg_isu_path_fork
+fork_label = Jewel of the Sultanate
+text = Turn the sultanate into a flourishing centre of Indo-Persian art and trade.
+trigger:
+  monthly_income_min = 18
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_isu_jewel:Indo-Persian Court:tax=0.08,trade=0.08,learning=0.08
+
+mission reg_isu_imperial_hindustan
+name = March on Delhi
+column = 2
+row = 3
+requires = reg_isu_rising_crown
+fork_group = reg_isu_path_fork
+fork_label = March on Delhi
+ai_historical = false
+text = Contend for supreme mastery over Hindustan and the Deccan.
+trigger:
+  provinces_min = 18
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_isu_imp:Imperial Ambition:army_quality=0.08,manpower=0.10
+  add_permanent_claim_region = Hindustan
+
+mission reg_isu_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_isu_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_isu_mint:Sound Mint:interest=-0.02
+
+mission reg_isu_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_isu_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_isu_arts:Patronage of Arts:learning=0.08
+
+mission reg_isu_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_isu_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_isu_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_isu_regional_sultanate
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_isu_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_isu_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_isu_imperial_hindustan
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 21000
+effect:
+  add_permanent_modifier = reg_isu_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_isu_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_isu_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_isu_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_isu_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_isu_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_isu_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_isu_grand_dominion
+name = Master of the Indo-Islamic Lands
+column = 0
+row = 5
+requires = reg_isu_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_isu_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_isu_golden_era
+name = Golden Age of the Indo-Islamic
+column = 1
+row = 5
+requires = reg_isu_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_isu_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_isu_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_isu_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 28000
+effect:
+  add_permanent_modifier = reg_isu_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_isu_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_isu_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_isu_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_isu_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_isu_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_isu_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_indian_kingdom
+name = Indian Kingdoms
+regional_regions = Hindustan, Deccan, Bengal, Gujarat, Central India, Northwest India, Rajputana, South India
+regional_priority = 50
+columns = Hill Fortresses | Royal Dharma | Rajputs & Elephants | Spice & Cotton | Temple Patronage
+
+mission reg_ind_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Indian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_ind_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_ind_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_ind_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_ind_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_ind_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_ind_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_ind_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_ind_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_ind_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_ind_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_ind_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ind_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_ind_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_ind_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_ind_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_ind_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_ind_guilds:Craft Guilds:trade=0.06
+
+mission reg_ind_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_ind_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_ind_regional_power
+name = Indian Hegemon
+column = 0
+row = 2
+requires = reg_ind_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_ind_hegemon:Indian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_ind_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_ind_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_ind_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_ind_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_ind_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_ind_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_ind_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_ind_trade:Caravan Network:trade=0.08
+
+mission reg_ind_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_ind_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_ind_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_ind_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ind_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_ind_dharma_kingdom
+name = Defenders of Dharma
+column = 1
+row = 3
+requires = reg_ind_rising_crown
+fork_group = reg_ind_path_fork
+fork_label = Defenders of Dharma
+text = Strengthen hill forts, temples, and regional trade networks.
+trigger:
+  stability_min = 1
+  prestige_min = 15
+effect:
+  add_permanent_modifier = reg_ind_dharma:Temple & Fortress:fort_defence=0.12,tax=0.08
+
+mission reg_ind_chakravartin_path
+name = Sovereign Chakravartin
+column = 2
+row = 3
+requires = reg_ind_rising_crown
+fork_group = reg_ind_path_fork
+fork_label = Sovereign Chakravartin
+ai_historical = false
+text = Unite neighbouring Indian kingdoms under one imperial parasol.
+trigger:
+  provinces_min = 16
+  army_size_min = 16000
+effect:
+  add_permanent_modifier = reg_ind_chakra:Chakravartin:army_quality=0.08,manpower=0.10
+  add_permanent_claim_region = Deccan
+
+mission reg_ind_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_ind_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_ind_mint:Sound Mint:interest=-0.02
+
+mission reg_ind_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_ind_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_ind_arts:Patronage of Arts:learning=0.08
+
+mission reg_ind_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_ind_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_ind_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_ind_dharma_kingdom
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_ind_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_ind_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_ind_chakravartin_path
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_ind_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_ind_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_ind_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_ind_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_ind_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_ind_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_ind_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_ind_grand_dominion
+name = Master of the Indian Lands
+column = 0
+row = 5
+requires = reg_ind_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ind_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_ind_golden_era
+name = Golden Age of the Indian
+column = 1
+row = 5
+requires = reg_ind_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_ind_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_ind_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_ind_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_ind_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_ind_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_ind_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_ind_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_ind_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_ind_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_ind_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_western_europe
+name = Western European Realms
+regional_regions = Iberia, France, British Isles
+regional_priority = 45
+columns = Feudal Marches | Royal Domain | Men-at-Arms | Atlantic & Channel | Chivalry & Faith
+
+mission reg_weu_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Western lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_weu_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_weu_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_weu_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_weu_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_weu_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_weu_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_weu_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_weu_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_weu_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_weu_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_weu_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_weu_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_weu_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_weu_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_weu_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_weu_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_weu_guilds:Craft Guilds:trade=0.06
+
+mission reg_weu_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_weu_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_weu_regional_power
+name = Western Hegemon
+column = 0
+row = 2
+requires = reg_weu_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_weu_hegemon:Western Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_weu_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_weu_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_weu_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_weu_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_weu_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_weu_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_weu_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_weu_trade:Trade Network:trade=0.08
+
+mission reg_weu_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_weu_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_weu_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_weu_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_weu_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_weu_continental_crown
+name = Sovereign Crown
+column = 1
+row = 3
+requires = reg_weu_rising_crown
+fork_group = reg_weu_path_fork
+fork_label = Sovereign Crown
+text = Consolidate feudal estates into a centralized western monarchy.
+trigger:
+  provinces_min = 10
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_weu_crown:Centralized Crown:tax=0.08,crown_power=0.08
+
+mission reg_weu_maritime_charter
+name = Atlantic Voyagers
+column = 2
+row = 3
+requires = reg_weu_rising_crown
+fork_group = reg_weu_path_fork
+fork_label = Atlantic Voyagers
+ai_historical = false
+text = Build ocean-going fleets and merchant companies.
+trigger:
+  navy_size_min = 16
+  dip_tech = 6
+effect:
+  add_permanent_modifier = reg_weu_sea:Atlantic Charter:trade=0.12
+
+mission reg_weu_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_weu_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_weu_mint:Sound Mint:interest=-0.02
+
+mission reg_weu_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_weu_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_weu_arts:Patronage of Arts:learning=0.08
+
+mission reg_weu_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_weu_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_weu_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_weu_continental_crown
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_weu_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_weu_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_weu_maritime_charter
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_weu_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_weu_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_weu_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_weu_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_weu_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_weu_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_weu_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_weu_grand_dominion
+name = Master of the Western Lands
+column = 0
+row = 5
+requires = reg_weu_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_weu_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_weu_golden_era
+name = Golden Age of the Western
+column = 1
+row = 5
+requires = reg_weu_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_weu_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_weu_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_weu_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_weu_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_weu_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_weu_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_weu_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_weu_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_weu_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_weu_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_scandinavia_baltic
+name = Nordic & Baltic Realms
+regional_regions = Scandinavia, Baltic
+regional_priority = 55
+columns = Northern Marches | Crown of the North | Huscarls & Pike | Baltic Trade | Sound & Faith
+
+mission reg_nor_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Nordic lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_nor_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_nor_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_nor_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_nor_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_nor_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_nor_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_nor_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_nor_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_nor_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Scandinavia
+
+mission reg_nor_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_nor_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_nor_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_nor_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_nor_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_nor_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_nor_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_nor_guilds:Craft Guilds:trade=0.06
+
+mission reg_nor_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_nor_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_nor_regional_power
+name = Nordic Hegemon
+column = 0
+row = 2
+requires = reg_nor_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_nor_hegemon:Nordic Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_nor_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_nor_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_nor_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_nor_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_nor_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_nor_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_nor_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_nor_trade:Trade Network:trade=0.08
+
+mission reg_nor_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_nor_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_nor_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_nor_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_nor_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_nor_baltic_dominion
+name = Dominium Maris Baltici
+column = 1
+row = 3
+requires = reg_nor_rising_crown
+fork_group = reg_nor_path_fork
+fork_label = Dominium Maris Baltici
+text = Command the Baltic trade lanes, timber, and iron exports.
+trigger:
+  navy_size_min = 16
+  monthly_income_min = 12
+effect:
+  add_permanent_modifier = reg_nor_baltic:Baltic Trade:trade=0.12
+  add_permanent_claim_region = Baltic
+
+mission reg_nor_nordic_union
+name = Union of the North
+column = 2
+row = 3
+requires = reg_nor_rising_crown
+fork_group = reg_nor_path_fork
+fork_label = Union of the North
+ai_historical = false
+text = Unite the Scandinavian crowns under one sovereign.
+trigger:
+  owns_region_count = Scandinavia:12
+effect:
+  add_permanent_modifier = reg_nor_union:Northern Crown:manpower=0.10,tax=0.08
+  add_permanent_claim_region = Scandinavia
+
+mission reg_nor_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_nor_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_nor_mint:Sound Mint:interest=-0.02
+
+mission reg_nor_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_nor_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_nor_arts:Patronage of Arts:learning=0.08
+
+mission reg_nor_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_nor_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_nor_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_nor_baltic_dominion
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_nor_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_nor_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_nor_nordic_union
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_nor_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_nor_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_nor_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_nor_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_nor_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_nor_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_nor_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_nor_grand_dominion
+name = Master of the Nordic Lands
+column = 0
+row = 5
+requires = reg_nor_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_nor_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_nor_golden_era
+name = Golden Age of the Nordic
+column = 1
+row = 5
+requires = reg_nor_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_nor_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_nor_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_nor_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_nor_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_nor_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_nor_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_nor_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_nor_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_nor_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_nor_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_eastern_europe
+name = Eastern European Realms
+regional_regions = Poland and Lithuania, Russia
+regional_priority = 50
+columns = Steppe & West | Grand Duchy | Hussars & Levies | Grain & Fur Trade | Crown & Estates
+
+mission reg_eeu_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Eastern European lands.
+trigger:
+  stability_min = 0
+  army_size_min = 7000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_eeu_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_eeu_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 7000
+effect:
+  manpower = 1500
+  add_modifier = reg_eeu_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_eeu_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_eeu_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_eeu_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_eeu_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_eeu_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_eeu_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Poland and Lithuania
+
+mission reg_eeu_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_eeu_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eeu_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_eeu_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_eeu_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_eeu_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_eeu_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_eeu_guilds:Craft Guilds:trade=0.06
+
+mission reg_eeu_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_eeu_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_eeu_regional_power
+name = Eastern European Hegemon
+column = 0
+row = 2
+requires = reg_eeu_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_eeu_hegemon:Eastern European Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_eeu_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_eeu_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_eeu_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_eeu_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 14000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_eeu_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_eeu_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_eeu_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_eeu_trade:Caravan Network:trade=0.08
+
+mission reg_eeu_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_eeu_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_eeu_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_eeu_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eeu_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_eeu_commonwealth_path
+name = Union of Crowns
+column = 1
+row = 3
+requires = reg_eeu_rising_crown
+fork_group = reg_eeu_path_fork
+fork_label = Union of Crowns
+text = Build a broad federation of nobles, cities, and frontier marshes.
+trigger:
+  provinces_min = 14
+  ally_count_min = 1
+effect:
+  add_permanent_modifier = reg_eeu_union:Golden Liberty:manpower=0.10,vassal_opinion=10
+
+mission reg_eeu_eastern_autocracy
+name = Sovereign Autocracy
+column = 2
+row = 3
+requires = reg_eeu_rising_crown
+fork_group = reg_eeu_path_fork
+fork_label = Sovereign Autocracy
+ai_historical = false
+text = Curb magnate factions and build a disciplined royal army.
+trigger:
+  army_size_min = 16000
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eeu_auto:Royal Autocracy:crown_power=0.10,army_quality=0.07
+
+mission reg_eeu_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_eeu_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_eeu_mint:Sound Mint:interest=-0.02
+
+mission reg_eeu_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_eeu_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_eeu_arts:Patronage of Arts:learning=0.08
+
+mission reg_eeu_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_eeu_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_eeu_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_eeu_commonwealth_path
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_eeu_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_eeu_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_eeu_eastern_autocracy
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 21000
+effect:
+  add_permanent_modifier = reg_eeu_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_eeu_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_eeu_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_eeu_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_eeu_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_eeu_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_eeu_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_eeu_grand_dominion
+name = Master of the Eastern European Lands
+column = 0
+row = 5
+requires = reg_eeu_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eeu_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_eeu_golden_era
+name = Golden Age of the Eastern European
+column = 1
+row = 5
+requires = reg_eeu_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_eeu_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_eeu_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_eeu_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 28000
+effect:
+  add_permanent_modifier = reg_eeu_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_eeu_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_eeu_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_eeu_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_eeu_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_eeu_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_eeu_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_anatolia_caucasus
+name = Anatolian & Caucasian Realms
+regional_regions = Anatolia, Caucasus
+regional_priority = 55
+columns = Highland Passes | Citadel Court | Mountain & Ghazi | Silk Crossroads | Faith & Kin
+
+mission reg_ana_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Anatolian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_ana_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_ana_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_ana_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_ana_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_ana_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_ana_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_ana_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_ana_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_ana_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Anatolia
+
+mission reg_ana_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_ana_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ana_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_ana_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_ana_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_ana_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_ana_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_ana_guilds:Craft Guilds:trade=0.06
+
+mission reg_ana_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_ana_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_ana_regional_power
+name = Anatolian Hegemon
+column = 0
+row = 2
+requires = reg_ana_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_ana_hegemon:Anatolian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_ana_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_ana_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_ana_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_ana_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_ana_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_ana_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_ana_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_ana_trade:Caravan Network:trade=0.08
+
+mission reg_ana_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_ana_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_ana_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_ana_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ana_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_ana_mountain_bastion
+name = Highland Bastion
+column = 1
+row = 3
+requires = reg_ana_rising_crown
+fork_group = reg_ana_path_fork
+fork_label = Highland Bastion
+text = Turn mountain citadels into an impregnable shield against great empires.
+trigger:
+  stability_min = 1
+  army_size_min = 8000
+effect:
+  add_permanent_modifier = reg_ana_bastion:Highland Bastion:fort_defence=0.14,army_quality=0.06
+
+mission reg_ana_sultanate_rum
+name = Heirs of the Plateau
+column = 2
+row = 3
+requires = reg_ana_rising_crown
+fork_group = reg_ana_path_fork
+fork_label = Heirs of the Plateau
+ai_historical = false
+text = Unite Anatolia and the Caucasus into a major regional empire.
+trigger:
+  provinces_min = 14
+effect:
+  add_permanent_modifier = reg_ana_emp:Plateau Empire:manpower=0.12,tax=0.08
+  add_permanent_claim_region = Anatolia
+
+mission reg_ana_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_ana_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_ana_mint:Sound Mint:interest=-0.02
+
+mission reg_ana_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_ana_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_ana_arts:Patronage of Arts:learning=0.08
+
+mission reg_ana_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_ana_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_ana_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_ana_mountain_bastion
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_ana_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_ana_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_ana_sultanate_rum
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_ana_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_ana_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_ana_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_ana_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_ana_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_ana_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_ana_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_ana_grand_dominion
+name = Master of the Anatolian Lands
+column = 0
+row = 5
+requires = reg_ana_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ana_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_ana_golden_era
+name = Golden Age of the Anatolian
+column = 1
+row = 5
+requires = reg_ana_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_ana_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_ana_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_ana_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_ana_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_ana_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_ana_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_ana_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_ana_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_ana_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_ana_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_arabia_levant
+name = Arab & Levantine Realms
+regional_regions = Arabia, Levant, Egypt, Mesopotamia
+regional_priority = 55
+columns = Desert & Oasis | Emir's Diwan | Desert Riders | Spice & Incense | Sacred Cities
+
+mission reg_ara_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Arabian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_ara_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_ara_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_ara_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_ara_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_ara_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_ara_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_ara_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_ara_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_ara_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Arabia
+
+mission reg_ara_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_ara_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ara_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_ara_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_ara_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_ara_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_ara_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_ara_guilds:Craft Guilds:trade=0.06
+
+mission reg_ara_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_ara_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_ara_regional_power
+name = Arabian Hegemon
+column = 0
+row = 2
+requires = reg_ara_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_ara_hegemon:Arabian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_ara_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_ara_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_ara_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_ara_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_ara_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_ara_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_ara_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_ara_trade:Trade Network:trade=0.08
+
+mission reg_ara_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_ara_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_ara_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_ara_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ara_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_ara_arabian_trade
+name = Lords of the Sea Lanes
+column = 1
+row = 3
+requires = reg_ara_rising_crown
+fork_group = reg_ara_path_fork
+fork_label = Lords of the Sea Lanes
+text = Prosper from Red Sea, Gulf, and pilgrim caravan commerce.
+trigger:
+  monthly_income_min = 12
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ara_trade:Incense & Spice:trade=0.12,tax=0.06
+
+mission reg_ara_unite_arabia
+name = Unite the Peninsula
+column = 2
+row = 3
+requires = reg_ara_rising_crown
+fork_group = reg_ara_path_fork
+fork_label = Unite the Peninsula
+ai_historical = false
+text = Bring the tribes and oasis towns of Arabia under one banner.
+trigger:
+  owns_region_count = Arabia:10
+effect:
+  add_permanent_modifier = reg_ara_unite:Arabian Banner:manpower=0.12,army_quality=0.06
+  add_permanent_claim_region = Arabia
+
+mission reg_ara_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_ara_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_ara_mint:Sound Mint:interest=-0.02
+
+mission reg_ara_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_ara_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_ara_arts:Patronage of Arts:learning=0.08
+
+mission reg_ara_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_ara_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_ara_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_ara_arabian_trade
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_ara_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_ara_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_ara_unite_arabia
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_ara_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_ara_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_ara_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_ara_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_ara_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_ara_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_ara_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_ara_grand_dominion
+name = Master of the Arabian Lands
+column = 0
+row = 5
+requires = reg_ara_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_ara_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_ara_golden_era
+name = Golden Age of the Arabian
+column = 1
+row = 5
+requires = reg_ara_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_ara_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_ara_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_ara_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_ara_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_ara_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_ara_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_ara_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_ara_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_ara_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_ara_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_maghreb
+name = Maghreb Sultanates
+regional_regions = Maghreb
+regional_priority = 55
+columns = Atlas & Coast | Sultan's Court | Maghreb Cavalry | Corsairs & Caravans | Strait & Islam
+
+mission reg_mag_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Maghrebi lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_mag_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_mag_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_mag_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_mag_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_mag_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_mag_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_mag_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_mag_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_mag_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Maghreb
+
+mission reg_mag_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_mag_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_mag_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_mag_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_mag_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_mag_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_mag_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_mag_guilds:Craft Guilds:trade=0.06
+
+mission reg_mag_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_mag_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_mag_regional_power
+name = Maghrebi Hegemon
+column = 0
+row = 2
+requires = reg_mag_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_mag_hegemon:Maghrebi Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_mag_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_mag_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_mag_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_mag_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_mag_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_mag_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_mag_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_mag_trade:Trade Network:trade=0.08
+
+mission reg_mag_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_mag_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_mag_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_mag_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_mag_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_mag_maghreb_corsairs
+name = Masters of the Strait
+column = 1
+row = 3
+requires = reg_mag_rising_crown
+fork_group = reg_mag_path_fork
+fork_label = Masters of the Strait
+text = Command the western Mediterranean and trans-Saharan gold roads.
+trigger:
+  navy_size_min = 12
+  monthly_income_min = 12
+effect:
+  add_permanent_modifier = reg_mag_sea:Barbary & Gold:trade=0.12
+
+mission reg_mag_unite_maghreb
+name = Crown of the Maghreb
+column = 2
+row = 3
+requires = reg_mag_rising_crown
+fork_group = reg_mag_path_fork
+fork_label = Crown of the Maghreb
+ai_historical = false
+text = Unite Morocco, Tlemcen, and Tunis under a single Maghrebi sultanate.
+trigger:
+  owns_region_count = Maghreb:12
+effect:
+  add_permanent_modifier = reg_mag_unite:Maghrebi Empire:manpower=0.12,tax=0.08
+  add_permanent_claim_region = Maghreb
+
+mission reg_mag_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_mag_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_mag_mint:Sound Mint:interest=-0.02
+
+mission reg_mag_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_mag_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_mag_arts:Patronage of Arts:learning=0.08
+
+mission reg_mag_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_mag_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_mag_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_mag_maghreb_corsairs
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_mag_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_mag_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_mag_unite_maghreb
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_mag_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_mag_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_mag_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_mag_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_mag_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_mag_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_mag_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_mag_grand_dominion
+name = Master of the Maghrebi Lands
+column = 0
+row = 5
+requires = reg_mag_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_mag_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_mag_golden_era
+name = Golden Age of the Maghrebi
+column = 1
+row = 5
+requires = reg_mag_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_mag_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_mag_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_mag_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_mag_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_mag_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_mag_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_mag_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_mag_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_mag_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_mag_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_persianate
+name = Persianate Realms
+regional_regions = Persia, Khorasan and Afghanistan, Transoxiana
+regional_priority = 55
+columns = Plateau & Passes | Diwan of Letters | Qizilbash & Horse | Silk Road | Shrine & Court
+
+mission reg_per_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Persianate lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_per_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_per_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_per_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_per_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_per_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_per_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_per_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_per_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_per_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Persia
+
+mission reg_per_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_per_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_per_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_per_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_per_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_per_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_per_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_per_guilds:Craft Guilds:trade=0.06
+
+mission reg_per_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_per_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_per_regional_power
+name = Persianate Hegemon
+column = 0
+row = 2
+requires = reg_per_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_per_hegemon:Persianate Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_per_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_per_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_per_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_per_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_per_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_per_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_per_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_per_trade:Caravan Network:trade=0.08
+
+mission reg_per_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_per_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_per_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_per_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_per_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_per_persianate_court
+name = Patron of the Diwan
+column = 1
+row = 3
+requires = reg_per_rising_crown
+fork_group = reg_per_path_fork
+fork_label = Patron of the Diwan
+text = Elevate Persian letters, crafts, and caravan commerce.
+trigger:
+  stability_min = 1
+  adm_tech = 5
+effect:
+  add_permanent_modifier = reg_per_court:Persianate Court:learning=0.10,tax=0.08
+
+mission reg_per_claim_iran
+name = Contend for Iran
+column = 2
+row = 3
+requires = reg_per_rising_crown
+fork_group = reg_per_path_fork
+fork_label = Contend for Iran
+ai_historical = false
+text = March on Tabriz, Isfahan, and Herat to claim the crown of Iran.
+trigger:
+  owns_region_count = Persia:10
+effect:
+  add_permanent_modifier = reg_per_iran:Shah's Ambition:army_quality=0.08,manpower=0.10
+  add_permanent_claim_region = Persia
+
+mission reg_per_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_per_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_per_mint:Sound Mint:interest=-0.02
+
+mission reg_per_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_per_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_per_arts:Patronage of Arts:learning=0.08
+
+mission reg_per_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_per_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_per_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_per_persianate_court
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_per_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_per_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_per_claim_iran
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_per_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_per_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_per_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_per_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_per_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_per_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_per_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_per_grand_dominion
+name = Master of the Persianate Lands
+column = 0
+row = 5
+requires = reg_per_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_per_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_per_golden_era
+name = Golden Age of the Persianate
+column = 1
+row = 5
+requires = reg_per_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_per_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_per_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_per_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_per_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_per_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_per_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_per_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_per_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_per_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_per_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_japan_daimyo
+name = Japanese Daimyo
+regional_regions = Japan
+regional_priority = 60
+columns = Provincial Wars | Clan Domain | Samurai & Ashigaru | Port Towns | Road to Kyoto
+
+mission reg_jpn_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Japanese lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_jpn_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_jpn_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_jpn_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_jpn_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_jpn_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_jpn_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_jpn_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_jpn_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_jpn_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+  add_permanent_claim_region = Japan
+
+mission reg_jpn_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_jpn_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_jpn_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_jpn_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_jpn_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_jpn_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_jpn_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_jpn_guilds:Craft Guilds:trade=0.06
+
+mission reg_jpn_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_jpn_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_jpn_regional_power
+name = Japanese Hegemon
+column = 0
+row = 2
+requires = reg_jpn_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_jpn_hegemon:Japanese Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_jpn_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_jpn_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_jpn_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_jpn_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_jpn_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_jpn_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_jpn_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_jpn_trade:Trade Network:trade=0.08
+
+mission reg_jpn_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_jpn_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_jpn_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_jpn_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_jpn_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_jpn_march_on_kyoto
+name = March on Kyoto
+column = 1
+row = 3
+requires = reg_jpn_rising_crown
+fork_group = reg_jpn_path_fork
+fork_label = March on Kyoto
+text = Raise the clan's mon over Kyoto and contend for the Shogunate.
+trigger:
+  owns_region_count = Japan:10
+  army_size_min = 10000
+effect:
+  add_permanent_modifier = reg_jpn_shogun:Tenka Ambition:army_quality=0.08,manpower=0.10
+  add_permanent_claim_region = Japan
+
+mission reg_jpn_maritime_daimyo
+name = Lords of the Inland Sea
+column = 2
+row = 3
+requires = reg_jpn_rising_crown
+fork_group = reg_jpn_path_fork
+fork_label = Lords of the Inland Sea
+ai_historical = false
+text = Grow rich on silver mines, Korean trade, and armed merchant junks.
+trigger:
+  navy_size_min = 14
+  monthly_income_min = 12
+effect:
+  add_permanent_modifier = reg_jpn_sea:Maritime Clan:trade=0.12,tax=0.06
+
+mission reg_jpn_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_jpn_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_jpn_mint:Sound Mint:interest=-0.02
+
+mission reg_jpn_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_jpn_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_jpn_arts:Patronage of Arts:learning=0.08
+
+mission reg_jpn_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_jpn_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_jpn_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_jpn_march_on_kyoto
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_jpn_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_jpn_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_jpn_maritime_daimyo
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_jpn_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_jpn_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_jpn_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_jpn_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_jpn_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_jpn_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_jpn_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_jpn_grand_dominion
+name = Master of the Japanese Lands
+column = 0
+row = 5
+requires = reg_jpn_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_jpn_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_jpn_golden_era
+name = Golden Age of the Japanese
+column = 1
+row = 5
+requires = reg_jpn_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_jpn_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_jpn_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_jpn_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_jpn_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_jpn_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_jpn_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_jpn_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_jpn_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_jpn_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_jpn_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_east_asia
+name = East Asian Realms
+regional_regions = North China, Central China, South China, Jiangnan, Manchuria, Korea, Tibet
+regional_priority = 50
+columns = Frontier Wars | Royal Court | Banners & Garrisons | Silk & Tea | Mandate & Diplomacy
+
+mission reg_eas_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring East Asian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 6000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_eas_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_eas_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 6000
+effect:
+  manpower = 1500
+  add_modifier = reg_eas_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_eas_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_eas_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_eas_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_eas_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_eas_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_eas_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_eas_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_eas_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eas_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_eas_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_eas_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_eas_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_eas_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_eas_guilds:Craft Guilds:trade=0.06
+
+mission reg_eas_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_eas_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_eas_regional_power
+name = East Asian Hegemon
+column = 0
+row = 2
+requires = reg_eas_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_eas_hegemon:East Asian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_eas_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_eas_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_eas_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_eas_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 12000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_eas_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_eas_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_eas_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_eas_trade:Caravan Network:trade=0.08
+
+mission reg_eas_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_eas_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_eas_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_eas_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eas_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_eas_sovereign_east
+name = Sovereign Kingdom
+column = 1
+row = 3
+requires = reg_eas_rising_crown
+fork_group = reg_eas_path_fork
+fork_label = Sovereign Kingdom
+text = Consolidate local autonomy, scholarship, and mountain or steppe frontiers.
+trigger:
+  stability_min = 1
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_eas_sov:Sovereign Order:tax=0.08,fort_defence=0.10
+
+mission reg_eas_claim_mandate
+name = Eye the Middle Kingdom
+column = 2
+row = 3
+requires = reg_eas_rising_crown
+fork_group = reg_eas_path_fork
+fork_label = Eye the Middle Kingdom
+ai_historical = false
+text = Build a mighty army to challenge Beijing for the Mandate of Heaven.
+trigger:
+  army_size_min = 20000
+  provinces_min = 14
+effect:
+  add_permanent_modifier = reg_eas_man:Imperial Banners:army_quality=0.08,manpower=0.12
+  add_permanent_claim_region = North China
+
+mission reg_eas_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_eas_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_eas_mint:Sound Mint:interest=-0.02
+
+mission reg_eas_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_eas_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_eas_arts:Patronage of Arts:learning=0.08
+
+mission reg_eas_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_eas_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_eas_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_eas_sovereign_east
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_eas_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_eas_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_eas_claim_mandate
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 18000
+effect:
+  add_permanent_modifier = reg_eas_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_eas_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_eas_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_eas_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_eas_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_eas_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_eas_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_eas_grand_dominion
+name = Master of the East Asian Lands
+column = 0
+row = 5
+requires = reg_eas_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eas_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_eas_golden_era
+name = Golden Age of the East Asian
+column = 1
+row = 5
+requires = reg_eas_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_eas_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_eas_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_eas_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = reg_eas_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_eas_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_eas_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_eas_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_eas_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_eas_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_eas_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_southeast_asia
+name = Southeast Asian Realms
+regional_regions = Burma, Siam and Lan Xang, Dai Viet and Champa, Malaya and Sumatra, Java and Nusa Tenggara, Eastern Archipelago
+regional_priority = 55
+columns = River & Jungle | Mandala Court | Elephants & Junks | Spice Entrepots | Temples & Tribute
+
+mission reg_sea_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Southeast Asian lands.
+trigger:
+  stability_min = 0
+  army_size_min = 5000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_sea_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_sea_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 5000
+effect:
+  manpower = 1500
+  add_modifier = reg_sea_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_sea_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_sea_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_sea_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_sea_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_sea_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_sea_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_sea_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_sea_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_sea_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_sea_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_sea_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_sea_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_sea_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_sea_guilds:Craft Guilds:trade=0.06
+
+mission reg_sea_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_sea_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_sea_regional_power
+name = Southeast Asian Hegemon
+column = 0
+row = 2
+requires = reg_sea_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_sea_hegemon:Southeast Asian Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_sea_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_sea_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_sea_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_sea_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 10000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_sea_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_sea_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_sea_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_sea_trade:Trade Network:trade=0.08
+
+mission reg_sea_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_sea_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_sea_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_sea_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_sea_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_sea_mandala_hegemon
+name = Mandala Hegemon
+column = 1
+row = 3
+requires = reg_sea_rising_crown
+fork_group = reg_sea_path_fork
+fork_label = Mandala Hegemon
+text = Gather neighbouring princes into a radiant ring of tributaries.
+trigger:
+  provinces_min = 10
+  prestige_min = 15
+effect:
+  add_permanent_modifier = reg_sea_mandala:Radiant Mandala:vassal_opinion=12,manpower=0.10
+
+mission reg_sea_spice_empire
+name = Spice Sea Empire
+column = 2
+row = 3
+requires = reg_sea_rising_crown
+fork_group = reg_sea_path_fork
+fork_label = Spice Sea Empire
+ai_historical = false
+text = Dominate the archipelago's spice ports and maritime sea lanes.
+trigger:
+  navy_size_min = 14
+  monthly_income_min = 12
+effect:
+  add_permanent_modifier = reg_sea_spice:Spice Monopoly:trade=0.14
+
+mission reg_sea_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_sea_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_sea_mint:Sound Mint:interest=-0.02
+
+mission reg_sea_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_sea_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_sea_arts:Patronage of Arts:learning=0.08
+
+mission reg_sea_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_sea_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_sea_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_sea_mandala_hegemon
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_sea_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_sea_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_sea_spice_empire
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 15000
+effect:
+  add_permanent_modifier = reg_sea_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_sea_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_sea_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_sea_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_sea_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_sea_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_sea_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_sea_grand_dominion
+name = Master of the Southeast Asian Lands
+column = 0
+row = 5
+requires = reg_sea_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_sea_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_sea_golden_era
+name = Golden Age of the Southeast Asian
+column = 1
+row = 5
+requires = reg_sea_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_sea_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_sea_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_sea_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = reg_sea_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_sea_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_sea_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_sea_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_sea_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_sea_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_sea_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_west_africa
+name = West & Central African Realms
+regional_regions = Western Sahel, Central Sahel, Guinea Coast, Congo Basin
+regional_priority = 55
+columns = Savannah & Forest | Royal Compound | Cavalry & Spearmen | Gold, Salt & Kola | Griots & Faith
+
+mission reg_waf_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring West African lands.
+trigger:
+  stability_min = 0
+  army_size_min = 4000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_waf_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_waf_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 4000
+effect:
+  manpower = 1500
+  add_modifier = reg_waf_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_waf_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_waf_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_waf_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_waf_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_waf_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_waf_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_waf_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_waf_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_waf_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_waf_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_waf_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_waf_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_waf_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_waf_guilds:Craft Guilds:trade=0.06
+
+mission reg_waf_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_waf_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_waf_regional_power
+name = West African Hegemon
+column = 0
+row = 2
+requires = reg_waf_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_waf_hegemon:West African Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_waf_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_waf_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_waf_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_waf_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 8000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_waf_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_waf_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_waf_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_waf_trade:Caravan Network:trade=0.08
+
+mission reg_waf_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_waf_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_waf_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_waf_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_waf_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_waf_sahel_empire
+name = Empire of the Savannah
+column = 1
+row = 3
+requires = reg_waf_rising_crown
+fork_group = reg_waf_path_fork
+fork_label = Empire of the Savannah
+text = Unite trade cities and river crossings into a commanding regional empire.
+trigger:
+  provinces_min = 10
+  army_size_min = 8000
+effect:
+  add_permanent_modifier = reg_waf_emp:Savannah Crown:manpower=0.10,tax=0.08
+
+mission reg_waf_gold_trade_realm
+name = Gold and Ivory Coast
+column = 2
+row = 3
+requires = reg_waf_rising_crown
+fork_group = reg_waf_path_fork
+fork_label = Gold and Ivory Coast
+ai_historical = false
+text = Grow wealthy on trans-Saharan caravans and coastal Atlantic exchange.
+trigger:
+  monthly_income_min = 10
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_waf_gold:Gold Guilds:trade=0.12,tax=0.06
+
+mission reg_waf_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_waf_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_waf_mint:Sound Mint:interest=-0.02
+
+mission reg_waf_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_waf_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_waf_arts:Patronage of Arts:learning=0.08
+
+mission reg_waf_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_waf_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_waf_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_waf_sahel_empire
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_waf_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_waf_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_waf_gold_trade_realm
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 12000
+effect:
+  add_permanent_modifier = reg_waf_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_waf_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_waf_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_waf_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_waf_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_waf_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_waf_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_waf_grand_dominion
+name = Master of the West African Lands
+column = 0
+row = 5
+requires = reg_waf_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_waf_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_waf_golden_era
+name = Golden Age of the West African
+column = 1
+row = 5
+requires = reg_waf_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_waf_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_waf_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_waf_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 16000
+effect:
+  add_permanent_modifier = reg_waf_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_waf_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_waf_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_waf_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_waf_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_waf_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_waf_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_east_south_africa
+name = East & Southern African Realms
+regional_regions = Horn of Africa, Nubia, Swahili Coast, Great Lakes and Upper Nile, Zambezi and Southern Africa, Madagascar
+regional_priority = 55
+columns = Highlands & Coast | Stone Citadel | Shield & Spear | Monsoon Dhows | Ancient Faith
+
+mission reg_eaf_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring East African lands.
+trigger:
+  stability_min = 0
+  army_size_min = 4000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_eaf_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_eaf_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 4000
+effect:
+  manpower = 1500
+  add_modifier = reg_eaf_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_eaf_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_eaf_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_eaf_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_eaf_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_eaf_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_eaf_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_eaf_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_eaf_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eaf_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_eaf_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_eaf_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_eaf_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_eaf_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_eaf_guilds:Craft Guilds:trade=0.06
+
+mission reg_eaf_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_eaf_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_eaf_regional_power
+name = East African Hegemon
+column = 0
+row = 2
+requires = reg_eaf_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_eaf_hegemon:East African Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_eaf_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_eaf_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_eaf_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_eaf_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 8000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_eaf_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_eaf_trade_network
+name = Merchant Fleet
+column = 3
+row = 2
+requires = reg_eaf_craft_guilds
+text = Expand coastal shipping and port warehouses to capture sea trade.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 1500
+  add_permanent_modifier = reg_eaf_trade:Trade Network:trade=0.08
+
+mission reg_eaf_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_eaf_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_eaf_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_eaf_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eaf_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_eaf_highland_crown
+name = Highland Sovereignty
+column = 1
+row = 3
+requires = reg_eaf_rising_crown
+fork_group = reg_eaf_path_fork
+fork_label = Highland Sovereignty
+text = Build stone citadels and unite highland and riverine kingdoms.
+trigger:
+  provinces_min = 8
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eaf_high:Stone Citadels:fort_defence=0.12,tax=0.08
+
+mission reg_eaf_monsoon_league
+name = Indian Ocean League
+column = 2
+row = 3
+requires = reg_eaf_rising_crown
+fork_group = reg_eaf_path_fork
+fork_label = Indian Ocean League
+ai_historical = false
+text = Command the monsoon dhow trade in gold, ivory, and spices.
+trigger:
+  monthly_income_min = 10
+  dip_tech = 5
+effect:
+  add_permanent_modifier = reg_eaf_dhow:Monsoon Trade:trade=0.14
+
+mission reg_eaf_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_eaf_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_eaf_mint:Sound Mint:interest=-0.02
+
+mission reg_eaf_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_eaf_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_eaf_arts:Patronage of Arts:learning=0.08
+
+mission reg_eaf_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_eaf_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_eaf_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_eaf_highland_crown
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_eaf_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_eaf_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_eaf_monsoon_league
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 12000
+effect:
+  add_permanent_modifier = reg_eaf_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_eaf_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_eaf_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_eaf_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_eaf_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_eaf_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_eaf_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_eaf_grand_dominion
+name = Master of the East African Lands
+column = 0
+row = 5
+requires = reg_eaf_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_eaf_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_eaf_golden_era
+name = Golden Age of the East African
+column = 1
+row = 5
+requires = reg_eaf_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_eaf_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_eaf_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_eaf_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 16000
+effect:
+  add_permanent_modifier = reg_eaf_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_eaf_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_eaf_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_eaf_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_eaf_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_eaf_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_eaf_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
+
+tree regional_generic
+name = Sovereign Realm
+regional_fallback = true
+regional_priority = 0
+columns = Frontiers | The Crown | The Host | Commerce | Diplomacy
+
+mission reg_gen_border_watch
+name = Secure the Marches
+column = 0
+row = 0
+text = Fortify the realm's borders and prepare claims on neighbouring Sovereign lands.
+trigger:
+  stability_min = 0
+  army_size_min = 3000
+effect:
+  province_fort = capital:1
+  prestige = 8
+
+mission reg_gen_seat_of_power
+name = Adorn the Capital
+column = 1
+row = 0
+text = Build up the capital's markets, halls, and walls as the pride of the realm.
+trigger:
+  stability_min = 0
+  treasury_min = 60
+effect:
+  province_dev = capital:1
+  prestige = 8
+
+mission reg_gen_raise_host
+name = Muster the Host
+column = 2
+row = 0
+text = Maintain a well-drilled army ready to defend our lands.
+trigger:
+  army_size_min = 3000
+effect:
+  manpower = 1500
+  add_modifier = reg_gen_drilled:Drilled Host:120:army_quality=0.06
+
+mission reg_gen_granaries
+name = Fertile Estates
+column = 3
+row = 0
+text = Develop farming estates to sustain a growing population.
+trigger:
+  has_building = farm_estate:1
+effect:
+  months_income = 6
+  add_modifier = reg_gen_harvest:Rich Harvests:120:tax=0.05
+
+mission reg_gen_envoys
+name = Regional Alliances
+column = 4
+row = 0
+text = Secure trustworthy allies to safeguard our independence.
+trigger:
+  ally_count_min = 1
+effect:
+  prestige = 8
+  add_modifier = reg_gen_allies:Trusted Envoys:120:vassal_opinion=10
+
+mission reg_gen_expand_domain
+name = Expand the Domain
+column = 0
+row = 1
+requires = reg_gen_border_watch
+text = Bring neighbouring towns and estates under our banner.
+trigger:
+  provinces_min = 4
+effect:
+  manpower = 1500
+  prestige = 10
+
+mission reg_gen_court_laws
+name = Charter of Governance
+column = 1
+row = 1
+requires = reg_gen_seat_of_power
+text = Clarify royal justice and tax collection across our provinces.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_gen_laws:Charter of Governance:stability_cost=-0.10,tax=0.05
+
+mission reg_gen_armouries
+name = Arms and Smithies
+column = 2
+row = 1
+requires = reg_gen_raise_host
+text = Equip our soldiers with iron, steel, and gunpowder weapons.
+trigger:
+  has_building = smithy:1
+effect:
+  tech_progress = military:25
+  manpower = 2000
+
+mission reg_gen_craft_guilds
+name = Guild Workshops
+column = 3
+row = 1
+requires = reg_gen_granaries
+text = Promote weavers and craftsmen to enrich our markets.
+trigger:
+  has_building = weaver:1
+effect:
+  add_permanent_modifier = reg_gen_guilds:Craft Guilds:trade=0.06
+
+mission reg_gen_faith_pillar
+name = Endow the Faith
+column = 4
+row = 1
+requires = reg_gen_envoys
+text = Support temples, clergy, and religious learning throughout the realm.
+trigger:
+  stability_min = 1
+  treasury_min = 80
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission reg_gen_regional_power
+name = Sovereign Hegemon
+column = 0
+row = 2
+requires = reg_gen_expand_domain
+text = Rise above rival princes to become a leading power of the region.
+trigger:
+  provinces_min = 8
+effect:
+  add_permanent_modifier = reg_gen_hegemon:Sovereign Hegemony:tax=0.06,manpower=0.08
+  prestige = 15
+
+mission reg_gen_rising_crown
+name = Elevated Court
+column = 1
+row = 2
+requires = reg_gen_court_laws
+text = Draw scribes, jurists, and artisans to serve the court.
+trigger:
+  development_min = 30
+  prestige_min = 15
+effect:
+  tech_progress = administrative:30
+  prestige = 12
+
+mission reg_gen_standing_corps
+name = Standing Regiments
+column = 2
+row = 2
+requires = reg_gen_armouries
+text = Replace seasonal levies with disciplined standing troops.
+trigger:
+  army_size_min = 6000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = reg_gen_corps:Standing Corps:army_quality=0.06,manpower=0.08
+
+mission reg_gen_trade_network
+name = Caravan Roads
+column = 3
+row = 2
+requires = reg_gen_craft_guilds
+text = Protect overland trade roads and market towns across the realm.
+trigger:
+  monthly_income_min = 8
+effect:
+  months_income = 6
+  add_permanent_modifier = reg_gen_trade:Caravan Network:trade=0.08
+
+mission reg_gen_diplomatic_rank
+name = Honoured Embassy
+column = 4
+row = 2
+requires = reg_gen_faith_pillar
+text = Expand our diplomatic corps and earn respect in foreign courts.
+trigger:
+  ally_count_min = 2
+  dip_tech = 6
+effect:
+  add_diplomat = 1
+  prestige = 12
+
+mission reg_gen_consolidate_realm
+name = Consolidate Conquests
+column = 0
+row = 3
+requires = reg_gen_regional_power
+text = Integrate newly won provinces with loyal officials and frontier garrisons.
+trigger:
+  provinces_min = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_gen_consol:Consolidated Frontiers:fort_defence=0.10
+
+mission reg_gen_realm_consolidation
+name = Prosperous Realm
+column = 1
+row = 3
+requires = reg_gen_rising_crown
+fork_group = reg_gen_path_fork
+fork_label = Prosperous Realm
+text = Focus on internal development, trade, and wise governance.
+trigger:
+  stability_min = 1
+  development_min = 25
+effect:
+  add_permanent_modifier = reg_gen_prosp:Wise Governance:tax=0.08,trade=0.08
+
+mission reg_gen_realm_expansion
+name = Grand Ambition
+column = 2
+row = 3
+requires = reg_gen_rising_crown
+fork_group = reg_gen_path_fork
+fork_label = Grand Ambition
+ai_historical = false
+text = Expand across neighbouring lands by sword and charter.
+trigger:
+  provinces_min = 10
+  army_size_min = 8000
+effect:
+  add_permanent_modifier = reg_gen_exp:Grand Ambition:army_quality=0.07,manpower=0.10
+
+mission reg_gen_sound_treasury
+name = Full Coffers
+column = 3
+row = 3
+requires = reg_gen_trade_network
+text = Build a resilient treasury and curb inflation.
+trigger:
+  treasury_min = 200
+  adm_tech = 7
+effect:
+  add_permanent_modifier = reg_gen_mint:Sound Mint:interest=-0.02
+
+mission reg_gen_cultural_bloom
+name = Patron of Arts
+column = 4
+row = 3
+requires = reg_gen_diplomatic_rank
+text = Commission monuments and chronicles celebrating our people.
+trigger:
+  prestige_min = 25
+  treasury_min = 180
+effect:
+  province_dev = capital:1
+  add_permanent_modifier = reg_gen_arts:Patronage of Arts:learning=0.08
+
+mission reg_gen_great_realm
+name = Sovereign Power
+column = 0
+row = 4
+requires = reg_gen_consolidate_realm
+text = Stand as an unchallenged regional kingdom feared by rivals near and far.
+trigger:
+  provinces_min = 22
+effect:
+  prestige = 20
+  months_income = 8
+
+mission reg_gen_crown_ministries
+name = Centralized Chancery
+column = 1
+row = 4
+requires = reg_gen_realm_consolidation
+text = Modernize the treasury and provincial administration for a new era.
+trigger:
+  adm_tech = 9
+  development_min = 80
+effect:
+  add_permanent_modifier = reg_gen_chancery:Central Chancery:crown_power=0.08,tax=0.06
+
+mission reg_gen_gunpowder_army
+name = Pike and Shot
+column = 2
+row = 4
+requires = reg_gen_realm_expansion
+text = Adopt modern artillery and disciplined firearm formations.
+trigger:
+  mil_tech = 10
+  army_size_min = 9000
+effect:
+  add_permanent_modifier = reg_gen_gunpowder:Gunpowder Doctrine:army_quality=0.08
+
+mission reg_gen_prosperous_cities
+name = Thriving Markets
+column = 3
+row = 4
+requires = reg_gen_sound_treasury
+text = Expand workshops and regional trade hubs to multiply state revenue.
+trigger:
+  monthly_income_min = 25
+  dip_tech = 10
+effect:
+  add_permanent_modifier = reg_gen_markets:Prosperous Markets:trade=0.10,tax=0.05
+
+mission reg_gen_accepted_realm
+name = Harmony of Peoples
+column = 4
+row = 4
+requires = reg_gen_cultural_bloom
+text = Win the loyalty of diverse estates and communities within the realm.
+trigger:
+  stability_min = 1
+  development_min = 90
+effect:
+  add_permanent_modifier = reg_gen_harmony:Realm Harmony:mood_peasants=0.06,mood_other_faith=0.06
+
+mission reg_gen_grand_dominion
+name = Master of the Sovereign Lands
+column = 0
+row = 5
+requires = reg_gen_great_realm
+text = Crown generations of expansion with lasting dominion across the region.
+trigger:
+  provinces_min = 32
+  stability_min = 1
+effect:
+  add_permanent_modifier = reg_gen_dominion:Regional Dominion:tax=0.08,army_quality=0.06
+  prestige = 30
+
+mission reg_gen_golden_era
+name = Golden Age of the Sovereign
+column = 1
+row = 5
+requires = reg_gen_crown_ministries
+text = Leave an enduring legacy of wealth, justice, and learning.
+trigger:
+  adm_tech = 13
+  development_min = 140
+effect:
+  add_permanent_modifier = reg_gen_golden:Golden Age:learning=0.10,tax=0.08
+  prestige = 25
+
+mission reg_gen_unbroken_host
+name = Invincible Standards
+column = 2
+row = 5
+requires = reg_gen_gunpowder_army
+text = Forge a military tradition respected across the continent.
+trigger:
+  mil_tech = 14
+  army_size_min = 12000
+effect:
+  add_permanent_modifier = reg_gen_invincible:Supreme Discipline:army_quality=0.08,manpower=0.10
+  prestige = 20
+
+mission reg_gen_wealth_empire
+name = Commercial Power
+column = 3
+row = 5
+requires = reg_gen_prosperous_cities
+text = Achieve enduring economic prosperity across every province.
+trigger:
+  monthly_income_min = 50
+  dip_tech = 14
+effect:
+  add_permanent_modifier = reg_gen_wealth:Commercial Supremacy:trade=0.12
+  prestige = 20
+
+mission reg_gen_lasting_legacy
+name = Enduring Name
+column = 4
+row = 5
+requires = reg_gen_accepted_realm
+text = Carve an unforgettable place in the chronicles of the world.
+trigger:
+  prestige_min = 50
+  dip_tech = 13
+effect:
+  add_permanent_modifier = reg_gen_legacy:Enduring Legacy:crown_power=0.08,vassal_opinion=12
+  prestige = 30
