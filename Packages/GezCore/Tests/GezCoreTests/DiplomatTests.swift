@@ -310,4 +310,126 @@ struct DiplomatTests {
         #expect(r1.2 == r2.2)
         #expect(r1.3 == r2.3)
     }
+
+    @Test("Historical AI fabricates claims towards its historical conquer goals without spamming")
+    func testHistoricalAIFabricatesGoalClaim() {
+        var (w, a, b, _, _, provs) = makeTestWorld()
+        let p1 = provs[1]
+        let date = GameDate(year: 1453, month: 6, day: 1)
+
+        w.ai.setting = .historical
+        w.ai.resize(countries: w.countries.count)
+        w.ai.usingFreeFallback[a.index] = false
+
+        let goal = AIGoalDef(
+            id: "alpha_take_beta",
+            country: a,
+            type: .conquerProvince,
+            target: "BetaBorder",
+            targetProvince: p1,
+            earliestDate: GameDate(year: 1453, month: 1, day: 1),
+            giveUpDate: GameDate(year: 1470, month: 1, day: 1),
+            priority: 10
+        )
+        w.aiRules.setGoals([goal], countryCount: w.countries.count)
+
+        let owned = w.countries.ids.map { w.provinces(ownedBy: $0) }
+        let dev = w.countries.ids.map { w.totalDevelopment(of: $0) }
+        let soldiers = Array(repeating: 4000, count: w.countries.count)
+
+        DiplomacyAISystem.manageDiplomatsAI(
+            &w,
+            country: a,
+            ownedProvinces: owned,
+            landNeighbors: [b],
+            devByCountry: dev,
+            soldiersByCountry: soldiers,
+            fabricatedClaimCount: 0,
+            date: date
+        )
+
+        #expect(w.diplomacy.isFabricatingClaim(by: a, on: p1))
+        let goalFabCount = w.diplomacy.activeMissions(for: a).filter {
+            if case .fabricateClaim = $0.task { return true }
+            return false
+        }.count
+        #expect(goalFabCount == 1)
+
+        // With no active conquer goal, Historical AI does not randomly spam claims.
+        var (w2, a2, b2, _, _, _) = makeTestWorld()
+        w2.ai.setting = .historical
+        w2.ai.resize(countries: w2.countries.count)
+        w2.ai.usingFreeFallback[a2.index] = false
+        w2.aiRules.setGoals([], countryCount: w2.countries.count)
+        let owned2 = w2.countries.ids.map { w2.provinces(ownedBy: $0) }
+        let dev2 = w2.countries.ids.map { w2.totalDevelopment(of: $0) }
+        DiplomacyAISystem.manageDiplomatsAI(
+            &w2,
+            country: a2,
+            ownedProvinces: owned2,
+            landNeighbors: [b2],
+            devByCountry: dev2,
+            soldiersByCountry: soldiers,
+            fabricatedClaimCount: 0,
+            date: date
+        )
+        let fabCount = w2.diplomacy.activeMissions(for: a2).filter {
+            if case .fabricateClaim = $0.task { return true }
+            return false
+        }.count
+        #expect(fabCount == 0)
+    }
+
+    @Test("Free AI fabricates claims on eligible neighbors, respects cap, and improves relations with allies")
+    func testFreeAIDiplomatsAndCap() {
+        var (w, a, b, c, s, provs) = makeTestWorld()
+        let p1 = provs[1]
+        let date = GameDate(year: 1453, month: 6, day: 1)
+
+        w.ai.setting = .free
+        w.ai.resize(countries: w.countries.count)
+        w.diplomacy.setOpinion(of: a, by: s, value: 80) // Subject is already loyal
+        w.diplomacy.addTreaty(Treaty(first: a, second: c, type: .alliance))
+        w.diplomacy.setOpinion(of: a, by: c, value: 20)
+
+        let owned = w.countries.ids.map { w.provinces(ownedBy: $0) }
+        let dev = [15, 8, 8, 2]
+        let soldiers = [6000, 4000, 4000, 1000]
+
+        DiplomacyAISystem.manageDiplomatsAI(
+            &w,
+            country: a,
+            ownedProvinces: owned,
+            landNeighbors: [b],
+            devByCountry: dev,
+            soldiersByCountry: soldiers,
+            fabricatedClaimCount: 0,
+            date: date
+        )
+
+        // Should fabricate on p1 (Beta's border) and improve relations with ally Gamma.
+        #expect(w.diplomacy.isFabricatingClaim(by: a, on: p1))
+        #expect(w.diplomacy.isImprovingRelations(by: a, with: c))
+
+        // Anti-spam cap: if already holding 3 fabricated claims, Free AI does not start another.
+        var (wCap, aCap, bCap, _, _, _) = makeTestWorld()
+        wCap.ai.setting = .free
+        wCap.ai.resize(countries: wCap.countries.count)
+        let ownedCap = wCap.countries.ids.map { wCap.provinces(ownedBy: $0) }
+        DiplomacyAISystem.manageDiplomatsAI(
+            &wCap,
+            country: aCap,
+            ownedProvinces: ownedCap,
+            landNeighbors: [bCap],
+            devByCountry: dev,
+            soldiersByCountry: soldiers,
+            fabricatedClaimCount: 3,
+            date: date
+        )
+        let capFabCount = wCap.diplomacy.activeMissions(for: aCap).filter {
+            if case .fabricateClaim = $0.task { return true }
+            return false
+        }.count
+        #expect(capFabCount == 0)
+    }
 }
