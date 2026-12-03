@@ -8,6 +8,9 @@ import SwiftGodotRuntime
 /// Godot engine runtime loaded.
 public final class GezGodotController {
     public static let styleTextureWidth = 8192
+    /// Rows of the style texture: 0 map-mode colour, 1 owner and state keys,
+    /// 2 occupier colour (Phase 20.9 occupation stripes).
+    public static let styleTextureRows = 3
 
     public private(set) var session: GameSession?
     public var mapMode: MapModeKind = .political
@@ -267,23 +270,33 @@ public final class GezGodotController {
     /// - bit 1 (`2`): month changed
     /// - bit 2 (`4`): wars count or occupation changed (styles/labels should refresh)
     /// - bit 3 (`8`): autosave occurred
-    private static func countOccupiedProvinces(_ occupiedBy: [CountryID?]) -> Int {
-        var count = 0
-        for occ in occupiedBy where occ != nil {
-            count += 1
+    /// Phase 20.9: a fingerprint of who holds what (occupiers and provinces
+    /// under risen rebel armies), so the occupation stripes refresh whenever
+    /// it changes, not only when the number of occupied provinces does.
+    private static func occupationSignature(_ w: World) -> Int {
+        var h = Hasher()
+        for (i, occ) in w.provinces.occupiedBy.enumerated() where occ != nil {
+            h.combine(i)
+            h.combine(occ!.index)
         }
-        return count
+        let armies = w.military.armies
+        for f in w.unrest.factions where f.risen {
+            for a in f.armies where a >= 0 && a < armies.count && armies.alive[a] {
+                h.combine(-1)
+                h.combine(armies.province[a].index)
+            }
+        }
+        return h.finalize()
     }
 
     public func tickFrame(deltaSeconds: Double) -> Int {
         guard let s = session else { return 0 }
-        let prevOccupiedCount = Self.countOccupiedProvinces(s.world.provinces.occupiedBy)
+        let prevOccupation = Self.occupationSignature(s.world)
         let outcome = s.advanceTime(elapsedSeconds: deltaSeconds)
         var mask = 0
         if outcome.daysAdvanced > 0 {
             mask |= 1
-            let newOccupiedCount = Self.countOccupiedProvinces(s.world.provinces.occupiedBy)
-            if newOccupiedCount != prevOccupiedCount {
+            if Self.occupationSignature(s.world) != prevOccupation {
                 mask |= 4
             }
         }
@@ -4773,18 +4786,32 @@ public final class GezGodotController {
         return s.seaMap.values.withUnsafeBytes { Array($0) }
     }
 
-    /// Encodes `ProvinceStyle` for all ID-map values into a `8192 x 2` `RGBA8` image (`65,536` bytes; room for 8,190 provinces):
+    /// Encodes `ProvinceStyle` for all ID-map values into a `8192 x 3` `RGBA8` image (`98,304` bytes; room for 8,190 provinces):
     /// - Row 0 (`y = 0`): `(r, g, b, a)` map-mode colour (`a = 0` means no tint).
     /// - Row 1 (`y = 1`): `owner + 4` in `(r, g)` and `state + 4` in `(b, a)` as unsigned 16-bit little-endian integers.
+    /// - Row 2 (`y = 2`): occupier colour `(r, g, b)`, `a = 255` where the
+    ///   province is held by someone other than its owner (political map only;
+    ///   the shader draws diagonal stripes in it).
     public func styleBytes() -> [UInt8] {
         if timelapseActive {
             return timelapseStyleBytes(yearIndex: timelapseYearIndex, showReligion: timelapseShowReligion)
         }
         let width = Self.styleTextureWidth
-        var bytes = [UInt8](repeating: 0, count: width * 2 * 4)
+        var bytes = [UInt8](repeating: 0, count: width * Self.styleTextureRows * 4)
         guard let s = session else { return bytes }
         let colors = MapStyling.colors(for: mapMode, world: s.world, player: s.playerCountry)
         let keys = MapStyling.keys(world: s.world)
+        if mapMode == .political {
+            let occ = MapStyling.occupierColors(world: s.world)
+            for v in 0..<min(occ.count, width) {
+                guard let c = occ[v] else { continue }
+                let row2 = (2 * width + v) * 4
+                bytes[row2] = UInt8(c & 0xFF)
+                bytes[row2 + 1] = UInt8((c >> 8) & 0xFF)
+                bytes[row2 + 2] = UInt8((c >> 16) & 0xFF)
+                bytes[row2 + 3] = 255
+            }
+        }
         let count = min(colors.count, width)
         for v in 0..<count {
             let c = colors[v]
@@ -4813,6 +4840,34 @@ public final class GezGodotController {
             bytes[row1 + 3] = UInt8(stateEnc >> 8)
         }
         return bytes
+    }
+
+    /// Phase 20.9 (CI screenshots): the middle of the biggest cluster of
+    /// occupied provinces (stripes on the political map), and how many
+    /// provinces are in it; `(-1, -1, 0)` when nothing is occupied.
+    public func occupationFocus() -> (x: Double, y: Double, count: Int) {
+        guard let s = session else { return (-1, -1, 0) }
+        let w = s.world
+        let occ = MapStyling.occupierColors(world: w)
+        var held: [Int] = []
+        for i in 0..<w.provinces.count where i + 2 < occ.count && occ[i + 2] != nil { held.append(i) }
+        guard !held.isEmpty else { return (-1, -1, 0) }
+        let radius = 300.0   // map pixels, about 6 degrees
+        var best: [Int] = []
+        for i in held {
+            let a = w.provinces.labelPoint[i]
+            let near = held.filter {
+                let b = w.provinces.labelPoint[$0]
+                return hypot(Double(a.x - b.x), Double(a.y - b.y)) <= radius
+            }
+            if near.count > best.count { best = near }
+        }
+        var sx = 0.0, sy = 0.0
+        for i in best {
+            sx += Double(w.provinces.labelPoint[i].x)
+            sy += Double(w.provinces.labelPoint[i].y)
+        }
+        return (sx / Double(best.count), sy / Double(best.count), best.count)
     }
 
     // MARK: - Map Labels
@@ -6042,6 +6097,14 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func advanceSimulationDays(days: Int) -> Bool {
         controller.advanceSimulationDays(days)
+    }
+
+    /// Phase 20.9 (CI screenshots): [x, y, provinces] of the biggest cluster
+    /// of occupied provinces; x = -1 when nothing is occupied.
+    @Callable
+    public func getOccupationFocus() -> Vector3 {
+        let f = controller.occupationFocus()
+        return Vector3(x: Float(f.x), y: Float(f.y), z: Float(f.count))
     }
 
     @Callable

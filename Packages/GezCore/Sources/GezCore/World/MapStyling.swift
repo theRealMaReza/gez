@@ -330,6 +330,33 @@ public enum MapStyling {
         return (owner, state)
     }
 
+    /// Colour of rebels holding a province (the red of their army badges).
+    public static let rebelOccupier = pack(173, 36, 36)
+
+    /// Phase 20.9: who holds each province against its owner, for the
+    /// occupation stripes on the political map. One entry per ID-map value
+    /// (like `colors`): nil where the owner holds it (and for water and
+    /// wasteland), else the occupier's colour, or `rebelOccupier` where a
+    /// risen rebel army stands.
+    public static func occupierColors(world: World) -> [UInt32?] {
+        let p = world.provinces
+        var out = [UInt32?](repeating: nil, count: p.count + 2)
+        for i in 0..<p.count {
+            guard let owner = p.owner[i], let occ = p.occupiedBy[i], occ != owner,
+                  occ.index >= 0, occ.index < world.countries.count else { continue }
+            out[i + 2] = pack(world.countries.color[occ.index])
+        }
+        let armies = world.military.armies
+        for f in world.unrest.factions where f.risen {
+            for a in f.armies where a >= 0 && a < armies.count && armies.alive[a] {
+                let i = armies.province[a].index
+                guard i >= 0, i < p.count, p.owner[i] != nil else { continue }
+                out[i + 2] = rebelOccupier
+            }
+        }
+        return out
+    }
+
     public static func colors(for mode: MapModeKind, world: World, player: CountryID? = nil) -> [UInt32] {
         let p = world.provinces
         var out = [UInt32](repeating: unowned, count: p.count + 2)
