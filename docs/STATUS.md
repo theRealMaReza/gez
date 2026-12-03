@@ -4,7 +4,8 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 2 December 2026 (**Phase 20.5 ✅ & Alpha build "Kayser"
+Last updated: 3 December 2026 (Phase 21 mission tree screen picked, B;
+before that 2 December: **Phase 20.5 ✅ & Alpha build "Kayser"
 (`v0.2-kayser`) released**: tagged on `main` at `1691426` after full green
 CI run `46971227131`, and published for Mac, Windows and Linux at
 `https://therealmareza.github.io` / `theRealMaReza.github.io` Releases.
@@ -297,6 +298,15 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   Religion/Diplomacy UI lines & math tooltips, non-optional save fields
   (per PR #143), and Run 8 balance report (`docs/BALANCE_REPORT.md`).
   Phase 21 mission tree decisions so far: Project `claude/PHASE21_DECISIONS.md`.
+- **Phase 21 mission tree screen picked** (Claude, C18, 3 Dec 2026):
+  mock-up **B**, the tree on the left and a page for the chosen mission
+  on the right (painting, requirements, rewards, fork warning,
+  "Complete mission" button); a glowing **Missions medallion in the top
+  bar**; the player **clicks to complete** a ready mission (the AI
+  completes at once). Spec: DESIGN "Mission trees (Phase 21)", picture
+  `docs/mockups/missions_B.jpg`. **64 mission pictures** to paint
+  (`docs/ART_PROMPTS.md`, "Mission pictures"; **247 paintings** in all).
+  G19 prompt's screen part updated in the Project (`claude/PHASE_PROMPTS.md`).
 
 ## Saving tokens (owner's choice, 16 Nov 2026)
 - One task per session (a phase part, or one PR review); HANDOFF carries

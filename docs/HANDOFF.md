@@ -101,7 +101,9 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026), and **Phase 20.9 G21 Languages &
    Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance
    report). **Next:** remaining Phase 20.9 items, **Phase 21 mission
-   trees**, then **Phase 19 multiplayer** (Gemini).
+   trees** (screen picked: DESIGN "Mission tree screen", mock-up B,
+   `docs/mockups/missions_B.jpg`; Gemini builds it in G19), then
+   **Phase 19 multiplayer** (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
    Linux; move it to `Core/DetMath.swift` before multiplayer (Phase 19),

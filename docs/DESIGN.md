@@ -1457,3 +1457,130 @@ Full specification in `docs/LANGUAGES.md`; data in `data/map/culture_groups.txt`
 - **Court language law & prestige languages:** eligible choices are primary language, any spoken language of ≥15% of realm pops, or a state-religion-allowed prestige language (Hebrew never allowed). Law change: 24-month transition (court-language bonuses paused), one-time −10 Nobles loyalty, 20-year cooldown. Active prestige court language grants `+0.05` monthly prestige (scaled to Gez's prestige units) and `+5` Clergy target loyalty, without counting as a spoken language for rule over speakers. 1453 historical overrides in `LanguageSystem.startingCourtLanguageOverrides` (Kazan and Kasimov use Volga Tatar `tatar` as their primary language). Deterministic AI keeps its historical court language unless another choice clearly pays (`aiSwitchMargin = 25`).
 - **Culture-change events (`data/events/21_culture_language.txt`):** new event words `culture_convert`, `country_culture`, `court_language` (free), and `culture_language`, plus historical events for Andalusi Moriscos & Maghreb exiles, Novgorodian → Russian, Uzbek adopting Chagatai speech, Anatolian Turkmen → Turkish, and the Ottoman Turkish/Classical Persian court choice after 1520.
 - **UI & saves:** Court Language shown as the 12th law in Government; `"speaks <Language>"` lines and satisfaction/assimilation math tooltips in People tab and Religion & Culture; court language in Diplomacy header/tooltip and opinion breakdown. Non-optional save fields in `SaveGame.swift` (per PR #143). Verified across 6 balance games to 1550 (`docs/BALANCE_REPORT.md` Run 8).
+
+---
+
+## Mission trees (Phase 21)
+
+Rules decided by the owner on 1 Dec 2026 (also in the Project doc
+`claude/PHASE21_DECISIONS.md`):
+- **Shape:** an EU4-style grid of about 5 columns; each mission unlocks
+  the one below it (a mission may also need one from another column).
+  The whole tree is visible at once.
+- **Forks:** exclusive branches exist (Persia: Sunni / Shia /
+  Zoroastrian; Ottomans: Kayser-i Rum or Servant of the Two Sanctuaries).
+  The lock is **per country, not per name**: if one country forms Persia
+  and takes the Sunni path, and a different country later forms Persia,
+  that second Persia may take the Shia path.
+- **Length:** at least 300 years of play, about 60–80 missions per full
+  tree. Few full trees at first.
+- **Dates:** case by case; generally no deadline.
+- **First full trees:** Spain (Castile / Aragon), England, France,
+  Muscovy → Russia, Ottomans, Mamluks, Aq Qoyunlu, Qara Qoyunlu, Iran
+  (Persia formable), Granada → Al-Andalus, Timurids.
+- **Everyone else:** shared regional trees (Italian city, steppe horde,
+  Indian sultanate, …) until they get their own.
+- **Rewards:** a mix, mostly lasting: claims (permanent, unlike
+  fabricated ones), permanent bonuses, events unlocked, formables and
+  ruling-system roles; some money or prestige.
+- **Forming a nation:** the country switches to the new nation's tree;
+  missions it already finished count where the two trees share them.
+- **Completing (owner, 3 Dec 2026):** a mission whose requirements are all
+  met is **ready**: it glows and the player clicks "Complete mission" when
+  they choose (for example to wait before a fork). The AI completes a
+  ready mission at once.
+
+### Mission tree screen (owner's pick B, 3 Dec 2026)
+
+Picked from three mock-ups (A: round pictures with details on hover;
+**B: the tree on the left and a page for the chosen mission on the
+right**; C: wide cards in rows by era). Picture of the pick:
+`docs/mockups/missions_B.jpg` (Ottomans, 1453 screenshot underneath; the
+paintings in it are rough stand-ins drawn in code).
+
+- **Opening it:** a new `missions` medallion in the **top bar, left of the
+  menu button** (owner's pick; the left column is full). Shown for every
+  country. When one or more missions are ready it glows (the alert glow)
+  and carries a small red disc with the number ready. Tooltip: "Missions —
+  2 ready" or "Missions — 6 of 74 done". Medallion picture: a branching
+  path of three linked seals, `M12 21v-5M12 16l-6-5M12 16l6-5M6 11V7M18 11V7M4 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0`
+  (add `'missions'` to `ICONS` / `MEDALLIONS` in
+  `tools/uiart/ui_art_concept.py` as new last entries, built after the
+  ruling medallions so older art never changes).
+- **Window:** `godot/scripts/MissionsPanel.gd`, a `PanelContainer` added
+  with `main.add_window`, from the left column to the outliner (at
+  1440 × 900 about x 80–1130, the full height under the top bar; at
+  1280 × 800 the same edges). Phase 20 Theme only: `GezStyle.title`
+  banner "Missions of <country>" with `close_button`, "Card" sections,
+  "Heading" labels, "Warning" strip, gold buttons. No colour or stylebox
+  overrides except the ones named here.
+- **Summary line** under the banner (bold ink): "6 of 74 done · 1 ready";
+  after a fork is taken, "· Branch: Kayser-i Rum".
+- **Left: the tree** (about 600 px wide, `ScrollContainer`, vertical
+  scrolling only):
+  - Five columns, each headed by its name in red Cinzel capitals ("Heading",
+    about 12 px; wraps to two lines).
+  - Each mission: a **16:9 picture, 104 × 59 px**, with a thin two-tone
+    gold frame (inner `#966834` 2 px, outer `#5C3E1E` 1 px), and its name
+    under it centred (EB Garamond bold 14, at most two lines, then "…").
+    Rows about 166 px apart, so four rows show at 900 px tall.
+  - **States** (seal at the picture's top-right corner, made like the
+    trait seals):
+    - *Done:* green wax seal with a cream tick.
+    - *Ready:* the alert glow behind the picture and a gold seal with "!".
+    - *In progress* (a timed part is running, such as a diplomat
+      fabricating a claim): a dark red bar along the bottom of the
+      picture showing how far it has got.
+    - *Open:* plain.
+    - *Locked* (the mission above isn't done): picture in sepia and dimmed,
+      name in soft ink, regular weight.
+    - *Closed* (the other side of a fork was taken by this country): picture
+      tinted dull red, red seal; the page says which choice closed it.
+  - **Arrows:** gold lines with small arrowheads from the bottom of a
+    mission's name to the top of the picture it unlocks; a line that
+    changes column goes down, across and down. Lines into locked
+    missions are thinner and greyer. Drawn in one `_draw()` behind the
+    pictures.
+  - **Forks:** a small dark-red disc with a gold rim and "or" in cream
+    Cinzel sits between the two (or three) exclusive missions.
+  - **Choosing:** a click selects a mission: a red 3 px outline round
+    picture and name with a faint red tint. When the window opens it
+    selects the first ready mission, else the first open one, and
+    scrolls so it is in view.
+- **Right: the mission page** (a "Card", about 360 px wide, full height):
+  - The painting at full width, 16:9, same frame.
+  - A red banner with the mission's name.
+  - An italic line: "<column> · <state>" ("needs 2 more", "ready",
+    "in progress", "done 14 March 1461", "closed by Kayser-i Rum").
+  - The description (EB Garamond 15, ink): two to four sentences.
+  - **REQUIREMENTS** ("Heading"): one line each with the Theme's check box
+    picture (`check_on.png` / `check_off.png`); met lines in ink, unmet in
+    soft ink; counts in brackets ("Own Thessaloniki, Athens, the Morea and
+    Trebizond (2 of 4)"). A running timed part adds a red italic line
+    ("Diplomat at work in Durrës: 7 of 12 months").
+  - **REWARDS** ("Heading"): one green line each, starting "+ ", in plain
+    words ("Permanent claims on every province of Albania", "Role in the
+    Kurultai: Protector of the Girays").
+  - **Fork warning** (only on fork missions): the "Warning" strip, gold on
+    dark red: "Choosing this closes “Servant of the Two Sanctuaries” for
+    this realm. A realm that forms the Ottoman crown later may choose
+    again."
+  - **Button** at the bottom: "Complete mission" (gold, enabled only when
+    ready); otherwise disabled with "Not yet: 2 requirements left"; for a
+    done mission no button, just the date in the italic line.
+- **Pictures:** each mission names a picture in its data (`picture =`):
+  its own painting in `godot/assets/paintings/missions/<key>`, or an
+  existing event painting (`events/<name>`) to share one. Loaded with
+  `GezStyle.painting(...)`. Missing → the plain placeholder (the event
+  placeholder, `event_placeholder.jpg`, cropped to 16:9, with the compass
+  rose), so nothing ever looks broken before the owner paints it. List of
+  pictures to paint: `docs/ART_PROMPTS.md`, "Mission pictures".
+- **Data from the game:** one bridge call `getMissionTreeData()`
+  returning the country's tree (columns, missions with key, name,
+  column, row, picture, state, progress 0–1, requirements with met /
+  count text, rewards text, fork group, unlocks, done date) and one action
+  `completeMission(key)`. Polled like the Imperial Diet and rebuilt only
+  when its signature changes.
+- **CI screenshots:** `godot_missions.png` (Ottomans with a few missions
+  done, one ready, one in progress, and a fork in view) and
+  `godot_1280_missions.png`; compare them with `docs/mockups/missions_B.jpg`.

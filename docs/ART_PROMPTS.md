@@ -3,8 +3,8 @@
 Paintings the owner makes in the free Gemini app. One prompt per picture.
 Written 22 Nov 2026 for Phase 20 (main menu, loading screen, the 70 events
 of Phase 14, and 29 painted portraits); 86 more event prompts added
-2 Dec 2026 for the ruling-system and regional events. Phase 21 will add mission
-pictures at the end of this file.
+2 Dec 2026 for the ruling-system and regional events; 64 mission
+pictures added 3 Dec 2026 for Phase 21 (at the end of this file).
 
 ## How to make one
 
@@ -17,7 +17,7 @@ pictures at the end of this file.
 
 **Folder:** `godot/assets/paintings/` in the game folder on your Mac
 (`~/Developer/Gez/godot/assets/paintings/`), in the sub-folder given
-(`menu/`, `events/` or `portraits/`). You can also just attach the
+(`menu/`, `events/`, `portraits/` or `missions/`). You can also just attach the
 pictures in a chat with Claude, and Claude will put them in the repo so
 everyone's copy gets them.
 
@@ -390,3 +390,141 @@ commits the new PNGs in `godot/assets/ui/medallions/`.
 
 If a path looks wrong in the medallion, adjust it freely; only the
 subject matters. The Imperial Diet keeps its `capital` (star) medallion.
+
+---
+
+## Mission pictures (Phase 21, folder `missions/`, all **Wide**)
+
+The mission tree screen (owner's pick B, 3 Dec 2026; `docs/DESIGN.md`,
+"Mission tree screen") shows each mission's picture small in the tree
+and big on the mission's page, both **Wide** 16:9. Keep the main subject
+in the middle and fairly large: the tree shows it at about the size of a
+playing card. The file name is the mission's key.
+
+Not every mission needs its own painting. A full tree has 60–80
+missions; the **headline missions** below (the big turning points,
+forks and crowns) get one each, a mission may share an event painting,
+and the rest show the plain parchment placeholder until painted. When
+Gemini writes the trees (G19) it uses these keys for these missions and
+adds a prompt here for any other mission it thinks deserves a painting.
+
+**64 pictures** in this first list (11 first full trees).
+
+#### Ottoman Empire (the missions in the mock-up)
+
+| File | Prompt |
+|---|---|
+| `ott_the_city_is_ours.png` | Sultan Mehmed II riding through a breached gate of Constantinople at dawn, Janissaries and banners around him, the dome of Hagia Sophia ahead, smoke over the walls. |
+| `ott_rebuild_the_city.png` | Builders and masons rebuilding Constantinople at sunset: scaffolding on a new mosque, a covered bazaar going up, Turkish, Greek, Armenian and Jewish settlers arriving with carts by the Golden Horn. |
+| `ott_claims_on_albania.png` | An Ottoman envoy and a scribe at a table spread with old charters and a map of the Albanian coast, a wax seal being pressed, a window showing mountains. |
+| `ott_skanderbegs_mountains.png` | The castle of Krujë on its crag in the Albanian mountains, an Ottoman army with a great bombard camped below, smoke drifting across the cliffs. |
+| `ott_the_danube_line.png` | The fortress of Belgrade where the Sava meets the Danube, Ottoman tents and river galleys around it, cannon smoke, evening light. |
+| `ott_janissary_corps.png` | Ranks of Janissaries in tall white felt caps and red and blue coats drilling with matchlocks in a palace courtyard, an officer with a staff watching. |
+| `ott_kayser_i_rum.png` | A young sultan seated beneath Byzantine arches with a gold Roman crown on a red cushion before him, Greek and Turkish dignitaries bowing. |
+| `ott_two_sanctuaries.png` | An Ottoman sultan receiving the keys of Mecca and Medina from a sharif in a green-hung pavilion, the Kaaba's black cloth visible in the distance, pilgrims. |
+| `ott_crimean_protectorate.png` | A Crimean Tatar khan in a fur-trimmed cap and his horsemen meeting Ottoman envoys on the steppe near white felt tents, horse-tail standards in the wind. |
+| `ott_lake_ottoman.png` | An Ottoman galley fleet with lateen sails crossing the Black Sea, a coastal fortress with a minaret on the shore, calm water and wide sky. |
+| `ott_humble_karaman.png` | Ottoman cavalry with lances and red banners riding across the Anatolian plateau towards the walled town of Konya, mountains behind. |
+
+#### Mamluk Sultanate
+
+| File | Prompt |
+|---|---|
+| `mam_guard_the_holy_cities.png` | Mamluk emirs escorting the pilgrim caravan and the richly covered mahmal litter out of Cairo towards Mecca, camels, banners and crowds. |
+| `mam_cilician_frontier.png` | Mamluk lancers in plumed helmets defending a mountain pass in Cilicia against Ottoman troops, a castle on a ridge, dust and arrows. |
+| `mam_red_sea_fleet.png` | Mamluk galleys and carracks being fitted out at Suez to sail against the Portuguese, shipwrights, timber, Venetian advisers. |
+| `mam_cairo_renewed.png` | The domes and minarets of Cairo seen from the Citadel at golden hour, the Nile beyond, markets busy below. |
+| `mam_hold_aleppo.png` | The great citadel of Aleppo on its mound, a Mamluk governor's procession crossing the bridge to its gate. |
+
+#### Aq Qoyunlu
+
+| File | Prompt |
+|---|---|
+| `akk_fall_of_jahan_shah.png` | Turkmen horsemen of the White Sheep overrunning the camp of the Black Sheep in the snowy mountains, banners and fallen tents. |
+| `akk_court_at_tabriz.png` | Uzun Hasan holding court in a tiled palace hall in Tabriz, Turkmen chiefs, Persian scholars and Venetian envoys in red robes before him. |
+| `akk_venetian_guns.png` | Venetian envoys unloading bronze cannon and handguns at a Levantine port for a Turkmen army, camels waiting. |
+| `akk_otlukbeli.png` | Turkmen cavalry charging an Ottoman line of cannon and wagons in the hills of eastern Anatolia, smoke and dust. |
+| `akk_master_of_iran.png` | A Turkmen ruler riding into Isfahan through a tiled gate, citizens bowing, the dome of the Friday Mosque behind. |
+
+#### Qara Qoyunlu
+
+| File | Prompt |
+|---|---|
+| `qar_blue_mosque.png` | The Blue Mosque of Tabriz being finished, its turquoise and cobalt tiles shining, a Turkmen princess inspecting the work. |
+| `qar_herat_campaign.png` | Black Sheep Turkmen horsemen riding up to the walls of Herat under a winter sky, the city's minarets behind. |
+| `qar_baghdad.png` | The walls of Baghdad on the Tigris, round boats on the river, a Turkmen governor's banner over the gate. |
+| `qar_poet_king.png` | Jahan Shah reading poetry in a garden pavilion in Tabriz, courtiers, musicians and a pool with roses. |
+| `qar_unite_the_turkmen.png` | Turkmen chiefs of rival clans swearing an oath over a sword before a domed tent, horses and banners around them. |
+
+#### Iran (the Persia crown) — the faith fork
+
+| File | Prompt |
+|---|---|
+| `per_proclaim_iran.png` | A shah crowned in a tiled hall in Tabriz, a jewelled crown and a sword laid before him, emirs and scholars bowing. |
+| `per_path_shia.png` | Qizilbash warriors in red caps with twelve folds gathered before a young shah in Tabriz, banners with the names of the Imams. |
+| `per_path_sunni.png` | Sunni scholars in white turbans debating in a madrasa courtyard in Herat, books open, a ruler listening. |
+| `per_path_zoroastrian.png` | Priests in white tending a sacred fire in a domed fire temple in Yazd, a Persian prince watching in awe. |
+| `per_isfahan.png` | Isfahan as a capital: a great square with a tiled mosque and a palace balcony, polo players, merchants. |
+| `per_gulf_trade.png` | The island port of Hormuz, Persian and Indian ships, bales of silk and spices on the quay. |
+
+#### Timurids
+
+| File | Prompt |
+|---|---|
+| `tim_reunite_the_house.png` | A Timurid prince receiving the submission of rival princes in a garden camp near Samarkand, banners and fine tents. |
+| `tim_herat_renaissance.png` | Poets, painters and calligraphers at the court of Herat in a blossoming garden, a prince listening, manuscripts open. |
+| `tim_observatory.png` | The great observatory of Samarkand with its huge curved stone sextant, astronomers with instruments under the stars. |
+| `tim_against_the_uzbeks.png` | Timurid horse archers clashing with Uzbek riders on the steppe by the Syr Darya, dust and arrows. |
+| `tim_registan.png` | The Registan of Samarkand with its tiled madrasas, a crowd and a royal procession at midday. |
+
+#### Spain (Castile and Aragon)
+
+| File | Prompt |
+|---|---|
+| `cas_union_of_crowns.png` | The secret wedding of Isabella of Castile and Ferdinand of Aragon in Valladolid, 1469, candlelight, a few nobles and a priest. |
+| `cas_fall_of_granada.png` | The last emir of Granada handing the keys of the Alhambra to the Catholic Monarchs on horseback, the red palace behind, 1492. |
+| `cas_canaries.png` | Castilian soldiers landing on a beach of the Canary Islands, volcanic mountains, island warriors watching from the rocks. |
+| `cas_african_presidios.png` | Spanish troops building a fortress at Melilla on the North African coast, ships at anchor, 1497. |
+| `cas_italian_wars.png` | Spanish infantry with pikes and arquebuses behind a ditch at Cerignola, French cavalry charging, smoke. |
+| `spa_proclaim_spain.png` | The crowns of Castile and Aragon side by side on a cushion before a throne, the castles-and-lions and red-and-gold banners hung together. |
+
+#### England
+
+| File | Prompt |
+|---|---|
+| `eng_hold_calais.png` | The walls and harbour of Calais with English banners, a garrison on the ramparts and ships in the Channel. |
+| `eng_wars_of_the_roses.png` | After the battle of Bosworth: a crown found in a hawthorn bush handed up to a mounted nobleman, soldiers cheering. |
+| `eng_tudor_navy.png` | A great carrack with many guns being launched at Portsmouth, crowds and a king watching from a stand. |
+| `eng_wales_and_marches.png` | The council of Wales and the Marches meeting in the great hall of Ludlow Castle, clerks, lords and Welsh gentry. |
+| `eng_scotland.png` | English and Scottish armies clashing on the hillside at Flodden, pikes and bills, banners in the rain. |
+| `eng_ireland.png` | An English deputy's castle on the edge of the Pale near Dublin, an earthwork ditch, Irish horsemen watching from the hills. |
+
+#### France
+
+| File | Prompt |
+|---|---|
+| `fra_castillon.png` | French cannon firing from a fortified camp at Castillon, 1453, English men-at-arms charging into the smoke. |
+| `fra_burgundy_inheritance.png` | King Louis XI receiving the homage of Burgundian lords in a stone hall, a map of the Low Countries on the table. |
+| `fra_brittany_marriage.png` | The marriage of the young Anne of Brittany and King Charles VIII in a castle chapel, ermine banners of Brittany. |
+| `fra_italian_wars.png` | The French army with bronze cannon entering Naples in triumph, 1495, crowds on balconies. |
+| `fra_royal_army.png` | French gendarmes in full plate and lances reviewing before the king, royal fleur-de-lis banners, a parade field. |
+
+#### Muscovy and Russia
+
+| File | Prompt |
+|---|---|
+| `mos_novgorod.png` | The veche bell of Novgorod being taken down from its tower by Muscovite soldiers, townspeople watching in silence, 1478. |
+| `mos_ugra.png` | Muscovite and Tatar armies facing each other across the frozen Ugra river, 1480, banners and smoke from campfires. |
+| `mos_third_rome.png` | Italian and Russian builders raising the white Dormition Cathedral in the Moscow Kremlin, onion domes, priests blessing the work. |
+| `mos_kazan.png` | Russian troops storming the walls of Kazan, siege towers and cannon, the city's mosques behind, 1552. |
+| `rus_proclaim_tsardom.png` | The crowning of a tsar in a candlelit cathedral, the Cap of Monomakh, golden icons and bearded boyars. |
+
+#### Granada and Al-Andalus
+
+| File | Prompt |
+|---|---|
+| `gra_alhambra_court.png` | The emir of Granada in the Court of the Lions of the Alhambra, courtiers, fountains and fine plaster arches. |
+| `gra_maghreb_allies.png` | Envoys from Granada received by a North African sultan in Fez, gifts of silk and horses, Andalusi refugees in the crowd. |
+| `gra_hold_the_frontier.png` | Nasrid horsemen with leather shields guarding a white hill town on the frontier, Castilian riders in the distance. |
+| `als_proclaim_al_andalus.png` | A ruler of Granada riding into Córdoba, Andalusi banners, the great mosque's arches behind, citizens lining the streets. |
+| `als_cordoba_restored.png` | The forest of red-and-white striped arches inside the Great Mosque of Córdoba, worshippers and lamps. |

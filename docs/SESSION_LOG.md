@@ -308,3 +308,20 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   `conclusion == "success" or conclusion == "failure"`, so a `cancelled`
   run (e.g. from a timeout) is ignored — keeping `main` CI green avoids
   that cleanly.
+
+## Session (3 Dec 2026): Phase 21 mission tree screen mock-ups (Claude, C18)
+- Mock-ups drawn with PIL on a CI screenshot (`godot_imperial_diet.png`
+  for the Ottoman map and outliner), using the real nine-slice art
+  (`window.png` 26, `card.png` 3, `tooltip.png` 6, `banner.png` 30/8,
+  buttons 8, tabs 6), the game's fonts (variable fonts: pass
+  `layout_engine=ImageFont.Layout.BASIC`, or Raqm mangles some letter
+  pairs) and new pieces made with `tools/uiart/ui_art_concept.py`
+  (`medallion()` with a hole cut for picture rings, `seal_with_letter`
+  for state seals, `icon_medallion` for the new medallion). Needs
+  `pip install cairosvg`.
+- No paintings exist yet, so stand-in "paintings" were drawn in code
+  (sky, hills, silhouettes, brush noise, warm glaze); say plainly that
+  they are stand-ins.
+- The owner picked B (tree + page) and two follow-ups in three short
+  questions; asking layout, then button place, then how a mission
+  completes worked well.
