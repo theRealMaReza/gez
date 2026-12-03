@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import GezCore
 
 @Suite("Diplomats and Fabricated Claims (Phase 20.9)")
@@ -431,5 +432,73 @@ struct DiplomatTests {
             return false
         }.count
         #expect(capFabCount == 0)
+    }
+
+    @Test("Save/load round-trip preserves active diplomats, fabricated claim expiries, and permanent claims; refuses older save version")
+    func testSaveLoadRoundTrip() throws {
+        let sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 1453)
+        let tur = try #require(sim.world.countries.id(forTag: "TUR"))
+
+        // Find a valid foreign province bordering TUR to fabricate on, and another country to improve relations with.
+        let fabProv = try #require(sim.world.provinces.ids.first {
+            DiplomatRules.validateFabricateClaim(by: tur, on: $0, in: sim.world).isValid
+        })
+        let targetCountry = try #require(sim.world.countries.ids.first {
+            $0 != tur && DiplomatRules.validateImproveRelations(by: tur, with: $0, in: sim.world).isValid
+        })
+
+        #expect(DiplomacySystem.sendDiplomatFabricateClaim(&sim.world, from: tur, on: fabProv, date: sim.date) != nil)
+        #expect(DiplomacySystem.sendDiplomatImproveRelations(&sim.world, from: tur, with: targetCountry, date: sim.date) != nil)
+        sim.advance(days: 15)
+
+        // Also add a fabricated claim directly on another province and check a 1453 permanent claim.
+        let tempClaimProv = try #require(sim.world.provinces.ids.first {
+            $0 != fabProv
+                && sim.world.provinces.owner[$0.index] != tur
+                && !sim.world.provinces.hasClaim(tur, on: $0)
+        })
+        let expectedExpiry = sim.date.adding(days: 25 * 365)
+        sim.world.provinces.addFabricatedClaim(by: tur, on: tempClaimProv, expires: expectedExpiry)
+
+        let permClaimProv = sim.world.provinces.ids.first {
+            sim.world.provinces.isPermanentClaim(tur, on: $0)
+        }
+
+        let savedMissions = sim.world.diplomacy.diplomatMissions
+        let savedNextID = sim.world.diplomacy.nextDiplomatMissionID
+        #expect(!savedMissions.isEmpty)
+
+        // Encode and decode via SaveStorage
+        let data = try SaveStorage.encodeArchive(sim, name: "DiplomatsTest", playerTag: "TUR")
+        let (restored, _) = try SaveStorage.decodeArchive(from: data)
+
+        #expect(restored.world.diplomacy.diplomatMissions == savedMissions)
+        #expect(restored.world.diplomacy.nextDiplomatMissionID == savedNextID)
+        #expect(restored.world.provinces.hasClaim(tur, on: tempClaimProv))
+        #expect(restored.world.provinces.claimExpiryDate(for: tur, on: tempClaimProv) == expectedExpiry)
+        if let perm = permClaimProv {
+            #expect(restored.world.provinces.isPermanentClaim(tur, on: perm))
+        }
+
+        // Older format version (v1) must be refused
+        var oldSnap = SaveSnapshot(capturing: sim)
+        oldSnap.formatVersion = 1
+        let oldArchive = SaveArchive(
+            metadata: SaveMetadata(
+                formatVersion: 1,
+                name: "OldSave",
+                gameDate: sim.date,
+                playerTag: "TUR",
+                playerName: "Ottoman Empire"
+            ),
+            snapshot: oldSnap
+        )
+        let oldData = try JSONEncoder().encode(oldArchive)
+        do {
+            _ = try SaveStorage.decodeArchive(from: oldData)
+            Issue.record("Expected unsupportedFormatVersion(1)")
+        } catch let error as SaveGameError {
+            #expect(error == .unsupportedFormatVersion(1))
+        }
     }
 }
