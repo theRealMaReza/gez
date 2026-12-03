@@ -135,4 +135,26 @@ final class CourtLanguageLawTests: XCTestCase {
         LanguageSystem.evaluateAICourtLanguage(&world, pol, date: GameDate(year: 1460, month: 1, day: 1))
         XCTAssertEqual(LanguageSystem.courtLanguage(world, pol), latin, "Poland should keep Latin court language")
     }
+
+    func testCourtAndCultureLanguagesSurviveSaveLoadRoundTrip() throws {
+        let sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 1453)
+        let tur = try XCTUnwrap(sim.world.countries.id(forTag: "TUR"))
+        let persian = try XCTUnwrap(sim.world.languages.id(forKey: "classical_persian"))
+        let uzbekCul = try XCTUnwrap(sim.world.cultures.id(forKey: "uzbek"))
+        let chagatai = try XCTUnwrap(sim.world.languages.id(forKey: "chagatai"))
+        let changeDate = GameDate(year: 1456, month: 3, day: 1)
+
+        XCTAssertNil(LanguageSystem.changeCourtLanguage(&sim.world, country: tur, to: persian, date: changeDate))
+        sim.world.cultures.setLanguage(uzbekCul, to: chagatai)
+
+        let snap = SaveSnapshot(capturing: sim)
+        let data = try JSONEncoder().encode(snap)
+        let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
+        let restored = try decoded.restore()
+
+        XCTAssertEqual(LanguageSystem.courtLanguage(restored.world, tur), persian)
+        XCTAssertEqual(restored.world.countries.courtLanguageTransitionMonths[tur.index], 24)
+        XCTAssertEqual(restored.world.countries.courtLanguageChangedOn[tur.index], changeDate)
+        XCTAssertEqual(LanguageSystem.cultureLanguage(restored.world, uzbekCul), chagatai)
+    }
 }

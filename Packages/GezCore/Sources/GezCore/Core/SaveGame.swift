@@ -206,9 +206,9 @@ public struct SaveSnapshot: Sendable, Codable {
         public var prestige: [Double]?
         public var primaryCulture: [CultureID]?
         public var acceptedCultures: [Set<CultureID>]?
-        public var courtLanguage: [String]?
-        public var courtLanguageTransitionMonths: [Int]?
-        public var courtLanguageChangedOn: [GameDate?]?
+        public var courtLanguage: [String]
+        public var courtLanguageTransitionMonths: [Int]
+        public var courtLanguageChangedOn: [GameDate?]
     }
 
     public struct PopsSnapshot: Sendable, Codable {
@@ -219,7 +219,7 @@ public struct SaveSnapshot: Sendable, Codable {
         public var socialClass: [SocialClass]
         public var size: [Double]
         public var satisfaction: [Double]
-        public var cultureLanguages: [String]?
+        public var cultureLanguages: [String]
     }
 
     public struct EconomySnapshot: Sendable, Codable {
@@ -574,23 +574,11 @@ public struct SaveSnapshot: Sendable, Codable {
         if let v = countries.prestige, v.count == w.countries.count { w.countries.prestige = v }
         if let v = countries.primaryCulture, v.count == w.countries.count { w.countries.primaryCulture = v }
         if let v = countries.acceptedCultures, v.count == w.countries.count { w.countries.acceptedCultures = v }
-        if let keys = countries.courtLanguage, keys.count == w.countries.count {
-            w.countries.courtLanguage = keys.enumerated().map { idx, key in
-                w.languages.id(forKey: key) ?? LanguageSystem.primaryLanguage(w, CountryID(idx))
-            }
-            if let trans = countries.courtLanguageTransitionMonths, trans.count == w.countries.count {
-                w.countries.courtLanguageTransitionMonths = trans
-            } else {
-                w.countries.courtLanguageTransitionMonths = Array(repeating: 0, count: w.countries.count)
-            }
-            if let dates = countries.courtLanguageChangedOn, dates.count == w.countries.count {
-                w.countries.courtLanguageChangedOn = dates
-            } else {
-                w.countries.courtLanguageChangedOn = Array(repeating: nil, count: w.countries.count)
-            }
-        } else {
-            LanguageSystem.applyStartingCourtLanguages(&w)
+        w.countries.courtLanguage = countries.courtLanguage.enumerated().map { idx, key in
+            w.languages.id(forKey: key) ?? LanguageSystem.primaryLanguage(w, CountryID(idx))
         }
+        w.countries.courtLanguageTransitionMonths = countries.courtLanguageTransitionMonths
+        w.countries.courtLanguageChangedOn = countries.courtLanguageChangedOn
 
         w.pops.restore(
             provinceCount: w.provinces.count,
@@ -602,11 +590,9 @@ public struct SaveSnapshot: Sendable, Codable {
             size: pops.size,
             satisfaction: pops.satisfaction
         )
-        if let langs = pops.cultureLanguages, langs.count == w.cultures.count {
-            for (idx, key) in langs.enumerated() {
-                if let lid = w.languages.id(forKey: key) {
-                    w.cultures.setLanguage(CultureID(idx), to: lid)
-                }
+        for (idx, key) in pops.cultureLanguages.enumerated() where idx < w.cultures.count {
+            if let lid = w.languages.id(forKey: key) {
+                w.cultures.setLanguage(CultureID(idx), to: lid)
             }
         }
 
