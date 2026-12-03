@@ -125,13 +125,13 @@ static func look_group(culture_family: String, religion_family: String) -> Strin
 			return "turk" if muslim else "orthodox"
 		"albanian", "caucasian":
 			return "turk" if muslim else "orthodox"
-		"turkic":
+		"oghuz", "kipchak", "central_asian_turkic", "siberian_turkic", "turkic":
 			return "turk" if muslim else "steppe"
 		"volga_ural", "mongolic":
 			return "steppe"
 		"iranian":
 			return "iran"
-		"arab", "berber", "jewish":
+		"arab", "maghrebi", "berber", "jewish":
 			return "arab"
 		"indo_aryan", "dravidian", "sinhalese", "himalayan":
 			return "indian"

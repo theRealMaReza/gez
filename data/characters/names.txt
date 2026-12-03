@@ -18,12 +18,16 @@ eastern_romance | Vlad, Mircea, Radu, Ștefan, Petru, Bogdan, Alexandru, Dan, Ba
 italian       | Giovanni, Francesco, Ludovico, Galeazzo, Lorenzo, Piero, Niccolò, Bartolomeo, Federico, Guidantonio, Matteo, Antonio | Bianca, Caterina, Lucrezia, Ippolita, Beatrice, Isabella, Costanza, Clarice
 hellenic      | Konstantinos, Thomas, Demetrios, Manuel, Andreas, Ioannes, Theodoros, Nikephoros, Alexios | Helena, Sophia, Theodora, Anna, Eirene, Zoe
 albanian      | Gjergj, Gjon, Lekë, Pal, Moisi, Tanush, Hamza, Nikollë, Andrea | Donika, Mamica, Jella, Angjelina, Vojsava
-turkic        | Mehmed, Murad, Bayezid, Hasan, Yusuf, Ahmed, Ali, Ibrahim, Süleyman, Kasım, Orhan, Mahmud, Isa | Hatice, Ayşe, Fatma, Hüma, Gülbahar, Selçuk, Saray, Şehzade
+oghuz         | Mehmed, Murad, Bayezid, Hasan, Yusuf, Ahmed, Ali, Ibrahim, Süleyman, Kasım, Orhan, Mahmud, Isa | Hatice, Ayşe, Fatma, Hüma, Gülbahar, Selçuk, Saray, Şehzade
+kipchak       | Mengli, Haci, Ahmad, Mahmud, Qasim, Timur, Ulugh, Kuchuk, Dawlat, Nur, Berdi, Janibek | Aisha, Fatima, Nur Sultan, Khanzada, Gülbahar, Ayşe
+central_asian_turkic | Abu'l-Khayr, Shaybani, Ubaydullah, Yunus, Esen, Dost, Mahmud, Ahmad, Babur, Umar, Husayn, Mansur | Khanzada, Mihr Nigar, Qutlugh Nigar, Aisha, Fatima, Zaynab
+siberian_turkic | Ibak, Kuchum, Yadigar, Taibuga, Mar, Mahmet, Tygyn, Elley, Omogoy | Aisha, Fatima, Tuyara, Sardana, Kyunney
 caucasian     | Inal, Tambiy, Kaitouk, Aslanbek, Beslan, Temriuk, Kanuko | Guashe, Satanei, Khanifa, Zalikha
 kartvelian    | Giorgi, Aleksandre, Bagrat, Davit, Konstantine, Qvarqvare, Vakhtang, Demetre | Tamar, Nestan-Darejan, Elene, Rusudan, Tinatin
 armenian      | Grigor, Hovhannes, Smbat, Tigran, Ashot, Kirakos, Vardan | Mariam, Anna, Khatun, Shushan
 iranian       | Hasan, Ali, Husayn, Muhammad, Ismail, Shah Rukh, Farrukh, Kamran, Rustam, Bahram, Jamshid | Fatima, Gawhar, Khanzada, Maryam, Parisa, Shirin
 arab          | Muhammad, Ahmad, Ali, Hasan, Barakat, Zamil, Ajwad, Abdallah, Sa'id, Yahya, Rashid, Hamid | Fatima, Aisha, Khadija, Zaynab, Maryam, Ruqayya
+maghrebi      | Abd al-Haqq, Uthman, Abu Bakr, Yusuf, Muhammad, Ali, Ahmad, Hasan, Yahya, Ibrahim, Umar, Khalid | Fatima, Aisha, Khadija, Zaynab, Maryam, Halima
 berber        | Yusuf, Ali, Abd al-Haqq, Yahya, Masud, Idir, Mennad, Amazigh | Tinhinan, Tazirt, Zaynab, Fatima
 nilo_saharan  | Kudanbes, Adlan, Nasr, Shaddad | Kandake, Amina, Nasra
 ethiopian     | Zara Yaqob, Baeda Maryam, Eskender, Na'od, Dawit, Tewodros, Yeshaq, Lebna Dengel | Eleni, Seyon Mogesa, Romna, Na'od Mogesa, Mariam

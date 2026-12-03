@@ -6,27 +6,43 @@ public struct CultureID: Hashable, Sendable, Codable {
 public struct CultureTable: Sendable {
     public private(set) var key: [String] = []
     public private(set) var name: [String] = []
-    /// Culture family, e.g. "south_slavic", "turkic".
+    /// Culture group (from `data/map/culture_groups.txt`), e.g. "east_slavic", "oghuz", "maghrebi".
     public private(set) var family: [String] = []
+    /// Spoken language of this culture (from `data/map/culture_languages.txt`).
+    public var language: [LanguageID] = []
     private var indexByKey: [String: CultureID] = [:]
 
     public init() {}
 
     public var count: Int { key.count }
 
+    /// Alias for `family` (culture group).
+    public var group: [String] { family }
+
     @discardableResult
-    public mutating func add(key: String, name: String, family: String) -> CultureID {
+    public mutating func add(
+        key: String,
+        name: String,
+        family: String,
+        language: LanguageID = LanguageID(0)
+    ) -> CultureID {
         let id = CultureID(count)
         self.key.append(key)
         self.name.append(name)
         self.family.append(family)
+        self.language.append(language)
         indexByKey[key] = id
         return id
     }
 
+    public mutating func setLanguage(_ culture: CultureID, to language: LanguageID) {
+        guard culture.index >= 0, culture.index < self.language.count else { return }
+        self.language[culture.index] = language
+    }
+
     public func id(forKey key: String) -> CultureID? { indexByKey[key] }
 
-    /// All family names, in first-seen order.
+    /// All culture group names, in first-seen order.
     public var families: [String] {
         var seen = Set<String>()
         return family.filter { seen.insert($0).inserted }

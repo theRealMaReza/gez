@@ -258,8 +258,8 @@ def parse_provinces(folder):
 def parse_cultures(path):
     cultures = []
     for raw in open(path, encoding="utf-8"):
-        line = raw.strip()
-        if not line or line.startswith("#"):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
             continue
         cid, name, family = [p.strip() for p in line.split("|")]
         cultures.append({"id": cid, "name": name, "family": family})
@@ -268,6 +268,81 @@ def parse_cultures(path):
     if dup:
         sys.exit(f"cultures.txt: duplicate ids {sorted(dup)}")
     return cultures
+
+
+def parse_kv_map(path, label):
+    out = {}
+    for n, raw in enumerate(open(path, encoding="utf-8"), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            sys.exit(f"{label}:{n}: expected 'key | value'")
+        k, v = parts
+        if k in out:
+            sys.exit(f"{label}:{n}: duplicate key {k}")
+        out[k] = v
+    return out
+
+
+def parse_languages(path):
+    languages = []
+    seen = set()
+    for n, raw in enumerate(open(path, encoding="utf-8"), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) != 4:
+            sys.exit(f"languages.txt:{n}: expected 'id | Name | family | kind'")
+        lid, name, family, kind = parts
+        if lid in seen:
+            sys.exit(f"languages.txt:{n}: duplicate id {lid}")
+        if kind not in ("spoken", "prestige"):
+            sys.exit(f"languages.txt:{n}: unknown kind '{kind}' for {lid}")
+        seen.add(lid)
+        languages.append({"id": lid, "name": name, "family": family, "kind": kind})
+    return languages
+
+
+def load_cultures_and_languages():
+    cultures = parse_cultures(os.path.join(ROOT, "data/map/cultures.txt"))
+    groups = parse_kv_map(os.path.join(ROOT, "data/map/culture_groups.txt"), "culture_groups.txt")
+    culture_langs = parse_kv_map(os.path.join(ROOT, "data/map/culture_languages.txt"), "culture_languages.txt")
+    languages = parse_languages(os.path.join(ROOT, "data/map/languages.txt"))
+
+    culture_ids = {c["id"] for c in cultures}
+    lang_by_id = {l["id"]: l for l in languages}
+    problems = []
+
+    missing_groups = sorted(culture_ids - set(groups))
+    extra_groups = sorted(set(groups) - culture_ids)
+    if missing_groups:
+        problems.append(f"culture_groups.txt: missing cultures {', '.join(missing_groups)}")
+    if extra_groups:
+        problems.append(f"culture_groups.txt: unknown cultures {', '.join(extra_groups)}")
+
+    missing_langs = sorted(culture_ids - set(culture_langs))
+    extra_langs = sorted(set(culture_langs) - culture_ids)
+    if missing_langs:
+        problems.append(f"culture_languages.txt: missing cultures {', '.join(missing_langs)}")
+    if extra_langs:
+        problems.append(f"culture_languages.txt: unknown cultures {', '.join(extra_langs)}")
+
+    for cid, lid in sorted(culture_langs.items()):
+        if lid not in lang_by_id:
+            problems.append(f"culture_languages.txt: {cid} references unknown language '{lid}'")
+        elif lang_by_id[lid]["kind"] != "spoken":
+            problems.append(f"culture_languages.txt: {cid} references non-spoken language '{lid}'")
+
+    if problems:
+        sys.exit("Culture/language data problems:\n  " + "\n  ".join(problems))
+
+    for c in cultures:
+        c["family"] = groups[c["id"]]
+        c["language"] = culture_langs[c["id"]]
+    return cultures, languages
 
 
 def parse_pops(folder, culture_index):
@@ -731,7 +806,7 @@ def build(args):
     for c in countries:
         if owned[c["tag"]] == 0:
             problems.append(f"country {c['tag']} owns no provinces")
-    cultures = parse_cultures(os.path.join(ROOT, "data/map/cultures.txt"))
+    cultures, languages = load_cultures_and_languages()
     culture_index = {c["id"]: i for i, c in enumerate(cultures)}
     state_mix, province_mix, orders = parse_pops(os.path.join(ROOT, "data/map/pops"), culture_index)
     slavery = parse_slavery(os.path.join(ROOT, "data/map/slavery.txt"))
@@ -991,7 +1066,14 @@ def build(args):
         "startDate": {"year": 1453, "month": 5, "day": 30},
         "regions": regions,
         "states": states,
-        "cultures": [{"id": c["id"], "name": c["name"], "family": c["family"]} for c in cultures],
+        "languages": [
+            {"id": l["id"], "name": l["name"], "family": l["family"], "kind": l["kind"]}
+            for l in languages
+        ],
+        "cultures": [
+            {"id": c["id"], "name": c["name"], "family": c["family"], "language": c["language"]}
+            for c in cultures
+        ],
         "countries": [
             {"tag": c["tag"], "name": c["name"], "color": c["color"], "government": c["government"],
              "religion": c["religion"], "capital": int(c["capital"]), "slavery": slavery.get(c["tag"], 0.0),
@@ -1118,13 +1200,42 @@ def preview(labels, provinces, states, countries, tags, path, scale=2, river_mas
     out.save(path, optimize=True)
 
 
+def update_cultures_and_languages_only():
+    cultures, languages = load_cultures_and_languages()
+    json_path = os.path.join(ROOT, "Packages/GezCore/Sources/GezCore/Resources/scenario1453.json")
+    with open(json_path, encoding="utf-8") as f:
+        out = json.load(f)
+    old_ids = [c["id"] for c in out["cultures"]]
+    new_ids = [c["id"] for c in cultures]
+    if old_ids != new_ids:
+        sys.exit("scenario1453.json culture list differs from data/map/cultures.txt; run full mapgen.py")
+    out["languages"] = [
+        {"id": l["id"], "name": l["name"], "family": l["family"], "kind": l["kind"]}
+        for l in languages
+    ]
+    out["cultures"] = [
+        {"id": c["id"], "name": c["name"], "family": c["family"], "language": c["language"]}
+        for c in cultures
+    ]
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"updated {len(cultures)} cultures and {len(languages)} languages in {json_path}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--land", required=True, help="Natural Earth land GeoJSON")
+    ap.add_argument("--land", help="Natural Earth land GeoJSON")
     ap.add_argument("--full-preview", help="also write a full-size preview here")
     ap.add_argument("--show-ridges", action="store_true", help="draw ridges in the full preview")
     ap.add_argument("--ppd", type=int, help="pixels per degree (default %d); for trying other sizes" % PPD)
+    ap.add_argument("--languages-only", action="store_true",
+                    help="refresh culture groups and languages in scenario1453.json without re-rasterising")
     args = ap.parse_args()
-    if args.ppd:
-        set_ppd(args.ppd)
-    build(args)
+    if args.languages_only:
+        update_cultures_and_languages_only()
+    else:
+        if not args.land:
+            ap.error("--land is required unless --languages-only is given")
+        if args.ppd:
+            set_ppd(args.ppd)
+        build(args)

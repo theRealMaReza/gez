@@ -159,8 +159,23 @@ public enum Scenario1453 {
             latitudeMax: file.map.latitudeMax
         ))
         world.regions = file.regions
+        for l in file.languages ?? [] {
+            guard let kind = LanguageKind(rawValue: l.kind) else {
+                throw LoadError.unknownValue("language kind \(l.kind)")
+            }
+            world.languages.add(key: l.id, name: l.name, family: l.family, kind: kind)
+        }
         for c in file.cultures ?? [] {
-            world.cultures.add(key: c.id, name: c.name, family: c.family)
+            let langID: LanguageID
+            if let langKey = c.language {
+                guard let resolved = world.languages.id(forKey: langKey) else {
+                    throw LoadError.unknownValue("culture language \(langKey)")
+                }
+                langID = resolved
+            } else {
+                langID = LanguageID(0)
+            }
+            world.cultures.add(key: c.id, name: c.name, family: c.family, language: langID)
         }
         for state in file.states {
             world.states.add(name: state.name, region: RegionID(state.region))
@@ -303,10 +318,18 @@ struct ScenarioFile: Decodable {
         let subjectType: String?
     }
 
+    struct Language: Decodable {
+        let id: String
+        let name: String
+        let family: String
+        let kind: String
+    }
+
     struct Culture: Decodable {
         let id: String
         let name: String
         let family: String
+        let language: String?
     }
 
     /// [culture index, religion, sect or null, share]
@@ -366,6 +389,7 @@ struct ScenarioFile: Decodable {
 
     let map: Map
     let regions: [String]
+    let languages: [Language]?
     let cultures: [Culture]?
     let riverBorders: [[Int]]?
     let seaZones: [SeaZone]?

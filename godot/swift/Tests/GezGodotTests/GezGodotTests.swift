@@ -742,7 +742,7 @@ struct GezGodotTests {
         #expect(skills.count == 5)
         // Phase 20 part 3: what the portrait generator and painted portraits need.
         #expect(charDict["key"] as? String == "mehmed2")
-        #expect(charDict["cultureFamily"] as? String == "turkic")
+        #expect(charDict["cultureFamily"] as? String == "oghuz")
         #expect(charDict["religionFamily"] as? String == "muslim")
         #expect(charDict["portraitRank"] as? String == "ruler")
         #expect(charDict["courtTag"] as? String == "TUR")

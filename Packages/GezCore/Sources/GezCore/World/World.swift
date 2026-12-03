@@ -340,6 +340,7 @@ public struct World: Sendable {
     public var provinces = ProvinceTable()
     public var countries = CountryTable()
     public var cultures = CultureTable()
+    public var languages = LanguageTable()
     public var seaZones = SeaZoneTable()
     /// Sea zones touching each province (empty for inland provinces).
     public var provinceSeas: [[SeaZoneID]] = []
