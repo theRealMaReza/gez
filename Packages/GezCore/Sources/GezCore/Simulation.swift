@@ -110,6 +110,7 @@ public final class Simulation {
             DiplomacySystem.runMonthly(&world, date: date, random: &random)
             DiplomacyAISystem.runMonthly(&world, date: date, random: &random)
             EventSystem.runMonthly(&world, date: date, random: &random)
+            MissionSystem.runMonthly(&world, date: date, random: &random)
         }
 
         if date.isFirstOfYear {

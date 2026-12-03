@@ -89,7 +89,15 @@ public struct DiplomatMission: Sendable, Identifiable, Equatable, Codable {
 public struct DiplomatCapacityComponents: Sendable, Equatable {
     public let base: Int
     public let chancellorBonus: Int
+    public let missionBonus: Int
     public let total: Int
+
+    public init(base: Int, chancellorBonus: Int, missionBonus: Int = 0, total: Int) {
+        self.base = base
+        self.chancellorBonus = chancellorBonus
+        self.missionBonus = missionBonus
+        self.total = total
+    }
 }
 
 /// Validation result for starting a `Fabricate Claim` mission.

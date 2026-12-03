@@ -28,6 +28,7 @@ let package = Package(
                 .copy("Resources/events1453.json"),
                 .copy("Resources/ai_goals1453.json"),
                 .copy("Resources/rulings1453.json"),
+                .copy("Resources/missions1453.json"),
                 .copy("Resources/chronicle_templates.json"),
                 .copy("Resources/provinces1453.idmap"),
                 .copy("Resources/seas1453.idmap")

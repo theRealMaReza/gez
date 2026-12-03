@@ -473,7 +473,13 @@ public struct Diplomacy: Sendable, Codable {
                 chancellorBonus = 1
             }
         }
-        return DiplomatCapacityComponents(base: base, chancellorBonus: chancellorBonus, total: base + chancellorBonus)
+        let missionBonus = world.missions.extraDiplomats(for: country)
+        return DiplomatCapacityComponents(
+            base: base,
+            chancellorBonus: chancellorBonus,
+            missionBonus: missionBonus,
+            total: base + chancellorBonus + missionBonus
+        )
     }
 
     /// Total number of diplomats a country has (2 base, +1 with a skilled chancellor).
