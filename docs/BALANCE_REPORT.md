@@ -340,3 +340,38 @@ five Phase 20.5 part 2 balance fixes active:
 - **Simulation health:** zero crashes across all 6 games; world population
   healthy at 384.5–414.5M; oldest active war 1–2 years; median tech steady
   at 33.
+
+---
+
+## Run 8 — Languages and Culture Groups (3 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47049136119`, commit `b553793`)
+after merging Languages and Culture Groups (Parts 1–5, PRs #137, #139, #140,
+#141, #142): 58 reclassified culture groups (`maghrebi` and split Turkic
+groups), 230 languages (217 spoken, 13 prestige), rule-over-speakers
+satisfaction/tax/manpower/assimilation/separatist rules, court-language
+opinion & marriage bonuses, prestige court language bonuses, the court
+language law with 1453 defaults and deterministic AI evaluation, and the
+culture-change historical events.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | Rebellions (century) | Laws changed (century) | Median / Max treasury | In debt | Pop (M) | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 345 | 70 | 36 / 22 | 180 | 1,678 | 390 / 43,958 | 1 | 399.5 | 2 / 2 yr | 34.8 |
+| Historical, seed 2 | 340 | 75 | 30 / 31 | 189 | 1,690 | 410 / 43,001 | 0 | 423.8 | 1 / 1 yr | 39.2 |
+| Historical, seed 3 | 336 | 79 | 40 / 26 | 193 | 1,698 | 350 / 39,134 | 2 | 421.4 | 2 / 1 yr | 33.5 |
+| Free, seed 1 | 343 | 72 | 44 / 37 | 182 | 1,670 | 513 / 79,147 | 0 | 413.8 | 4 / 1 yr | 43.6 |
+| Free, seed 2 | 348 | 67 | 45 / 29 | 200 | 1,688 | 407 / 104,859 | 0 | 400.7 | 3 / 2 yr | 43.2 |
+| Free, seed 3 | 335 | 80 | 36 / 29 | 178 | 1,732 | 483 / 46,100 | 1 | 396.3 | 3 / 2 yr | 43.7 |
+
+### Run 7 → Run 8 comparison
+- **No balance regressions from Languages & Culture Groups:** 335–348
+  countries survive to 1550 (67–80 vanished, matching Run 7's 66–83).
+- **Rebellions remain steady and realistic:** 178–200 risings per century
+  across all 6 games (vs 132–225 in Run 7).
+- **Economy, population, and tech stay healthy:** world population
+  396.3–423.8M, median treasury 350–513, max treasury 39k–105k, 0–2 realms
+  in debt, median tech steady at 33 (max 45–52).
+- **Major powers & wars:** Ottomans hold Konstantiniyye and 49–78 provinces
+  across all 6 runs; oldest active war is 1–2 years; zero crashes.
