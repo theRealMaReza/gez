@@ -356,7 +356,10 @@ public final class GezGodotController {
                 "gameDate": meta.gameDate.description,
                 "playerTag": meta.playerTag ?? "",
                 "playerName": playerName,
-                "isAutosave": meta.isAutosave
+                "isAutosave": meta.isAutosave,
+                // Saves from other versions of Gez are listed but can't load.
+                "loadable": meta.isLoadable,
+                "gameVersion": meta.gameVersion
             ]
         }
     }

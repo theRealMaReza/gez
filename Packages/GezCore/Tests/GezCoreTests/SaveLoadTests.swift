@@ -143,6 +143,44 @@ struct SaveLoadTests {
         }
     }
 
+    @Test("Saves from another version of Gez are refused, never converted (owner, 2 Dec 2026)")
+    func savesFromOtherVersionsAreRefused() throws {
+        let sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 7)
+        let data = try SaveStorage.encodeArchive(sim, name: "Now", playerTag: "TUR")
+        let (_, meta) = try SaveStorage.decodeArchive(from: data)
+        #expect(meta.gameVersion == GameVersion.current)
+        #expect(meta.isLoadable)
+
+        func rewrite(_ change: (inout [String: Any]) -> Void) throws -> Data {
+            var obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+            var m = obj["metadata"] as! [String: Any]
+            change(&m)
+            obj["metadata"] = m
+            return try JSONSerialization.data(withJSONObject: obj)
+        }
+        // A Kayser save has no version at all.
+        let kayser = try rewrite { $0.removeValue(forKey: "gameVersion") }
+        do {
+            _ = try SaveStorage.decodeArchive(from: kayser)
+            Issue.record("Expected the Kayser save to be refused")
+        } catch let error as SaveGameError {
+            #expect(error == .otherGameVersion(""))
+            #expect(error.description.contains("older version of Gez"))
+        }
+        let other = try rewrite { $0["gameVersion"] = "0.2-kayser" }
+        do {
+            _ = try SaveStorage.decodeArchive(from: other)
+            Issue.record("Expected another version's save to be refused")
+        } catch let error as SaveGameError {
+            #expect(error == .otherGameVersion("0.2-kayser"))
+        }
+        // The Load menu can still list it, marked as not loadable.
+        struct Header: Decodable { var metadata: SaveMetadata }
+        let listed = try JSONDecoder().decode(Header.self, from: kayser).metadata
+        #expect(!listed.isLoadable)
+        #expect(listed.name == "Now")
+    }
+
     @Test("Legacy saves without Phase 16 optional country fields still load and produce valid breakdowns")
     func legacySaveWithoutPhase16FieldsLoads() throws {
         let world = Scenario1453.makeWorld()

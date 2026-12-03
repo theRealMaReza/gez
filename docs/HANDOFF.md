@@ -200,8 +200,11 @@ preview shots.
 4. Every `_call_bridge("name", [args])` in the GDScript matches an
    `@Callable` with the same number of arguments.
 5. Save format, tick order, `GameRandom`, the bridge or multiplayer sync
-   changed: say so plainly in the description, add a test that old saves
-   load, and run the profile job if the tick changed.
+   changed: say so plainly in the description, and run the profile job if
+   the tick changed. **No backwards compatibility for saves** (owner, 2 Dec
+   2026): saves from another version of Gez are refused, never converted.
+   Don't add defaults or fallbacks so old saves load, and don't write
+   tests that they do; just save and load the new state.
 6. Looks: CI screenshots match the owner's pick.
 7. Docs and `docs/HISTORY_NOTES.md` updated; CI green; then merge.
 
@@ -453,6 +456,12 @@ private**, the owner adds a secret `GAME_TOKEN` to the website repo
 (fine-grained, Actions: Read on this repo only; never in chat).
 Builds are unsigned: Mac needs right-click > Open, Windows shows
 SmartScreen (More info > Run anyway) until the Microsoft Store.
+**Before each release, raise `GameVersion.current`** in
+`Packages/GezCore/Sources/GezCore/Core/SaveGame.swift` to the release's
+name (for example "0.3"), then "0.4-dev" right after. Saves from any
+other version are refused with a plain message and greyed out in the
+Load menu (owner, 2 Dec 2026: no backwards compatibility; "0.2-kayser"
+saves carry no version and are refused too).
 
 ## How to work on it
 
