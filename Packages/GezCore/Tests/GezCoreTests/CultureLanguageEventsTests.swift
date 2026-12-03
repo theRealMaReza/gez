@@ -22,20 +22,19 @@ final class CultureLanguageEventsTests: XCTestCase {
         let date = GameDate(year: 1495, month: 1, day: 1)
 
         // Does not fire while Granada exists.
-        XCTAssertFalse(EventSystem.conditionsMet(def.triggers, world: world, country: cas, date: date))
+        XCTAssertFalse(EventSystem.evaluate(def.trigger, in: world, for: cas, date: date))
 
         // Castile conquers all Granadan provinces.
         for p in world.provinces(ownedBy: gra) {
             world.transferProvince(p, to: cas, from: gra)
         }
-        XCTAssertTrue(EventSystem.conditionsMet(def.triggers, world: world, country: cas, date: date))
+        XCTAssertTrue(EventSystem.evaluate(def.trigger, in: world, for: cas, date: date))
 
         let beforeAndalusi = popCount(world, country: cas, culture: andalusi)
         let beforeCastilian = popCount(world, country: cas, culture: castilian)
         XCTAssertGreaterThan(beforeAndalusi, 1000)
 
-        var rng = GameRandom(seed: 1)
-        EventSystem.applyOption(def.options[0], event: def, world: &world, country: cas, contextProvince: nil, date: date, random: &rng)
+        EventSystem.apply(def.options[0].effects, to: &world, country: cas, date: date)
         let afterAndalusi = popCount(world, country: cas, culture: andalusi)
         let afterCastilian = popCount(world, country: cas, culture: castilian)
         XCTAssertEqual(afterAndalusi, beforeAndalusi * 0.5, accuracy: beforeAndalusi * 0.01)
@@ -51,18 +50,17 @@ final class CultureLanguageEventsTests: XCTestCase {
         let def = try XCTUnwrap(world.eventRules.events.first { $0.id == "lang_novgorodian_integration" })
         let date = GameDate(year: 1495, month: 1, day: 1)
 
-        XCTAssertFalse(EventSystem.conditionsMet(def.triggers, world: world, country: mos, date: date))
+        XCTAssertFalse(EventSystem.evaluate(def.trigger, in: world, for: mos, date: date))
         for p in world.provinces(ownedBy: nov) {
             world.transferProvince(p, to: mos, from: nov)
         }
-        XCTAssertTrue(EventSystem.conditionsMet(def.triggers, world: world, country: mos, date: date))
+        XCTAssertTrue(EventSystem.evaluate(def.trigger, in: world, for: mos, date: date))
 
         let beforeNovg = popCount(world, country: mos, culture: novg)
         let beforeRus = popCount(world, country: mos, culture: rus)
         XCTAssertGreaterThan(beforeNovg, 1000)
 
-        var rng = GameRandom(seed: 2)
-        EventSystem.applyOption(def.options[0], event: def, world: &world, country: mos, contextProvince: nil, date: date, random: &rng)
+        EventSystem.apply(def.options[0].effects, to: &world, country: mos, date: date)
         XCTAssertEqual(popCount(world, country: mos, culture: novg), 0.0, accuracy: 1.0)
         XCTAssertEqual(popCount(world, country: mos, culture: rus), beforeRus + beforeNovg, accuracy: 10.0)
     }
@@ -79,13 +77,12 @@ final class CultureLanguageEventsTests: XCTestCase {
         let date = GameDate(year: 1505, month: 1, day: 1)
 
         XCTAssertEqual(LanguageSystem.cultureLanguage(world, uzbekCul), kipchak)
-        XCTAssertFalse(EventSystem.conditionsMet(def.triggers, world: world, country: uzb, date: date))
+        XCTAssertFalse(EventSystem.evaluate(def.trigger, in: world, for: uzb, date: date))
 
         world.transferProvince(samarkand, to: uzb, from: tim)
-        XCTAssertTrue(EventSystem.conditionsMet(def.triggers, world: world, country: uzb, date: date))
+        XCTAssertTrue(EventSystem.evaluate(def.trigger, in: world, for: uzb, date: date))
 
-        var rng = GameRandom(seed: 3)
-        EventSystem.applyOption(def.options[0], event: def, world: &world, country: uzb, contextProvince: nil, date: date, random: &rng)
+        EventSystem.apply(def.options[0].effects, to: &world, country: uzb, date: date)
         XCTAssertEqual(world.countries.primaryCulture[uzb.index], uzbekCul, "Culture stays Uzbek")
         XCTAssertEqual(LanguageSystem.cultureLanguage(world, uzbekCul), chagatai, "Uzbek language switches to Chagatai")
         XCTAssertEqual(LanguageSystem.courtLanguage(world, uzb), chagatai)
@@ -101,7 +98,6 @@ final class CultureLanguageEventsTests: XCTestCase {
         let courtEv = try XCTUnwrap(world.eventRules.events.first { $0.id == "lang_ottoman_court" })
         let date = GameDate(year: 1525, month: 1, day: 1)
 
-        // Ensure TUR owns a Turkmen province in Anatolia (e.g. from Dulkadir/Ramadanids/Karaman).
         if popCount(world, country: tur, culture: turkmen) == 0 {
             if let p = (0..<world.provinces.count).first(where: { pid in
                 world.regionName(of: ProvinceID(pid)) == "Anatolia"
@@ -110,13 +106,11 @@ final class CultureLanguageEventsTests: XCTestCase {
                 world.transferProvince(ProvinceID(p), to: tur, from: world.provinces.owner[p])
             }
         }
-        XCTAssertTrue(EventSystem.conditionsMet(turkmenEv.triggers, world: world, country: tur, date: date))
+        XCTAssertTrue(EventSystem.evaluate(turkmenEv.trigger, in: world, for: tur, date: date))
         let beforeTurkm = popCount(world, country: tur, culture: turkmen)
         XCTAssertGreaterThan(beforeTurkm, 0)
 
-        var rng = GameRandom(seed: 4)
-        EventSystem.applyOption(turkmenEv.options[0], event: turkmenEv, world: &world, country: tur, contextProvince: nil, date: date, random: &rng)
-        // All Anatolian Turkmen pops under TUR converted to Turkish.
+        EventSystem.apply(turkmenEv.options[0].effects, to: &world, country: tur, date: date)
         for p in world.provinces(ownedBy: tur) where world.regionName(of: p) == "Anatolia" {
             for i in world.pops.range(for: p) {
                 XCTAssertNotEqual(world.pops.culture[i], turkmen)
@@ -124,15 +118,14 @@ final class CultureLanguageEventsTests: XCTestCase {
         }
 
         // Ottoman court swap event (option 1 = Classical Persian for free).
-        XCTAssertTrue(EventSystem.conditionsMet(courtEv.triggers, world: world, country: tur, date: date))
-        EventSystem.applyOption(courtEv.options[1], event: courtEv, world: &world, country: tur, contextProvince: nil, date: date, random: &rng)
+        XCTAssertTrue(EventSystem.evaluate(courtEv.trigger, in: world, for: tur, date: date))
+        EventSystem.apply(courtEv.options[1].effects, to: &world, country: tur, date: date)
         XCTAssertEqual(LanguageSystem.courtLanguage(world, tur), persian)
         XCTAssertEqual(world.countries.courtLanguageTransitionMonths[tur.index], 0)
 
         // Country culture effect check.
         let eff = EventEffect(kind: "country_culture", str: "turkish")
-        let opt = EventOption(label: "Test", effects: [eff])
-        EventSystem.applyOption(opt, event: courtEv, world: &world, country: tur, contextProvince: nil, date: date, random: &rng)
+        EventSystem.apply([eff], to: &world, country: tur, date: date)
         XCTAssertEqual(world.countries.primaryCulture[tur.index], turkish)
     }
 }
