@@ -155,15 +155,15 @@ final class EncirclementBattleLineTests: XCTestCase {
         XCTAssertEqual(engine.units.men[defIdx], 0, "Surrounded unit loses all remaining men")
 
         // Write back to world and verify 0% wounded return to hunCap.
-        let woundedBefore = world.military.provinceManpower.woundedTotal(at: hunCap.index)
-        let sim = Simulation(world: world, seed: 99)
+        let woundedBefore = world.military.provinceManpower.woundedTotal(in: hunCap)
+        let sim = Simulation(world: world, startDate: GameDate(year: 1453, month: 6, day: 1), seed: 99)
         let res = BattleWriteBack.apply(
             engine: engine,
             to: &world,
             simulation: sim,
             date: GameDate(year: 1453, month: 6, day: 2)
         )
-        let woundedAfter = world.military.provinceManpower.woundedTotal(at: hunCap.index)
+        let woundedAfter = world.military.provinceManpower.woundedTotal(in: hunCap)
 
         XCTAssertEqual(res.surrenderedUnitsLost, 1)
         XCTAssertEqual(woundedAfter, woundedBefore, accuracy: 0.001, "Surrounded unit's lost men must not return wounded")
@@ -271,8 +271,8 @@ final class EncirclementBattleLineTests: XCTestCase {
                 _ = w.declareWar(
                     attacker: tur,
                     defender: hun,
-                    casusBelli: .conquest,
-                    warGoal: .takeProvince(plainsProv),
+                    casusBelli: .claim,
+                    warGoal: .conquerProvince(plainsProv),
                     breakTruce: true,
                     date: GameDate(year: 1453, month: 6, day: 1)
                 )
@@ -336,8 +336,8 @@ final class EncirclementBattleLineTests: XCTestCase {
             _ = world.declareWar(
                 attacker: tur,
                 defender: hun,
-                casusBelli: .conquest,
-                warGoal: .takeProvince(battleProv),
+                casusBelli: .claim,
+                warGoal: .conquerProvince(battleProv),
                 breakTruce: true,
                 date: GameDate(year: 1453, month: 6, day: 1)
             )
@@ -362,7 +362,7 @@ final class EncirclementBattleLineTests: XCTestCase {
         )
 
         // Fight a battle in battleProv where Hungary loses (overmatched 4:1, NOT 8:1 overrun) and verify army is lost with 0% wounded.
-        let woundedBefore = world.military.provinceManpower.woundedTotal(at: battleProv.index)
+        let woundedBefore = world.military.provinceManpower.woundedTotal(in: battleProv)
         let warDeadBefore = world.military.provinceManpower.warDeadPeasants[battleProv.index]
         _ = world.military.armies.append(
             name: "Ottoman Main",
@@ -391,7 +391,7 @@ final class EncirclementBattleLineTests: XCTestCase {
         XCTAssertTrue(report.destroyedNoRetreat, "Report must flag destroyedNoRetreat")
         XCTAssertFalse(world.military.armies.alive[Int(trappedHunArmy.rawValue)], "Trapped losing army must be removed")
         XCTAssertEqual(
-            world.military.provinceManpower.woundedTotal(at: battleProv.index),
+            world.military.provinceManpower.woundedTotal(in: battleProv),
             woundedBefore,
             accuracy: 0.001,
             "Army lost with no retreat must have 0% wounded returning home"
@@ -456,9 +456,9 @@ final class EncirclementBattleLineTests: XCTestCase {
         world.military.battles.append(activeBattle)
         world.military.recentBattles.append(report)
 
-        let sim = Simulation(world: world, seed: 555)
-        let data = try SaveGame.encodeArchive(sim, name: "EncirclementSave", playerTag: "TUR")
-        let (loaded, meta) = try SaveGame.decodeArchive(from: data)
+        let sim = Simulation(world: world, startDate: GameDate(year: 1453, month: 7, day: 1), seed: 555)
+        let data = try SaveStorage.encodeArchive(sim, name: "EncirclementSave", playerTag: "TUR")
+        let (loaded, meta) = try SaveStorage.decodeArchive(from: data)
 
         XCTAssertEqual(meta.formatVersion, 4)
         XCTAssertEqual(SaveSnapshot.currentFormatVersion, 4)
@@ -478,7 +478,7 @@ final class EncirclementBattleLineTests: XCTestCase {
         oldArchive.metadata.formatVersion = 3
         oldArchive.snapshot.formatVersion = 3
         let oldData = try JSONEncoder().encode(oldArchive)
-        XCTAssertThrowsError(try SaveGame.decodeArchive(from: oldData)) { err in
+        XCTAssertThrowsError(try SaveStorage.decodeArchive(from: oldData)) { err in
             XCTAssertEqual(err as? SaveGameError, .unsupportedFormatVersion(3))
         }
     }
