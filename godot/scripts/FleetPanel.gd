@@ -339,7 +339,7 @@ func refresh_selected_fleet_panel() -> void:
 	if is_mine:
 		var opt := OptionButton.new()
 		opt.clip_text = true
-		opt.custom_minimum_size = Vector2(96.0, 0.0)
+		opt.custom_minimum_size = Vector2(112.0, 0.0)
 		opt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		# sized to "Change...", not to the longest candidate's name
 		opt.fit_to_longest_item = false
