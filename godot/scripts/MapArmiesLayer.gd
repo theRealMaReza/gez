@@ -118,6 +118,7 @@ func _draw() -> void:
 	var font_size: int = int(round(11.0 * scale_factor))
 	var h: float = round(16.0 * scale_factor)
 
+	var badges: Array = []
 	for c_item in counters:
 		if not (c_item is Dictionary):
 			continue
@@ -137,22 +138,45 @@ func _draw() -> void:
 		var p := Vector2(base_p.x + spread_x, base_p.y + spread_y)
 		if not bounds.has_point(p):
 			continue
+		var is_rebel: bool = bool(c_dict.get("isRebel", false))
+		var marker0: String = str(c_dict.get("marker", ""))
+		badges.append({
+			"label": str(c_dict.get("menText", "0")) + (" [" + marker0 + "]" if not marker0.is_empty() else ""),
+			"ids": [aid],
+			"lead": aid,
+			"p": p,
+			"map": Vector2(mx, my),
+			"men": int(c_dict.get("men", 0)),
+			"marker": marker0,
+			"key": str(c_dict.get("ownerTag", "")) + ("/R" if is_rebel else ""),
+			"rebel": is_rebel,
+			"player": bool(c_dict.get("isPlayer", false)),
+			"enemy": bool(c_dict.get("isEnemy", false)),
+			"sel": bool(c_dict.get("isSelected", false)) or (aid == selected_army_id),
+			"col": Color(float(int(c_dict.get("colorR", 140))) / 255.0, float(int(c_dict.get("colorG", 120))) / 255.0, float(int(c_dict.get("colorB", 90))) / 255.0),
+		})
 
-		var men_txt: String = str(c_dict.get("menText", "0"))
-		var marker: String = str(c_dict.get("marker", ""))
-		var label_txt: String = men_txt + (" [" + marker + "]" if not marker.is_empty() else "")
-		var w: float = maxf(26.0 * scale_factor, float(label_txt.length()) * float(font_size) * 0.62 + 12.0 * scale_factor)
+	# Phase 20.9 (owner's pick A): zoomed out, one country's armies whose
+	# badges would overlap become one badge (total men, a small count), and
+	# badges of different countries are nudged apart. Zoomed in: unchanged.
+	if MapScale.look(map_zoom) < 1.1:
+		badges = BadgeDeclutter.merge_and_spread(badges, font_size, h, scale_factor)
+
+	for b in badges:
+		var p: Vector2 = b["p"]
+		var count: int = (b["ids"] as Array).size()
+		var marker: String = str(b["marker"])
+		var label_txt: String = BadgeDeclutter.label_of(b)
+		var w: float = BadgeDeclutter.badge_width(label_txt, font_size, scale_factor)
 		var rect := Rect2(p.x - w * 0.5, p.y - h * 0.5, w, h)
 
-		var is_rebel: bool = bool(c_dict.get("isRebel", false))
-		var is_player: bool = bool(c_dict.get("isPlayer", false))
-		var is_enemy: bool = bool(c_dict.get("isEnemy", false))
-		var is_sel: bool = bool(c_dict.get("isSelected", false)) or (aid == selected_army_id)
-		var cr: float = float(int(c_dict.get("colorR", 140))) / 255.0
-		var cg: float = float(int(c_dict.get("colorG", 120))) / 255.0
-		var cb: float = float(int(c_dict.get("colorB", 90))) / 255.0
+		var is_rebel: bool = b["rebel"]
+		var is_player: bool = b["player"]
+		var is_enemy: bool = b["enemy"]
+		var is_sel: bool = b["sel"]
+		var col: Color = b["col"]
 
-		var fill_col: Color = rebel_red if is_rebel else Color(cr * 0.72 + 0.08, cg * 0.72 + 0.08, cb * 0.72 + 0.08, 0.96)
+		var fill_col: Color = rebel_red if is_rebel else Color(col.r * 0.72 + 0.08, col.g * 0.72 + 0.08, col.b * 0.72 + 0.08, 0.96)
 		var border_col: Color = selected_gold if is_sel else (gold if is_player else (enemy_red if is_enemy else ink))
 		var border_w: float = 2.4 if is_sel else (1.8 if (is_player or is_enemy) else 1.2)
 
@@ -168,8 +192,21 @@ func _draw() -> void:
 		var baseline := Vector2(rect.position.x, p.y + float(font_size) * 0.36)
 		draw_string_outline(font, baseline, label_txt, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, 2, ink)
 		draw_string(font, baseline, label_txt, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, Color.WHITE)
+		if count > 1:
+			BadgeDeclutter.draw_count(self, font, rect, count, font_size, ink)
 
 		counter_hit_boxes.append({
-			"army_id": aid,
-			"rect": rect.grow(3.0)
+			"army_id": int(b["lead"]),
+			"rect": rect.grow(3.0),
+			"merged": count > 1,
+			"center": b["map"]
 		})
+
+# Phase 20.9: the map point to zoom to when a merged badge is clicked,
+# or Vector2(-1, -1) when the badge there is a single army.
+func merged_center_at(screen_pos: Vector2) -> Vector2:
+	for idx in range(counter_hit_boxes.size() - 1, -1, -1):
+		var item: Dictionary = counter_hit_boxes[idx]
+		if (item["rect"] as Rect2).has_point(screen_pos):
+			return item["center"] if bool(item.get("merged", false)) else Vector2(-1, -1)
+	return Vector2(-1, -1)

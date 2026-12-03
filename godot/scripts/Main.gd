@@ -2404,6 +2404,17 @@ func _show_whole_map() -> void:
 
 # Jump the camera to a map point at a zoom, with the tilt already settled
 # (screenshots and "go to" buttons).
+# Phase 20.9: a click on a merged army or fleet badge (zoomed out) zooms in
+# on those armies or fleets, where each has its own badge again.
+func _zoom_into_merged_badge(layer: Control, screen_pos: Vector2) -> bool:
+	if layer == null or not layer.has_method("merged_center_at"):
+		return false
+	var c: Vector2 = layer.call("merged_center_at", screen_pos)
+	if c.x < 0.0:
+		return false
+	focus_map_point(c, maxf(zoom, 1.25 / MapScale.k))
+	return true
+
 func focus_map_point(map_pt: Vector2, new_zoom: float) -> void:
 	zoom = clampf(new_zoom, _min_zoom(), _max_zoom())
 	offset = _clamped_offset(Vector2(size.x * 0.5 - map_pt.x * zoom, size.y * 0.5 - map_pt.y * zoom), zoom)
@@ -2741,6 +2752,8 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 	# 2. Check if the click hit an army or fleet counter on the map.
 	if not nation_picker_panel.visible and armies_layer != null:
 		var hit_army: int = int(armies_layer.call("pick_army_at", screen_pos))
+		if hit_army >= 0 and _zoom_into_merged_badge(armies_layer, screen_pos):
+			return
 		if hit_army >= 0:
 			_call_bridge("clearSelectedFleet", [])
 			_call_bridge("selectArmy", [hit_army], false)
@@ -2748,6 +2761,8 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 			return
 	if not nation_picker_panel.visible and fleets_layer != null:
 		var hit_fleet: int = int(fleets_layer.call("pick_fleet_at", screen_pos))
+		if hit_fleet >= 0 and _zoom_into_merged_badge(fleets_layer, screen_pos):
+			return
 		if hit_fleet >= 0:
 			_call_bridge("clearSelectedArmy", [])
 			_call_bridge("selectFleet", [hit_fleet], false)

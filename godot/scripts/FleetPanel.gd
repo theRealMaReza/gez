@@ -330,14 +330,19 @@ func refresh_selected_fleet_panel() -> void:
 	sel_fleet_box.add_child(adm_row)
 	var adm_lbl := _make_label("Admiral: " + str(d.get("admiralText", "No admiral")), Color(0.90, 0.85, 0.72), 12)
 	adm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	adm_lbl.clip_text = true
-	adm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Phase 20.9: the whole name, wrapping onto a second line if it must
+	# (it used to be cut with "…" beside the Change button).
+	adm_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	adm_lbl.custom_minimum_size = Vector2(120.0, 0.0)
 	adm_row.add_child(adm_lbl)
 
 	if is_mine:
 		var opt := OptionButton.new()
 		opt.clip_text = true
 		opt.custom_minimum_size = Vector2(96.0, 0.0)
+		opt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# sized to "Change...", not to the longest candidate's name
+		opt.fit_to_longest_item = false
 		opt.add_item("Change...", -1)
 		opt.add_item("Unassign", -2)
 		var cands: Array = d.get("admiralCandidates", [])
