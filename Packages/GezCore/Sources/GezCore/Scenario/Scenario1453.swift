@@ -273,6 +273,7 @@ public enum Scenario1453 {
                 world.countries.subjectType[index] = kind
             }
         }
+        LanguageSystem.applyStartingCourtLanguages(&world)
         for pair in file.riverBorders ?? [] where pair.count == 2 {
             world.riverBorders.insert(ProvincePair(ProvinceID(pair[0]), ProvinceID(pair[1])))
         }

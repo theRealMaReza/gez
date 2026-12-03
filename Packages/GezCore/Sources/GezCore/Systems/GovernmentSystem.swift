@@ -466,6 +466,7 @@ public enum GovernmentSystem {
                 runAI(&world, c, date: date)
             }
         }
+        LanguageSystem.runMonthly(&world, date: date)
     }
 
     /// Computer countries: take reforms, keep stability up, soothe angry estates.
@@ -493,6 +494,7 @@ public enum GovernmentSystem {
         // Phase 20.5: Evaluate law changes once a year per country (deterministic utility vs cost & unrest).
         if date.month == (i % 12) + 1 {
             evaluateLawChange(&world, c, date: date)
+            LanguageSystem.evaluateAICourtLanguage(&world, c, date: date)
         }
     }
 
