@@ -260,6 +260,10 @@ public enum Scenario1453 {
             } else if c.capital < world.provinces.count {
                 world.countries.primaryCulture[index] = world.provinces.majorityCulture[c.capital]
             }
+            let primaryCul = world.countries.primaryCulture[index]
+            if primaryCul.index < world.cultures.language.count {
+                world.countries.courtLanguage[index] = world.cultures.language[primaryCul.index]
+            }
             if let lord = c.overlord {
                 guard let lordID = world.countries.id(forTag: lord) else { throw LoadError.unknownValue("overlord \(lord)") }
                 guard let kind = c.subjectType.flatMap(SubjectType.init(rawValue:)) else {
