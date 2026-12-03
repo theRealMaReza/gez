@@ -259,11 +259,15 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   straight line; army and fleet badges crowd each other in Southeast
   Asia when zoomed out; fleet admiral names cut with "…" in the fleet
   window.
-- **Fabricate claims, like EU4** (owner, 2 Dec 2026): wanted, but later.
-  Now in ROADMAP "Backlog": a diplomat fabricates a claim on a bordering
-  province in about a year, may be caught, claim lasts 25 years. Until
-  then, without a claim, core, faith difference or size gap, the only
-  war is "No casus belli" (−2 stability, +20 aggressive expansion).
+- **Owner played Kayser (2 Dec 2026) and liked it.** Changes wanted
+  before mission trees, planned as **Phase 20.9** (ROADMAP; details in
+  DESIGN "Kayser play-test changes"): EU4-style diplomats and fabricated
+  claims; occupation stripes on the political map; culture and faith
+  names on their maps; soldiers as real people (EU5: every regiment from
+  a province's people, a third of losses wounded, the dead gone for good);
+  encirclement and flanking in battle mode and an EU4-style battle line
+  in auto-resolve; beaten armies with nowhere to retreat are lost.
+  **Multiplayer moves to the very end.**
 
 ## Next
 1. Owner, when convenient: download and play-test **Alpha "Kayser"**
@@ -275,8 +279,9 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
 2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
    20.7 Old World map regions ✅ (optional landmarks remain), and 20.8
    ruling systems, screens, regional flavour & formables ✅.
-   **Next:** **Languages & Culture Groups** (`docs/LANGUAGES.md`, prompt
-   G21), **Phase 21 mission trees**, and **Phase 19 multiplayer**.
+   **Next:** **Phase 20.9 Kayser play-test changes** (planned, prompts to
+   write), **Languages & Culture Groups** (`docs/LANGUAGES.md`, prompt
+   G21), **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
 
 - **Languages and culture groups designed** (owner + Claude, 1 Dec):
   `docs/LANGUAGES.md` with the data in `data/map/culture_groups.txt`,
