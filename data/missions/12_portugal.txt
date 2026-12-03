@@ -1,0 +1,815 @@
+# Phase 21 Major Power Mission Trees: 12_portugal.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree portugal
+name = Portugal
+tags = POR
+columns = Morocco & Crusade | House of Avis | Royal Guard | Voyages & Spice | Iberia & Diplomacy
+
+mission por_african_strongholds
+name = African Strongholds
+column = 0
+row = 0
+picture = por_african_strongholds
+text = Expand from Ceuta along the Moroccan coast to secure the Strait of Gibraltar.
+trigger:
+  owns = Ceuta
+  army_size_min = 8000
+effect:
+  add_permanent_claim_list = Tangier|Sale|Safi
+  prestige = 12
+
+mission por_consolidate_throne
+name = Secure Lisbon
+column = 1
+row = 0
+text = Confirm royal authority in Lisbon and rally the realm's estates behind the throne.
+trigger:
+  owns = Lisbon
+  stability_min = 0
+effect:
+  prestige = 10
+  months_income = 6
+
+mission por_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Portugal and pressing its claims.
+trigger:
+  army_size_min = 10000
+effect:
+  manpower = 2000
+  add_modifier = por_muster:Drilled Host:120:army_quality=0.06
+
+mission por_sagres_navigators
+name = Navigators of Sagres
+column = 3
+row = 0
+picture = por_sagres_navigators
+text = Chart the Atlantic winds and perfect the lateen-rigged caravel under royal patronage.
+trigger:
+  navy_size_min = 12
+  is_coastal = true
+effect:
+  add_permanent_modifier = por_sagres:School of Sagres:trade=0.08,learning=0.06
+  sailors = 2500
+
+mission por_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = por_envoys:Active Embassies:120:vassal_opinion=10
+
+mission por_frontier_forts
+name = Frontier Strongholds
+column = 0
+row = 1
+requires = por_african_strongholds
+text = Raise stone fortifications along the exposed marches of Iberia to anchor future campaigns.
+trigger:
+  army_size_min = 10000
+  treasury_min = 100
+effect:
+  province_fort = capital:1
+  add_modifier = por_frontier_forts:Frontier Strongholds:120:fort_defence=0.12
+
+mission por_patronize_capital
+name = Adorn Lisbon
+column = 1
+row = 1
+requires = por_consolidate_throne
+text = Invest in Lisbon's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission por_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = por_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission por_elmina
+name = Castle of Elmina
+column = 3
+row = 1
+picture = por_elmina
+requires = por_sagres_navigators
+text = Establish fortified trading factories along the West African coast to tap the gold trade.
+trigger:
+  navy_size_min = 16
+  dip_tech = 5
+effect:
+  months_income = 10
+  add_permanent_modifier = por_elmina_mod:Gold Coast Factories:trade=0.08
+
+mission por_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = por_diplomatic_corps
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission por_first_march
+name = Push into Maghreb
+column = 0
+row = 2
+requires = por_frontier_forts
+text = Establish a lasting foothold across the borderlands of Maghreb.
+trigger:
+  owns_region_count = Maghreb:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Maghreb
+
+mission por_codify_laws
+name = Code of the Realm
+column = 1
+row = 2
+requires = por_patronize_capital
+text = Promulgate a unified legal code strengthening crown courts across Iberia.
+trigger:
+  stability_min = 1
+  adm_tech = 4
+effect:
+  add_permanent_modifier = por_code:Realm Law Code:stability_cost=-0.10,reform_progress=0.05
+
+mission por_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = por_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = por_artillery:Royal Artillery Train:army_quality=0.06
+
+mission por_cape_of_good_hope
+name = Round the Cape
+column = 3
+row = 2
+picture = por_cape_of_good_hope
+requires = por_elmina
+text = Master the stormy waters of the southern cape and open the sea road to the Indian Ocean.
+trigger:
+  navy_size_min = 22
+  dip_tech = 6
+effect:
+  prestige = 20
+  sailors = 3500
+
+mission por_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = por_faith_and_clergy
+text = Elevate the prestige of Portugal's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = por_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission por_regional_dominion
+name = Mastery of Iberia
+column = 0
+row = 3
+requires = por_first_march
+text = Bring the heartland provinces of Iberia firmly under the authority of Portugal.
+trigger:
+  owns_region_count = Iberia:6
+effect:
+  add_permanent_modifier = por_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission por_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = por_codify_laws
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = por_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission por_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = por_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 16000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = por_standing:Standing Regiments:manpower=0.10
+
+mission por_india_route
+name = The India Route
+column = 3
+row = 3
+picture = por_india_route
+requires = por_cape_of_good_hope
+text = Reach Malabar and build the Estado da India to capture the eastern spice trade.
+trigger:
+  navy_size_min = 28
+  dip_tech = 7
+effect:
+  add_permanent_modifier = por_india_mod:Estado da India:trade=0.14,tax=0.06
+  prestige = 25
+
+mission por_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = por_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = por_league:Grand Alliance:vassal_opinion=10
+
+mission por_secure_nreg1
+name = Subdue Maghreb
+column = 0
+row = 4
+requires = por_regional_dominion
+text = Break rival resistance in Maghreb and integrate its towns into the realm.
+trigger:
+  owns_region_count = Maghreb:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Guinea Coast
+
+mission por_estado_path
+name = Maritime Empire
+column = 1
+row = 4
+requires = por_court_chancery
+fork_group = por_destiny
+fork_label = Maritime Empire
+text = Devote Portugal's resources to global trade, naval forts, and the Indian Ocean.
+trigger:
+  navy_size_min = 35
+  monthly_income_min = 35
+effect:
+  add_permanent_modifier = por_maritime:Lords of Navigation:trade=0.14
+  add_diplomat = 1
+
+mission por_iberia_path
+name = Crown of Hispania
+column = 2
+row = 4
+requires = por_standing_army
+fork_group = por_destiny
+fork_label = Crown of Hispania
+ai_historical = false
+text = Turn eastward to unite the Iberian Peninsula under Lisbon's crown.
+trigger:
+  owns_region_count = Iberia:25
+effect:
+  add_permanent_modifier = por_iberia:Lusitanian Hispania:tax=0.10,manpower=0.10
+  add_permanent_claim_region = Iberia
+
+mission por_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = por_india_route
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = por_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission por_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = por_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = por_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission por_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = por_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission por_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = por_estado_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = por_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission por_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = por_iberia_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = por_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission por_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = por_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 28
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission por_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = por_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Portugal's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission por_second_frontier
+name = Campaign in Guinea Coast
+column = 0
+row = 6
+requires = por_diplomatic_vassals
+text = Extend the banners of Portugal into Guinea Coast, securing vital roads and passes.
+trigger:
+  owns_region_count = Guinea Coast:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission por_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = por_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = por_academies:Royal Academies:learning=0.08
+
+mission por_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = por_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = por_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission por_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = por_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = por_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission por_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = por_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = por_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission por_grand_marches
+name = Lord of Guinea Coast
+column = 0
+row = 7
+requires = por_second_frontier
+text = Consolidate Guinea Coast as a permanent province of the crown.
+trigger:
+  owns_region_count = Guinea Coast:6
+effect:
+  add_permanent_modifier = por_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission por_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = por_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = por_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission por_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = por_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 30000
+effect:
+  add_permanent_modifier = por_grand_army:Grand Army Logistics:manpower=0.12
+
+mission por_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = por_manufactories
+text = Turn Lisbon and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = por_global_hub:Commercial Crossroads:trade=0.10
+
+mission por_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = por_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission por_third_horizon
+name = Beyond Guinea Coast
+column = 0
+row = 8
+requires = por_grand_marches
+text = Press claims into South India to project power across the wider continent.
+trigger:
+  owns_region_count = South India:2
+effect:
+  add_permanent_claim_region = South India
+  prestige = 20
+
+mission por_grand_metropolis
+name = Metropolis of Lisbon
+column = 1
+row = 8
+requires = por_centralize_crown
+text = Transform Lisbon into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission por_military_academy
+name = War College
+column = 2
+row = 8
+requires = por_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Lisbon.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = por_war_college:War College:army_quality=0.08
+
+mission por_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = por_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = por_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission por_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = por_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Portugal.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = por_chronicles:Age of Chronicles:learning=0.10
+
+mission por_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = por_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = por_def_front:Iron Frontiers:fort_defence=0.15
+
+mission por_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = por_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = por_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission por_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = por_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission por_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = por_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = por_credit:Sovereign Credit:interest=-0.03
+
+mission por_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = por_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = por_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission por_continental_hegemon
+name = Hegemony over South India
+column = 0
+row = 10
+requires = por_imperial_borders
+text = Dominate South India so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = South India:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission por_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = por_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = por_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission por_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = por_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = por_flintlock:Linear Firepower:army_quality=0.10
+
+mission por_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = por_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 49
+  dip_tech = 14
+effect:
+  add_permanent_modifier = por_winds:Trade Supremacy:trade=0.12
+
+mission por_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = por_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Portugal's rise.
+trigger:
+  army_size_min = 35000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = por_breaker:Unbowed Crown:army_quality=0.06
+
+mission por_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = por_continental_hegemon
+text = Command respect in every court from Iberia to South India.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = por_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission por_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = por_enlightened_state
+text = Let the ceremonial splendour and legal order of Portugal endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission por_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = por_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 40000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission por_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = por_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission por_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = por_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = por_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission por_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = por_great_power_diplomacy
+text = After generations of statecraft and war, Portugal stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = por_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission por_golden_age
+name = Golden Age of Portugal
+column = 1
+row = 12
+requires = por_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = por_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission por_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = por_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 45000
+effect:
+  add_permanent_modifier = por_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission por_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = por_wealth_of_nations
+text = Complete the transformation of Portugal into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = por_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission por_legacy_of_empire
+name = Legacy of Portugal
+column = 4
+row = 12
+requires = por_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = por_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

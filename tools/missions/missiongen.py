@@ -173,7 +173,7 @@ def parse_mission_condition(key: str, raw: str, ref: MissionReferenceData, ctx: 
             raise SystemExit(f"{ctx}: unknown culture family '{fam}'")
         return {"kind": key, "str": fam, "int": max(1, eventgen.parse_int(n_s, ctx))}
 
-    return eventgen.parse_condition(key, v, ref, ctx)
+    return eventgen.validate_condition(key, v, ref, ctx)
 
 
 def parse_mission_effect(key: str, raw: str, ref: MissionReferenceData, ctx: str) -> dict:
@@ -241,7 +241,7 @@ def parse_mission_effect(key: str, raw: str, ref: MissionReferenceData, ctx: str
         pidx = ref.resolve_province(tgt, ctx)
         return {"kind": key, "target": "province", "int": pidx, "str": bkey}
 
-    return eventgen.parse_effect(key, v, ref, ctx)
+    return eventgen.validate_effect(key, v, ref, ctx)
 
 
 def parse_file(path: Path, ref: MissionReferenceData) -> list[dict]:
