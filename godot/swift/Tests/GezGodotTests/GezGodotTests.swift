@@ -919,6 +919,18 @@ struct GezGodotTests {
         #expect(s.world.diplomacy.availableDiplomats(for: player, in: s.world) == freeBefore - 1)
         #expect(!controller.improveRelations(countryIndex: targetIdx))
 
+        // Verify diplomats header, active list, and recallDiplomat bridge methods
+        let dipWithMission = controller.diplomacyDetails(targetCountryIndex: targetIdx)
+        #expect(dipWithMission["diplomatsFree"] as? Int == freeBefore - 1)
+        #expect((dipWithMission["diplomatsCap"] as? Int ?? 0) >= 2)
+        let dipRows = dipWithMission["diplomats"] as? [[String: Any]] ?? []
+        #expect(!dipRows.isEmpty)
+        if let missionID = dipRows.first?["id"] as? Int {
+            #expect(controller.recallDiplomat(missionID: missionID))
+        }
+        #expect(!controller.fabricateClaim(provinceIndex: 999_999))
+        #expect(!controller.recallDiplomat(missionID: 999_999))
+
         #expect(controller.toggleAlliance(countryIndex: targetIdx))
         #expect(((controller.diplomacyDetails(targetCountryIndex: targetIdx)["target"] as? [String: Any])?["isAllied"] as? Bool) == true)
         #expect(controller.toggleAlliance(countryIndex: targetIdx))
