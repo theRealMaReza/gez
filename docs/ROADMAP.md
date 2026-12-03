@@ -498,6 +498,12 @@ requests.
 The owner played Kayser on 2 Dec 2026 and liked it; these changes come
 before mission trees, so missions can use claims and the new war rules.
 Details and the owner's picks: DESIGN "Kayser play-test changes".
+Order (agreed 2 Dec 2026; prompts in the Project's
+`claude/PHASE20_9_PROMPTS.md`): G21 languages and culture groups (with
+occupation stripes by Claude alongside) → G22 diplomats and claims →
+soldiers as real people → encirclement and the battle line → culture
+and faith names (Claude) → balance run → a v0.3 play-test build → then
+Phase 21.
 1. **Diplomats and fabricated claims (EU4 style).** Every country gets
    2 diplomats (+1 from a skilled chancellor). A diplomat travels to
    fabricate a claim on a province bordering you or your subjects (or in
