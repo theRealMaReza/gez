@@ -279,9 +279,14 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
 2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
    20.7 Old World map regions ✅ (optional landmarks remain), and 20.8
    ruling systems, screens, regional flavour & formables ✅.
-   **Next:** **Phase 20.9 Kayser play-test changes** (planned, prompts to
-   write), **Languages & Culture Groups** (`docs/LANGUAGES.md`, prompt
-   G21), **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
+   **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`): **G21
+   languages and culture groups** (with occupation stripes by Claude),
+   **G22 diplomats and fabricated claims**, soldiers as real people,
+   encirclement and the battle line, culture and faith names on their
+   maps (Claude), a balance run and a **v0.3 play-test build**, then
+   **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
+   Also fixed from the play-test: map stays on screen at its edges
+   (#134), no wasteland on the Gulf of Sidra coast (#135).
 
 - **Languages and culture groups designed** (owner + Claude, 1 Dec):
   `docs/LANGUAGES.md` with the data in `data/map/culture_groups.txt`,
