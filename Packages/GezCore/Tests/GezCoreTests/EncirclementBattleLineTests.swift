@@ -166,7 +166,7 @@ final class EncirclementBattleLineTests: XCTestCase {
         let woundedAfter = world.military.provinceManpower.woundedTotal(in: hunCap)
 
         XCTAssertEqual(res.surrenderedUnitsLost, 1)
-        XCTAssertEqual(woundedAfter, woundedBefore, accuracy: 0.001, "Surrounded unit's lost men must not return wounded")
+        XCTAssertEqual(woundedAfter, woundedBefore, "Surrounded unit's lost men must not return wounded")
         XCTAssertGreaterThan(world.military.provinceManpower.warDeadPeasants[hunCap.index], 0)
     }
 
@@ -393,7 +393,6 @@ final class EncirclementBattleLineTests: XCTestCase {
         XCTAssertEqual(
             world.military.provinceManpower.woundedTotal(in: battleProv),
             woundedBefore,
-            accuracy: 0.001,
             "Army lost with no retreat must have 0% wounded returning home"
         )
         XCTAssertGreaterThan(
