@@ -17,6 +17,13 @@ on:
   schedule:
     - cron: '17 11 * * *'
 
+# A new push to a pull request cancels that pull request's older run, so
+# they don't queue for the same runners. Pushes to main, hand runs and the
+# nightly run each get their own group and are never cancelled.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   changes:
     # Which jobs a pull request needs (owner's CI plan, 28 Nov 2026). A pull
@@ -48,7 +55,10 @@ jobs:
           echo "$files"
           has() { if echo "$files" | grep -qE "$1"; then echo true; else echo false; fi; }
           sim=$(has '^(Packages/|data/|tools/|godot/swift/|\.github/)')
-          native=$(has '^(Packages/|godot/swift/|App/|\.github/|project\.yml$|godot/build|godot/export_presets)')
+          # Generated data (Resources/*.json, idmaps) and tests change no
+          # compiled code: they don't need the Windows and Mac builds.
+          code=$(echo "$files" | grep -vE '^Packages/GezCore/(Sources/GezCore/Resources|Tests)/' || true)
+          native=$(if echo "$code" | grep -qE '^(Packages/|godot/swift/|App/|\.github/|project\.yml$|godot/build|godot/export_presets)'; then echo true; else echo false; fi)
           godot=$(has '^(godot/|Packages/|data/|\.github/)')
           printf 'sim=%s\nnative=%s\ngodot=%s\n' "$sim" "$native" "$godot" | tee -a "$GITHUB_OUTPUT"
 
@@ -60,6 +70,13 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: core-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Swift version
         run: swift --version
       - name: Test GezCore (optimised)
@@ -67,6 +84,12 @@ jobs:
         # debug job below still runs every test with checks switched on.
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
 
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
   core-tests-linux:
     # Same tests on Linux: runs even when Mac runners are scarce, and proves
     # the simulation has no Apple-only code (a Windows port depends on it).
@@ -78,12 +101,25 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: core-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Test GezCore (optimised)
         # Optimised build: several times faster than debug. The nightly
         # debug job below still runs every test with checks switched on.
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
 
 
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
   core-tests-windows:
     # The simulation on Windows: the Godot version (and any Windows release)
     # runs this same Swift code. A red job here is a real portability bug.
@@ -98,12 +134,25 @@ jobs:
           swift-version: swift-6.1-release
           swift-build: 6.1-RELEASE
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: core-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Swift version
         run: swift --version
       - name: Test GezCore (optimised)
         # Optimised build: several times faster than debug. The nightly
         # debug job below still runs every test with checks switched on.
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: Packages/GezCore/.build
+          key: core-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
   godot-extension:
     # The SwiftGodot extension that connects GezCore to the Godot screens.
     name: Godot extension (macOS)
@@ -239,8 +288,21 @@ jobs:
       GODOT_TEMPLATE_DIR_VERSION: 4.7.2.stable
     steps:
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: godot/swift/.build
+          key: godot-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: godot-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Build GezGodot (macOS release)
         run: ./godot/build_mac.sh release
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: godot/swift/.build
+          key: godot-mac-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
       - name: Install Godot & export templates
         run: |
           mkdir -p "${RUNNER_TEMP}/godot"
@@ -284,12 +346,25 @@ jobs:
       GODOT_TEMPLATE_DIR_VERSION: 4.7.2.stable
     steps:
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: godot/swift/.build
+          key: godot-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: godot-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Install export dependencies
         run: |
           apt-get update -qq
           apt-get install -y -qq curl unzip patchelf libfontconfig1 libfreetype6 libx11-6 libxcursor1 libxext6 libxfixes3 libxi6 libxinerama1 libxrandr2 libxrender1 libgl1 >/dev/null
       - name: Build GezGodot (Linux release)
         run: ./godot/build_linux.sh release
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: godot/swift/.build
+          key: godot-linux-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
       - name: Test GezGodot (Linux)
         run: swift test --package-path godot/swift
       - name: Bundle Swift Linux runtime libs
@@ -363,6 +438,13 @@ jobs:
           swift-version: swift-6.3.2-release
           swift-build: 6.3.2-RELEASE
       - uses: actions/checkout@v5
+      - name: Restore Swift build cache
+        # Pull requests reuse main's last build: only changed code recompiles.
+        uses: actions/cache/restore@v4
+        with:
+          path: godot/swift/.build
+          key: godot-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: godot-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-
       - name: Swift version
         run: swift --version
       - name: Build GezGodot (Windows release)
@@ -370,6 +452,12 @@ jobs:
         run: |
           subst S: "${{ github.workspace }}"
           & S:\godot\build_windows.ps1 -Config release
+      - name: Save Swift build cache
+        if: github.event_name != 'pull_request' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: godot/swift/.build
+          key: godot-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
       - name: Install Godot & export templates
         shell: pwsh
         run: |
