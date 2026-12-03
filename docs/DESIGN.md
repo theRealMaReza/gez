@@ -1445,21 +1445,36 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   capitals and curves as country names, and no province names in these
   two modes. CI shots `godot_names_{culture,religion}_*.png`.
 
-### Soldiers are real people (EU5 style)
+### Soldiers are real people (EU5 style) ✅ (Gemini, PRs #148, #159, 3 Dec 2026)
 - **Every regiment**, not only levies, is raised from a province's
-  people and refilled from them. By unit type: infantry and levies from
-  **peasants**; cavalry partly from **nobles** (knights, sipahis), the
-  rest from peasants; artillery and ships' crews from **townsfolk**
+  people and refilled from them. By unit type: infantry, ranged, and levies
+  from **peasants**; cavalry partly from **nobles** (25% knights/sipahis),
+  the rest (75%) from peasants; artillery and ships' crews from **townsfolk**
   (burghers). Losing cavalry thins out your nobles.
-- **Losses:** about **a third are wounded**, not dead, and go back to
-  their home province over a few months; fewer after a lost battle, none
-  from a destroyed army. The dead are gone: fewer taxpayers and workers,
-  and the province's tax and production fall with them.
-- **Manpower** becomes the number of fit men left to call up (a share of
-  the eligible people, minus those already serving). It refills as the
-  population grows back, not on a 10-year timer. A small country that
-  loses army after army runs out of men, as Albania should.
-- Disbanded soldiers go home to their province (as levies already do).
+- **Class shortage rule (owner's pick A, 3 Dec 2026):** when a country runs
+  short of fit nobles (for cavalry) or fit burghers (for artillery/ships),
+  **peasants fill the gap** after taking all available nobles/burghers first
+  (from the home province, then nearest owned unoccupied provinces).
+- **Losses:** about **a third (33.3%) are wounded** on the winning side and
+  go back to their home province over 3 months; fewer (**15%**) after a lost
+  battle; **0%** from a destroyed/stackwiped army, sunken ship, or attrition.
+  The dead are gone for good: fewer taxpayers and workers, and the province's
+  tax and production fall with them.
+- **Manpower** is the number of fit men left to call up (eligible class
+  shares: 1.5% peasants, 12% nobles, 2.5% burghers, culture-weighted +
+  barracks and modifiers, minus war dead, recovering wounded, and those
+  already serving). It refills only as wounded recover and `PopulationSystem`
+  grows the population back — never on a 10-year or 60-month timer. A small
+  country that loses army after army runs out of men, as Albania should.
+- Disbanded soldiers (both professionals and levies) go home to their home
+  province's pops by social class; mercenaries remain gold-only.
+- **UI, saves & balance:** Manpower tooltip (`Breakdowns.manpower`) lists fit
+  men by class, currently serving, wounded returning over 3 months, and war
+  dead; Province panel (People tab) shows `In service` (serving & wounded
+  from that province/state) in the shared Phase 20 Theme. Persisted in
+  `SaveGame.swift` format v3 (`ProvinceManpowerTable` SoA; older saves
+  refused). Verified by `RealPeopleSoldiersTests` and Run 10 balance report
+  (`docs/BALANCE_REPORT.md`: 6/6 games to 1550 passed).
 
 ### Encirclement and flanking
 - **Battle mode (Total War style):** a unit hit from the side or from

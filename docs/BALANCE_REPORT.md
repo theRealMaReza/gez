@@ -412,3 +412,47 @@ with anti-spam caps, Diplomacy & Province panel UI, and save format v2.
   (and fabricate/declare historical Claim wars on Bosnia and Karaman);
   Castile/Aragon unite in Free seed 2; oldest active war at 1550 is 0–2
   years; zero crashes.
+
+---
+
+## Run 10 — Soldiers Are Real People (3 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47100792381`, commit `4d47e41`)
+after implementing Phase 20.9 part 2 (Soldiers Are Real People, EU5 style,
+PRs #148 and #159): every non-mercenary regiment remembers its home province
+and social-class composition (infantry/ranged/levies from peasants; cavalry
+25% nobles / 75% peasants; artillery and ship crews from burghers; peasants
+fill noble/burgher gaps), home-province-first reinforcement, battle casualties
+split into wounded returning over 3 months (~1/3 on victory, 15% on defeat,
+0% on stackwipe/sunk ship/attrition) and permanent war dead, real-people
+manpower (fit men minus serving, refilling only as wounded heal and population
+grows — no fixed 10-year or 60-month timer), manpower tooltip & province panel
+serving/wounded display, and save format v3.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | `TUR` provs | Median / Max treasury | In debt | Pop (M) | Median / Max tech | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 260 | 155 | 44 / 38 | 53 | 1,149 / 475,289 | 0 | 436.4 | 34 / 55 | 1 / 1 yr | 53.2 |
+| Historical, seed 2 | 265 | 150 | 46 / 26 | 49 | 1,319 / 504,762 | 0 | 417.6 | 34 / 54 | 2 / 1 yr | 32.1 |
+| Historical, seed 3 | 255 | 160 | 50 / 22 | 69 | 1,591 / 329,647 | 0 | 429.8 | 33 / 55 | 5 / 2 yr | 39.5 |
+| Free, seed 1 | 245 | 170 | 47 / 26 | 61 | 1,321 / 388,363 | 0 | 426.1 | 34 / 59 | 4 / 2 yr | 32.6 |
+| Free, seed 2 | 252 | 163 | 40 / 41 | 2 (`MAM` 57) | 1,152 / 400,115 | 0 | 430.7 | 34 / 56 | 2 / 1 yr | 40.8 |
+| Free, seed 3 | 250 | 165 | 30 / 30 | 54 | 649 / 340,767 | 1 | 424.6 | 34 / 59 | 7 / 1 yr | 42.5 |
+
+### Run 9 → Run 10 comparison
+- **Small countries no longer raise endless armies, while overall survival
+  stays healthy:** Albania is defeated cleanly in 1453 instead of refilling
+  army after army, yet 245–265 countries (of 415) still survive to 1550
+  (matching Run 9's 248–284). Historical AI remains steadier (255–265 alive)
+  than Free AI (245–252 alive).
+- **Wars resolve decisively without stalemates:** oldest active war at 1550
+  is 1–2 years across all 6 games, with 1–7 active wars and zero crashes.
+- **Economy, population, and tech stay healthy:** world population
+  417.6–436.4M, median treasury 649–1,591, **0–1 realms in debt** across all
+  6 games, median tech 33–34 (max 54–59).
+- **Major powers:** Ottomans hold Konstantiniyye and 49–69 provinces in all
+  3 Historical games and 2 of 3 Free games (in Free seed 2 the Mamluks take
+  Konstantiniyye); France (49–64p), England (47–64p), Castile (30–50p),
+  Aragon (22–41p), Ming (162–181p), and Vijayanagara (49–58p) all perform
+  well.
