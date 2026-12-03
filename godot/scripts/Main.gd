@@ -717,7 +717,7 @@ func _build_top_bar() -> void:
 	bind_tip(religion_btn, "State Religion & Missionaries", "Your state faith and missionaries in use / available. Click for Religion & Cultures.")
 
 	armies_btn = _add_bar_indicator(hbox, "manpower", 62.0, _toggle_armies_window)
-	bind_breakdown(armies_btn, func() -> Variant: return _call_bridge("getManpowerBreakdown", [], {}), "Armies & Maximum Manpower")
+	bind_breakdown(armies_btn, func() -> Variant: return _call_bridge("getManpowerBreakdown", [], {}), "Armies & Manpower (Fit Men)")
 
 	fleets_btn = _add_bar_indicator(hbox, "sailors", 66.0, _toggle_fleets_window)
 	bind_breakdown(fleets_btn, func() -> Variant: return _call_bridge("getSailorsBreakdown", [], {}), "Fleets & Maximum Sailors")

@@ -660,6 +660,7 @@ func _build_province_people_tab(d: Dictionary) -> void:
 	hdr.add_child(btn_state)
 
 	_add_kv_row(prov_content_box, "Population", str(d.get("populationText", "0")), "Total Inhabitants", "Combined population supporting taxes, production, manpower and sailors.")
+	_add_kv_row(prov_content_box, "In service", str(d.get("militaryServiceText", "None")), "Soldiers & Sailors from Here", str(d.get("militaryServiceTip", "")))
 
 	prov_content_box.add_child(_make_label("Cultures", Color(0.84, 0.78, 0.66), 12))
 	var cultures: Array = d.get("cultures", [])
