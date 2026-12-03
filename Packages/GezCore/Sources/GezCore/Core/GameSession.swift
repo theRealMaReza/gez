@@ -932,7 +932,9 @@ public final class GameSession {
             revision &+= 1
             return true
         } catch {
-            lastSaveStatus = "Load failed: \(error.localizedDescription)"
+            // "\(error)" gives our own words; localizedDescription is a
+            // generic sentence on Windows and Linux.
+            lastSaveStatus = "Load failed: \(error)"
             revision &+= 1
             return false
         }

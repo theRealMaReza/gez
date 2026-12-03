@@ -179,8 +179,9 @@ No new window. Show the language as:
 
 ## 8. Saves and tests
 
-- Court language and its last-change date are stored per country. An old
-  save gets the table in section 4.
+- Court language and its last-change date are stored per country. No
+  old-save handling: saves from another version of Gez are refused (owner,
+  2 Dec 2026).
 - Language and culture-group ids must never be renamed once shipped (as
   for ruling systems).
 - Tests: every culture has exactly one group and one language; every

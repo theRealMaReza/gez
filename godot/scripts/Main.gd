@@ -1998,6 +1998,8 @@ func _refresh_game_menu() -> void:
 		var s_date: String = str(entry.get("gameDate", ""))
 		var s_player: String = str(entry.get("playerName", "Unknown"))
 		var is_auto: bool = bool(entry.get("isAutosave", false))
+		var loadable: bool = bool(entry.get("loadable", true))
+		var made_with: String = str(entry.get("gameVersion", ""))
 
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -2009,10 +2011,17 @@ func _refresh_game_menu() -> void:
 
 		var title_line := s_name + (" [AUTO]" if is_auto else "")
 		text_col.add_child(_make_label(title_line, Color(0.96, 0.92, 0.82), 13))
-		text_col.add_child(_make_label("%s · %s" % [s_player, s_date], Color(0.78, 0.74, 0.66), 11))
+		var sub_line := "%s · %s" % [s_player, s_date]
+		if not loadable:
+			sub_line += " · from %s" % ("an older version" if made_with.is_empty() else "Gez " + made_with)
+		text_col.add_child(_make_label(sub_line, Color(0.78, 0.74, 0.66), 11))
 
 		var load_btn := Button.new()
 		load_btn.text = "Load"
+		# Saves from other versions of Gez can't be loaded (owner, 2 Dec 2026).
+		load_btn.disabled = not loadable
+		if not loadable:
+			load_btn.tooltip_text = "Made with another version of Gez. Start a new game."
 		var save_idx := idx
 		load_btn.pressed.connect(func() -> void: _on_load_save_pressed(save_idx))
 		row.add_child(load_btn)

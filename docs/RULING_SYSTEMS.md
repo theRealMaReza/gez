@@ -177,8 +177,9 @@ The generators check that every system, role, value and formable exists.
 
 ## 6. How it is saved
 
-Nothing to do: the engine saves the whole `RulingState`. Rules for keeping
-old saves loading:
+Nothing to do: the engine saves the whole `RulingState`. Saves from
+another version of Gez are refused (owner, 2 Dec 2026: no backwards
+compatibility), so the rules below only matter within one version:
 - State is matched to the data **by system key**. A new system in the
   data starts from its data in an old save; a removed one is dropped.
 - Never rename a value, country value, role or flag that has shipped;

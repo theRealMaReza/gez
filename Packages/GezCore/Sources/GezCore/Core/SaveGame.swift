@@ -36,8 +36,17 @@ public enum AutosaveFrequency: String, CaseIterable, Sendable, Codable {
     }
 }
 
+/// The version of Gez that writes saves. Saves from any other version are
+/// refused, never converted (owner, 2 Dec 2026: no backwards
+/// compatibility). Raise it with every release ("Releasing a download" in
+/// docs/HANDOFF.md); "0.2-kayser" was the first alpha.
+public enum GameVersion {
+    public static let current = "0.3-dev"
+}
+
 public enum SaveGameError: Error, Equatable, Sendable, CustomStringConvertible {
     case unsupportedFormatVersion(Int)
+    case otherGameVersion(String)
     case incompatibleWorldData(String)
     case corruptSaveData
 
@@ -45,6 +54,9 @@ public enum SaveGameError: Error, Equatable, Sendable, CustomStringConvertible {
         switch self {
         case .unsupportedFormatVersion(let version):
             return "Unsupported save format version \(version)."
+        case .otherGameVersion(let version):
+            let made = version.isEmpty ? "an older version of Gez" : "Gez \(version)"
+            return "This save was made with \(made) and can't be loaded in Gez \(GameVersion.current). Start a new game."
         case .incompatibleWorldData(let detail):
             return "Save file does not match the current world data: \(detail)"
         case .corruptSaveData:
@@ -56,6 +68,9 @@ public enum SaveGameError: Error, Equatable, Sendable, CustomStringConvertible {
 /// Summary information displayed in the Load Game menu.
 public struct SaveMetadata: Equatable, Sendable, Codable {
     public var formatVersion: Int
+    /// Version of Gez that wrote the save; "" for saves from before it was
+    /// recorded (the Kayser alpha). Only read to refuse other versions.
+    public var gameVersion: String
     public var name: String
     public var gameDate: GameDate
     public var playerTag: String?
@@ -65,6 +80,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
 
     public init(
         formatVersion: Int = SaveSnapshot.currentFormatVersion,
+        gameVersion: String = GameVersion.current,
         name: String,
         gameDate: GameDate,
         playerTag: String?,
@@ -73,6 +89,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         isAutosave: Bool = false
     ) {
         self.formatVersion = formatVersion
+        self.gameVersion = gameVersion
         self.name = name
         self.gameDate = gameDate
         self.playerTag = playerTag
@@ -80,6 +97,27 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         self.savedAt = savedAt
         self.isAutosave = isAutosave
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave
+    }
+
+    // A save without a version still lists in the Load menu, so the player
+    // is told why it can't load instead of seeing "corrupted".
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        formatVersion = try c.decode(Int.self, forKey: .formatVersion)
+        gameVersion = try c.decodeIfPresent(String.self, forKey: .gameVersion) ?? ""
+        name = try c.decode(String.self, forKey: .name)
+        gameDate = try c.decode(GameDate.self, forKey: .gameDate)
+        playerTag = try c.decodeIfPresent(String.self, forKey: .playerTag)
+        playerName = try c.decodeIfPresent(String.self, forKey: .playerName)
+        savedAt = try c.decode(Date.self, forKey: .savedAt)
+        isAutosave = try c.decode(Bool.self, forKey: .isAutosave)
+    }
+
+    /// False for saves from any other version of Gez.
+    public var isLoadable: Bool { gameVersion == GameVersion.current }
 }
 
 public struct SaveEntry: Identifiable, Equatable, Sendable {
@@ -722,6 +760,7 @@ public enum SaveStorage {
         let playerName = playerID.map { simulation.world.countries.name[$0.index] }
         let metadata = SaveMetadata(
             formatVersion: SaveSnapshot.currentFormatVersion,
+            gameVersion: GameVersion.current,
             name: name,
             gameDate: simulation.date,
             playerTag: playerTag,
@@ -741,6 +780,12 @@ public enum SaveStorage {
         from data: Data,
         baseWorldFactory: () throws -> World = { Scenario1453.makeWorld() }
     ) throws -> (simulation: Simulation, metadata: SaveMetadata) {
+        // Check the version first: an older save's world may not even decode.
+        struct Header: Decodable { var metadata: SaveMetadata }
+        if let header = try? JSONDecoder().decode(Header.self, from: data),
+           header.metadata.gameVersion != GameVersion.current {
+            throw SaveGameError.otherGameVersion(header.metadata.gameVersion)
+        }
         let archive: SaveArchive
         do {
             archive = try JSONDecoder().decode(SaveArchive.self, from: data)

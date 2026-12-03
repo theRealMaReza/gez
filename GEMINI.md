@@ -80,6 +80,9 @@ is open, and do **not** merge it yourself, when it:
    `tools/models`, `tools/terrain`).
 2. **Is a 20.7 region pull request** (until all regions are merged).
 3. **Changes the save format**: what is written to or read from a save.
+   No backwards compatibility (owner, 2 Dec 2026): saves from another
+   version of Gez are refused; never add fallbacks so old saves load,
+   and no "old saves load" tests.
 4. **Changes the shared engine**: the order of the daily or monthly tick,
    `GameRandom`, the Godot bridge (`@Callable` functions), or the 20.8
    ruling-systems engine itself (adding data or a system *on top of* it
