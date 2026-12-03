@@ -144,7 +144,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 1
+    public static let currentFormatVersion = 2
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -160,6 +160,7 @@ public struct SaveSnapshot: Sendable, Codable {
         public var holder: [CharacterID?]
         public var cores: [Set<CountryID>]
         public var claims: [Set<CountryID>]
+        public var claimExpiry: [[CountryID: GameDate]]
         public var occupiedBy: [CountryID?]
         public var occupationTarget: [CountryID?]
         public var occupationProgressDays: [Int]
@@ -338,6 +339,7 @@ public struct SaveSnapshot: Sendable, Codable {
             holder: w.provinces.holder,
             cores: w.provinces.cores,
             claims: w.provinces.claims,
+            claimExpiry: w.provinces.claimExpiry,
             occupiedBy: w.provinces.occupiedBy,
             occupationTarget: w.provinces.occupationTarget,
             occupationProgressDays: w.provinces.occupationProgressDays,
@@ -530,6 +532,7 @@ public struct SaveSnapshot: Sendable, Codable {
         w.provinces.holder = provinces.holder
         w.provinces.cores = provinces.cores
         w.provinces.claims = provinces.claims
+        w.provinces.claimExpiry = provinces.claimExpiry
         w.provinces.occupiedBy = provinces.occupiedBy
         w.provinces.occupationTarget = provinces.occupationTarget
         w.provinces.occupationProgressDays = provinces.occupationProgressDays

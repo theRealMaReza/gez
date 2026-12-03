@@ -375,3 +375,40 @@ culture-change historical events.
   in debt, median tech steady at 33 (max 45–52).
 - **Major powers & wars:** Ottomans hold Konstantiniyye and 49–78 provinces
   across all 6 runs; oldest active war is 1–2 years; zero crashes.
+
+---
+
+## Run 9 — Diplomats and Fabricated Claims (3 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47065804929`, commit `03d9453`)
+after implementing Phase 20.9 part 1 (Diplomats and Fabricated Claims, PRs
+#144, #146, #149, #150): 2 diplomats per country (+1 with a Diplomacy >= 12
+chancellor), distance-based travel (4–45 days), Fabricate Claim (~12 months
+base, longer for rich/distant provinces, 1–2% monthly discovery risk, 25-year
+expiry), diplomat-tied Improve Relations, Historical/Free AI diplomat rules
+with anti-spam caps, Diplomacy & Province panel UI, and save format v2.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | `TUR` provs | Median / Max treasury | In debt | Pop (M) | Median / Max tech | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 284 | 131 | 33 / 21 | 69 | 395 / 25,330 | 0 | 416.3 | 33 / 49 | 0 / 0 yr | 30.8 |
+| Historical, seed 2 | 271 | 144 | 44 / 32 | 62 | 600 / 116,599 | 0 | 409.1 | 33 / 48 | 3 / 2 yr | 32.0 |
+| Historical, seed 3 | 263 | 152 | 38 / 29 | 55 | 514 / 114,681 | 0 | 398.8 | 33 / 48 | 1 / 2 yr | 48.9 |
+| Free, seed 1 | 248 | 167 | 76 / 5 | 58 | 300 / 41,948 | 0 | 403.1 | 33 / 46 | 1 / 1 yr | 64.3 |
+| Free, seed 2 | 282 | 133 | 79 / gone | 57 | 366 / 118,049 | 0 | 410.2 | 33 / 44 | 0 / 0 yr | 61.2 |
+| Free, seed 3 | 261 | 154 | 49 / 22 | 63 | 452 / 162,138 | 0 | 408.8 | 33 / 47 | 3 / 1 yr | 61.6 |
+
+### Run 8 → Run 9 comparison
+- **Intended consolidation from fabricated claims:** same-faith neighbours of
+  comparable size can now fabricate claims and wage Claim wars instead of
+  being stuck with "No casus belli". Across the century, 248–284 realms
+  survive to 1550 (131–167 vanished, vs 335–348 alive in Run 8). Historical
+  AI stays more restrained (263–284 alive) than Free AI (248–282 alive).
+- **Economy, population, and tech remain rock-solid:** world population
+  398.8–416.3M, median treasury 300–600, **0 realms in debt** across all 6
+  games, median tech steady at 33 (max 44–49).
+- **Major powers & wars:** Ottomans hold Konstantiniyye in all 6 games
+  (and fabricate/declare historical Claim wars on Bosnia and Karaman);
+  Castile/Aragon unite in Free seed 2; oldest active war at 1550 is 0–2
+  years; zero crashes.
