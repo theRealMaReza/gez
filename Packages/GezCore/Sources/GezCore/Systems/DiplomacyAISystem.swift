@@ -90,6 +90,13 @@ public enum DiplomacyAISystem {
 
         // 2. Peacetime treaties (every country) & war declarations (staggered half per month for speed)
         let loanCounts = computeLoanCounts(world, countryCount: n)
+        var fabricatedClaimCounts = Array(repeating: 0, count: n)
+        let expiryCount = min(world.provinces.claims.count, world.provinces.claimExpiry.count)
+        for p in 0..<expiryCount where !world.provinces.claimExpiry[p].isEmpty {
+            for (claimer, _) in world.provinces.claimExpiry[p] where claimer.index < n {
+                fabricatedClaimCounts[claimer.index] += 1
+            }
+        }
         let sengokuOpen = ShogunateSystem.internalWarsAllowed(in: world)
         for c in world.countries.ids {
             guard !world.humanCountries.contains(c),
@@ -118,6 +125,16 @@ public enum DiplomacyAISystem {
                         country: c,
                         landNeighbors: cbNeighbors[c.index],
                         ownedProvinces: cbOwned,
+                        date: date
+                    )
+                    manageDiplomatsAI(
+                        &world,
+                        country: c,
+                        ownedProvinces: cbOwned,
+                        landNeighbors: cbNeighbors[c.index],
+                        devByCountry: devByCountry,
+                        soldiersByCountry: soldiersByCountry,
+                        fabricatedClaimCount: fabricatedClaimCounts[c.index],
                         date: date
                     )
                 }
@@ -1179,6 +1196,220 @@ public enum DiplomacyAISystem {
         if let recipient = target {
             DiplomacySystem.sendGift(&world, from: c, to: recipient, amount: giftAmount, date: date)
         }
+    }
+
+    /// Phase 20.9: AI diplomat management (Fabricate Claim & Improve Relations).
+    /// Historical AI fabricates primarily towards its active `conquer_province` goals;
+    /// Free AI fabricates on eligible weaker/comparable neighbors; both cap claims to avoid spam.
+    public static func manageDiplomatsAI(
+        _ world: inout World,
+        country c: CountryID,
+        ownedProvinces: [[ProvinceID]],
+        landNeighbors: Set<CountryID>,
+        devByCountry: [Int],
+        soldiersByCountry: [Int],
+        fabricatedClaimCount: Int,
+        date: GameDate
+    ) {
+        let missions = world.diplomacy.activeMissions(for: c)
+        let isFree = AIGoalSystem.isFreeMode(for: c, in: world)
+        let allyGoals = isFree ? [] : AIGoalSystem.activeAllyTargets(for: c, date: date, in: world)
+
+        // 1. Recall working improve-relations diplomats once target opinion is comfortably high.
+        for m in missions where m.phase == .working {
+            if case .improveRelations(let target) = m.task {
+                let threshold = allyGoals.contains(target) ? 90 : 75
+                if world.diplomacy.opinion(of: c, by: target) >= threshold {
+                    DiplomacySystem.recallDiplomat(&world, sender: c, missionID: m.id, date: date)
+                }
+            }
+        }
+
+        guard world.diplomacy.availableDiplomats(for: c, in: world) > 0 else { return }
+
+        let activeFabrications = missions.filter {
+            if case .fabricateClaim = $0.task { return true }
+            return false
+        }.count
+        let activeImproves = missions.filter {
+            if case .improveRelations = $0.task { return true }
+            return false
+        }.count
+        let atWar = !world.diplomacy.activeWars(for: c).isEmpty
+
+        // 2. Fabricate Claim: at most 1 active fabrication and 3 total fabricated claims.
+        if !atWar && activeFabrications == 0 && fabricatedClaimCount < 3 {
+            let targetProvince: ProvinceID?
+            if !isFree {
+                targetProvince = pickHistoricalClaimTarget(world, country: c, date: date)
+            } else {
+                targetProvince = pickFreeClaimTarget(
+                    world,
+                    country: c,
+                    ownedProvinces: ownedProvinces,
+                    devByCountry: devByCountry,
+                    soldiersByCountry: soldiersByCountry
+                )
+            }
+            if let pid = targetProvince {
+                _ = DiplomacySystem.sendDiplomatFabricateClaim(&world, from: c, on: pid, date: date)
+            }
+        }
+
+        // 3. Improve Relations: keep at most 1 active improve-relations diplomat.
+        guard world.diplomacy.availableDiplomats(for: c, in: world) > 0,
+              activeImproves == 0 else { return }
+
+        if let improveTarget = pickImproveRelationsTarget(
+            world,
+            country: c,
+            ownedProvinces: ownedProvinces,
+            landNeighbors: landNeighbors,
+            devByCountry: devByCountry,
+            allyGoals: allyGoals
+        ) {
+            _ = DiplomacySystem.sendDiplomatImproveRelations(&world, from: c, with: improveTarget, date: date)
+        }
+    }
+
+    private static func pickHistoricalClaimTarget(
+        _ world: World,
+        country c: CountryID,
+        date: GameDate
+    ) -> ProvinceID? {
+        let peaceTargets = AIGoalSystem.activePeaceTargets(for: c, date: date, in: world)
+        let conquerTargets = AIGoalSystem.activeConquerProvinces(for: c, date: date, in: world)
+        for pid in conquerTargets {
+            guard pid.index >= 0 && pid.index < world.provinces.count,
+                  let owner = world.provinces.owner[pid.index],
+                  !peaceTargets.contains(owner) else { continue }
+            if DiplomatRules.validateFabricateClaim(by: c, on: pid, in: world).isValid {
+                return pid
+            }
+        }
+        return nil
+    }
+
+    private static func pickFreeClaimTarget(
+        _ world: World,
+        country c: CountryID,
+        ownedProvinces: [[ProvinceID]],
+        devByCountry: [Int],
+        soldiersByCountry: [Int]
+    ) -> ProvinceID? {
+        let myDev = max(1, devByCountry[c.index])
+        let mySoldiers = soldiersByCountry[c.index]
+        let traits = AIGoalSystem.traitProfile(for: c, in: world)
+
+        // Countries on which we already hold a claim or core (avoid claim spam on one target).
+        var alreadyClaimedOwners = Set<CountryID>()
+        for p in 0..<world.provinces.count {
+            guard let owner = world.provinces.owner[p], owner != c else { continue }
+            if world.provinces.claims[p].contains(c) || world.provinces.cores[p].contains(c) {
+                alreadyClaimedOwners.insert(owner)
+            }
+        }
+
+        // Collect direct border candidate provinces deterministically.
+        var candidates = Set<ProvinceID>()
+        for ownP in ownedProvinces[c.index] {
+            for nb in world.provinces.neighbors[ownP.index] {
+                if let owner = world.provinces.owner[nb.index], owner != c {
+                    candidates.insert(nb)
+                }
+            }
+        }
+
+        // If no land candidates, consider coastal provinces in the same sea zone.
+        if candidates.isEmpty {
+            for ownP in ownedProvinces[c.index] where ownP.index < world.provinceSeas.count {
+                for sz in world.provinceSeas[ownP.index] where sz.index < world.seaZones.coast.count {
+                    for coastal in world.seaZones.coast[sz.index] {
+                        if let owner = world.provinces.owner[coastal.index], owner != c {
+                            candidates.insert(coastal)
+                        }
+                    }
+                }
+            }
+        }
+
+        var bestProvince: ProvinceID?
+        var bestScore = Int.min
+
+        for pid in candidates.sorted(by: { $0.index < $1.index }) {
+            guard let owner = world.provinces.owner[pid.index] else { continue }
+            guard !alreadyClaimedOwners.contains(owner) else { continue }
+            guard world.diplomacy.opinion(of: c, by: owner) < 40 else { continue }
+
+            let ownerDev = max(1, devByCountry[owner.index])
+            let ownerSoldiers = soldiersByCountry[owner.index]
+            if ownerDev > max(12, Int(Double(myDev) * 1.5))
+                && ownerSoldiers > max(3000, Int(Double(mySoldiers) * 1.5)) {
+                continue
+            }
+            if traits.warMultiplier < 0.85 && ownerDev >= myDev {
+                continue
+            }
+            guard DiplomatRules.validateFabricateClaim(by: c, on: pid, in: world).isValid else {
+                continue
+            }
+
+            let score = world.provinces.development[pid.index] * 10 - ownerDev / 2
+            if score > bestScore {
+                bestScore = score
+                bestProvince = pid
+            }
+        }
+
+        return bestProvince
+    }
+
+    private static func pickImproveRelationsTarget(
+        _ world: World,
+        country c: CountryID,
+        ownedProvinces: [[ProvinceID]],
+        landNeighbors: Set<CountryID>,
+        devByCountry: [Int],
+        allyGoals: [CountryID]
+    ) -> CountryID? {
+        func eligible(_ t: CountryID, maxOpinion: Int, minOpinion: Int = -100) -> Bool {
+            guard t != c, t.index < ownedProvinces.count, !ownedProvinces[t.index].isEmpty else { return false }
+            let op = world.diplomacy.opinion(of: c, by: t)
+            guard op >= minOpinion && op < maxOpinion else { return false }
+            return DiplomatRules.validateImproveRelations(by: c, with: t, in: world).isValid
+        }
+
+        // 1. Historical ally_with goals.
+        for t in allyGoals where eligible(t, maxOpinion: 80) {
+            return t
+        }
+        // 2. Coalition members against us.
+        if let coal = world.diplomacy.coalitions[c], !coal.isEmpty {
+            for m in coal.sorted(by: { $0.index < $1.index }) where eligible(m, maxOpinion: 15, minOpinion: -85) {
+                return m
+            }
+        }
+        // 3. Disloyal subjects.
+        for s in world.countries.subjects(of: c) where eligible(s, maxOpinion: 60) {
+            return s
+        }
+        // 4. Existing allies with low opinion.
+        var allies: [CountryID] = []
+        for t in world.diplomacy.treaties where t.type == .alliance {
+            if t.first == c { allies.append(t.second) }
+            else if t.second == c { allies.append(t.first) }
+        }
+        for ally in allies.sorted(by: { $0.index < $1.index }) where eligible(ally, maxOpinion: 60) {
+            return ally
+        }
+        // 5. Stronger land neighbors with negative opinion.
+        let myDev = max(1, devByCountry[c.index])
+        for nb in landNeighbors.sorted(by: { $0.index < $1.index }) {
+            if devByCountry[nb.index] > myDev && eligible(nb, maxOpinion: 0, minOpinion: -75) {
+                return nb
+            }
+        }
+        return nil
     }
 
     private static func computeLoanCounts(_ world: World, countryCount: Int) -> [Int] {
