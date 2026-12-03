@@ -101,9 +101,10 @@ final class CultureLanguageEventsTests: XCTestCase {
         if popCount(world, country: tur, culture: turkmen) == 0 {
             if let p = (0..<world.provinces.count).first(where: { pid in
                 world.regionName(of: ProvinceID(pid)) == "Anatolia"
+                    && world.provinces.owner[pid] != nil
                     && world.pops.range(for: ProvinceID(pid)).contains { world.pops.culture[$0] == turkmen && world.pops.size[$0] > 0 }
-            }) {
-                world.transferProvince(ProvinceID(p), to: tur, from: world.provinces.owner[p])
+            }), let prev = world.provinces.owner[p] {
+                world.transferProvince(ProvinceID(p), to: tur, from: prev)
             }
         }
         XCTAssertTrue(EventSystem.evaluate(turkmenEv.trigger, in: world, for: tur, date: date))
