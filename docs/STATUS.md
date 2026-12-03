@@ -304,8 +304,11 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   "Complete mission" button); a glowing **Missions medallion in the top
   bar**; the player **clicks to complete** a ready mission (the AI
   completes at once). Spec: DESIGN "Mission trees (Phase 21)", picture
-  `docs/mockups/missions_B.jpg`. **64 mission pictures** to paint
-  (`docs/ART_PROMPTS.md`, "Mission pictures"; **247 paintings** in all).
+  `docs/mockups/missions_B.jpg`. **124 mission pictures** to paint
+  (`docs/ART_PROMPTS.md`, "Mission pictures"; **307 paintings** in all).
+  23 full trees: the owner's 11 first, then Portugal, Austria, Hungary,
+  Venice, Delhi, Vijayanagara, Ming, Joseon, Ashikaga, Ayutthaya, Mali,
+  Songhai (#155).
   G19 prompt's screen part updated in the Project (`claude/PHASE_PROMPTS.md`).
 
 ## Saving tokens (owner's choice, 16 Nov 2026)

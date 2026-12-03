@@ -546,7 +546,7 @@ effects; the Phase 15 historical AI then follows them.
   the tree on the left, a page with the painting, requirements, rewards
   and a "Complete mission" button on the right; a glowing Missions
   medallion in the top bar; missions finish when the player clicks
-  (the AI at once). 64 mission pictures to paint in `docs/ART_PROMPTS.md`.
+  (the AI at once). 124 mission pictures to paint in `docs/ART_PROMPTS.md`.
   Next: **G19** (Gemini) builds the engine, trees, AI and the screen.
 
 ### Backlog (decide later)

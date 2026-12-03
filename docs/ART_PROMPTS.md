@@ -3,7 +3,7 @@
 Paintings the owner makes in the free Gemini app. One prompt per picture.
 Written 22 Nov 2026 for Phase 20 (main menu, loading screen, the 70 events
 of Phase 14, and 29 painted portraits); 86 more event prompts added
-2 Dec 2026 for the ruling-system and regional events; 64 mission
+2 Dec 2026 for the ruling-system and regional events; 124 mission
 pictures added 3 Dec 2026 for Phase 21 (at the end of this file).
 
 ## How to make one
@@ -408,10 +408,9 @@ and the rest show the plain parchment placeholder until painted. When
 Gemini writes the trees (G19) it uses these keys for these missions and
 adds a prompt here for any other mission it thinks deserves a painting.
 
-**64 pictures** in this first list (the 11 first full trees). The other
+**124 pictures**: 64 for the 11 first full trees and 60 for the other
 major powers (Portugal, Austria, Hungary, Venice, Delhi, Vijayanagara,
-Ming, Joseon, Ashikaga, Ayutthaya, Mali, Songhai) get theirs when
-Gemini writes their trees.
+Ming, Joseon, Ashikaga, Ayutthaya, Mali, Songhai).
 
 #### Ottoman Empire (the missions in the mock-up)
 
@@ -531,3 +530,125 @@ Gemini writes their trees.
 | `gra_hold_the_frontier.png` | Nasrid horsemen with leather shields guarding a white hill town on the frontier, Castilian riders in the distance. |
 | `als_proclaim_al_andalus.png` | A ruler of Granada riding into Córdoba, Andalusi banners, the great mosque's arches behind, citizens lining the streets. |
 | `als_cordoba_restored.png` | The forest of red-and-white striped arches inside the Great Mosque of Córdoba, worshippers and lamps. |
+
+### The other major powers (added 3 Dec 2026)
+
+#### Portugal
+
+| File | Prompt |
+|---|---|
+| `por_african_strongholds.png` | Portuguese knights storming the sea gate of Ksar es-Seghir on the Moroccan coast, galleys and carracks offshore, 1458. |
+| `por_sagres_navigators.png` | Navigators and mapmakers bent over charts, an astrolabe and a globe in a stone room above the sea at Sagres, caravels at anchor below. |
+| `por_elmina.png` | Portuguese builders raising the white castle of São Jorge da Mina on the Gold Coast, local chiefs and traders watching, 1482. |
+| `por_cape_of_good_hope.png` | Two caravels battling huge waves under storm clouds off a rocky southern cape, sailors hauling ropes. |
+| `por_india_route.png` | Portuguese ships arriving at Calicut, a crowd on the beach, a Hindu ruler's envoys in white with parasols, coconut palms. |
+
+#### Austria
+
+| File | Prompt |
+|---|---|
+| `aus_aeiou.png` | Emperor Frederick III in a Gothic chamber marking his motto on a stone tablet, a scribe and courtiers beside him, the Habsburg arms on the wall. |
+| `aus_burgundian_marriage.png` | The wedding of Maximilian of Austria and Mary of Burgundy in Ghent, 1477, rich Flemish costume, candles and tapestries. |
+| `aus_vienna_regained.png` | Habsburg troops entering Vienna through a gate below St Stephen's Cathedral, citizens cheering, 1490. |
+| `aus_bohemia_hungary.png` | Two crowns, of Bohemia and of Hungary, carried in procession into a cathedral towards a Habsburg prince. |
+| `aus_imperial_crown.png` | The Imperial Crown of the Holy Roman Empire on a velvet cushion before the seven electors in their red robes. |
+
+#### Hungary
+
+| File | Prompt |
+|---|---|
+| `hun_belgrade_relief.png` | Hungarian and crusader river boats breaking the Ottoman blockade of Belgrade on the Danube, smoke and fire, 1456. |
+| `hun_black_army.png` | The mercenary Black Army of King Matthias in dark armour and black banners drawn up on a plain, guns and war wagons. |
+| `hun_corvina_library.png` | King Matthias Corvinus in his library at Buda among scholars, illuminated manuscripts open on lecterns. |
+| `hun_vienna_taken.png` | King Matthias riding into Vienna in triumph, Hungarian hussars, the spire of St Stephen's, 1485. |
+| `hun_hold_the_border.png` | A chain of Hungarian border castles along a river valley, a garrison watching Ottoman raiders in the distance. |
+
+#### Venice
+
+| File | Prompt |
+|---|---|
+| `ven_marriage_of_the_sea.png` | The Doge on the golden state barge casting a ring into the lagoon, gondolas and galleys all around, Venice behind. |
+| `ven_stato_da_mar.png` | Venetian galleys in the harbour of Candia on Crete, the winged lion on the fortress gate, merchants unloading wine and spices. |
+| `ven_cyprus.png` | Queen Caterina Cornaro handing over the crown of Cyprus to Venetian officials in Famagusta, 1489. |
+| `ven_terraferma.png` | Venetian condottieri and infantry on a road in the Po plain, walled towns and poplars, the lion banner. |
+| `ven_arsenal.png` | Shipwrights in the Arsenal of Venice building galleys in a long row of covered docks, timber and pitch. |
+
+#### Delhi
+
+| File | Prompt |
+|---|---|
+| `del_lodi_restoration.png` | An Afghan sultan holding court in a red sandstone hall in Delhi, Afghan nobles in turbans seated on carpets. |
+| `del_jaunpur_war.png` | Delhi's war elephants and Afghan horsemen clashing with Jaunpur's army on a plain by the Ganges. |
+| `del_agra.png` | Builders founding a new capital at Agra on the Yamuna, a sultan inspecting the walls, boats on the river. |
+| `del_afghan_nobles.png` | Afghan chiefs swearing loyalty to a sultan, hands on a Qur'an, tents and horses in a camp. |
+| `del_gangetic_plain.png` | A Delhi army on the march across the Gangetic plain at dawn, elephants, banners and villages in the mist. |
+
+#### Vijayanagara
+
+| File | Prompt |
+|---|---|
+| `vij_hampi.png` | The city of Vijayanagara among giant boulders, the tall gopuram of a temple, crowds in the bazaar street, the Tungabhadra river. |
+| `vij_raichur_doab.png` | Vijayanagara's army with war elephants and cannon facing a Bahmani fortress across the Raichur plain. |
+| `vij_horse_trade.png` | Arab and Persian horse traders unloading fine horses at a Malabar port for Vijayanagara's buyers. |
+| `vij_mahanavami.png` | The Mahanavami festival: the king on a great stone platform watching dancers, elephants and soldiers parade. |
+| `vij_nayakas.png` | Nayaka governors kneeling before the Vijayanagara king to receive their lands, gold and silk gifts. |
+
+#### Ming
+
+| File | Prompt |
+|---|---|
+| `mng_northern_walls.png` | Ming workers and soldiers building brick watchtowers of the Great Wall along a mountain ridge, steppe beyond. |
+| `mng_restore_the_emperor.png` | An emperor returning to the Forbidden City from Mongol captivity, officials kneeling in the snow before the gate. |
+| `mng_grand_canal.png` | Grain barges on the Grand Canal passing a lock and a city gate, boatmen and officials with registers. |
+| `mng_tributary_embassies.png` | Foreign envoys from many lands bringing gifts before the Ming emperor in a red-pillared hall, giraffes and horses among the tribute. |
+| `mng_coastal_defence.png` | Ming soldiers and war junks guarding a fortified harbour against pirate ships, cannon smoke on the water. |
+
+#### Joseon
+
+| File | Prompt |
+|---|---|
+| `jos_hangul.png` | Scholars presenting a new written alphabet to a Korean king in a palace hall, brushes and paper, early morning light. |
+| `jos_northern_frontier.png` | Joseon soldiers in padded armour building forts along the Yalu River, Jurchen horsemen watching from the hills. |
+| `jos_turtle_ships.png` | Korean warships with armoured, spiked roofs rowing out of a harbour, cannon ports open. |
+| `jos_civil_service.png` | Young scholars writing exam essays in rows at the palace courtyard, officials watching from a pavilion. |
+| `jos_tsushima.png` | Joseon and Japanese envoys exchanging seals and trade permits on a dock at Tsushima, small ships. |
+
+#### Ashikaga Shogunate
+
+| File | Prompt |
+|---|---|
+| `ash_silver_pavilion.png` | The Silver Pavilion in its moss garden at Kyoto, the shogun at a tea gathering with monks and artists. |
+| `ash_onin_war.png` | Samurai armies fighting in the burning streets of Kyoto, temple roofs aflame, 1467. |
+| `ash_tally_trade.png` | Japanese trading ships with tally permits arriving at Ningbo, Ming officials checking documents. |
+| `ash_reunite_the_realm.png` | A warlord's army with banners and matchlocks marching into Kyoto, townspeople bowing at the gate. |
+| `ash_castle_towns.png` | A new hilltop castle with white walls and curved roofs above a busy castle town and rice fields. |
+
+#### Ayutthaya
+
+| File | Prompt |
+|---|---|
+| `ayu_ayutthaya_capital.png` | The island city of Ayutthaya with its tall white prangs and golden spires, boats crowding the rivers around it. |
+| `ayu_lan_na_war.png` | Siamese and Lan Na war elephants duelling in a forest clearing, armoured riders with long-handled blades. |
+| `ayu_angkor.png` | Siamese soldiers among the stone towers of Angkor, a monk and a captain looking at the great temple. |
+| `ayu_maritime_trade.png` | Chinese junks, Persian ships and Siamese boats at Ayutthaya's foreign quarter, warehouses and merchants. |
+| `ayu_sakdina.png` | Siamese officials recording ranks of land and people on palm-leaf registers before a king on a raised throne. |
+
+#### Mali
+
+| File | Prompt |
+|---|---|
+| `mal_timbuktu.png` | The mud-brick Sankore mosque of Timbuktu, scholars and students with manuscripts in its courtyard. |
+| `mal_hold_the_niger.png` | Mali's horsemen in quilted armour defending a river crossing on the Niger against Songhai canoes. |
+| `mal_gold_fields.png` | Miners panning gold from riverbanks in the Bambuk hills, a royal official weighing the gold dust. |
+| `mal_mansa_court.png` | A mansa enthroned under a silk parasol in a palace yard, a griot speaking, courtiers bowing with dust on their heads. |
+| `mal_atlantic_coast.png` | Mali's officials meeting Portuguese traders on the Gambia river, canoes and a caravel at anchor. |
+
+#### Songhai
+
+| File | Prompt |
+|---|---|
+| `son_sonni_ali.png` | Sonni Ali's cavalry charging along the Niger with a fleet of war canoes beside them, Timbuktu in the distance. |
+| `son_jenne.png` | The siege of Jenne, its great mud-brick mosque and walls on an island in the floodplain, Songhai camp around it. |
+| `son_askia_pilgrimage.png` | Askia Muhammad's caravan setting out for Mecca, camels loaded with gold, horsemen and scholars. |
+| `son_gao.png` | The market and mosque of Gao on the Niger, salt slabs, cloth and kola nuts, boats on the river. |
+| `son_hausa_campaign.png` | Songhai horsemen riding up to the walls of a Hausa city on the savannah, archers on the battlements. |
