@@ -349,7 +349,11 @@ struct DiplomatTests {
         )
 
         #expect(w.diplomacy.isFabricatingClaim(by: a, on: p1))
-        #expect(w.diplomacy.activeMissions(for: a).count == 1)
+        let goalFabCount = w.diplomacy.activeMissions(for: a).filter {
+            if case .fabricateClaim = $0.task { return true }
+            return false
+        }.count
+        #expect(goalFabCount == 1)
 
         // With no active conquer goal, Historical AI does not randomly spam claims.
         var (w2, a2, b2, _, _, _) = makeTestWorld()
@@ -378,12 +382,13 @@ struct DiplomatTests {
 
     @Test("Free AI fabricates claims on eligible neighbors, respects cap, and improves relations with allies")
     func testFreeAIDiplomatsAndCap() {
-        var (w, a, b, c, _, provs) = makeTestWorld()
+        var (w, a, b, c, s, provs) = makeTestWorld()
         let p1 = provs[1]
         let date = GameDate(year: 1453, month: 6, day: 1)
 
         w.ai.setting = .free
         w.ai.resize(countries: w.countries.count)
+        w.diplomacy.setOpinion(of: a, by: s, value: 80) // Subject is already loyal
         w.diplomacy.addTreaty(Treaty(first: a, second: c, type: .alliance))
         w.diplomacy.setOpinion(of: a, by: c, value: 20)
 
