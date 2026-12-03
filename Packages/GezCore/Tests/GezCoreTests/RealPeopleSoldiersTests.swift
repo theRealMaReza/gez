@@ -318,8 +318,8 @@ final class RealPeopleSoldiersTests: XCTestCase {
         )
         ArmySystem.refreshManpower(&sim.world, tur)
 
-        let data = try SaveStorage.encode(sim, name: "SoldiersRoundTrip", playerTag: "TUR")
-        let (loaded, meta) = try SaveStorage.decode(data)
+        let data = try SaveStorage.encodeArchive(sim, name: "SoldiersRoundTrip", playerTag: "TUR")
+        let (loaded, meta) = try SaveStorage.decodeArchive(from: data)
         XCTAssertEqual(meta.formatVersion, SaveSnapshot.currentFormatVersion)
         XCTAssertEqual(loaded.world.military.provinceManpower, sim.world.military.provinceManpower)
         XCTAssertEqual(loaded.world.military.manpower[tur.index], sim.world.military.manpower[tur.index], accuracy: 0.1)
