@@ -215,9 +215,11 @@ final class RealPeopleSoldiersTests: XCTestCase {
         ArmySystem.runMonthly(&world, date: GameDate(year: 1453, month: 7, day: 1), random: &rng)
         XCTAssertEqual(world.military.manpower[ser.index], mpExhausted, accuracy: 1.0)
 
-        // Albania starts with 3,000 men serving out of ~61k pop, leaving 0 spare manpower.
+        // Albania starts with 3,000 men serving out of ~61k pop, leaving 0 fit peasants and unable to recruit infantry.
         let alb = try XCTUnwrap(world.countries.id(forTag: "ALB"))
-        XCTAssertEqual(world.military.manpower[alb.index], 0, accuracy: 1.0)
+        let albCap = try XCTUnwrap(world.countries.capital[alb.index])
+        XCTAssertEqual(ArmySystem.manpowerComponents(world, alb).availablePeasants, 0, accuracy: 1.0)
+        XCTAssertEqual(ArmySystem.recruitRefusal(world, alb, in: albCap, unit: inf.id, checkMoney: false), .notEnoughManpower)
     }
 
     func testPopulationAndTaxFallWithHeavyLosses() throws {
