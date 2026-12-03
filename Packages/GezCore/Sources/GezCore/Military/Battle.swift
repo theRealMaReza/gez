@@ -58,6 +58,12 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
     public var attackerCasualties: [ProvinceClassLoss]
     /// Per-province class casualties accumulated by defending non-mercenary regiments.
     public var defenderCasualties: [ProvinceClassLoss]
+    /// Maximum regiments each side can field in its front row (set by terrain & military tech).
+    public var frontlineWidth: Int
+    /// True if the attacking side's front line wrapped around the defender's flanks at any point.
+    public var attackerFlanked: Bool
+    /// True if the defending side's front line wrapped around the attacker's flanks at any point.
+    public var defenderFlanked: Bool
 
     public init(
         id: String,
@@ -79,7 +85,10 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
         attackerDiceRoll: Int = 5,
         defenderDiceRoll: Int = 5,
         attackerCasualties: [ProvinceClassLoss] = [],
-        defenderCasualties: [ProvinceClassLoss] = []
+        defenderCasualties: [ProvinceClassLoss] = [],
+        frontlineWidth: Int = 12,
+        attackerFlanked: Bool = false,
+        defenderFlanked: Bool = false
     ) {
         self.id = id
         self.province = province
@@ -101,6 +110,9 @@ public struct Battle: Sendable, Identifiable, Equatable, Codable {
         self.defenderDiceRoll = defenderDiceRoll
         self.attackerCasualties = attackerCasualties
         self.defenderCasualties = defenderCasualties
+        self.frontlineWidth = frontlineWidth
+        self.attackerFlanked = attackerFlanked
+        self.defenderFlanked = defenderFlanked
     }
 
     public mutating func recordCasualty(
@@ -146,6 +158,12 @@ public struct BattleReport: Sendable, Identifiable, Equatable, Codable {
     public var defenderLosses: Int
     public var daysFought: Int
     public var wasStackwipe: Bool
+    /// Frontline width (regiments per row) used in this battle.
+    public var frontlineWidth: Int
+    /// Which side wrapped around the enemy flanks: `"attacker"`, `"defender"`, `"both"`, or `"none"`.
+    public var flankingSide: String
+    /// True when the beaten army had no safe province to retreat to and was lost.
+    public var destroyedNoRetreat: Bool
 
     public init(
         id: String,
@@ -160,7 +178,10 @@ public struct BattleReport: Sendable, Identifiable, Equatable, Codable {
         attackerLosses: Int,
         defenderLosses: Int,
         daysFought: Int,
-        wasStackwipe: Bool
+        wasStackwipe: Bool,
+        frontlineWidth: Int = 12,
+        flankingSide: String = "none",
+        destroyedNoRetreat: Bool = false
     ) {
         self.id = id
         self.province = province
@@ -175,5 +196,8 @@ public struct BattleReport: Sendable, Identifiable, Equatable, Codable {
         self.defenderLosses = defenderLosses
         self.daysFought = daysFought
         self.wasStackwipe = wasStackwipe
+        self.frontlineWidth = frontlineWidth
+        self.flankingSide = flankingSide
+        self.destroyedNoRetreat = destroyedNoRetreat
     }
 }

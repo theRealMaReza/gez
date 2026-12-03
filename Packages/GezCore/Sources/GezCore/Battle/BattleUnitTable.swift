@@ -53,6 +53,8 @@ public struct BattleUnitTable: Sendable, Equatable {
     public var targetStructure: [Int] = []     // -1 = none (Part C fort assaults)
     public var siegeEquipment: [SiegeEquipmentKind] = []
     public var isRouting: [Bool] = []
+    public var isSurrounded: [Bool] = []
+    public var surrendered: [Bool] = []
     public var isOnWall: [Bool] = []           // true when climbing or defending ramparts
     public var rallyCooldownTicks: [Int] = []
     public var fireCooldownTicks: [Int] = []
@@ -134,6 +136,8 @@ public struct BattleUnitTable: Sendable, Equatable {
         self.targetStructure.append(-1)
         self.siegeEquipment.append(.none)
         self.isRouting.append(false)
+        self.isSurrounded.append(false)
+        self.surrendered.append(false)
         self.isOnWall.append(false)
         self.rallyCooldownTicks.append(0)
         self.fireCooldownTicks.append(0)

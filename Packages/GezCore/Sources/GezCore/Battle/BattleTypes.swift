@@ -284,6 +284,69 @@ public struct PendingBattlePrompt: Sendable, Equatable {
     public let fortLevel: Int
     public let breached: Bool
     public let attackerAmbushed: Bool
+    public let frontlineWidth: Int
+    public let attackerFrontRegiments: Int
+    public let defenderFrontRegiments: Int
+    public let flankingPreview: String
+    public let oddsSummary: String
+
+    public init(
+        id: String,
+        kind: PendingBattleKind,
+        province: ProvinceID,
+        provinceName: String,
+        terrain: Terrain,
+        isRiverCrossing: Bool,
+        attackerCountry: CountryID,
+        defenderCountry: CountryID,
+        attackerName: String,
+        defenderName: String,
+        attackerTag: String,
+        defenderTag: String,
+        attackerMen: Int,
+        defenderMen: Int,
+        attackerCommanderName: String,
+        attackerCommanderMartial: Int,
+        defenderCommanderName: String,
+        defenderCommanderMartial: Int,
+        playerSide: BattleSide,
+        fortLevel: Int,
+        breached: Bool,
+        attackerAmbushed: Bool,
+        frontlineWidth: Int = 12,
+        attackerFrontRegiments: Int = 0,
+        defenderFrontRegiments: Int = 0,
+        flankingPreview: String = "",
+        oddsSummary: String = ""
+    ) {
+        self.id = id
+        self.kind = kind
+        self.province = province
+        self.provinceName = provinceName
+        self.terrain = terrain
+        self.isRiverCrossing = isRiverCrossing
+        self.attackerCountry = attackerCountry
+        self.defenderCountry = defenderCountry
+        self.attackerName = attackerName
+        self.defenderName = defenderName
+        self.attackerTag = attackerTag
+        self.defenderTag = defenderTag
+        self.attackerMen = attackerMen
+        self.defenderMen = defenderMen
+        self.attackerCommanderName = attackerCommanderName
+        self.attackerCommanderMartial = attackerCommanderMartial
+        self.defenderCommanderName = defenderCommanderName
+        self.defenderCommanderMartial = defenderCommanderMartial
+        self.playerSide = playerSide
+        self.fortLevel = fortLevel
+        self.breached = breached
+        self.attackerAmbushed = attackerAmbushed
+        self.frontlineWidth = frontlineWidth
+        self.attackerFrontRegiments = attackerFrontRegiments
+        self.defenderFrontRegiments = defenderFrontRegiments
+        self.flankingPreview = flankingPreview
+        self.oddsSummary = oddsSummary
+    }
 
     public var isAssault: Bool {
         if case .assault = kind { return true }
@@ -319,6 +382,8 @@ public struct TacticalBattleResult: Sendable, Equatable, Codable {
     public let attackerCommanderFate: CommanderFate
     public let defenderCommanderName: String
     public let defenderCommanderFate: CommanderFate
+    public let destroyedNoRetreat: Bool
+    public let surrenderedUnitsLost: Int
 
     public init(
         province: ProvinceID,
@@ -346,7 +411,9 @@ public struct TacticalBattleResult: Sendable, Equatable, Codable {
         attackerCommanderName: String,
         attackerCommanderFate: CommanderFate,
         defenderCommanderName: String,
-        defenderCommanderFate: CommanderFate
+        defenderCommanderFate: CommanderFate,
+        destroyedNoRetreat: Bool = false,
+        surrenderedUnitsLost: Int = 0
     ) {
         self.province = province
         self.provinceName = provinceName
@@ -374,5 +441,7 @@ public struct TacticalBattleResult: Sendable, Equatable, Codable {
         self.attackerCommanderFate = attackerCommanderFate
         self.defenderCommanderName = defenderCommanderName
         self.defenderCommanderFate = defenderCommanderFate
+        self.destroyedNoRetreat = destroyedNoRetreat
+        self.surrenderedUnitsLost = surrenderedUnitsLost
     }
 }
