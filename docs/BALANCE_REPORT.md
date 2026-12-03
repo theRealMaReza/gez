@@ -456,3 +456,48 @@ serving/wounded display, and save format v3.
   Konstantiniyye); France (49–64p), England (47–64p), Castile (30–50p),
   Aragon (22–41p), Ming (162–181p), and Vijayanagara (49–58p) all perform
   well.
+
+---
+
+## Run 11 — Encirclement, Flanking & EU4 Battle Line (3 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47176994668`, commit `2da3386`)
+after implementing Phase 20.9 part 3 (Encirclement, Flanking & EU4 Battle Line,
+PRs #161 and #163): battle-mode directional casualties (+25% side, +50% rear in
+melee and ranged) and surrounded unit surrender (0% wounded); EU4-style
+auto-resolve battle line with frontline width set by terrain (plains/steppe
+100%, forest 80%, hills/marsh 75%, mountains 50%) and military tech
+(`12 + (tech - 1) / 2`, min 4), infantry/ranged in the centre, cavalry on the
+wings, artillery in the back row firing over the front at 50% power, wider
+lines wrapping around enemy flanks (+25% casualties, +25% morale pressure, plus
+cavalry's +35% wing bonus), and reserves stepping in as front units break;
+no-retreat army destruction when surrounded or all nearby friendly land is
+occupied (0% wounded); Battle Prompt odds/flanking & Wars panel land-battle
+reports in Phase 20 Theme; and save format v4.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | `TUR` provs | Median / Max treasury | In debt | Pop (M) | Median / Max tech | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 266 | 149 | 39 / 31 | 40 | 1,234 / 464,840 | 1 | 432.1 | 33 / 59 | 2 / 2 yr | 45.7 |
+| Historical, seed 2 | 259 | 156 | 38 / 28 | 62 | 1,091 / 509,384 | 0 | 422.0 | 33 / 59 | 2 / 2 yr | 76.3 |
+| Historical, seed 3 | 254 | 161 | 44 / 22 | 42 | 1,009 / 428,014 | 2 | 441.4 | 33 / 55 | 2 / 2 yr | 43.7 |
+| Free, seed 1 | 259 | 156 | 40 / 33 | 37 | 770 / 388,048 | 0 | 410.9 | 33 / 56 | 3 / 1 yr | 53.3 |
+| Free, seed 2 | 242 | 173 | 41 / 43 | 10 (`CRI` 24) | 1,195 / 402,955 | 0 | 424.7 | 33 / 59 | 3 / 1 yr | 49.5 |
+| Free, seed 3 | 246 | 169 | 40 / 36 | 43 | 1,308 / 334,402 | 0 | 417.0 | 33 / 59 | 4 / 1 yr | 51.2 |
+
+### Run 10 → Run 11 comparison
+- **Wars did not become noticeably shorter or bloodier:** survival to 1550 is
+  242–266 countries (254–266 Historical, 242–259 Free), matching Run 10's
+  245–265 (255–265 Historical, 245–252 Free). Active wars at 1550 stay at
+  2–4 with oldest war 1–2 years (Run 10: 1–7 wars, oldest 1–2 years).
+- **World population, economy, and tech stay rock-solid:** world population
+  410.9–441.4M (vs Run 10's 417.6–436.4M), median treasury 770–1,308,
+  **0–2 realms in debt**, median tech steady at 33 (max 55–59), zero crashes.
+- **What changed:** terrain-capped frontline width protects smaller armies in
+  mountains/hills/forests from being insta-melted by huge stacks, offsetting
+  the extra lethality of flank wrap-arounds and no-retreat encirclements.
+  Major powers remain healthy: Ottomans hold Konstantiniyye in all 3
+  Historical games (40–62p) and 2 of 3 Free games (37–43p), alongside France
+  (43–62p), England (46–65p), Castile (38–44p), Aragon (22–43p), Ming
+  (163–178p), and Vijayanagara (41–60p).
