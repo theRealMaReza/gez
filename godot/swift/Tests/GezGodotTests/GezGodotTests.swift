@@ -821,7 +821,7 @@ struct GezGodotTests {
         #expect(gov["valid"] as? Bool == true)
         #expect(!(gov["governmentName"] as? String ?? "").isEmpty)
         let laws = gov["laws"] as? [[String: Any]] ?? []
-        #expect(laws.count == 11)
+        #expect(laws.count == 12)
         let estates = gov["estates"] as? [[String: Any]] ?? []
         #expect(!estates.isEmpty)
 
@@ -1964,7 +1964,7 @@ struct GezGodotTests {
         let target = dip["target"] as? [String: Any] ?? [:]
         #expect(target["courtLanguageName"] as? String == "Latin")
         let relBreak = controller.relationsBreakdownData(targetCountryIndex: hun.index)
-        let lines = relBreak["lines"] as? [[String: Any]] ?? []
-        #expect(lines.contains { ($0["label"] as? String ?? "").contains("Same court language") })
+        let entries = relBreak["entries"] as? [[String: Any]] ?? []
+        #expect(entries.contains { ($0["label"] as? String ?? "").contains("Same court language") })
     }
 }
