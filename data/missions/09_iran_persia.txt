@@ -1,0 +1,821 @@
+# Phase 21 Major Power Mission Trees: 09_iran_persia.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree persia
+name = Iran
+formable = persia
+columns = Khorasan & Transoxiana | Isfahan & Crown | The Faith & Shah | Hormuz & Silk | Mesopotamia & Caucasus
+
+mission per_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Iran's ancestral claims along the marches of Khorasan and Afghanistan.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Khorasan and Afghanistan
+  prestige = 8
+
+mission per_consolidate_throne
+name = Secure Tabriz
+column = 1
+row = 0
+text = Confirm royal authority in Tabriz and rally the realm's estates behind the throne.
+trigger:
+  owns = Tabriz
+  stability_min = 0
+effect:
+  prestige = 10
+  months_income = 6
+
+mission per_proclaim_iran
+name = Proclaim Iran
+column = 2
+row = 0
+picture = per_proclaim_iran
+text = Be crowned Shah of Iran in a tiled hall of Tabriz, uniting the Iranian plateau under one throne.
+trigger:
+  owns_region_count = Persia:15
+  stability_min = 0
+effect:
+  prestige = 25
+  add_permanent_claim_region = Persia
+  add_permanent_claim_region = Khorasan and Afghanistan
+
+mission per_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = per_granaries:Full Granaries:120:tax=0.06
+
+mission per_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = per_envoys:Active Embassies:120:vassal_opinion=10
+
+mission per_frontier_forts
+name = Frontier Strongholds
+column = 0
+row = 1
+requires = per_border_claims
+text = Raise stone fortifications along the exposed marches of Persia to anchor future campaigns.
+trigger:
+  army_size_min = 18000
+  treasury_min = 100
+effect:
+  province_fort = capital:1
+  add_modifier = per_frontier_forts:Frontier Strongholds:120:fort_defence=0.12
+
+mission per_patronize_capital
+name = Adorn Tabriz
+column = 1
+row = 1
+requires = per_consolidate_throne
+text = Invest in Tabriz's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission per_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = per_proclaim_iran
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission per_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = per_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = per_guilds:Chartered Guilds:trade=0.06
+
+mission per_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = per_diplomatic_corps
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission per_first_march
+name = Push into Khorasan and Afghanistan
+column = 0
+row = 2
+requires = per_frontier_forts
+text = Establish a lasting foothold across the borderlands of Khorasan and Afghanistan.
+trigger:
+  owns_region_count = Khorasan and Afghanistan:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Khorasan and Afghanistan
+
+mission per_path_shia
+name = The Twelver Path
+column = 1
+row = 2
+picture = per_path_shia
+requires = per_proclaim_iran
+fork_group = per_faith_fork
+fork_label = Twelver Shia
+text = Rally the red-capped Qizilbash and proclaim Twelver Shia Islam the faith of Iran.
+trigger:
+  stability_min = 0
+effect:
+  change_religion = twelver
+  add_permanent_modifier = per_shia_mod:Qizilbash Zeal:army_quality=0.08,mood_clergy=0.08
+  prestige = 18
+
+mission per_path_sunni
+name = The Sunni Synthesis
+column = 2
+row = 2
+picture = per_path_sunni
+requires = per_proclaim_iran
+fork_group = per_faith_fork
+fork_label = Sunni Synthesis
+ai_historical = false
+text = Embrace Sunni orthodoxy and the scholars of Herat and Shiraz to unite the Persianate world.
+trigger:
+  stability_min = 0
+effect:
+  change_religion = sunni
+  add_permanent_modifier = per_sunni_mod:Sunni Synthesis:learning=0.10,tax=0.08
+  prestige = 18
+
+mission per_path_zoroastrian
+name = The Sacred Fire
+column = 3
+row = 2
+picture = per_path_zoroastrian
+requires = per_proclaim_iran
+fork_group = per_faith_fork
+fork_label = Zoroastrian Revival
+ai_historical = false
+text = Rekindle the ancient fires of Yazd and restore the pre-Islamic glory of Eranshahr.
+trigger:
+  owns = Yazd
+  stability_min = 0
+effect:
+  change_religion = zoroastrian
+  add_permanent_modifier = per_zoro_mod:Fires of Eranshahr:crown_power=0.10,army_quality=0.08
+  prestige = 25
+
+mission per_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = per_faith_and_clergy
+text = Elevate the prestige of Iran's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = per_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission per_regional_dominion
+name = Mastery of Persia
+column = 0
+row = 3
+requires = per_first_march
+text = Bring the heartland provinces of Persia firmly under the authority of Iran.
+trigger:
+  owns_region_count = Persia:6
+effect:
+  add_permanent_modifier = per_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission per_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = per_path_shia
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = per_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission per_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = per_path_sunni
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 28800
+  mil_tech = 6
+effect:
+  add_permanent_modifier = per_standing:Standing Regiments:manpower=0.10
+
+mission per_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = per_path_zoroastrian
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = per_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission per_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = per_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = per_league:Grand Alliance:vassal_opinion=10
+
+mission per_secure_nreg1
+name = Subdue Khorasan and Afghanistan
+column = 0
+row = 4
+requires = per_regional_dominion
+text = Break rival resistance in Khorasan and Afghanistan and integrate its towns into the realm.
+trigger:
+  owns_region_count = Khorasan and Afghanistan:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Mesopotamia
+
+mission per_isfahan
+name = Isfahan Half the World
+column = 1
+row = 4
+picture = per_isfahan
+requires = per_court_chancery
+text = Raise the great square, tiled mosques, and bridges of Isfahan as a jewel of the East.
+trigger:
+  owns = Isfahan
+  treasury_min = 200
+effect:
+  province_dev = Isfahan:2
+  add_permanent_modifier = per_isfahan_mod:Isfahan Nesf-e Jahan:tax=0.08,trade=0.08
+
+mission per_officer_corps
+name = Command and Discipline
+column = 2
+row = 4
+requires = per_standing_army
+text = Standardize drill, logistics, and officer promotion across every corps.
+trigger:
+  mil_tech = 8
+  army_size_min = 36000
+effect:
+  add_permanent_modifier = per_officers:Disciplined Officer Corps:army_quality=0.07
+
+mission per_gulf_trade
+name = Master of Hormuz
+column = 3
+row = 4
+picture = per_gulf_trade
+requires = per_merchant_charters
+text = Command the island emporium of Hormuz and capture the Persian Gulf silk and spice trade.
+trigger:
+  owns = Hormuz
+effect:
+  add_permanent_modifier = per_hormuz_mod:Gulf Monopoly:trade=0.12
+  months_income = 10
+
+mission per_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = per_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = per_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission per_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = per_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission per_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = per_isfahan
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = per_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission per_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = per_officer_corps
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = per_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission per_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = per_gulf_trade
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 20
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission per_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = per_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Iran's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission per_second_frontier
+name = Campaign in Mesopotamia
+column = 0
+row = 6
+requires = per_diplomatic_vassals
+text = Extend the banners of Iran into Mesopotamia, securing vital roads and passes.
+trigger:
+  owns_region_count = Mesopotamia:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission per_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = per_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = per_academies:Royal Academies:learning=0.08
+
+mission per_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = per_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = per_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission per_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = per_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = per_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission per_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = per_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = per_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission per_grand_marches
+name = Lord of Mesopotamia
+column = 0
+row = 7
+requires = per_second_frontier
+text = Consolidate Mesopotamia as a permanent province of the crown.
+trigger:
+  owns_region_count = Mesopotamia:6
+effect:
+  add_permanent_modifier = per_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission per_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = per_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = per_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission per_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = per_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 54000
+effect:
+  add_permanent_modifier = per_grand_army:Grand Army Logistics:manpower=0.12
+
+mission per_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = per_manufactories
+text = Turn Tabriz and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = per_global_hub:Commercial Crossroads:trade=0.10
+
+mission per_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = per_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission per_third_horizon
+name = Beyond Mesopotamia
+column = 0
+row = 8
+requires = per_grand_marches
+text = Press claims into Caucasus to project power across the wider continent.
+trigger:
+  owns_region_count = Caucasus:2
+effect:
+  add_permanent_claim_region = Caucasus
+  prestige = 20
+
+mission per_grand_metropolis
+name = Metropolis of Tabriz
+column = 1
+row = 8
+requires = per_centralize_crown
+text = Transform Tabriz into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission per_military_academy
+name = War College
+column = 2
+row = 8
+requires = per_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Tabriz.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = per_war_college:War College:army_quality=0.08
+
+mission per_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = per_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = per_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission per_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = per_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Iran.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = per_chronicles:Age of Chronicles:learning=0.10
+
+mission per_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = per_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = per_def_front:Iron Frontiers:fort_defence=0.15
+
+mission per_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = per_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = per_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission per_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = per_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission per_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = per_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = per_credit:Sovereign Credit:interest=-0.03
+
+mission per_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = per_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = per_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission per_continental_hegemon
+name = Hegemony over Caucasus
+column = 0
+row = 10
+requires = per_imperial_borders
+text = Dominate Caucasus so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Caucasus:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission per_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = per_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = per_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission per_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = per_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = per_flintlock:Linear Firepower:army_quality=0.10
+
+mission per_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = per_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 35
+  dip_tech = 14
+effect:
+  add_permanent_modifier = per_winds:Trade Supremacy:trade=0.12
+
+mission per_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = per_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Iran's rise.
+trigger:
+  army_size_min = 63000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = per_breaker:Unbowed Crown:army_quality=0.06
+
+mission per_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = per_continental_hegemon
+text = Command respect in every court from Persia to Caucasus.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = per_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission per_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = per_enlightened_state
+text = Let the ceremonial splendour and legal order of Iran endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission per_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = per_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 72000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission per_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = per_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission per_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = per_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = per_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission per_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = per_great_power_diplomacy
+text = After generations of statecraft and war, Iran stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = per_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission per_golden_age
+name = Golden Age of Iran
+column = 1
+row = 12
+requires = per_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = per_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission per_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = per_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 81000
+effect:
+  add_permanent_modifier = per_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission per_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = per_wealth_of_nations
+text = Complete the transformation of Iran into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = per_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission per_legacy_of_empire
+name = Legacy of Iran
+column = 4
+row = 12
+requires = per_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = per_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

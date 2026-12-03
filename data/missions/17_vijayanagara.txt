@@ -1,0 +1,811 @@
+# Phase 21 Major Power Mission Trees: 17_vijayanagara.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree vijayanagara
+name = Vijayanagara
+tags = VIJ
+columns = The Deccan Frontier | Hampi & Dharma | Nayakas & Elephants | Malabar & Spice | Temples & Tributaries
+
+mission vij_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Vijayanagara's ancestral claims along the marches of Deccan.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Deccan
+  prestige = 8
+
+mission vij_hampi
+name = City of Victory
+column = 1
+row = 0
+picture = vij_hampi
+text = Adorn the boulder-ringed capital of Hampi with grand bazaars and soaring temple gopurams.
+trigger:
+  owns = Vijayanagara
+  stability_min = 0
+effect:
+  province_dev = Vijayanagara:1
+  prestige = 14
+
+mission vij_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Vijayanagara and pressing its claims.
+trigger:
+  army_size_min = 18000
+effect:
+  manpower = 2000
+  add_modifier = vij_muster:Drilled Host:120:army_quality=0.06
+
+mission vij_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = vij_granaries:Full Granaries:120:tax=0.06
+
+mission vij_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = vij_envoys:Active Embassies:120:vassal_opinion=10
+
+mission vij_raichur_doab
+name = The Raichur Doab
+column = 0
+row = 1
+picture = vij_raichur_doab
+requires = vij_border_claims
+text = Contest the fertile fortress plain between the Krishna and Tungabhadra against the Bahmanis.
+trigger:
+  owns_all = Raichur|Mudgal:1
+effect:
+  prestige = 18
+  add_permanent_claim_region = Deccan
+  province_fort = Raichur:1
+
+mission vij_patronize_capital
+name = Adorn Vijayanagara
+column = 1
+row = 1
+requires = vij_hampi
+text = Invest in Vijayanagara's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission vij_nayakas
+name = The Amara-Nayakas
+column = 2
+row = 1
+picture = vij_nayakas
+requires = vij_muster_host
+text = Organize the military nayaka governors to field vast armies of elephants and infantry.
+trigger:
+  army_size_min = 20000
+effect:
+  add_permanent_modifier = vij_nayaka_mod:Amara-Nayaka System:manpower=0.12
+  manpower = 4000
+
+mission vij_horse_trade
+name = Arabian Warhorses
+column = 3
+row = 1
+picture = vij_horse_trade
+requires = vij_agrarian_base
+text = Control the Malabar and Konkan ports to secure steady imports of Persian and Arabian warhorses.
+trigger:
+  owns_region_count = South India:20
+  navy_size_min = 10
+effect:
+  add_permanent_modifier = vij_horses:Warhorse Monopoly:army_quality=0.08,trade=0.06
+
+mission vij_mahanavami
+name = The Mahanavami Festival
+column = 4
+row = 1
+picture = vij_mahanavami
+requires = vij_diplomatic_corps
+text = Hold the nine-day royal pageant at Hampi where every governor and tributary pledges fealty.
+trigger:
+  prestige_min = 15
+  stability_min = 1
+effect:
+  prestige = 16
+  add_permanent_modifier = vij_festival:Mahanavami Splendour:crown_power=0.06,vassal_opinion=10
+
+mission vij_first_march
+name = Push into Deccan
+column = 0
+row = 2
+requires = vij_raichur_doab
+text = Establish a lasting foothold across the borderlands of Deccan.
+trigger:
+  owns_region_count = Deccan:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Deccan
+
+mission vij_codify_laws
+name = Code of the Realm
+column = 1
+row = 2
+requires = vij_patronize_capital
+text = Promulgate a unified legal code strengthening crown courts across South India.
+trigger:
+  stability_min = 1
+  adm_tech = 4
+effect:
+  add_permanent_modifier = vij_code:Realm Law Code:stability_cost=-0.10,reform_progress=0.05
+
+mission vij_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = vij_nayakas
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = vij_artillery:Royal Artillery Train:army_quality=0.06
+
+mission vij_maritime_or_caravan
+name = Fleet and Sea Lanes
+column = 3
+row = 2
+requires = vij_horse_trade
+text = Build ships to protect Vijayanagara's coastal trade and project naval power.
+trigger:
+  navy_size_min = 12
+effect:
+  sailors = 2000
+  add_permanent_modifier = vij_trade_net:Merchant Network:trade=0.08
+
+mission vij_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = vij_mahanavami
+text = Elevate the prestige of Vijayanagara's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = vij_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission vij_regional_dominion
+name = Mastery of South India
+column = 0
+row = 3
+requires = vij_first_march
+text = Bring the heartland provinces of South India firmly under the authority of Vijayanagara.
+trigger:
+  owns_region_count = South India:6
+effect:
+  add_permanent_modifier = vij_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission vij_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = vij_codify_laws
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = vij_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission vij_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = vij_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 28800
+  mil_tech = 6
+effect:
+  add_permanent_modifier = vij_standing:Standing Regiments:manpower=0.10
+
+mission vij_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = vij_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = vij_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission vij_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = vij_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = vij_league:Grand Alliance:vassal_opinion=10
+
+mission vij_secure_nreg1
+name = Subdue Deccan
+column = 0
+row = 4
+requires = vij_regional_dominion
+text = Break rival resistance in Deccan and integrate its towns into the realm.
+trigger:
+  owns_region_count = Deccan:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Central India
+
+mission vij_bharat_path
+name = Crown of Bharat
+column = 1
+row = 4
+requires = vij_hampi
+fork_group = vij_destiny
+fork_label = Crown of Bharat
+text = Push north across the Deccan and central India to unite the subcontinent.
+trigger:
+  owns_region_count = Deccan:15
+effect:
+  add_permanent_modifier = vij_bharat:Sovereign of Bharat:tax=0.10,manpower=0.10
+  add_permanent_claim_region = Central India
+
+mission vij_chola_seas_path
+name = Heirs of the Cholas
+column = 2
+row = 4
+requires = vij_hampi
+fork_group = vij_destiny
+fork_label = Heirs of the Cholas
+ai_historical = false
+text = Dominate Sri Lanka, the Bay of Bengal, and the maritime spice routes to Malacca.
+trigger:
+  navy_size_min = 30
+  owns_region_count = South India:35
+effect:
+  add_permanent_modifier = vij_chola:Chola Seas:trade=0.14
+  add_permanent_claim_region = Malaya and Sumatra
+
+mission vij_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = vij_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = vij_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission vij_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = vij_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = vij_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission vij_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = vij_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission vij_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = vij_bharat_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = vij_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission vij_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = vij_chola_seas_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = vij_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission vij_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = vij_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 24
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission vij_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = vij_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Vijayanagara's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission vij_second_frontier
+name = Campaign in Central India
+column = 0
+row = 6
+requires = vij_diplomatic_vassals
+text = Extend the banners of Vijayanagara into Central India, securing vital roads and passes.
+trigger:
+  owns_region_count = Central India:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission vij_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = vij_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = vij_academies:Royal Academies:learning=0.08
+
+mission vij_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = vij_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = vij_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission vij_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = vij_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = vij_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission vij_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = vij_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = vij_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission vij_grand_marches
+name = Lord of Central India
+column = 0
+row = 7
+requires = vij_second_frontier
+text = Consolidate Central India as a permanent province of the crown.
+trigger:
+  owns_region_count = Central India:6
+effect:
+  add_permanent_modifier = vij_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission vij_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = vij_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = vij_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission vij_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = vij_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 54000
+effect:
+  add_permanent_modifier = vij_grand_army:Grand Army Logistics:manpower=0.12
+
+mission vij_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = vij_manufactories
+text = Turn Vijayanagara and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = vij_global_hub:Commercial Crossroads:trade=0.10
+
+mission vij_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = vij_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission vij_third_horizon
+name = Beyond Central India
+column = 0
+row = 8
+requires = vij_grand_marches
+text = Press claims into Bengal to project power across the wider continent.
+trigger:
+  owns_region_count = Bengal:2
+effect:
+  add_permanent_claim_region = Bengal
+  prestige = 20
+
+mission vij_grand_metropolis
+name = Metropolis of Vijayanagara
+column = 1
+row = 8
+requires = vij_centralize_crown
+text = Transform Vijayanagara into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission vij_military_academy
+name = War College
+column = 2
+row = 8
+requires = vij_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Vijayanagara.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = vij_war_college:War College:army_quality=0.08
+
+mission vij_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = vij_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = vij_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission vij_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = vij_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Vijayanagara.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = vij_chronicles:Age of Chronicles:learning=0.10
+
+mission vij_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = vij_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = vij_def_front:Iron Frontiers:fort_defence=0.15
+
+mission vij_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = vij_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = vij_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission vij_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = vij_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission vij_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = vij_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = vij_credit:Sovereign Credit:interest=-0.03
+
+mission vij_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = vij_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = vij_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission vij_continental_hegemon
+name = Hegemony over Bengal
+column = 0
+row = 10
+requires = vij_imperial_borders
+text = Dominate Bengal so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Bengal:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission vij_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = vij_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = vij_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission vij_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = vij_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = vij_flintlock:Linear Firepower:army_quality=0.10
+
+mission vij_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = vij_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 42
+  dip_tech = 14
+effect:
+  add_permanent_modifier = vij_winds:Trade Supremacy:trade=0.12
+
+mission vij_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = vij_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Vijayanagara's rise.
+trigger:
+  army_size_min = 63000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = vij_breaker:Unbowed Crown:army_quality=0.06
+
+mission vij_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = vij_continental_hegemon
+text = Command respect in every court from South India to Bengal.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = vij_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission vij_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = vij_enlightened_state
+text = Let the ceremonial splendour and legal order of Vijayanagara endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission vij_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = vij_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 72000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission vij_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = vij_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission vij_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = vij_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = vij_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission vij_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = vij_great_power_diplomacy
+text = After generations of statecraft and war, Vijayanagara stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = vij_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission vij_golden_age
+name = Golden Age of Vijayanagara
+column = 1
+row = 12
+requires = vij_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = vij_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission vij_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = vij_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 81000
+effect:
+  add_permanent_modifier = vij_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission vij_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = vij_wealth_of_nations
+text = Complete the transformation of Vijayanagara into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = vij_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission vij_legacy_of_empire
+name = Legacy of Vijayanagara
+column = 4
+row = 12
+requires = vij_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = vij_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

@@ -1,0 +1,1620 @@
+# Phase 21 Major Power Mission Trees: 10_granada_alandalus.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree granada
+name = Granada
+tags = GRA
+columns = The Frontier | Al-Andalus | Nasrid Host | Strait & Trade | Maghreb & Islam
+
+mission gra_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Granada's ancestral claims along the marches of Maghreb.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Maghreb
+  prestige = 8
+
+mission gra_alhambra_court
+name = Court of the Alhambra
+column = 1
+row = 0
+picture = gra_alhambra_court
+text = Stabilize the Nasrid court in the Alhambra and rally Andalusi nobles behind one emir.
+trigger:
+  owns = Granada
+  stability_min = 0
+effect:
+  prestige = 12
+  add_permanent_modifier = gra_alhambra_mod:Court of the Lions:learning=0.08,stability_cost=-0.08
+
+mission gra_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Granada and pressing its claims.
+trigger:
+  army_size_min = 8000
+effect:
+  manpower = 2000
+  add_modifier = gra_muster:Drilled Host:120:army_quality=0.06
+
+mission gra_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = gra_granaries:Full Granaries:120:tax=0.06
+
+mission gra_maghreb_allies
+name = Maghreb Allies
+column = 4
+row = 0
+picture = gra_maghreb_allies
+text = Send envoys across the strait to Fez and Tlemcen to secure allies and volunteers.
+trigger:
+  ally_count_min = 1
+effect:
+  manpower = 3000
+  add_permanent_modifier = gra_maghreb_mod:Strait Alliance:vassal_opinion=10
+
+mission gra_hold_the_frontier
+name = Hold the Frontier
+column = 0
+row = 1
+picture = gra_hold_the_frontier
+requires = gra_border_claims
+text = Fortify the white hill towns of the Vega and repel Castilian incursions.
+trigger:
+  owns_all = Granada|Malaga:2
+  army_size_min = 8000
+effect:
+  province_fort = Granada:1
+  add_permanent_claim_list = Seville|Cordoba|Murcia
+
+mission gra_patronize_capital
+name = Adorn Granada
+column = 1
+row = 1
+requires = gra_alhambra_court
+text = Invest in Granada's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission gra_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = gra_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission gra_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = gra_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = gra_guilds:Chartered Guilds:trade=0.06
+
+mission gra_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = gra_maghreb_allies
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission gra_first_march
+name = Push into Maghreb
+column = 0
+row = 2
+requires = gra_hold_the_frontier
+text = Establish a lasting foothold across the borderlands of Maghreb.
+trigger:
+  owns_region_count = Maghreb:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Maghreb
+
+mission als_proclaim_al_andalus
+name = Proclaim Al-Andalus
+column = 1
+row = 2
+picture = als_proclaim_al_andalus
+requires = gra_alhambra_court
+text = Ride into Cordoba and Seville and proclaim the restoration of Al-Andalus.
+trigger:
+  owns_all = Granada|Cordoba|Seville:2
+effect:
+  prestige = 30
+  add_permanent_claim_region = Iberia
+
+mission gra_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = gra_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = gra_artillery:Royal Artillery Train:army_quality=0.06
+
+mission gra_maritime_or_caravan
+name = Fleet and Sea Lanes
+column = 3
+row = 2
+requires = gra_guild_workshops
+text = Build ships to protect Granada's coastal trade and project naval power.
+trigger:
+  navy_size_min = 8
+effect:
+  sailors = 2000
+  add_permanent_modifier = gra_trade_net:Merchant Network:trade=0.08
+
+mission gra_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = gra_faith_and_clergy
+text = Elevate the prestige of Granada's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = gra_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission gra_regional_dominion
+name = Mastery of Iberia
+column = 0
+row = 3
+requires = gra_first_march
+text = Bring the heartland provinces of Iberia firmly under the authority of Granada.
+trigger:
+  owns_region_count = Iberia:6
+effect:
+  add_permanent_modifier = gra_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission als_cordoba_restored
+name = Cordoba Restored
+column = 1
+row = 3
+picture = als_cordoba_restored
+requires = als_proclaim_al_andalus
+text = Restore the Great Mosque and libraries of Cordoba as a beacon of scholarship.
+trigger:
+  owns = Cordoba
+  treasury_min = 160
+effect:
+  province_dev = Cordoba:2
+  add_permanent_modifier = als_cordoba_mod:Great Mosque of Cordoba:learning=0.12,tax=0.06
+
+mission gra_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = gra_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 12800
+  mil_tech = 6
+effect:
+  add_permanent_modifier = gra_standing:Standing Regiments:manpower=0.10
+
+mission gra_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = gra_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = gra_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission gra_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = gra_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = gra_league:Grand Alliance:vassal_opinion=10
+
+mission gra_secure_nreg1
+name = Subdue Maghreb
+column = 0
+row = 4
+requires = gra_regional_dominion
+text = Break rival resistance in Maghreb and integrate its towns into the realm.
+trigger:
+  owns_region_count = Maghreb:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = France
+
+mission als_convivencia_path
+name = Iberian Convivencia
+column = 1
+row = 4
+requires = als_cordoba_restored
+fork_group = als_destiny
+fork_label = Convivencia
+text = Rule a tolerant, multi-faith Iberia that draws scholars and merchants from across Europe and Islam.
+trigger:
+  owns_region_count = Iberia:20
+  stability_min = 1
+effect:
+  add_permanent_modifier = als_convivencia:Convivencia:mood_other_faith=0.12,learning=0.10,trade=0.08
+
+mission als_caliphate_path
+name = Caliphate of the West
+column = 2
+row = 4
+requires = als_cordoba_restored
+fork_group = als_destiny
+fork_label = Western Caliphate
+ai_historical = false
+text = Unite Iberia and the Maghreb under a militant western Caliphate.
+trigger:
+  owns_region_count = Iberia:20
+  owns_region_count = Maghreb:5
+effect:
+  add_permanent_modifier = als_caliph:Western Caliphate:army_quality=0.08,manpower=0.12
+  add_permanent_claim_region = Maghreb
+
+mission gra_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = gra_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = gra_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission gra_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = gra_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = gra_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission gra_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = gra_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission gra_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = als_convivencia_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = gra_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission gra_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = als_caliphate_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = gra_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission gra_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = gra_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 16
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission gra_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = gra_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Granada's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission gra_second_frontier
+name = Campaign in France
+column = 0
+row = 6
+requires = gra_diplomatic_vassals
+text = Extend the banners of Granada into France, securing vital roads and passes.
+trigger:
+  owns_region_count = France:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission gra_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = gra_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = gra_academies:Royal Academies:learning=0.08
+
+mission gra_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = gra_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = gra_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission gra_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = gra_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = gra_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission gra_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = gra_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = gra_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission gra_grand_marches
+name = Lord of France
+column = 0
+row = 7
+requires = gra_second_frontier
+text = Consolidate France as a permanent province of the crown.
+trigger:
+  owns_region_count = France:6
+effect:
+  add_permanent_modifier = gra_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission gra_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = gra_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = gra_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission gra_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = gra_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 24000
+effect:
+  add_permanent_modifier = gra_grand_army:Grand Army Logistics:manpower=0.12
+
+mission gra_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = gra_manufactories
+text = Turn Granada and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = gra_global_hub:Commercial Crossroads:trade=0.10
+
+mission gra_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = gra_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission gra_third_horizon
+name = Beyond France
+column = 0
+row = 8
+requires = gra_grand_marches
+text = Press claims into Italy to project power across the wider continent.
+trigger:
+  owns_region_count = Italy:2
+effect:
+  add_permanent_claim_region = Italy
+  prestige = 20
+
+mission gra_grand_metropolis
+name = Metropolis of Granada
+column = 1
+row = 8
+requires = gra_centralize_crown
+text = Transform Granada into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission gra_military_academy
+name = War College
+column = 2
+row = 8
+requires = gra_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Granada.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = gra_war_college:War College:army_quality=0.08
+
+mission gra_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = gra_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = gra_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission gra_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = gra_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Granada.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = gra_chronicles:Age of Chronicles:learning=0.10
+
+mission gra_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = gra_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = gra_def_front:Iron Frontiers:fort_defence=0.15
+
+mission gra_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = gra_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = gra_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission gra_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = gra_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission gra_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = gra_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = gra_credit:Sovereign Credit:interest=-0.03
+
+mission gra_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = gra_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = gra_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission gra_continental_hegemon
+name = Hegemony over Italy
+column = 0
+row = 10
+requires = gra_imperial_borders
+text = Dominate Italy so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Italy:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission gra_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = gra_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = gra_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission gra_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = gra_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = gra_flintlock:Linear Firepower:army_quality=0.10
+
+mission gra_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = gra_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 28
+  dip_tech = 14
+effect:
+  add_permanent_modifier = gra_winds:Trade Supremacy:trade=0.12
+
+mission gra_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = gra_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Granada's rise.
+trigger:
+  army_size_min = 28000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = gra_breaker:Unbowed Crown:army_quality=0.06
+
+mission gra_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = gra_continental_hegemon
+text = Command respect in every court from Iberia to Italy.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = gra_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission gra_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = gra_enlightened_state
+text = Let the ceremonial splendour and legal order of Granada endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission gra_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = gra_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 32000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission gra_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = gra_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission gra_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = gra_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = gra_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission gra_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = gra_great_power_diplomacy
+text = After generations of statecraft and war, Granada stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = gra_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission gra_golden_age
+name = Golden Age of Granada
+column = 1
+row = 12
+requires = gra_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = gra_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission gra_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = gra_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 36000
+effect:
+  add_permanent_modifier = gra_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission gra_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = gra_wealth_of_nations
+text = Complete the transformation of Granada into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = gra_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission gra_legacy_of_empire
+name = Legacy of Granada
+column = 4
+row = 12
+requires = gra_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = gra_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50
+
+tree al_andalus
+name = Al-Andalus
+formable = al_andalus
+columns = Reconquest of Iberia | Cordoba & Crown | Andalusi Army | Atlantic & Strait | Maghreb & Caliphate
+
+mission als_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Al-Andalus's ancestral claims along the marches of Maghreb.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Maghreb
+  prestige = 8
+
+mission gra_alhambra_court
+name = Court of the Alhambra
+column = 1
+row = 0
+picture = gra_alhambra_court
+text = Stabilize the Nasrid court in the Alhambra and rally Andalusi nobles behind one emir.
+trigger:
+  owns = Granada
+  stability_min = 0
+effect:
+  prestige = 12
+  add_permanent_modifier = gra_alhambra_mod:Court of the Lions:learning=0.08,stability_cost=-0.08
+
+mission als_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Al-Andalus and pressing its claims.
+trigger:
+  army_size_min = 16000
+effect:
+  manpower = 2000
+  add_modifier = als_muster:Drilled Host:120:army_quality=0.06
+
+mission als_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = als_granaries:Full Granaries:120:tax=0.06
+
+mission gra_maghreb_allies
+name = Maghreb Allies
+column = 4
+row = 0
+picture = gra_maghreb_allies
+text = Send envoys across the strait to Fez and Tlemcen to secure allies and volunteers.
+trigger:
+  ally_count_min = 1
+effect:
+  manpower = 3000
+  add_permanent_modifier = gra_maghreb_mod:Strait Alliance:vassal_opinion=10
+
+mission gra_hold_the_frontier
+name = Hold the Frontier
+column = 0
+row = 1
+picture = gra_hold_the_frontier
+requires = als_border_claims
+text = Fortify the white hill towns of the Vega and repel Castilian incursions.
+trigger:
+  owns_all = Granada|Malaga:2
+  army_size_min = 8000
+effect:
+  province_fort = Granada:1
+  add_permanent_claim_list = Seville|Cordoba|Murcia
+
+mission als_patronize_capital
+name = Adorn Cordoba
+column = 1
+row = 1
+requires = gra_alhambra_court
+text = Invest in Cordoba's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission als_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = als_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission als_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = als_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = als_guilds:Chartered Guilds:trade=0.06
+
+mission als_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = gra_maghreb_allies
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission als_first_march
+name = Push into Maghreb
+column = 0
+row = 2
+requires = gra_hold_the_frontier
+text = Establish a lasting foothold across the borderlands of Maghreb.
+trigger:
+  owns_region_count = Maghreb:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Maghreb
+
+mission als_proclaim_al_andalus
+name = Proclaim Al-Andalus
+column = 1
+row = 2
+picture = als_proclaim_al_andalus
+requires = gra_alhambra_court
+text = Ride into Cordoba and Seville and proclaim the restoration of Al-Andalus.
+trigger:
+  owns_all = Granada|Cordoba|Seville:2
+effect:
+  prestige = 30
+  add_permanent_claim_region = Iberia
+
+mission als_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = als_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = als_artillery:Royal Artillery Train:army_quality=0.06
+
+mission als_maritime_or_caravan
+name = Fleet and Sea Lanes
+column = 3
+row = 2
+requires = als_guild_workshops
+text = Build ships to protect Al-Andalus's coastal trade and project naval power.
+trigger:
+  navy_size_min = 16
+effect:
+  sailors = 2000
+  add_permanent_modifier = als_trade_net:Merchant Network:trade=0.08
+
+mission als_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = als_faith_and_clergy
+text = Elevate the prestige of Al-Andalus's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = als_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission als_regional_dominion
+name = Mastery of Iberia
+column = 0
+row = 3
+requires = als_first_march
+text = Bring the heartland provinces of Iberia firmly under the authority of Al-Andalus.
+trigger:
+  owns_region_count = Iberia:6
+effect:
+  add_permanent_modifier = als_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission als_cordoba_restored
+name = Cordoba Restored
+column = 1
+row = 3
+picture = als_cordoba_restored
+requires = als_proclaim_al_andalus
+text = Restore the Great Mosque and libraries of Cordoba as a beacon of scholarship.
+trigger:
+  owns = Cordoba
+  treasury_min = 160
+effect:
+  province_dev = Cordoba:2
+  add_permanent_modifier = als_cordoba_mod:Great Mosque of Cordoba:learning=0.12,tax=0.06
+
+mission als_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = als_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 25600
+  mil_tech = 6
+effect:
+  add_permanent_modifier = als_standing:Standing Regiments:manpower=0.10
+
+mission als_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = als_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = als_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission als_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = als_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = als_league:Grand Alliance:vassal_opinion=10
+
+mission als_secure_nreg1
+name = Subdue Maghreb
+column = 0
+row = 4
+requires = als_regional_dominion
+text = Break rival resistance in Maghreb and integrate its towns into the realm.
+trigger:
+  owns_region_count = Maghreb:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = France
+
+mission als_convivencia_path
+name = Iberian Convivencia
+column = 1
+row = 4
+requires = als_cordoba_restored
+fork_group = als_destiny
+fork_label = Convivencia
+text = Rule a tolerant, multi-faith Iberia that draws scholars and merchants from across Europe and Islam.
+trigger:
+  owns_region_count = Iberia:20
+  stability_min = 1
+effect:
+  add_permanent_modifier = als_convivencia:Convivencia:mood_other_faith=0.12,learning=0.10,trade=0.08
+
+mission als_caliphate_path
+name = Caliphate of the West
+column = 2
+row = 4
+requires = als_cordoba_restored
+fork_group = als_destiny
+fork_label = Western Caliphate
+ai_historical = false
+text = Unite Iberia and the Maghreb under a militant western Caliphate.
+trigger:
+  owns_region_count = Iberia:20
+  owns_region_count = Maghreb:5
+effect:
+  add_permanent_modifier = als_caliph:Western Caliphate:army_quality=0.08,manpower=0.12
+  add_permanent_claim_region = Maghreb
+
+mission als_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = als_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = als_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission als_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = als_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = als_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission als_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = als_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission als_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = als_convivencia_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = als_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission als_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = als_caliphate_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = als_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission als_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = als_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 32
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission als_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = als_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Al-Andalus's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission als_second_frontier
+name = Campaign in France
+column = 0
+row = 6
+requires = als_diplomatic_vassals
+text = Extend the banners of Al-Andalus into France, securing vital roads and passes.
+trigger:
+  owns_region_count = France:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission als_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = als_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = als_academies:Royal Academies:learning=0.08
+
+mission als_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = als_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = als_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission als_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = als_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = als_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission als_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = als_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = als_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission als_grand_marches
+name = Lord of France
+column = 0
+row = 7
+requires = als_second_frontier
+text = Consolidate France as a permanent province of the crown.
+trigger:
+  owns_region_count = France:6
+effect:
+  add_permanent_modifier = als_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission als_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = als_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = als_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission als_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = als_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 48000
+effect:
+  add_permanent_modifier = als_grand_army:Grand Army Logistics:manpower=0.12
+
+mission als_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = als_manufactories
+text = Turn Cordoba and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = als_global_hub:Commercial Crossroads:trade=0.10
+
+mission als_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = als_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission als_third_horizon
+name = Beyond France
+column = 0
+row = 8
+requires = als_grand_marches
+text = Press claims into Italy to project power across the wider continent.
+trigger:
+  owns_region_count = Italy:2
+effect:
+  add_permanent_claim_region = Italy
+  prestige = 20
+
+mission als_grand_metropolis
+name = Metropolis of Cordoba
+column = 1
+row = 8
+requires = als_centralize_crown
+text = Transform Cordoba into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission als_military_academy
+name = War College
+column = 2
+row = 8
+requires = als_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Cordoba.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = als_war_college:War College:army_quality=0.08
+
+mission als_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = als_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = als_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission als_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = als_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Al-Andalus.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = als_chronicles:Age of Chronicles:learning=0.10
+
+mission als_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = als_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = als_def_front:Iron Frontiers:fort_defence=0.15
+
+mission als_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = als_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = als_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission als_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = als_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission als_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = als_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = als_credit:Sovereign Credit:interest=-0.03
+
+mission als_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = als_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = als_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission als_continental_hegemon
+name = Hegemony over Italy
+column = 0
+row = 10
+requires = als_imperial_borders
+text = Dominate Italy so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Italy:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission als_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = als_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = als_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission als_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = als_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = als_flintlock:Linear Firepower:army_quality=0.10
+
+mission als_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = als_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 56
+  dip_tech = 14
+effect:
+  add_permanent_modifier = als_winds:Trade Supremacy:trade=0.12
+
+mission als_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = als_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Al-Andalus's rise.
+trigger:
+  army_size_min = 56000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = als_breaker:Unbowed Crown:army_quality=0.06
+
+mission als_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = als_continental_hegemon
+text = Command respect in every court from Iberia to Italy.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = als_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission als_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = als_enlightened_state
+text = Let the ceremonial splendour and legal order of Al-Andalus endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission als_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = als_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 64000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission als_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = als_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission als_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = als_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = als_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission als_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = als_great_power_diplomacy
+text = After generations of statecraft and war, Al-Andalus stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = als_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission als_golden_age
+name = Golden Age of Al-Andalus
+column = 1
+row = 12
+requires = als_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = als_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission als_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = als_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 72000
+effect:
+  add_permanent_modifier = als_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission als_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = als_wealth_of_nations
+text = Complete the transformation of Al-Andalus into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = als_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission als_legacy_of_empire
+name = Legacy of Al-Andalus
+column = 4
+row = 12
+requires = als_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = als_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

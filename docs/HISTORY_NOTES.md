@@ -1009,3 +1009,9 @@ Enniskillen.
   from the 1490s (Crimean and Lithuanian complaints of 1492); earlier
   "Cossack" bands were Tatar freebooters. Before this, any steppe province
   qualified, so the Ottomans met "Cossack Rebels" in Ankara and Sivas.
+
+
+### Phase 21: Major Power Mission Trees (3 Dec 2026)
+- **Alt-history exclusive forks:** Alongside each major power's historical post-1453 trajectory, the 23 full trees include plausible counterfactual branches (for example: Iran's Zoroastrian revival from Yazd alongside Twelver Shia and Sunni paths; the Ottomans' *Kayser-i Rum* Roman crown alongside *Servant of the Two Sanctuaries*; Granada's restoration of Al-Andalus with *Convivencia* vs *Western Caliphate*; England's *Angevin Inheritance* vs *Rule Britannia*; Ming's *Reopen the Treasure Fleets*; Joseon's *Heirs of Goguryeo*; Ashikaga's *Red Seal Empire*; Vijayanagara's *Heirs of the Cholas*). In Historical AI mode, AI countries follow the historical branch; in Free AI mode, any branch may be taken.
+- **Austria Habsburg lines:** In 1453 the Habsburg lands are split among Austria (`AUS`, Ladislaus), Inner Austria (`HAB`, Emperor Frederick III), and Further Austria (`FUR`). All three share the Austrian mission tree so whichever branch reunites Vienna and the Archduchy receives the full Habsburg progression.
+- **Timurid houses:** Samarkand (`TIM`) and Herat (`HRT`) share the Timurid mission tree, leading either toward Hindustan and the Mughals or a restored Silk Road empire.

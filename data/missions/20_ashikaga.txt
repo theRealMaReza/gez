@@ -1,0 +1,814 @@
+# Phase 21 Major Power Mission Trees: 20_ashikaga.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree ashikaga
+name = Ashikaga Shogunate
+tags = ASH
+formable = japan
+columns = Unify the Provinces | Kyoto & Shogunate | Samurai & Matchlocks | Tally & Maritime Trade | East Asian Seas
+
+mission ash_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Ashikaga Shogunate's ancestral claims along the marches of Korea.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Korea
+  prestige = 8
+
+mission ash_silver_pavilion
+name = The Silver Pavilion
+column = 1
+row = 0
+picture = ash_silver_pavilion
+text = Patronize Higashiyama arts, tea ceremony, and Zen gardens in Kyoto.
+trigger:
+  owns = Kyoto
+  stability_min = 0
+effect:
+  prestige = 15
+  add_permanent_modifier = ash_higashiyama:Higashiyama Culture:learning=0.08,stability_cost=-0.08
+
+mission ash_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Ashikaga Shogunate and pressing its claims.
+trigger:
+  army_size_min = 14000
+effect:
+  manpower = 2000
+  add_modifier = ash_muster:Drilled Host:120:army_quality=0.06
+
+mission ash_tally_trade
+name = The Kanhe Tally Trade
+column = 3
+row = 0
+picture = ash_tally_trade
+text = Dispatch licensed trading ships to Ningbo under the Ming tally system.
+trigger:
+  navy_size_min = 10
+  is_coastal = true
+effect:
+  months_income = 8
+  add_permanent_modifier = ash_kanhe:Tally Trade Monopoly:trade=0.10
+
+mission ash_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = ash_envoys:Active Embassies:120:vassal_opinion=10
+
+mission ash_frontier_forts
+name = Frontier Strongholds
+column = 0
+row = 1
+requires = ash_border_claims
+text = Raise stone fortifications along the exposed marches of Japan to anchor future campaigns.
+trigger:
+  army_size_min = 14000
+  treasury_min = 100
+effect:
+  province_fort = capital:1
+  add_modifier = ash_frontier_forts:Frontier Strongholds:120:fort_defence=0.12
+
+mission ash_patronize_capital
+name = Adorn Kyoto
+column = 1
+row = 1
+requires = ash_silver_pavilion
+text = Invest in Kyoto's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission ash_onin_war
+name = Survive the Onin Crisis
+column = 2
+row = 1
+picture = ash_onin_war
+requires = ash_muster_host
+text = Weather daimyo succession rivalries in Kyoto and keep the shogunal banner aloft.
+trigger:
+  owns = Kyoto
+  army_size_min = 12000
+effect:
+  stability = 1
+  prestige = 14
+  add_permanent_claim_region = Japan
+
+mission ash_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = ash_tally_trade
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = ash_guilds:Chartered Guilds:trade=0.06
+
+mission ash_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = ash_diplomatic_corps
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission ash_castle_towns
+name = Castle Towns
+column = 0
+row = 2
+picture = ash_castle_towns
+requires = ash_frontier_forts
+text = Raise stone hilltop castles and thriving jokamachi towns across central Japan.
+trigger:
+  owns_region_count = Japan:18
+  treasury_min = 160
+effect:
+  add_permanent_modifier = ash_castles:Jokamachi Network:fort_defence=0.10,tax=0.08
+
+mission ash_codify_laws
+name = Code of the Realm
+column = 1
+row = 2
+requires = ash_patronize_capital
+text = Promulgate a unified legal code strengthening crown courts across Japan.
+trigger:
+  stability_min = 1
+  adm_tech = 4
+effect:
+  add_permanent_modifier = ash_code:Realm Law Code:stability_cost=-0.10,reform_progress=0.05
+
+mission ash_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = ash_onin_war
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = ash_artillery:Royal Artillery Train:army_quality=0.06
+
+mission ash_maritime_or_caravan
+name = Fleet and Sea Lanes
+column = 3
+row = 2
+requires = ash_guild_workshops
+text = Build ships to protect Ashikaga Shogunate's coastal trade and project naval power.
+trigger:
+  navy_size_min = 14
+effect:
+  sailors = 2000
+  add_permanent_modifier = ash_trade_net:Merchant Network:trade=0.08
+
+mission ash_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = ash_faith_and_clergy
+text = Elevate the prestige of Ashikaga Shogunate's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = ash_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission ash_regional_dominion
+name = Mastery of Japan
+column = 0
+row = 3
+requires = ash_castle_towns
+text = Bring the heartland provinces of Japan firmly under the authority of Ashikaga Shogunate.
+trigger:
+  owns_region_count = Japan:6
+effect:
+  add_permanent_modifier = ash_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission ash_reunite_the_realm
+name = Tenka Toitsu
+column = 1
+row = 3
+picture = ash_reunite_the_realm
+requires = ash_codify_laws
+text = End the warring provinces and unite Japan from Kyushu to Tohoku under one ruler.
+trigger:
+  owns_region_count = Japan:35
+effect:
+  prestige = 30
+  add_permanent_modifier = ash_tenka:Pacified Realm:crown_power=0.10,manpower=0.10
+
+mission ash_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = ash_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 22400
+  mil_tech = 6
+effect:
+  add_permanent_modifier = ash_standing:Standing Regiments:manpower=0.10
+
+mission ash_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = ash_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = ash_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission ash_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = ash_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = ash_league:Grand Alliance:vassal_opinion=10
+
+mission ash_secure_nreg1
+name = Subdue Korea
+column = 0
+row = 4
+requires = ash_regional_dominion
+text = Break rival resistance in Korea and integrate its towns into the realm.
+trigger:
+  owns_region_count = Korea:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = South China
+
+mission ash_sakoku_path
+name = Great Peace of the Shogunate
+column = 1
+row = 4
+requires = ash_reunite_the_realm
+fork_group = ash_destiny
+fork_label = Great Peace
+text = Seal the realm in disciplined internal peace, rich rice stipends, and unshakeable order.
+trigger:
+  owns_region_count = Japan:45
+  stability_min = 1
+effect:
+  add_permanent_modifier = ash_pax_jpn:Great Peace:tax=0.12,stability_cost=-0.15
+
+mission ash_overseas_path
+name = Red Seal Ships
+column = 2
+row = 4
+requires = ash_reunite_the_realm
+fork_group = ash_destiny
+fork_label = Red Seal Empire
+ai_historical = false
+text = Send armed Red Seal fleets across the East China Sea toward Korea, Taiwan, and Southeast Asia.
+trigger:
+  navy_size_min = 35
+  owns_region_count = Japan:40
+effect:
+  add_permanent_modifier = ash_red_seal:Red Seal Empire:trade=0.14,army_quality=0.06
+  add_permanent_claim_region = Korea
+
+mission ash_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = ash_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = ash_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission ash_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = ash_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = ash_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission ash_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = ash_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission ash_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = ash_sakoku_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = ash_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission ash_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = ash_overseas_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = ash_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission ash_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = ash_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 28
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission ash_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = ash_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Ashikaga Shogunate's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission ash_second_frontier
+name = Campaign in South China
+column = 0
+row = 6
+requires = ash_diplomatic_vassals
+text = Extend the banners of Ashikaga Shogunate into South China, securing vital roads and passes.
+trigger:
+  owns_region_count = South China:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission ash_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = ash_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = ash_academies:Royal Academies:learning=0.08
+
+mission ash_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = ash_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = ash_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission ash_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = ash_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = ash_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission ash_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = ash_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = ash_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission ash_grand_marches
+name = Lord of South China
+column = 0
+row = 7
+requires = ash_second_frontier
+text = Consolidate South China as a permanent province of the crown.
+trigger:
+  owns_region_count = South China:6
+effect:
+  add_permanent_modifier = ash_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission ash_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = ash_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = ash_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission ash_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = ash_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 42000
+effect:
+  add_permanent_modifier = ash_grand_army:Grand Army Logistics:manpower=0.12
+
+mission ash_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = ash_manufactories
+text = Turn Kyoto and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = ash_global_hub:Commercial Crossroads:trade=0.10
+
+mission ash_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = ash_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission ash_third_horizon
+name = Beyond South China
+column = 0
+row = 8
+requires = ash_grand_marches
+text = Press claims into Manchuria to project power across the wider continent.
+trigger:
+  owns_region_count = Manchuria:2
+effect:
+  add_permanent_claim_region = Manchuria
+  prestige = 20
+
+mission ash_grand_metropolis
+name = Metropolis of Kyoto
+column = 1
+row = 8
+requires = ash_centralize_crown
+text = Transform Kyoto into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission ash_military_academy
+name = War College
+column = 2
+row = 8
+requires = ash_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Kyoto.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = ash_war_college:War College:army_quality=0.08
+
+mission ash_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = ash_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = ash_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission ash_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = ash_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Ashikaga Shogunate.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = ash_chronicles:Age of Chronicles:learning=0.10
+
+mission ash_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = ash_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = ash_def_front:Iron Frontiers:fort_defence=0.15
+
+mission ash_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = ash_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = ash_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission ash_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = ash_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission ash_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = ash_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = ash_credit:Sovereign Credit:interest=-0.03
+
+mission ash_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = ash_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = ash_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission ash_continental_hegemon
+name = Hegemony over Manchuria
+column = 0
+row = 10
+requires = ash_imperial_borders
+text = Dominate Manchuria so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Manchuria:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission ash_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = ash_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = ash_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission ash_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = ash_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = ash_flintlock:Linear Firepower:army_quality=0.10
+
+mission ash_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = ash_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 49
+  dip_tech = 14
+effect:
+  add_permanent_modifier = ash_winds:Trade Supremacy:trade=0.12
+
+mission ash_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = ash_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Ashikaga Shogunate's rise.
+trigger:
+  army_size_min = 49000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = ash_breaker:Unbowed Crown:army_quality=0.06
+
+mission ash_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = ash_continental_hegemon
+text = Command respect in every court from Japan to Manchuria.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = ash_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission ash_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = ash_enlightened_state
+text = Let the ceremonial splendour and legal order of Ashikaga Shogunate endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission ash_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = ash_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 56000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission ash_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = ash_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission ash_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = ash_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = ash_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission ash_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = ash_great_power_diplomacy
+text = After generations of statecraft and war, Ashikaga Shogunate stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = ash_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission ash_golden_age
+name = Golden Age of Ashikaga Shogunate
+column = 1
+row = 12
+requires = ash_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = ash_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission ash_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = ash_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 63000
+effect:
+  add_permanent_modifier = ash_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission ash_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = ash_wealth_of_nations
+text = Complete the transformation of Ashikaga Shogunate into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = ash_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission ash_legacy_of_empire
+name = Legacy of Ashikaga Shogunate
+column = 4
+row = 12
+requires = ash_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = ash_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

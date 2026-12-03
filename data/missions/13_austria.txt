@@ -1,0 +1,813 @@
+# Phase 21 Major Power Mission Trees: 13_austria.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree austria
+name = Austria
+tags = AUS, HAB, FUR
+columns = Danube & Bohemia | House of Habsburg | Imperial Army | Alpine Silver & Trade | Burgundy & Empire
+
+mission aus_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Austria's ancestral claims along the marches of Carpathians and Danube.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Carpathians and Danube
+  prestige = 8
+
+mission aus_aeiou
+name = A.E.I.O.U.
+column = 1
+row = 0
+picture = aus_aeiou
+text = Proclaim Frederick III's imperial motto and lay the foundations of Habsburg dynastic greatness.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  prestige = 12
+  add_permanent_modifier = aus_aeiou_mod:Habsburg Diplomacy:vassal_opinion=10,crown_power=0.05
+
+mission aus_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Austria and pressing its claims.
+trigger:
+  army_size_min = 14000
+effect:
+  manpower = 2000
+  add_modifier = aus_muster:Drilled Host:120:army_quality=0.06
+
+mission aus_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = aus_granaries:Full Granaries:120:tax=0.06
+
+mission aus_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = aus_envoys:Active Embassies:120:vassal_opinion=10
+
+mission aus_vienna_regained
+name = Unite the Austrian Lands
+column = 0
+row = 1
+picture = aus_vienna_regained
+requires = aus_border_claims
+text = Gather Austria, Styria, Carinthia, and Tyrol under one Habsburg archduke in Vienna.
+trigger:
+  owns_all = Vienna|Graz|Innsbruck:2
+effect:
+  prestige = 16
+  add_permanent_claim_region = Alps
+
+mission aus_patronize_capital
+name = Adorn Vienna
+column = 1
+row = 1
+requires = aus_aeiou
+text = Invest in Vienna's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission aus_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = aus_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission aus_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = aus_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = aus_guilds:Chartered Guilds:trade=0.06
+
+mission aus_burgundian_marriage
+name = The Burgundian Marriage
+column = 4
+row = 1
+picture = aus_burgundian_marriage
+requires = aus_diplomatic_corps
+text = Secure the rich Burgundian heritage in the Low Countries through marriage and diplomacy.
+trigger:
+  ally_count_min = 2
+  dip_tech = 4
+effect:
+  prestige = 18
+  add_permanent_claim_region = Low Countries
+  add_diplomat = 1
+
+mission aus_bohemia_hungary
+name = Crowns of Bohemia and Hungary
+column = 0
+row = 2
+picture = aus_bohemia_hungary
+requires = aus_vienna_regained
+text = Bring the crowns of Bohemia and Hungary into the Habsburg Danubian monarchy.
+trigger:
+  owns_region_count = Carpathians and Danube:4
+effect:
+  prestige = 22
+  add_permanent_claim_region = Carpathians and Danube
+  add_permanent_modifier = aus_danube:Danubian Crowns:manpower=0.10,tax=0.06
+
+mission aus_imperial_crown
+name = The Imperial Crown
+column = 1
+row = 2
+picture = aus_imperial_crown
+requires = aus_aeiou
+text = Secure the loyalty of the Prince-Electors and anchor the Holy Roman crown in the House of Habsburg.
+trigger:
+  prestige_min = 25
+  stability_min = 1
+effect:
+  prestige = 25
+  add_permanent_modifier = aus_imp_crown:Imperial Majesty:vassal_opinion=12,stability_cost=-0.10
+
+mission aus_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = aus_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = aus_artillery:Royal Artillery Train:army_quality=0.06
+
+mission aus_maritime_or_caravan
+name = Caravan Roads
+column = 3
+row = 2
+requires = aus_guild_workshops
+text = Secure caravan stations and merchant tolls across Alps.
+trigger:
+  monthly_income_min = 15
+effect:
+  months_income = 8
+  add_permanent_modifier = aus_trade_net:Caravan Network:trade=0.08
+
+mission aus_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = aus_burgundian_marriage
+text = Elevate the prestige of Austria's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = aus_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission aus_regional_dominion
+name = Mastery of Alps
+column = 0
+row = 3
+requires = aus_bohemia_hungary
+text = Bring the heartland provinces of Alps firmly under the authority of Austria.
+trigger:
+  owns_region_count = Alps:6
+effect:
+  add_permanent_modifier = aus_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission aus_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = aus_imperial_crown
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = aus_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission aus_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = aus_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 22400
+  mil_tech = 6
+effect:
+  add_permanent_modifier = aus_standing:Standing Regiments:manpower=0.10
+
+mission aus_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = aus_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = aus_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission aus_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = aus_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = aus_league:Grand Alliance:vassal_opinion=10
+
+mission aus_secure_nreg1
+name = Subdue Carpathians and Danube
+column = 0
+row = 4
+requires = aus_regional_dominion
+text = Break rival resistance in Carpathians and Danube and integrate its towns into the realm.
+trigger:
+  owns_region_count = Carpathians and Danube:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Germany
+
+mission aus_hre_centralize_path
+name = Reform the Empire
+column = 1
+row = 4
+requires = aus_imperial_crown
+fork_group = aus_destiny
+fork_label = Imperial Reform
+text = Centralize the Holy Roman Empire through the Imperial Diet and perpetual peace.
+trigger:
+  owns_region_count = Germany:8
+  adm_tech = 7
+effect:
+  add_permanent_modifier = aus_reich:Imperial Reform:crown_power=0.10,tax=0.08
+  add_permanent_claim_region = Germany
+
+mission aus_danubian_path
+name = Danubian Fortress
+column = 2
+row = 4
+requires = aus_imperial_crown
+fork_group = aus_destiny
+fork_label = Danubian Bulwark
+ai_historical = false
+text = Focus Habsburg strength on driving the Ottomans from Hungary and the Balkans.
+trigger:
+  owns_region_count = Carpathians and Danube:12
+  army_size_min = 26000
+effect:
+  add_permanent_modifier = aus_bulwark:Danubian Bulwark:army_quality=0.08,fort_defence=0.12
+  add_permanent_claim_region = Balkans
+
+mission aus_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = aus_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = aus_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission aus_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = aus_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = aus_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission aus_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = aus_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission aus_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = aus_hre_centralize_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = aus_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission aus_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = aus_danubian_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = aus_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission aus_naval_expansion
+name = Great Bazaars
+column = 3
+row = 5
+requires = aus_coinage_mint
+text = Expand great covered markets and customs houses in the realm's cities.
+trigger:
+  monthly_income_min = 30
+  dip_tech = 7
+effect:
+  months_income = 10
+  prestige = 12
+
+mission aus_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = aus_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Austria's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission aus_second_frontier
+name = Campaign in Germany
+column = 0
+row = 6
+requires = aus_diplomatic_vassals
+text = Extend the banners of Austria into Germany, securing vital roads and passes.
+trigger:
+  owns_region_count = Germany:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission aus_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = aus_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = aus_academies:Royal Academies:learning=0.08
+
+mission aus_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = aus_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = aus_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission aus_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = aus_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = aus_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission aus_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = aus_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = aus_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission aus_grand_marches
+name = Lord of Germany
+column = 0
+row = 7
+requires = aus_second_frontier
+text = Consolidate Germany as a permanent province of the crown.
+trigger:
+  owns_region_count = Germany:6
+effect:
+  add_permanent_modifier = aus_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission aus_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = aus_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = aus_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission aus_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = aus_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 42000
+effect:
+  add_permanent_modifier = aus_grand_army:Grand Army Logistics:manpower=0.12
+
+mission aus_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = aus_manufactories
+text = Turn Vienna and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = aus_global_hub:Commercial Crossroads:trade=0.10
+
+mission aus_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = aus_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission aus_third_horizon
+name = Beyond Germany
+column = 0
+row = 8
+requires = aus_grand_marches
+text = Press claims into Italy to project power across the wider continent.
+trigger:
+  owns_region_count = Italy:2
+effect:
+  add_permanent_claim_region = Italy
+  prestige = 20
+
+mission aus_grand_metropolis
+name = Metropolis of Vienna
+column = 1
+row = 8
+requires = aus_centralize_crown
+text = Transform Vienna into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission aus_military_academy
+name = War College
+column = 2
+row = 8
+requires = aus_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Vienna.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = aus_war_college:War College:army_quality=0.08
+
+mission aus_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = aus_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = aus_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission aus_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = aus_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Austria.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = aus_chronicles:Age of Chronicles:learning=0.10
+
+mission aus_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = aus_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = aus_def_front:Iron Frontiers:fort_defence=0.15
+
+mission aus_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = aus_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = aus_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission aus_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = aus_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission aus_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = aus_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = aus_credit:Sovereign Credit:interest=-0.03
+
+mission aus_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = aus_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = aus_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission aus_continental_hegemon
+name = Hegemony over Italy
+column = 0
+row = 10
+requires = aus_imperial_borders
+text = Dominate Italy so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Italy:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission aus_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = aus_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = aus_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission aus_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = aus_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = aus_flintlock:Linear Firepower:army_quality=0.10
+
+mission aus_oceanic_dominance
+name = Silk and Silver Roads
+column = 3
+row = 10
+requires = aus_bank_and_credit
+text = Control the overland arteries linking East and West.
+trigger:
+  monthly_income_min = 75
+  dip_tech = 14
+effect:
+  add_permanent_modifier = aus_winds:Trade Supremacy:trade=0.12
+
+mission aus_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = aus_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Austria's rise.
+trigger:
+  army_size_min = 49000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = aus_breaker:Unbowed Crown:army_quality=0.06
+
+mission aus_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = aus_continental_hegemon
+text = Command respect in every court from Alps to Italy.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = aus_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission aus_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = aus_enlightened_state
+text = Let the ceremonial splendour and legal order of Austria endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission aus_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = aus_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 56000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission aus_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = aus_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission aus_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = aus_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = aus_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission aus_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = aus_great_power_diplomacy
+text = After generations of statecraft and war, Austria stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = aus_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission aus_golden_age
+name = Golden Age of Austria
+column = 1
+row = 12
+requires = aus_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = aus_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission aus_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = aus_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 63000
+effect:
+  add_permanent_modifier = aus_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission aus_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = aus_wealth_of_nations
+text = Complete the transformation of Austria into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = aus_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission aus_legacy_of_empire
+name = Legacy of Austria
+column = 4
+row = 12
+requires = aus_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = aus_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

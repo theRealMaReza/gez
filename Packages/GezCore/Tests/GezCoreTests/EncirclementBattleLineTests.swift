@@ -501,8 +501,8 @@ final class EncirclementBattleLineTests: XCTestCase {
         let data = try SaveStorage.encodeArchive(sim, name: "EncirclementSave", playerTag: "TUR")
         let (loaded, meta) = try SaveStorage.decodeArchive(from: data)
 
-        XCTAssertEqual(meta.formatVersion, 4)
-        XCTAssertEqual(SaveSnapshot.currentFormatVersion, 4)
+        XCTAssertEqual(meta.formatVersion, SaveSnapshot.currentFormatVersion)
+        XCTAssertGreaterThanOrEqual(SaveSnapshot.currentFormatVersion, 4)
 
         let loadedBattle = try XCTUnwrap(loaded.world.military.battles.first(where: { $0.id == "save_test_battle" }))
         XCTAssertEqual(loadedBattle.frontlineWidth, 13)

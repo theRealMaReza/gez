@@ -1,0 +1,815 @@
+# Phase 21 Major Power Mission Trees: 23_songhai.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree songhai
+name = Songhai
+tags = SON
+columns = Upper Niger | The Askia Crown | Cavalry & Canoes | Salt & Gold | Hausa & Sahara
+
+mission son_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Songhai's ancestral claims along the marches of Central Sahel.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Central Sahel
+  prestige = 8
+
+mission son_consolidate_throne
+name = Secure Gao
+column = 1
+row = 0
+text = Confirm royal authority in Gao and rally the realm's estates behind the throne.
+trigger:
+  owns = Gao
+  stability_min = 0
+effect:
+  prestige = 10
+  months_income = 6
+
+mission son_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Songhai and pressing its claims.
+trigger:
+  army_size_min = 10000
+effect:
+  manpower = 2000
+  add_modifier = son_muster:Drilled Host:120:army_quality=0.06
+
+mission son_gao
+name = Entrepot of Gao
+column = 3
+row = 0
+picture = son_gao
+text = Expand the riverside markets and salt-for-gold exchange of Gao.
+trigger:
+  owns = Gao
+  stability_min = 0
+effect:
+  province_dev = Gao:1
+  add_permanent_modifier = son_gao_mod:Markets of Gao:trade=0.08,tax=0.06
+
+mission son_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = son_envoys:Active Embassies:120:vassal_opinion=10
+
+mission son_sonni_ali
+name = Conquests of Sonni Ali
+column = 0
+row = 1
+picture = son_sonni_ali
+requires = son_border_claims
+text = Combine swift Songhai horsemen with a Niger war-canoe flotilla to seize Timbuktu.
+trigger:
+  owns = Timbuktu
+  army_size_min = 8000
+effect:
+  prestige = 20
+  add_permanent_claim_region = Western Sahel
+  add_permanent_modifier = son_flotilla:Niger War Flotilla:army_quality=0.07
+
+mission son_patronize_capital
+name = Adorn Gao
+column = 1
+row = 1
+requires = son_consolidate_throne
+text = Invest in Gao's quarters, markets, and public works to make it a worthy seat of power.
+trigger:
+  province_dev_min = capital:6
+  treasury_min = 120
+effect:
+  province_dev = capital:1
+  prestige = 10
+
+mission son_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = son_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission son_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = son_gao
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = son_guilds:Chartered Guilds:trade=0.06
+
+mission son_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = son_diplomatic_corps
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission son_jenne
+name = Siege of Jenne
+column = 0
+row = 2
+picture = son_jenne
+requires = son_sonni_ali
+text = Take the flood-girt mud-brick city of Jenne and link the gold and salt trade of the Niger.
+trigger:
+  owns = Jenne
+effect:
+  prestige = 18
+  months_income = 10
+  add_permanent_claim_region = Central Sahel
+
+mission son_askia_pilgrimage
+name = Askia's Pilgrimage
+column = 1
+row = 2
+picture = son_askia_pilgrimage
+requires = son_patronize_capital
+text = Lead a splendid royal caravan to Mecca to earn the title of Caliph of the Western Sudan.
+trigger:
+  owns_all = Gao|Timbuktu:2
+  treasury_min = 150
+effect:
+  prestige = 25
+  estate_loyalty = clergy:12
+  add_permanent_modifier = son_askia:Caliph of the Sudan:learning=0.10,stability_cost=-0.10
+
+mission son_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = son_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = son_artillery:Royal Artillery Train:army_quality=0.06
+
+mission son_maritime_or_caravan
+name = Caravan Roads
+column = 3
+row = 2
+requires = son_guild_workshops
+text = Secure caravan stations and merchant tolls across Western Sahel.
+trigger:
+  monthly_income_min = 15
+effect:
+  months_income = 8
+  add_permanent_modifier = son_trade_net:Caravan Network:trade=0.08
+
+mission son_hausa_campaign
+name = The Hausa Campaign
+column = 4
+row = 2
+picture = son_hausa_campaign
+requires = son_faith_and_clergy
+text = Ride east across the savannah to subdue Kano, Katsina, and the Hausa city-states.
+trigger:
+  owns_region_count = Central Sahel:4
+effect:
+  prestige = 20
+  add_permanent_modifier = son_hausa_mod:Savannah Hegemon:tax=0.08,manpower=0.08
+
+mission son_regional_dominion
+name = Mastery of Western Sahel
+column = 0
+row = 3
+requires = son_jenne
+text = Bring the heartland provinces of Western Sahel firmly under the authority of Songhai.
+trigger:
+  owns_region_count = Western Sahel:6
+effect:
+  add_permanent_modifier = son_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission son_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = son_askia_pilgrimage
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = son_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission son_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = son_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 16000
+  mil_tech = 6
+effect:
+  add_permanent_modifier = son_standing:Standing Regiments:manpower=0.10
+
+mission son_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = son_maritime_or_caravan
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = son_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission son_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = son_hausa_campaign
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = son_league:Grand Alliance:vassal_opinion=10
+
+mission son_secure_nreg1
+name = Subdue Central Sahel
+column = 0
+row = 4
+requires = son_regional_dominion
+text = Break rival resistance in Central Sahel and integrate its towns into the realm.
+trigger:
+  owns_region_count = Central Sahel:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Maghreb
+
+mission son_askia_caliphate_path
+name = Empire of the Askias
+column = 1
+row = 4
+requires = son_askia_pilgrimage
+fork_group = son_destiny
+fork_label = Empire of the Askias
+text = Build a scholarly, centralized Islamic empire spanning the Western and Central Sahel.
+trigger:
+  owns_region_count = Western Sahel:14
+  owns_region_count = Central Sahel:6
+effect:
+  add_permanent_modifier = son_askia_emp:Askia Administration:tax=0.10,learning=0.10
+  add_diplomat = 1
+
+mission son_trans_saharan_path
+name = Lords of the Sahara
+column = 2
+row = 4
+requires = son_askia_pilgrimage
+fork_group = son_destiny
+fork_label = Trans-Saharan Crown
+ai_historical = false
+text = Push north across the salt mines of Taghaza to challenge Morocco for the Maghreb.
+trigger:
+  owns_region_count = Maghreb:3
+effect:
+  add_permanent_modifier = son_sahara:Trans-Saharan Crown:trade=0.14,army_quality=0.06
+  add_permanent_claim_region = Maghreb
+
+mission son_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = son_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = son_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission son_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = son_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = son_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission son_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = son_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission son_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = son_askia_caliphate_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = son_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission son_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = son_trans_saharan_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = son_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission son_naval_expansion
+name = Great Bazaars
+column = 3
+row = 5
+requires = son_coinage_mint
+text = Expand great covered markets and customs houses in the realm's cities.
+trigger:
+  monthly_income_min = 30
+  dip_tech = 7
+effect:
+  months_income = 10
+  prestige = 12
+
+mission son_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = son_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Songhai's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission son_second_frontier
+name = Campaign in Maghreb
+column = 0
+row = 6
+requires = son_diplomatic_vassals
+text = Extend the banners of Songhai into Maghreb, securing vital roads and passes.
+trigger:
+  owns_region_count = Maghreb:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission son_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = son_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = son_academies:Royal Academies:learning=0.08
+
+mission son_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = son_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = son_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission son_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = son_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = son_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission son_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = son_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = son_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission son_grand_marches
+name = Lord of Maghreb
+column = 0
+row = 7
+requires = son_second_frontier
+text = Consolidate Maghreb as a permanent province of the crown.
+trigger:
+  owns_region_count = Maghreb:6
+effect:
+  add_permanent_modifier = son_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission son_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = son_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = son_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission son_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = son_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 30000
+effect:
+  add_permanent_modifier = son_grand_army:Grand Army Logistics:manpower=0.12
+
+mission son_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = son_manufactories
+text = Turn Gao and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = son_global_hub:Commercial Crossroads:trade=0.10
+
+mission son_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = son_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission son_third_horizon
+name = Beyond Maghreb
+column = 0
+row = 8
+requires = son_grand_marches
+text = Press claims into Guinea Coast to project power across the wider continent.
+trigger:
+  owns_region_count = Guinea Coast:2
+effect:
+  add_permanent_claim_region = Guinea Coast
+  prestige = 20
+
+mission son_grand_metropolis
+name = Metropolis of Gao
+column = 1
+row = 8
+requires = son_centralize_crown
+text = Transform Gao into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission son_military_academy
+name = War College
+column = 2
+row = 8
+requires = son_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Gao.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = son_war_college:War College:army_quality=0.08
+
+mission son_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = son_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = son_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission son_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = son_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Songhai.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = son_chronicles:Age of Chronicles:learning=0.10
+
+mission son_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = son_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = son_def_front:Iron Frontiers:fort_defence=0.15
+
+mission son_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = son_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = son_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission son_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = son_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission son_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = son_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = son_credit:Sovereign Credit:interest=-0.03
+
+mission son_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = son_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = son_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission son_continental_hegemon
+name = Hegemony over Guinea Coast
+column = 0
+row = 10
+requires = son_imperial_borders
+text = Dominate Guinea Coast so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Guinea Coast:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission son_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = son_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = son_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission son_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = son_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = son_flintlock:Linear Firepower:army_quality=0.10
+
+mission son_oceanic_dominance
+name = Silk and Silver Roads
+column = 3
+row = 10
+requires = son_bank_and_credit
+text = Control the overland arteries linking East and West.
+trigger:
+  monthly_income_min = 75
+  dip_tech = 14
+effect:
+  add_permanent_modifier = son_winds:Trade Supremacy:trade=0.12
+
+mission son_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = son_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Songhai's rise.
+trigger:
+  army_size_min = 35000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = son_breaker:Unbowed Crown:army_quality=0.06
+
+mission son_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = son_continental_hegemon
+text = Command respect in every court from Western Sahel to Guinea Coast.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = son_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission son_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = son_enlightened_state
+text = Let the ceremonial splendour and legal order of Songhai endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission son_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = son_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 40000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission son_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = son_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission son_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = son_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = son_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission son_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = son_great_power_diplomacy
+text = After generations of statecraft and war, Songhai stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = son_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission son_golden_age
+name = Golden Age of Songhai
+column = 1
+row = 12
+requires = son_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = son_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission son_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = son_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 45000
+effect:
+  add_permanent_modifier = son_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission son_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = son_wealth_of_nations
+text = Complete the transformation of Songhai into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = son_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission son_legacy_of_empire
+name = Legacy of Songhai
+column = 4
+row = 12
+requires = son_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = son_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

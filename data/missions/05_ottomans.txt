@@ -1,0 +1,931 @@
+# Phase 21 Major Power Mission Trees: 05_ottomans.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree ottomans
+name = Ottoman Empire
+tags = TUR
+columns = Rumelia | The City | The Army | The Black Sea | The East
+
+mission ott_subdue_serbia
+name = Subdue Serbia
+column = 0
+row = 0
+text = Secure the Morava valley and bring the Serbian despotate firmly under Ottoman rule.
+trigger:
+  owns_all = Smederevo|Krusevac|Nis:2
+effect:
+  prestige = 12
+  add_permanent_claim_list = Kruje|Dibra|Belgrade
+
+mission ott_the_city_is_ours
+name = The City Is Ours
+column = 1
+row = 0
+picture = ott_the_city_is_ours
+text = Sultan Mehmed II has entered Constantinople. Consolidate the imperial seat on the Bosporus and proclaim the new capital.
+trigger:
+  owns = Konstantiniyye
+  stability_min = 0
+effect:
+  prestige = 15
+  province_dev = Konstantiniyye:1
+  add_permanent_claim_list = Athens|Trebizond|Thessaloniki
+
+mission ott_janissary_corps
+name = The Janissary Corps
+column = 2
+row = 0
+picture = ott_janissary_corps
+text = Expand and drill the elite Kapikulu infantry with matchlocks and disciplined ranks.
+trigger:
+  army_size_min = 18000
+  stability_min = 0
+effect:
+  add_permanent_modifier = ott_janissaries:Janissary Discipline:army_quality=0.06,manpower=0.06
+  estate_loyalty = janissaries:10
+
+mission ott_caffas_gate
+name = Caffa's Gate
+column = 3
+row = 0
+text = Prepare Ottoman fleets and envoys to challenge Genoese control of the Crimean ports.
+trigger:
+  navy_size_min = 16
+  owns = Konstantiniyye
+effect:
+  add_permanent_claim_region = Pontic Steppe
+  sailors = 2000
+
+mission ott_humble_karaman
+name = Humble Karaman
+column = 4
+row = 0
+picture = ott_humble_karaman
+text = Break the rival Beylik of Karaman on the Anatolian plateau and secure Konya.
+trigger:
+  owns_all = Konya|Larende:1
+effect:
+  prestige = 14
+  add_permanent_claim_region = Anatolia
+
+mission ott_claims_on_albania
+name = Claims on Albania
+column = 0
+row = 1
+picture = ott_claims_on_albania
+requires = ott_subdue_serbia
+text = Dispatch envoys to assert Ottoman suzerainty over the coastal fortresses and mountain passes of Albania.
+trigger:
+  has_claim_on_any = Kruje|Dibra:1
+effect:
+  add_permanent_claim_list = Kruje|Dibra
+  prestige = 8
+
+mission ott_rebuild_the_city
+name = Rebuild the City
+column = 1
+row = 1
+picture = ott_rebuild_the_city
+requires = ott_the_city_is_ours
+text = Repopulate Constantinople with Turkish, Greek, Armenian, and Jewish artisans, and raise great mosques and bazaars.
+trigger:
+  owns = Konstantiniyye
+  treasury_min = 150
+effect:
+  province_dev = Konstantiniyye:2
+  add_permanent_modifier = ott_grand_bazaar:Grand Bazaar of Konstantiniyye:trade=0.08,tax=0.06
+
+mission ott_great_bombards
+name = Great Bombards
+column = 2
+row = 1
+requires = ott_janissary_corps
+text = Cast monstrous bronze siege cannon in the Tophane foundry to reduce any fortress in Christendom or the East.
+trigger:
+  mil_tech = 4
+  treasury_min = 150
+effect:
+  add_permanent_modifier = ott_tophane:Tophane Foundry:army_quality=0.05
+  manpower = 3000
+
+mission ott_crimean_protectorate
+name = Crimean Protectorate
+column = 3
+row = 1
+picture = ott_crimean_protectorate
+requires = ott_caffas_gate
+text = Bring the Giray Khans of Crimea under Ottoman protection, securing steppe horsemen for imperial campaigns.
+trigger:
+  owns_region_count = Pontic Steppe:1
+effect:
+  add_permanent_modifier = ott_crimea:Protector of the Girays:manpower=0.08,vassal_opinion=10
+  prestige = 15
+
+mission ott_trebizond
+name = Trebizond
+column = 4
+row = 1
+requires = ott_humble_karaman
+text = Snuff out the last Komnenian outpost on the Black Sea coast.
+trigger:
+  owns = Trebizond
+effect:
+  prestige = 14
+  add_permanent_claim_region = Levant
+
+mission ott_skanderbegs_mountains
+name = Skanderbeg's Mountains
+column = 0
+row = 2
+picture = ott_skanderbegs_mountains
+requires = ott_claims_on_albania
+text = Storm the crag of Kruje and pacify the fiercely defended Albanian highlands.
+trigger:
+  owns_all = Kruje|Dibra:1
+effect:
+  prestige = 15
+  add_permanent_claim_list = Belgrade|Buda|Srebrenica
+
+mission ott_a_title_for_the_sultan
+name = A Title for the Sultan
+column = 1
+row = 2
+requires = ott_rebuild_the_city
+text = With Constantinople rebuilt and Anatolia rallying to the Porte, the Sultan must choose the supreme title of the House of Osman.
+trigger:
+  owns_all = Konstantiniyye|Edirne|Bursa
+  prestige_min = 20
+effect:
+  prestige = 15
+  stability = 1
+
+mission ott_encircle_and_destroy
+name = Encircle and Destroy
+column = 2
+row = 2
+requires = ott_great_bombards
+text = Combine sipahi wings with entrenched Janissary wagons and cannon to annihilate rival field armies.
+trigger:
+  army_size_min = 28000
+  mil_tech = 5
+effect:
+  add_permanent_modifier = ott_tabur:Tabur Cengi Tactics:army_quality=0.07
+
+mission ott_lake_ottoman
+name = Lake Ottoman
+column = 3
+row = 2
+picture = ott_lake_ottoman
+requires = ott_crimean_protectorate
+text = Turn the Black Sea into an Ottoman lake by commanding every strait and northern harbour.
+trigger:
+  navy_size_min = 28
+  owns_region_count = Pontic Steppe:2
+effect:
+  add_permanent_modifier = ott_black_sea:Lake Ottoman:trade=0.10
+  sailors = 3500
+
+mission ott_break_the_mamluks
+name = Break the Mamluks
+column = 4
+row = 2
+requires = ott_trebizond
+text = March south through Aleppo and Damascus to shatter the Mamluk Sultanate.
+trigger:
+  owns_all = Aleppo|Damascus|Cairo:2
+effect:
+  prestige = 25
+  add_permanent_claim_region = Egypt
+  add_permanent_claim_region = Arabia
+
+mission ott_the_danube_line
+name = The Danube Line
+column = 0
+row = 3
+picture = ott_the_danube_line
+requires = ott_skanderbegs_mountains
+text = Capture Belgrade at the confluence of the Sava and Danube, opening the road to Hungary and Vienna.
+trigger:
+  owns = Belgrade
+effect:
+  prestige = 20
+  add_permanent_claim_region = Carpathians and Danube
+
+mission ott_kayser_i_rum
+name = Kayser-i Rum
+column = 1
+row = 3
+picture = ott_kayser_i_rum
+requires = ott_a_title_for_the_sultan
+fork_group = ott_imperial_title
+fork_label = Kayser-i Rum
+text = Mehmed calls himself Caesar of Rome. Make the claim good: hold the Greek lands, keep the Orthodox loyal, and proclaim the Roman crown.
+trigger:
+  owns_all = Thessaloniki|Athens|Trebizond:2
+  stability_min = 1
+effect:
+  add_diplomat = 1
+  add_permanent_modifier = ott_kayser:Kayser-i Rum:mood_other_faith=0.10,tax=0.06
+  add_permanent_claim_list = Rome
+
+mission ott_two_sanctuaries
+name = Servant of the Two Sanctuaries
+column = 2
+row = 3
+picture = ott_two_sanctuaries
+requires = ott_a_title_for_the_sultan
+fork_group = ott_imperial_title
+fork_label = Servant of the Two Sanctuaries
+ai_historical = false
+text = Receive the keys of Mecca and Medina and claim the spiritual leadership of the Sunni world.
+trigger:
+  owns_region_count = Levant:4
+  stability_min = 1
+effect:
+  prestige = 25
+  add_permanent_modifier = ott_caliph:Servant of the Two Sanctuaries:mood_clergy=0.10,stability_cost=-0.12
+  add_permanent_claim_region = Arabia
+
+mission ott_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = ott_lake_ottoman
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = ott_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission ott_tabriz
+name = Tabriz
+column = 4
+row = 3
+requires = ott_break_the_mamluks
+text = Cross the Armenian highlands and occupy Tabriz to break rival powers in Persia.
+trigger:
+  owns = Tabriz
+effect:
+  prestige = 22
+  add_permanent_claim_region = Mesopotamia
+
+mission ott_mohacs_buda
+name = March on Buda
+column = 0
+row = 4
+requires = ott_the_danube_line
+text = Shatter Hungarian resistance on the Danube plain and raise the crescent over Buda.
+trigger:
+  owns = Buda
+effect:
+  prestige = 22
+  add_permanent_claim_region = Alps
+
+mission ott_roman_restoration
+name = Crown of the Caesars
+column = 1
+row = 4
+requires = ott_kayser_i_rum
+text = Cross the Adriatic to Otranto and march on Rome itself to fulfill the title of Kayser-i Rum.
+trigger:
+  owns_all = Rome|Naples:1
+effect:
+  prestige = 35
+  add_permanent_modifier = ott_caesar:Seat of the Caesars:crown_power=0.10,tax=0.08
+
+mission ott_officer_corps
+name = Command and Discipline
+column = 2
+row = 4
+requires = ott_two_sanctuaries
+text = Standardize drill, logistics, and officer promotion across every corps.
+trigger:
+  mil_tech = 8
+  army_size_min = 44000
+effect:
+  add_permanent_modifier = ott_officers:Disciplined Officer Corps:army_quality=0.07
+
+mission ott_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = ott_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = ott_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission ott_baghdad_tigris
+name = City of Peace
+column = 4
+row = 4
+requires = ott_tabriz
+text = Capture Baghdad and Basra to control the Tigris, Euphrates, and access to the Persian Gulf.
+trigger:
+  owns_all = Baghdad|Basra:1
+effect:
+  prestige = 20
+  add_permanent_modifier = ott_baghdad:Lords of the Two Rivers:trade=0.08,tax=0.06
+
+mission ott_gates_of_vienna
+name = Gates of Vienna
+column = 0
+row = 5
+requires = ott_mohacs_buda
+text = Lay siege to the Habsburg imperial capital and shake the foundations of Central Europe.
+trigger:
+  owns = Vienna
+effect:
+  prestige = 35
+  add_permanent_modifier = ott_vienna:Conqueror of Vienna:army_quality=0.08,tax=0.06
+
+mission ott_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = ott_roman_restoration
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = ott_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission ott_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = ott_officer_corps
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = ott_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission ott_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = ott_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 40
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission ott_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = ott_baghdad_tigris
+text = Commission palaces, libraries, and shrines that proclaim Ottoman Empire's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission ott_second_frontier
+name = Campaign in Levant
+column = 0
+row = 6
+requires = ott_gates_of_vienna
+text = Extend the banners of Ottoman Empire into Levant, securing vital roads and passes.
+trigger:
+  owns_region_count = Levant:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission ott_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = ott_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = ott_academies:Royal Academies:learning=0.08
+
+mission ott_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = ott_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = ott_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission ott_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = ott_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = ott_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission ott_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = ott_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = ott_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission ott_grand_marches
+name = Lord of Levant
+column = 0
+row = 7
+requires = ott_second_frontier
+text = Consolidate Levant as a permanent province of the crown.
+trigger:
+  owns_region_count = Levant:6
+effect:
+  add_permanent_modifier = ott_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission ott_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = ott_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = ott_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission ott_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = ott_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 66000
+effect:
+  add_permanent_modifier = ott_grand_army:Grand Army Logistics:manpower=0.12
+
+mission ott_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = ott_manufactories
+text = Turn Konstantiniyye and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = ott_global_hub:Commercial Crossroads:trade=0.10
+
+mission ott_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = ott_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission ott_third_horizon
+name = Beyond Levant
+column = 0
+row = 8
+requires = ott_grand_marches
+text = Press claims into Egypt to project power across the wider continent.
+trigger:
+  owns_region_count = Egypt:2
+effect:
+  add_permanent_claim_region = Egypt
+  prestige = 20
+
+mission ott_grand_metropolis
+name = Metropolis of Konstantiniyye
+column = 1
+row = 8
+requires = ott_centralize_crown
+text = Transform Konstantiniyye into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission ott_military_academy
+name = War College
+column = 2
+row = 8
+requires = ott_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Konstantiniyye.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = ott_war_college:War College:army_quality=0.08
+
+mission ott_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = ott_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = ott_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission ott_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = ott_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Ottoman Empire.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = ott_chronicles:Age of Chronicles:learning=0.10
+
+mission ott_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = ott_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = ott_def_front:Iron Frontiers:fort_defence=0.15
+
+mission ott_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = ott_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = ott_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission ott_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = ott_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission ott_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = ott_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = ott_credit:Sovereign Credit:interest=-0.03
+
+mission ott_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = ott_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = ott_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission ott_continental_hegemon
+name = Hegemony over Egypt
+column = 0
+row = 10
+requires = ott_imperial_borders
+text = Dominate Egypt so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Egypt:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission ott_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = ott_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = ott_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission ott_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = ott_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = ott_flintlock:Linear Firepower:army_quality=0.10
+
+mission ott_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = ott_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 70
+  dip_tech = 14
+effect:
+  add_permanent_modifier = ott_winds:Trade Supremacy:trade=0.12
+
+mission ott_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = ott_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Ottoman Empire's rise.
+trigger:
+  army_size_min = 77000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = ott_breaker:Unbowed Crown:army_quality=0.06
+
+mission ott_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = ott_continental_hegemon
+text = Command respect in every court from Anatolia to Egypt.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = ott_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission ott_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = ott_enlightened_state
+text = Let the ceremonial splendour and legal order of Ottoman Empire endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission ott_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = ott_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 88000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission ott_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = ott_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission ott_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = ott_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = ott_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission ott_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = ott_great_power_diplomacy
+text = After generations of statecraft and war, Ottoman Empire stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = ott_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission ott_golden_age
+name = Golden Age of Ottoman Empire
+column = 1
+row = 12
+requires = ott_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = ott_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission ott_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = ott_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 99000
+effect:
+  add_permanent_modifier = ott_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission ott_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = ott_wealth_of_nations
+text = Complete the transformation of Ottoman Empire into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = ott_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission ott_legacy_of_empire
+name = Legacy of Ottoman Empire
+column = 4
+row = 12
+requires = ott_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = ott_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50
+
+mission ott_kanunname
+name = The Kanunname
+column = 0
+row = 13
+requires = ott_eternal_dominion
+text = Codify sultanic decrees alongside Sharia to govern a vast multi-faith empire.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = ott_kanun:Kanunname Law:stability_cost=-0.12,tax=0.06
+
+mission ott_tulip_era
+name = The Tulip Era
+column = 1
+row = 13
+requires = ott_golden_age
+text = Sponsor printing presses, gardens, and diplomatic embassies to Paris and Vienna.
+trigger:
+  adm_tech = 15
+  dip_tech = 15
+effect:
+  add_permanent_modifier = ott_tulip:Tulip Era Patronage:learning=0.10,trade=0.08
+
+mission ott_nizam_i_cedid
+name = Nizam-i Cedid
+column = 2
+row = 13
+requires = ott_marshal_supremacy
+text = Reform the imperial army with modern European-drilled infantry and field artillery.
+trigger:
+  mil_tech = 16
+  army_size_min = 75000
+effect:
+  add_permanent_modifier = ott_nizam:Nizam-i Cedid:army_quality=0.10
+
+mission ott_red_sea_indian_ocean
+name = Indian Ocean Fleet
+column = 3
+row = 13
+requires = ott_commercial_empire
+text = Project Ottoman naval power from Suez and Basra into the Indian Ocean spice lanes.
+trigger:
+  navy_size_min = 60
+  owns_region_count = Egypt:6
+effect:
+  add_permanent_modifier = ott_ind_ocean:Red Sea Admiralty:trade=0.12
+
+mission ott_caucasus_border
+name = Caucasus Frontier
+column = 4
+row = 13
+requires = ott_legacy_of_empire
+text = Secure the mountain passes of Georgia and Shirvan against Persian and northern rivals.
+trigger:
+  owns_region_count = Caucasus:4
+effect:
+  add_permanent_modifier = ott_caucasus:Caucasus Bastion:fort_defence=0.12,manpower=0.08
+
+mission ott_adriatic_master
+name = Master of the Adriatic
+column = 0
+row = 14
+requires = ott_kanunname
+text = Control the Illyrian coast and challenge Venice for mastery of the Adriatic.
+trigger:
+  owns_region_count = Balkans:35
+  navy_size_min = 50
+effect:
+  prestige = 25
+  months_income = 12
+
+mission ott_sublime_porte
+name = The Sublime Porte
+column = 1
+row = 14
+requires = ott_tulip_era
+text = Stand at the pinnacle of imperial bureaucracy, diplomacy, and wealth.
+trigger:
+  development_min = 450
+  adm_tech = 17
+effect:
+  add_permanent_modifier = ott_porte:Sublime Porte:crown_power=0.10,tax=0.08
+
+mission ott_ever_victorious
+name = Ever-Victorious Empire
+column = 2
+row = 14
+requires = ott_nizam_i_cedid
+text = Keep the standards of Osman undefeated across three centuries of war.
+trigger:
+  mil_tech = 18
+  army_size_min = 90000
+effect:
+  prestige = 40
+  manpower = 15000
+
+mission ott_master_of_two_seas
+name = Master of Two Seas
+column = 3
+row = 14
+requires = ott_red_sea_indian_ocean
+text = Command both the Mediterranean and Black Sea trade networks from the Golden Horn.
+trigger:
+  monthly_income_min = 140
+  navy_size_min = 70
+effect:
+  add_permanent_modifier = ott_two_seas:Sovereign of Two Seas:trade=0.14

@@ -1,0 +1,810 @@
+# Phase 21 Major Power Mission Trees: 19_joseon.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree joseon
+name = Joseon
+tags = JOS
+columns = Manchurian March | Court of Hanyang | Hwacha & Garrisons | Turtle Ships & Trade | China & Japan
+
+mission jos_border_claims
+name = Border Charters
+column = 0
+row = 0
+text = Dispatch diplomats to assert Joseon's ancestral claims along the marches of Manchuria.
+trigger:
+  stability_min = 0
+  prestige_min = 5
+effect:
+  add_permanent_claim_region = Manchuria
+  prestige = 8
+
+mission jos_hangul
+name = Spread of Hangul
+column = 1
+row = 0
+picture = jos_hangul
+text = Promote King Sejong's alphabet across the provinces to spread literacy and royal edicts.
+trigger:
+  owns = Hanyang
+  stability_min = 0
+effect:
+  add_permanent_modifier = jos_hangul_mod:Hunminjeongeum:learning=0.12,stability_cost=-0.08
+  prestige = 14
+
+mission jos_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending Joseon and pressing its claims.
+trigger:
+  army_size_min = 12000
+effect:
+  manpower = 2000
+  add_modifier = jos_muster:Drilled Host:120:army_quality=0.06
+
+mission jos_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = jos_granaries:Full Granaries:120:tax=0.06
+
+mission jos_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = jos_envoys:Active Embassies:120:vassal_opinion=10
+
+mission jos_northern_frontier
+name = Four Commanderies and Six Garrisons
+column = 0
+row = 1
+picture = jos_northern_frontier
+requires = jos_border_claims
+text = Fortify the Yalu and Tumen rivers against Jurchen raids from Manchuria.
+trigger:
+  owns_all = Uiju|Kanggye|Kilju:2
+  army_size_min = 10000
+effect:
+  add_permanent_modifier = jos_north:Yalu Garrisons:fort_defence=0.12
+  add_permanent_claim_region = Manchuria
+
+mission jos_civil_service
+name = Gwageo Examinations
+column = 1
+row = 1
+picture = jos_civil_service
+requires = jos_hangul
+text = Staff the Six Ministries with Neo-Confucian scholars tested in the palace courtyard.
+trigger:
+  adm_tech = 4
+  stability_min = 1
+effect:
+  add_permanent_modifier = jos_gwageo:Scholar-Officials:tax=0.08,reform_progress=0.06
+
+mission jos_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = jos_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission jos_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = jos_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = jos_guilds:Chartered Guilds:trade=0.06
+
+mission jos_tsushima
+name = Accord with Tsushima
+column = 4
+row = 1
+picture = jos_tsushima
+requires = jos_diplomatic_corps
+text = Regulate Japanese trade through licensed ports and curb piracy in the Korea Strait.
+trigger:
+  navy_size_min = 12
+  dip_tech = 4
+effect:
+  add_permanent_modifier = jos_tsushima_mod:Three Ports Trade:trade=0.08
+  prestige = 12
+
+mission jos_first_march
+name = Push into Manchuria
+column = 0
+row = 2
+requires = jos_northern_frontier
+text = Establish a lasting foothold across the borderlands of Manchuria.
+trigger:
+  owns_region_count = Manchuria:2
+effect:
+  prestige = 12
+  manpower = 2500
+  add_permanent_claim_region = Manchuria
+
+mission jos_codify_laws
+name = Code of the Realm
+column = 1
+row = 2
+requires = jos_civil_service
+text = Promulgate a unified legal code strengthening crown courts across Korea.
+trigger:
+  stability_min = 1
+  adm_tech = 4
+effect:
+  add_permanent_modifier = jos_code:Realm Law Code:stability_cost=-0.10,reform_progress=0.05
+
+mission jos_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = jos_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = jos_artillery:Royal Artillery Train:army_quality=0.06
+
+mission jos_turtle_ships
+name = Armoured Turtle Ships
+column = 3
+row = 2
+picture = jos_turtle_ships
+requires = jos_guild_workshops
+text = Launch cannon-armed Geobukseon warships to make Korean waters impregnable.
+trigger:
+  navy_size_min = 20
+  mil_tech = 6
+effect:
+  add_permanent_modifier = jos_turtle:Geobukseon Fleet:army_quality=0.06,fort_defence=0.10
+  sailors = 3000
+
+mission jos_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = jos_tsushima
+text = Elevate the prestige of Joseon's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = jos_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission jos_regional_dominion
+name = Mastery of Korea
+column = 0
+row = 3
+requires = jos_first_march
+text = Bring the heartland provinces of Korea firmly under the authority of Joseon.
+trigger:
+  owns_region_count = Korea:6
+effect:
+  add_permanent_modifier = jos_heartland:Heartland Dominion:tax=0.06,manpower=0.08
+  stability = 1
+
+mission jos_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = jos_codify_laws
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = jos_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission jos_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = jos_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 19200
+  mil_tech = 6
+effect:
+  add_permanent_modifier = jos_standing:Standing Regiments:manpower=0.10
+
+mission jos_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = jos_turtle_ships
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = jos_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission jos_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = jos_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = jos_league:Grand Alliance:vassal_opinion=10
+
+mission jos_secure_nreg1
+name = Subdue Manchuria
+column = 0
+row = 4
+requires = jos_regional_dominion
+text = Break rival resistance in Manchuria and integrate its towns into the realm.
+trigger:
+  owns_region_count = Manchuria:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Japan
+
+mission jos_hermit_scholar_path
+name = Model Confucian Realm
+column = 1
+row = 4
+requires = jos_civil_service
+fork_group = jos_destiny
+fork_label = Confucian Realm
+text = Perfect internal governance, scholarship, and coastal defence within the peninsula.
+trigger:
+  owns_region_count = Korea:20
+  adm_tech = 8
+effect:
+  add_permanent_modifier = jos_confucian:Hall of Worthies:learning=0.14,tax=0.08
+
+mission jos_goguryeo_path
+name = Heirs of Goguryeo
+column = 2
+row = 4
+requires = jos_civil_service
+fork_group = jos_destiny
+fork_label = Heirs of Goguryeo
+ai_historical = false
+text = Cross the Yalu to reclaim the ancient Manchurian lands of Goguryeo.
+trigger:
+  owns_region_count = Manchuria:6
+effect:
+  add_permanent_modifier = jos_goguryeo:Northern Empire:manpower=0.12,army_quality=0.08
+  add_permanent_claim_region = Manchuria
+
+mission jos_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = jos_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = jos_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission jos_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = jos_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = jos_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission jos_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = jos_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission jos_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = jos_hermit_scholar_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = jos_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission jos_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = jos_goguryeo_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = jos_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission jos_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = jos_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 28
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission jos_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = jos_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim Joseon's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission jos_second_frontier
+name = Campaign in Japan
+column = 0
+row = 6
+requires = jos_diplomatic_vassals
+text = Extend the banners of Joseon into Japan, securing vital roads and passes.
+trigger:
+  owns_region_count = Japan:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission jos_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = jos_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = jos_academies:Royal Academies:learning=0.08
+
+mission jos_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = jos_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = jos_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission jos_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = jos_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = jos_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission jos_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = jos_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = jos_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission jos_grand_marches
+name = Lord of Japan
+column = 0
+row = 7
+requires = jos_second_frontier
+text = Consolidate Japan as a permanent province of the crown.
+trigger:
+  owns_region_count = Japan:6
+effect:
+  add_permanent_modifier = jos_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission jos_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = jos_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = jos_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission jos_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = jos_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 36000
+effect:
+  add_permanent_modifier = jos_grand_army:Grand Army Logistics:manpower=0.12
+
+mission jos_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = jos_manufactories
+text = Turn Hanyang and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = jos_global_hub:Commercial Crossroads:trade=0.10
+
+mission jos_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = jos_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission jos_third_horizon
+name = Beyond Japan
+column = 0
+row = 8
+requires = jos_grand_marches
+text = Press claims into North China to project power across the wider continent.
+trigger:
+  owns_region_count = North China:2
+effect:
+  add_permanent_claim_region = North China
+  prestige = 20
+
+mission jos_grand_metropolis
+name = Metropolis of Hanyang
+column = 1
+row = 8
+requires = jos_centralize_crown
+text = Transform Hanyang into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission jos_military_academy
+name = War College
+column = 2
+row = 8
+requires = jos_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in Hanyang.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = jos_war_college:War College:army_quality=0.08
+
+mission jos_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = jos_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = jos_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission jos_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = jos_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of Joseon.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = jos_chronicles:Age of Chronicles:learning=0.10
+
+mission jos_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = jos_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = jos_def_front:Iron Frontiers:fort_defence=0.15
+
+mission jos_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = jos_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = jos_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission jos_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = jos_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission jos_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = jos_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = jos_credit:Sovereign Credit:interest=-0.03
+
+mission jos_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = jos_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = jos_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission jos_continental_hegemon
+name = Hegemony over North China
+column = 0
+row = 10
+requires = jos_imperial_borders
+text = Dominate North China so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = North China:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission jos_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = jos_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = jos_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission jos_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = jos_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = jos_flintlock:Linear Firepower:army_quality=0.10
+
+mission jos_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = jos_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 49
+  dip_tech = 14
+effect:
+  add_permanent_modifier = jos_winds:Trade Supremacy:trade=0.12
+
+mission jos_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = jos_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt Joseon's rise.
+trigger:
+  army_size_min = 42000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = jos_breaker:Unbowed Crown:army_quality=0.06
+
+mission jos_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = jos_continental_hegemon
+text = Command respect in every court from Korea to North China.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = jos_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission jos_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = jos_enlightened_state
+text = Let the ceremonial splendour and legal order of Joseon endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission jos_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = jos_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 48000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission jos_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = jos_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission jos_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = jos_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = jos_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission jos_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = jos_great_power_diplomacy
+text = After generations of statecraft and war, Joseon stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = jos_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission jos_golden_age
+name = Golden Age of Joseon
+column = 1
+row = 12
+requires = jos_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = jos_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission jos_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = jos_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 54000
+effect:
+  add_permanent_modifier = jos_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission jos_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = jos_wealth_of_nations
+text = Complete the transformation of Joseon into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = jos_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission jos_legacy_of_empire
+name = Legacy of Joseon
+column = 4
+row = 12
+requires = jos_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = jos_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50

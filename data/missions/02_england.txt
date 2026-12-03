@@ -1,0 +1,813 @@
+# Phase 21 Major Power Mission Trees: 02_england.txt
+# Compiled by tools/missions/missiongen.py -> missions1453.json
+
+tree england
+name = England
+tags = ENG
+formable = great_britain
+columns = The Isles | The Crown | Longbows & Redcoats | The Royal Navy | The Continent
+
+mission eng_hold_calais
+name = Hold Calais
+column = 0
+row = 0
+picture = eng_hold_calais
+text = Keep the Pale of Calais garrisoned as England's last bastion and wool staple on the continent.
+trigger:
+  owns = Calais
+  army_size_min = 10000
+effect:
+  province_fort = Calais:1
+  add_permanent_modifier = eng_calais_staple:Calais Wool Staple:trade=0.08
+
+mission eng_consolidate_throne
+name = Secure London
+column = 1
+row = 0
+text = Confirm royal authority in London and rally the realm's estates behind the throne.
+trigger:
+  owns = London
+  stability_min = 0
+effect:
+  prestige = 10
+  months_income = 6
+
+mission eng_muster_host
+name = Muster the Host
+column = 2
+row = 0
+text = Raise and drill a standing force capable of defending England and pressing its claims.
+trigger:
+  army_size_min = 14000
+effect:
+  manpower = 2000
+  add_modifier = eng_muster:Drilled Host:120:army_quality=0.06
+
+mission eng_agrarian_base
+name = Granaries and Estates
+column = 3
+row = 0
+text = Expand farming estates to feed growing cities and stabilize grain prices.
+trigger:
+  has_building = farm_estate:2
+effect:
+  months_income = 6
+  add_modifier = eng_granaries:Full Granaries:120:tax=0.06
+
+mission eng_diplomatic_corps
+name = Envoys Abroad
+column = 4
+row = 0
+text = Maintain active embassies and alliances to shape the balance of power.
+trigger:
+  ally_count_min = 1
+  stability_min = 0
+effect:
+  prestige = 8
+  add_modifier = eng_envoys:Active Embassies:120:vassal_opinion=10
+
+mission eng_wales_and_marches
+name = Wales and the Marches
+column = 0
+row = 1
+picture = eng_wales_and_marches
+requires = eng_hold_calais
+text = Bring the Welsh Marches under royal council jurisdiction and integrate Wales into the realm.
+trigger:
+  owns_all = Cardiff|Caernarfon|Shrewsbury:2
+effect:
+  add_permanent_modifier = eng_wales:Council of the Marches:tax=0.06,manpower=0.06
+  prestige = 10
+
+mission eng_wars_of_the_roses
+name = End the Wars of the Roses
+column = 1
+row = 1
+picture = eng_wars_of_the_roses
+requires = eng_consolidate_throne
+text = Heal the rift between Lancaster and York and establish a secure dynasty on the English throne.
+trigger:
+  owns = London
+  stability_min = 1
+effect:
+  stability = 1
+  prestige = 18
+  add_permanent_modifier = eng_tudor_peace:Domestic Settlement:stability_cost=-0.10,crown_power=0.06
+
+mission eng_royal_arsenal
+name = Foundries and Arsenals
+column = 2
+row = 1
+requires = eng_muster_host
+text = Establish smithies and armouries to keep the realm's troops well equipped.
+trigger:
+  has_building = smithy:1
+effect:
+  manpower = 2500
+  tech_progress = military:25
+
+mission eng_guild_workshops
+name = Craft Guilds
+column = 3
+row = 1
+requires = eng_agrarian_base
+text = Encourage textile and craft workshops to turn raw produce into high-value wares.
+trigger:
+  has_building = weaver:1
+  treasury_min = 100
+effect:
+  add_permanent_modifier = eng_guilds:Chartered Guilds:trade=0.06
+
+mission eng_faith_and_clergy
+name = Pillar of Faith
+column = 4
+row = 1
+requires = eng_diplomatic_corps
+text = Endow temples, mosques, or cathedrals to win the devotion of clergy and commons alike.
+trigger:
+  stability_min = 1
+  treasury_min = 100
+effect:
+  estate_loyalty = clergy:10
+  prestige = 10
+
+mission eng_ireland
+name = The Lordship of Ireland
+column = 0
+row = 2
+picture = eng_ireland
+requires = eng_wales_and_marches
+text = Expand royal authority beyond the Pale of Dublin across the Irish lordships.
+trigger:
+  owns_all = Dublin|Cork|Waterford|Galway:3
+effect:
+  prestige = 15
+  add_permanent_claim_region = British Isles
+
+mission eng_codify_laws
+name = Code of the Realm
+column = 1
+row = 2
+requires = eng_wars_of_the_roses
+text = Promulgate a unified legal code strengthening crown courts across British Isles.
+trigger:
+  stability_min = 1
+  adm_tech = 4
+effect:
+  add_permanent_modifier = eng_code:Realm Law Code:stability_cost=-0.10,reform_progress=0.05
+
+mission eng_gunpowder_corps
+name = Artillery Train
+column = 2
+row = 2
+requires = eng_royal_arsenal
+text = Adopt bronze siege guns and field artillery to shatter medieval walls.
+trigger:
+  mil_tech = 5
+  treasury_min = 150
+effect:
+  add_permanent_modifier = eng_artillery:Royal Artillery Train:army_quality=0.06
+
+mission eng_tudor_navy
+name = The Royal Navy
+column = 3
+row = 2
+picture = eng_tudor_navy
+requires = eng_guild_workshops
+text = Launch gun-armed carracks and galleons at Portsmouth to command the Narrow Seas.
+trigger:
+  navy_size_min = 24
+  dip_tech = 5
+effect:
+  sailors = 4000
+  add_permanent_modifier = eng_royal_navy:Wooden Walls:trade=0.10,fort_defence=0.08
+
+mission eng_court_language_prestige
+name = Language of Diplomacy
+column = 4
+row = 2
+requires = eng_faith_and_clergy
+text = Elevate the prestige of England's court speech and literary culture across the region.
+trigger:
+  prestige_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = eng_court_lang:Illustrious Court:learning=0.06,vassal_opinion=8
+
+mission eng_scotland
+name = The Scottish Crown
+column = 0
+row = 3
+picture = eng_scotland
+requires = eng_ireland
+text = Subdue or unite with Scotland to end the Auld Alliance and secure the northern border.
+trigger:
+  owns_all = Edinburgh|Glasgow|Aberdeen:2
+effect:
+  prestige = 22
+  add_permanent_modifier = eng_britain:British Union:manpower=0.10,tax=0.06
+
+mission eng_court_chancery
+name = The Royal Chancery
+column = 1
+row = 3
+requires = eng_codify_laws
+text = Expand the royal secretariat to administer distant provinces and royal revenues.
+trigger:
+  development_min = 80
+  adm_tech = 5
+effect:
+  add_permanent_modifier = eng_chancery:Royal Chancery:tax=0.06,crown_power=0.05
+
+mission eng_standing_army
+name = Standing Regiments
+column = 2
+row = 3
+requires = eng_gunpowder_corps
+text = Transition from seasonal levies to permanent, salaried professional regiments.
+trigger:
+  army_size_min = 22400
+  mil_tech = 6
+effect:
+  add_permanent_modifier = eng_standing:Standing Regiments:manpower=0.10
+
+mission eng_merchant_charters
+name = Merchant Companies
+column = 3
+row = 3
+requires = eng_tudor_navy
+text = Charter privileged merchant houses to capture regional market share.
+trigger:
+  monthly_income_min = 20
+  dip_tech = 5
+effect:
+  add_permanent_modifier = eng_merchants:Chartered Merchants:trade=0.08,mood_burghers=0.06
+
+mission eng_regional_alliance
+name = League of Allies
+column = 4
+row = 3
+requires = eng_court_language_prestige
+text = Forge a network of alliances and client states to encircle rival powers.
+trigger:
+  ally_count_min = 2
+effect:
+  add_permanent_modifier = eng_league:Grand Alliance:vassal_opinion=10
+
+mission eng_secure_nreg1
+name = Subdue France
+column = 0
+row = 4
+requires = eng_scotland
+text = Break rival resistance in France and integrate its towns into the realm.
+trigger:
+  owns_region_count = France:5
+effect:
+  prestige = 18
+  add_permanent_claim_region = Low Countries
+
+mission eng_british_empire_path
+name = Rule Britannia
+column = 1
+row = 4
+requires = eng_wars_of_the_roses
+fork_group = eng_destiny
+fork_label = Rule Britannia
+text = Turn England's destiny toward Great Britain, command of the seas, and global commerce.
+trigger:
+  owns_region_count = British Isles:55
+  navy_size_min = 35
+effect:
+  add_permanent_modifier = eng_britannia:Rule Britannia:trade=0.14,tax=0.06
+  add_diplomat = 1
+
+mission eng_angevin_path
+name = The Angevin Inheritance
+column = 2
+row = 4
+requires = eng_wars_of_the_roses
+fork_group = eng_destiny
+fork_label = Angevin Crown
+ai_historical = false
+text = Reclaim Normandy, Aquitaine, and the French crown across the Channel.
+trigger:
+  owns_all = Rouen|Bordeaux|Paris:2
+effect:
+  add_permanent_modifier = eng_angevin:Dual Monarchy:manpower=0.12,army_quality=0.08
+  add_permanent_claim_region = France
+
+mission eng_coinage_mint
+name = Sound Coinage
+column = 3
+row = 4
+requires = eng_merchant_charters
+text = Reform the royal mint to curb inflation and lower borrowing costs.
+trigger:
+  treasury_min = 250
+  adm_tech = 6
+effect:
+  add_permanent_modifier = eng_mint:Sound Coinage:interest=-0.02,inflation_decay=0.02
+
+mission eng_religious_settlement
+name = Settlement of Faith
+column = 4
+row = 4
+requires = eng_regional_alliance
+text = Resolve sectarian tensions and define the spiritual identity of the realm.
+trigger:
+  stability_min = 1
+  adm_tech = 7
+effect:
+  add_permanent_modifier = eng_faith_set:Spiritual Harmony:mood_clergy=0.06,stability_cost=-0.08
+
+mission eng_diplomatic_vassals
+name = Tributary Marches
+column = 0
+row = 5
+requires = eng_secure_nreg1
+text = Bind neighbouring lords as loyal subjects or allies to shield the realm's flanks.
+trigger:
+  ally_count_min = 1
+  prestige_min = 20
+effect:
+  add_diplomat = 1
+  prestige = 10
+
+mission eng_accepted_peoples
+name = Realm of Many Tongues
+column = 1
+row = 5
+requires = eng_british_empire_path
+text = Grant chartered recognition to minority peoples within the empire to secure peace and taxes.
+trigger:
+  accepted_cultures_min = 1
+  stability_min = 1
+effect:
+  add_permanent_modifier = eng_peoples:Chartered Peoples:accepted_cultures=1,mood_peasants=0.05
+
+mission eng_fortress_belt
+name = Star Fortresses
+column = 2
+row = 5
+requires = eng_angevin_path
+text = Upgrade key border citadels to withstand modern siege cannon.
+trigger:
+  mil_tech = 9
+  treasury_min = 250
+effect:
+  province_fort = capital:1
+  add_permanent_modifier = eng_star_forts:Modern Fortifications:fort_defence=0.12
+
+mission eng_naval_expansion
+name = High-Seas Fleet
+column = 3
+row = 5
+requires = eng_coinage_mint
+text = Expand the navy with heavy warships and escorts for long-range voyages.
+trigger:
+  navy_size_min = 36
+  dip_tech = 7
+effect:
+  sailors = 4000
+  prestige = 12
+
+mission eng_patron_of_arts
+name = Monuments of Stone
+column = 4
+row = 5
+requires = eng_religious_settlement
+text = Commission palaces, libraries, and shrines that proclaim England's glory.
+trigger:
+  prestige_min = 35
+  treasury_min = 300
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission eng_second_frontier
+name = Campaign in Low Countries
+column = 0
+row = 6
+requires = eng_diplomatic_vassals
+text = Extend the banners of England into Low Countries, securing vital roads and passes.
+trigger:
+  owns_region_count = Low Countries:3
+effect:
+  manpower = 4000
+  prestige = 15
+
+mission eng_printing_and_learning
+name = Presses and Academies
+column = 1
+row = 6
+requires = eng_accepted_peoples
+text = Embrace new learning and administrative sciences to keep pace with a changing world.
+trigger:
+  adm_tech = 8
+  treasury_min = 250
+effect:
+  tech_progress = administrative:60
+  add_permanent_modifier = eng_academies:Royal Academies:learning=0.08
+
+mission eng_matchlock_infantry
+name = Pike and Shot
+column = 2
+row = 6
+requires = eng_fortress_belt
+text = Equip the infantry with matchlocks and disciplined pike squares.
+trigger:
+  mil_tech = 10
+  has_building = foundry:1
+effect:
+  manpower = 5000
+  add_modifier = eng_pike_shot:Pike and Shot Drill:180:army_quality=0.08
+
+mission eng_manufactories
+name = Proto-Industries
+column = 3
+row = 6
+requires = eng_naval_expansion
+text = Build large-scale workshops and foundries across the realm's urban centres.
+trigger:
+  has_building = foundry:2
+  adm_tech = 9
+effect:
+  add_permanent_modifier = eng_manuf:Industrial Charter:build_cost=-0.08,tax=0.05
+
+mission eng_vassal_integration
+name = Loyal Realms
+column = 4
+row = 6
+requires = eng_patron_of_arts
+text = Integrate subject princes and regional governors into a single imperial hierarchy.
+trigger:
+  development_min = 150
+  dip_tech = 9
+effect:
+  add_permanent_modifier = eng_loyal_realms:Imperial Hierarchy:vassal_keep=-0.08,vassal_opinion=10
+
+mission eng_grand_marches
+name = Lord of Low Countries
+column = 0
+row = 7
+requires = eng_second_frontier
+text = Consolidate Low Countries as a permanent province of the crown.
+trigger:
+  owns_region_count = Low Countries:6
+effect:
+  add_permanent_modifier = eng_marches:Imperial Marches:manpower=0.10,fort_defence=0.08
+
+mission eng_centralize_crown
+name = Sovereign Authority
+column = 1
+row = 7
+requires = eng_printing_and_learning
+text = Curb factional privilege and gather taxation and justice firmly in royal hands.
+trigger:
+  development_min = 160
+  adm_tech = 10
+effect:
+  add_permanent_modifier = eng_sovereign:Sovereign Crown:crown_power=0.08,tax=0.06
+
+mission eng_grand_army
+name = The Grand Army
+column = 2
+row = 7
+requires = eng_matchlock_infantry
+text = Field a massive royal army capable of waging campaigns on multiple fronts.
+trigger:
+  army_size_min = 42000
+effect:
+  add_permanent_modifier = eng_grand_army:Grand Army Logistics:manpower=0.12
+
+mission eng_global_trade_hub
+name = Crossroads of Commerce
+column = 3
+row = 7
+requires = eng_manufactories
+text = Turn London and its market network into a magnet for global merchants.
+trigger:
+  monthly_income_min = 45
+  dip_tech = 10
+effect:
+  add_permanent_modifier = eng_global_hub:Commercial Crossroads:trade=0.10
+
+mission eng_continental_envoy
+name = Embassy of the Great Powers
+column = 4
+row = 7
+requires = eng_vassal_integration
+text = Expand the diplomatic corps with permanent resident ambassadors.
+trigger:
+  dip_tech = 10
+  prestige_min = 40
+effect:
+  add_diplomat = 1
+  prestige = 15
+
+mission eng_third_horizon
+name = Beyond Low Countries
+column = 0
+row = 8
+requires = eng_grand_marches
+text = Press claims into Scandinavia to project power across the wider continent.
+trigger:
+  owns_region_count = Scandinavia:2
+effect:
+  add_permanent_claim_region = Scandinavia
+  prestige = 20
+
+mission eng_grand_metropolis
+name = Metropolis of London
+column = 1
+row = 8
+requires = eng_centralize_crown
+text = Transform London into one of the great cities of the Old World.
+trigger:
+  province_dev_min = capital:10
+effect:
+  province_dev = capital:1
+  prestige = 20
+
+mission eng_military_academy
+name = War College
+column = 2
+row = 8
+requires = eng_grand_army
+text = Found an academy of fortification, gunnery, and battlefield tactics in London.
+trigger:
+  mil_tech = 12
+  treasury_min = 400
+effect:
+  tech_progress = military:60
+  add_permanent_modifier = eng_war_college:War College:army_quality=0.08
+
+mission eng_customs_union
+name = Unified Customs
+column = 3
+row = 8
+requires = eng_global_trade_hub
+text = Abolish internal tolls so goods move freely from border to capital.
+trigger:
+  development_min = 180
+  dip_tech = 11
+effect:
+  add_permanent_modifier = eng_customs:Internal Customs Union:tax=0.06,trade=0.06
+
+mission eng_renaissance_of_letters
+name = Age of Chronicles
+column = 4
+row = 8
+requires = eng_continental_envoy
+text = Sponsor histories, maps, and translations that preserve the memory of England.
+trigger:
+  adm_tech = 11
+  dip_tech = 11
+effect:
+  add_permanent_modifier = eng_chronicles:Age of Chronicles:learning=0.10
+
+mission eng_imperial_borders
+name = Defensible Frontiers
+column = 0
+row = 9
+requires = eng_third_horizon
+text = Establish an unbroken belt of fortresses and garrisons across the outer provinces.
+trigger:
+  provinces_min = 35
+  mil_tech = 9
+effect:
+  add_permanent_modifier = eng_def_front:Iron Frontiers:fort_defence=0.15
+
+mission eng_imperial_census
+name = The Great Cadastre
+column = 1
+row = 9
+requires = eng_grand_metropolis
+text = Survey every hearth, estate, and workshop in the realm to maximize fiscal efficiency.
+trigger:
+  monthly_income_min = 40
+  adm_tech = 12
+effect:
+  add_permanent_modifier = eng_cadastre:Great Cadastre:tax=0.08,build_cost=-0.06
+
+mission eng_field_logistics
+name = Magazines and Supply
+column = 2
+row = 9
+requires = eng_military_academy
+text = Build supply magazines and baggage trains so armies march through winter and siege alike.
+trigger:
+  mil_tech = 13
+  monthly_income_min = 45
+effect:
+  manpower = 7500
+  prestige = 15
+
+mission eng_bank_and_credit
+name = Public Credit
+column = 3
+row = 9
+requires = eng_customs_union
+text = Establish reliable state credit to finance great wars and public works.
+trigger:
+  treasury_min = 600
+  adm_tech = 12
+effect:
+  add_permanent_modifier = eng_credit:Sovereign Credit:interest=-0.03
+
+mission eng_imperial_peace
+name = Pax of the Realm
+column = 4
+row = 9
+requires = eng_renaissance_of_letters
+text = Maintain internal harmony across diverse faiths and provinces.
+trigger:
+  stability_min = 2
+  development_min = 220
+effect:
+  add_permanent_modifier = eng_pax:Imperial Peace:mood_peasants=0.06,mood_other_faith=0.06
+
+mission eng_continental_hegemon
+name = Hegemony over Scandinavia
+column = 0
+row = 10
+requires = eng_imperial_borders
+text = Dominate Scandinavia so no rival coalition can threaten the realm.
+trigger:
+  owns_region_count = Scandinavia:6
+effect:
+  prestige = 25
+  months_income = 12
+
+mission eng_enlightened_state
+name = Reform of the Ministries
+column = 1
+row = 10
+requires = eng_imperial_census
+text = Modernize the ministries of finance, war, and foreign affairs for a new century.
+trigger:
+  adm_tech = 14
+  stability_min = 1
+effect:
+  add_permanent_modifier = eng_ministries:Modern Ministries:reform_progress=0.10,stability_cost=-0.12
+
+mission eng_flintlock_reform
+name = Flintlock and Bayonet
+column = 2
+row = 10
+requires = eng_field_logistics
+text = Adopt standardized flintlock muskets and linear volley tactics.
+trigger:
+  mil_tech = 15
+effect:
+  add_permanent_modifier = eng_flintlock:Linear Firepower:army_quality=0.10
+
+mission eng_oceanic_dominance
+name = Ruler of the Trade Winds
+column = 3
+row = 10
+requires = eng_bank_and_credit
+text = Command the maritime choke points and escort every treasure fleet.
+trigger:
+  navy_size_min = 63
+  dip_tech = 14
+effect:
+  add_permanent_modifier = eng_winds:Trade Supremacy:trade=0.12
+
+mission eng_grand_coalition_breaker
+name = Breaker of Coalitions
+column = 4
+row = 10
+requires = eng_imperial_peace
+text = Prove that no alliance of jealous neighbours can halt England's rise.
+trigger:
+  army_size_min = 49000
+  prestige_min = 55
+effect:
+  prestige = 25
+  add_permanent_modifier = eng_breaker:Unbowed Crown:army_quality=0.06
+
+mission eng_great_power_diplomacy
+name = Concert of Crowns
+column = 0
+row = 11
+requires = eng_continental_hegemon
+text = Command respect in every court from British Isles to Scandinavia.
+trigger:
+  provinces_min = 50
+  dip_tech = 12
+effect:
+  add_permanent_modifier = eng_concert:Grand Chancery:vassal_opinion=10,crown_power=0.06
+
+mission eng_crown_of_ages
+name = Majesty of the Crown
+column = 1
+row = 11
+requires = eng_enlightened_state
+text = Let the ceremonial splendour and legal order of England endure across the ages.
+trigger:
+  development_min = 280
+  prestige_min = 50
+effect:
+  prestige = 30
+  stability = 1
+
+mission eng_invincible_banners
+name = Unbroken Banners
+column = 2
+row = 11
+requires = eng_flintlock_reform
+text = Forge a military tradition feared across neighbouring empires.
+trigger:
+  army_size_min = 56000
+  mil_tech = 16
+effect:
+  prestige = 25
+  manpower = 10000
+
+mission eng_wealth_of_nations
+name = Treasury Overflowing
+column = 3
+row = 11
+requires = eng_oceanic_dominance
+text = Amass a war chest and commercial surplus unmatched by rivals.
+trigger:
+  monthly_income_min = 90
+  treasury_min = 1000
+effect:
+  prestige = 20
+  province_dev = capital:1
+
+mission eng_supreme_diplomacy
+name = Arbiter of Nations
+column = 4
+row = 11
+requires = eng_grand_coalition_breaker
+text = Settle disputes among lesser princes as the recognized arbiter of the age.
+trigger:
+  dip_tech = 15
+  prestige_min = 65
+effect:
+  add_permanent_modifier = eng_arbiter:Arbiter of Nations:crown_power=0.08,vassal_opinion=12
+
+mission eng_eternal_dominion
+name = The Three-Century Realm
+column = 0
+row = 12
+requires = eng_great_power_diplomacy
+text = After generations of statecraft and war, England stands unchallenged across its historic sphere.
+trigger:
+  provinces_min = 65
+  stability_min = 1
+effect:
+  add_permanent_modifier = eng_eternal:Eternal Dominion:tax=0.08,army_quality=0.06
+  prestige = 35
+
+mission eng_golden_age
+name = Golden Age of England
+column = 1
+row = 12
+requires = eng_crown_of_ages
+text = Crown three centuries of governance with an unmatched flowering of statecraft and wealth.
+trigger:
+  adm_tech = 16
+  development_min = 350
+effect:
+  add_permanent_modifier = eng_golden_age:Golden Age:tax=0.08,learning=0.10,crown_power=0.08
+
+mission eng_marshal_supremacy
+name = Master of the Field
+column = 2
+row = 12
+requires = eng_invincible_banners
+text = Stand at the summit of early modern military organization and battlefield doctrine.
+trigger:
+  mil_tech = 17
+  army_size_min = 63000
+effect:
+  add_permanent_modifier = eng_supremacy:Supreme Military Doctrine:army_quality=0.10,manpower=0.12
+
+mission eng_commercial_empire
+name = Empire of Commerce
+column = 3
+row = 12
+requires = eng_wealth_of_nations
+text = Complete the transformation of England into an enduring economic superpower.
+trigger:
+  monthly_income_min = 120
+  dip_tech = 16
+effect:
+  add_permanent_modifier = eng_comm_emp:Empire of Commerce:trade=0.12,tax=0.08
+
+mission eng_legacy_of_empire
+name = Legacy of England
+column = 4
+row = 12
+requires = eng_supreme_diplomacy
+text = Leave an indelible mark on world history for centuries to come.
+trigger:
+  development_min = 360
+  prestige_min = 75
+effect:
+  add_permanent_modifier = eng_legacy:Immortal Legacy:tax=0.06,trade=0.06,army_quality=0.06
+  prestige = 50
