@@ -204,7 +204,14 @@ func _build_target_section(target: Dictionary) -> void:
 	id_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	id_row.add_child(id_col)
 	id_col.add_child(GezStyle.as_heading(main.call("_make_label", "%s (%s)" % [t_name, t_tag], Color(0.97, 0.90, 0.68), 16)))
-	id_col.add_child(main.call("_make_label", "%s · %s" % [str(target.get("government", "")), str(target.get("religion", ""))], Color(0.80, 0.75, 0.66), 12))
+	var court_lang_txt: String = str(target.get("courtLanguageText", ""))
+	var meta_txt: String = "%s · %s" % [str(target.get("government", "")), str(target.get("religion", ""))]
+	if not court_lang_txt.is_empty():
+		meta_txt += " · Court: %s" % court_lang_txt
+	var meta_lbl: Label = main.call("_make_label", meta_txt, Color(0.80, 0.75, 0.66), 12)
+	id_col.add_child(meta_lbl)
+	if not court_lang_txt.is_empty():
+		main.call("bind_tip", id_row, "%s (%s)" % [t_name, t_tag], "Government: %s\nReligion: %s\nCourt language: %s" % [str(target.get("government", "")), str(target.get("religion", "")), court_lang_txt])
 	var ai_goal_txt: String = str(target.get("aiGoalText", ""))
 	if not ai_goal_txt.is_empty():
 		var goal_lbl: Label = main.call("_make_label", "AI Goal: %s" % ai_goal_txt, Color(0.70, 0.84, 0.94), 11)

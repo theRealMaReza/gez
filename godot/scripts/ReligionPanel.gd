@@ -440,17 +440,24 @@ func refresh(force: bool = false) -> void:
 			row.add_child(info)
 
 			var tag_str := " [Primary]" if is_prim else (" [Accepted]" if is_acc else "")
+			var speaks_str: String = str(c_item.get("speaksText", ""))
+			var speaks_part: String = (" · " + speaks_str) if not speaks_str.is_empty() else ""
 			var title_col := Color(0.96, 0.86, 0.48) if is_prim else (Color(0.58, 0.90, 0.68) if is_acc else Color(0.90, 0.86, 0.78))
-			info.add_child(_make_label(
-				"%s%s · %s (%s)" % [
+			var name_lbl := _make_label(
+				"%s%s%s · %s (%s)" % [
 					str(c_item.get("name", "")),
 					tag_str,
+					speaks_part,
 					str(c_item.get("populationText", "0")),
 					str(c_item.get("shareText", "0%"))
 				],
 				title_col,
 				12
-			))
+			)
+			info.add_child(name_lbl)
+			var lang_tip: String = str(c_item.get("languageTip", ""))
+			if main_view != null and not lang_tip.is_empty():
+				main_view.call("bind_tip", name_lbl, str(c_item.get("name", "")), lang_tip)
 			info.add_child(_make_label(
 				"Tax %s · Manpower %s · Mood %s" % [
 					str(c_item.get("taxText", "100%")),

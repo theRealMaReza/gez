@@ -601,7 +601,11 @@ func _build_province_people_tab(d: Dictionary) -> void:
 	var cultures: Array = d.get("cultures", [])
 	for c_item in cultures:
 		if c_item is Dictionary:
-			_add_kv_row(prov_content_box, str(c_item.get("name", "")), str(c_item.get("percentText", "")))
+			var cname: String = str(c_item.get("name", ""))
+			var speaks: String = str(c_item.get("speaksText", ""))
+			var label_txt: String = ("%s · %s" % [cname, speaks]) if not speaks.is_empty() else cname
+			var lang_tip: String = str(c_item.get("languageTip", ""))
+			_add_kv_row(prov_content_box, label_txt, str(c_item.get("percentText", "")), cname if not lang_tip.is_empty() else "", lang_tip)
 
 	prov_content_box.add_child(HSeparator.new())
 	prov_content_box.add_child(_make_label("Religions", Color(0.84, 0.78, 0.66), 12))
@@ -656,7 +660,13 @@ func _build_province_people_tab(d: Dictionary) -> void:
 			"Religious Conversion",
 			"Share of the population following your state faith, and current monthly missionary conversion rate."
 		)
-		_add_kv_row(prov_content_box, "Assimilation", str(d.get("assimilationText", "100%")), "Cultural Assimilation", "Share belonging to an accepted or primary culture of the realm.")
+		_add_kv_row(
+			prov_content_box,
+			"Assimilation",
+			str(d.get("assimilationText", "100%")),
+			"Cultural Assimilation",
+			str(d.get("assimilationTip", "Share belonging to an accepted or primary culture of the realm."))
+		)
 		_add_kv_row(prov_content_box, "Religious Unrest", str(d.get("religiousUnrestText", "0.0")), "Religious Tension", "Local unrest contributed by unaccepted faiths in the province.")
 		_add_kv_row(
 			prov_content_box,
