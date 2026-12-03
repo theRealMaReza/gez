@@ -12,7 +12,7 @@ final class LanguageDataTests: XCTestCase {
         let prestigeCount = (0..<world.languages.count).filter { world.languages.kind[$0] == .prestige }.count
         XCTAssertEqual(spokenCount, 217)
         XCTAssertEqual(prestigeCount, 13)
-        XCTAssertEqual(world.languages.families.count, 35)
+        XCTAssertEqual(world.languages.families.count, 36)
 
         for i in 0..<world.cultures.count {
             let group = world.cultures.family[i]
