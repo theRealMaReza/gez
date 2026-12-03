@@ -298,4 +298,34 @@ final class RealPeopleSoldiersTests: XCTestCase {
             XCTAssertGreaterThan(world.military.manpower[cid.index], 5_000, "\(tag) starting available manpower")
         }
     }
+
+    func testSaveLoadRoundTripPreservesRealPeopleManpowerAndWounded() throws {
+        let world = Scenario1453.makeWorld()
+        let sim = Simulation(world: world, startDate: Scenario1453.startDate, seed: 2092)
+        let tur = try XCTUnwrap(sim.world.countries.id(forTag: "TUR"))
+        let cap = try XCTUnwrap(sim.world.countries.capital[tur.index])
+        sim.world.countries.treasury[tur.index] = 10_000
+
+        let cav = try XCTUnwrap(sim.world.military.unit("cavalry"))
+        let aid = try ArmySystem.recruitProfessional(&sim.world, tur, in: cap, unit: cav.id).get()
+        ArmySystem.recordCasualties(
+            &sim.world,
+            province: cap,
+            peasants: 600,
+            nobles: 150,
+            burghers: 90,
+            woundedRate: ArmyModel.woundedShareVictory
+        )
+        ArmySystem.refreshManpower(&sim.world, tur)
+
+        let data = try SaveGame.encode(simulation: sim, name: "SoldiersRoundTrip", playerTag: "TUR")
+        let (loaded, meta) = try SaveGame.decode(data)
+        XCTAssertEqual(meta.formatVersion, SaveSnapshot.currentFormatVersion)
+        XCTAssertEqual(loaded.world.military.provinceManpower, sim.world.military.provinceManpower)
+        XCTAssertEqual(loaded.world.military.manpower[tur.index], sim.world.military.manpower[tur.index], accuracy: 0.1)
+
+        let origReg = try XCTUnwrap(sim.world.military.armies.regiments[Int(aid.rawValue)].last)
+        let loadedReg = try XCTUnwrap(loaded.world.military.armies.regiments[Int(aid.rawValue)].last)
+        XCTAssertEqual(loadedReg, origReg)
+    }
 }
