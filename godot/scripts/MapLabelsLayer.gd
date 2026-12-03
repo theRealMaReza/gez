@@ -19,6 +19,12 @@ var province_metrics: PackedFloat32Array = PackedFloat32Array()
 var sea_texts: PackedStringArray = PackedStringArray()
 var sea_metrics: PackedFloat32Array = PackedFloat32Array()
 
+# Phase 20.9: culture names (culture map) or faith names (religion map),
+# one per culture or faith, curved like country names, at every zoom.
+var area_texts: PackedStringArray = PackedStringArray()
+var area_metrics: PackedFloat32Array = PackedFloat32Array()
+var area_curves: PackedFloat32Array = PackedFloat32Array()
+
 # World-space label placement cache keyed by exact zoom & map mode so panning
 # reuses placed labels with viewport culling instead of re-running overlap checks.
 var _cache_dirty: bool = true
@@ -74,6 +80,16 @@ func set_country_curves(curves: PackedFloat32Array) -> void:
 	_cache_dirty = true
 	queue_redraw()
 
+func set_area_labels(texts: PackedStringArray, metrics: PackedFloat32Array, curves: PackedFloat32Array) -> void:
+	area_texts = texts
+	area_metrics = metrics
+	area_curves = curves
+	_cache_dirty = true
+	queue_redraw()
+
+func uses_area_names() -> bool:
+	return map_mode == "culture" or map_mode == "religion"
+
 func set_province_labels(texts: PackedStringArray, metrics: PackedFloat32Array) -> void:
 	province_texts = texts
 	province_metrics = metrics
@@ -100,7 +116,7 @@ func _text_width(which: int, txt: String, fsize: int) -> float:
 	_width_cache[key] = w
 	return w
 
-func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, is_sea: bool, show_provinces: bool) -> Array:
+func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, is_sea: bool, show_provinces: bool, curves: PackedFloat32Array = PackedFloat32Array()) -> Array:
 	if _name_font == null:
 		_name_font = GezTheme.title_font()
 	var out: Array = []
@@ -143,8 +159,8 @@ func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, 
 		var h_world := h_screen * inv_z
 		var rect_world := Rect2(wx - w_world * 0.5, wy - h_world * 0.5, w_world, h_world)
 		var curve := Vector3.ZERO   # angle, length, bend (map pixels); zero = straight
-		if not is_sea and not show_provinces and country_curves.size() >= base_idx + 3:
-			curve = Vector3(country_curves[base_idx], country_curves[base_idx + 1], country_curves[base_idx + 2])
+		if not is_sea and not show_provinces and curves.size() >= base_idx + 3:
+			curve = Vector3(curves[base_idx], curves[base_idx + 1], curves[base_idx + 2])
 			if curve.y > 0.0:
 				# letter-spaced capitals along the country's own curve (old maps)
 				var span := curve.y * z * 0.86
@@ -208,12 +224,15 @@ func _rebuild_cache_if_needed() -> void:
 	_cache_dirty = false
 	_cached_sea = _place_labels_world(sea_texts, sea_metrics, true, false)
 	var show_provinces := MapScale.look(map_zoom) >= 1.1
-	if not show_provinces and map_mode != "political":
+	if uses_area_names():
+		# Phase 20.9: culture or faith names at every zoom, no province names.
+		_cached_main = _place_labels_world(area_texts, area_metrics, false, false, area_curves)
+	elif not show_provinces and map_mode != "political":
 		_cached_main = []
 	elif show_provinces:
 		_cached_main = _place_labels_world(province_texts, province_metrics, false, true)
 	else:
-		_cached_main = _place_labels_world(country_texts, country_metrics, false, false)
+		_cached_main = _place_labels_world(country_texts, country_metrics, false, false, country_curves)
 
 func _draw() -> void:
 	if map_zoom <= 0.0:
@@ -261,7 +280,7 @@ func _draw() -> void:
 		var fsize: int = entry[3]
 		var txt: String = entry[4]
 		var baseline := Vector2(sx - w_scr * 0.5, sy + float(fsize) * 0.35)
-		var lf: Font = font if MapScale.look(map_zoom) >= 1.1 else _name_font
+		var lf: Font = font if (MapScale.look(map_zoom) >= 1.1 and not uses_area_names()) else _name_font
 		draw_string_outline(lf, baseline, txt, HORIZONTAL_ALIGNMENT_CENTER, w_scr, fsize, 3, halo)
 		draw_string(lf, baseline, txt, HORIZONTAL_ALIGNMENT_CENTER, w_scr, fsize, ink)
 

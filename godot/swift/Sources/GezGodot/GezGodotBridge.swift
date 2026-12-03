@@ -15,6 +15,9 @@ public final class GezGodotController {
     public var timelapseActive: Bool = false
     public var timelapseYearIndex: Int = 0
     public var timelapseShowReligion: Bool = false
+    /// Phase 20.9: culture or faith names, kept until the map mode, the day
+    /// or the game changes.
+    private var areaLabelCache: (key: String, labels: [MapLabelInfo])?
 
     public init() {}
 
@@ -4836,6 +4839,34 @@ public final class GezGodotController {
         return out
     }
 
+    /// Phase 20.9: culture names on the culture map, faith names on the
+    /// religion map (one per culture or faith); empty in other map modes.
+    public func areaLabels() -> [MapLabelInfo] {
+        guard let s = session, !timelapseActive, mapMode == .culture || mapMode == .religion else { return [] }
+        let key = "\(ObjectIdentifier(s).hashValue)|\(mapMode.rawValue)|\(s.date)"
+        if let c = areaLabelCache, c.key == key { return c.labels }
+        let labels = mapMode == .culture
+            ? MapStyling.cultureLabels(world: s.world, idMap: s.idMap, geometry: s.geometry)
+            : MapStyling.religionLabels(world: s.world, idMap: s.idMap, geometry: s.geometry)
+        areaLabelCache = (key, labels)
+        return labels
+    }
+
+    /// Phase 20.9: names, [x, y, area] and [angle, length, bend] per label,
+    /// in the order of `areaLabels()`.
+    public func areaLabelData() -> (texts: [String], metrics: [Float], curves: [Float]) {
+        let labels = areaLabels()
+        let packed = packLabels(labels)
+        var curves: [Float] = []
+        curves.reserveCapacity(labels.count * 3)
+        for l in labels {
+            curves.append(Float(l.angle))
+            curves.append(Float(l.length))
+            curves.append(Float(l.bend))
+        }
+        return (packed.texts, packed.metrics, curves)
+    }
+
     /// Phase 20 part 8: each province's terrain ("forest", "hills"...), by province index.
     public func provinceTerrainKeys() -> [String] {
         guard let s = session else { return [] }
@@ -5406,6 +5437,22 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func getCountryLabelCurves() -> PackedFloat32Array {
         PackedFloat32Array(controller.countryLabelCurves())
+    }
+
+    /// Phase 20.9: culture names (culture map) or faith names (religion map).
+    @Callable
+    public func getAreaLabelTexts() -> PackedStringArray {
+        PackedStringArray(controller.areaLabelData().texts)
+    }
+
+    @Callable
+    public func getAreaLabelMetrics() -> PackedFloat32Array {
+        PackedFloat32Array(controller.areaLabelData().metrics)
+    }
+
+    @Callable
+    public func getAreaLabelCurves() -> PackedFloat32Array {
+        PackedFloat32Array(controller.areaLabelData().curves)
     }
 
     @Callable
