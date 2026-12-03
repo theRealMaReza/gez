@@ -2362,8 +2362,15 @@ func _fit_zoom() -> float:
 		return 0.3
 	return minf(size.x / map_size.x, size.y / map_size.y)
 
+# Zoomed all the way out, the map still fills the screen: no empty space
+# past its edges (owner, 2 Dec 2026).
+func _cover_zoom() -> float:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return 0.3
+	return maxf(size.x / map_size.x, size.y / map_size.y)
+
 func _min_zoom() -> float:
-	return _fit_zoom() * 0.9
+	return _cover_zoom()
 
 func _max_zoom() -> float:
 	return 8.0 * MapScale.k
@@ -2381,7 +2388,7 @@ func _reset_to_start_camera() -> void:
 	_sync_camera_uniforms()
 
 func _show_whole_map() -> void:
-	zoom = _fit_zoom()
+	zoom = _min_zoom()
 	offset = _clamped_offset(Vector2.ZERO, zoom)
 	view_pitch = _target_pitch()
 	_sync_camera_uniforms()
@@ -2397,7 +2404,7 @@ func focus_map_point(map_pt: Vector2, new_zoom: float) -> void:
 func _clamped_offset(o: Vector2, z: float) -> Vector2:
 	var w := map_size.x * z
 	var h := map_size.y * z
-	var margin := 80.0
+	var margin := 0.0
 	var x := o.x
 	var y := o.y
 	if w <= size.x:
@@ -2443,12 +2450,48 @@ func screen_to_map(screen_pos: Vector2) -> Vector2:
 func map_to_screen(map_pt: Vector2) -> Vector2:
 	return projector.call("to_screen", map_pt)
 
+## The tilted camera sees more of the map's far side than the flat
+## clamp in _clamped_offset expects, so the view could drift past the
+## map's edge. Measure where the screen's corners land on the ground and
+## slide the view back inside the map (a couple of passes, as the tilt
+## is not linear).
+func _keep_view_on_map() -> void:
+	if zoom <= 0.0 or size.x <= 0.0:
+		return
+	for _pass in range(3):
+		var tl: Vector2 = projector.call("to_map_flat", Vector2(0.0, 0.0), 0.0)
+		var tr: Vector2 = projector.call("to_map_flat", Vector2(size.x, 0.0), 0.0)
+		var bl: Vector2 = projector.call("to_map_flat", Vector2(0.0, size.y), 0.0)
+		var br: Vector2 = projector.call("to_map_flat", Vector2(size.x, size.y), 0.0)
+		var left := minf(tl.x, bl.x)
+		var right := maxf(tr.x, br.x)
+		var top := minf(tl.y, tr.y)
+		var bottom := maxf(bl.y, br.y)
+		var shift := Vector2.ZERO
+		if right - left >= map_size.x:
+			shift.x = (map_size.x - (left + right)) * 0.5
+		elif left < 0.0:
+			shift.x = -left
+		elif right > map_size.x:
+			shift.x = map_size.x - right
+		if bottom - top >= map_size.y:
+			shift.y = (map_size.y - (top + bottom)) * 0.5
+		elif top < 0.0:
+			shift.y = -top
+		elif bottom > map_size.y:
+			shift.y = map_size.y - bottom
+		if shift.length() < 0.5:
+			return
+		offset -= shift * zoom
+		projector.call("update", size, zoom, offset, view_pitch)
+
 func _sync_camera_uniforms() -> void:
 	if map_material == null:
 		return
 	var look_zoom := MapScale.look(zoom)
 	map_material.set_shader_parameter("zoom", look_zoom)
 	projector.call("update", size, zoom, offset, view_pitch)
+	_keep_view_on_map()
 	map3d.call("apply_projector", projector)
 	if map_models != null:
 		map_models.call("update_zoom", zoom)
