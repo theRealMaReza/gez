@@ -114,4 +114,40 @@ struct MajorMissionTreesTests {
         #expect(world.missions.isCompleted("cas_union_of_crowns", for: cas))
         #expect(MissionSystem.doneCount(for: cas, in: world) >= 1)
     }
+
+    @Test("Save/load round-trip preserves mission progress, chosen forks, and bonus diplomats; refuses older saves")
+    func missionSaveLoadRoundTrip() throws {
+        var world = Scenario1453.makeWorld()
+        let tur = try #require(world.countries.id(forTag: "TUR"))
+        let date = GameDate(year: 1465, month: 3, day: 15)
+        world.government.stability[tur.index] = 2
+        world.countries.treasury[tur.index] = 5000
+        world.countries.prestige[tur.index] = 50
+        for pname in ["Konstantiniyye", "Edirne", "Bursa", "Thessaloniki", "Athens", "Trebizond"] {
+            if let pid = world.provinces.id(named: pname) {
+                world.provinces.owner[pid.index] = tur
+            }
+        }
+        #expect(MissionSystem.completeMission(&world, key: "ott_the_city_is_ours", for: tur, date: date))
+        #expect(MissionSystem.completeMission(&world, key: "ott_rebuild_the_city", for: tur, date: date))
+        #expect(MissionSystem.completeMission(&world, key: "ott_a_title_for_the_sultan", for: tur, date: date))
+        #expect(MissionSystem.completeMission(&world, key: "ott_kayser_i_rum", for: tur, date: date))
+
+        let sim = Simulation(restoringWorld: world, date: date, random: GameRandom(seed: 1453), ticksRun: 42)
+        let data = try SaveGame.encode(sim, playerTag: "TUR", slotName: "mission_test")
+        let (restored, meta) = try SaveGame.decode(data)
+        #expect(meta.formatVersion == 5)
+        #expect(restored.world.missions.completionDate(of: "ott_kayser_i_rum", for: tur) == date)
+        #expect(restored.world.missions.chosenFork(group: "ott_imperial_title", for: tur) == "ott_kayser_i_rum")
+        #expect(restored.world.missions.extraDiplomats(for: tur) == 1)
+
+        // Older v4 saves are refused cleanly.
+        var oldArchive = try JSONDecoder().decode(SaveArchive.self, from: data)
+        oldArchive.metadata.formatVersion = 4
+        oldArchive.snapshot.formatVersion = 4
+        let oldData = try JSONEncoder().encode(oldArchive)
+        #expect(throws: SaveGameError.self) {
+            _ = try SaveGame.decode(oldData)
+        }
+    }
 }

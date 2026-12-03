@@ -144,7 +144,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 4
+    public static let currentFormatVersion = 5
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -317,6 +317,8 @@ public struct SaveSnapshot: Sendable, Codable {
     public var history: HistoryState?
     /// Ruling systems and formed nations (Phase 20.8); nil in older saves.
     public var rulings: RulingState?
+    /// Mission tree progress and chosen forks (Phase 21).
+    public var missions: MissionsState
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -486,6 +488,7 @@ public struct SaveSnapshot: Sendable, Codable {
         self.ai = w.ai
         self.history = w.history
         self.rulings = w.rulings
+        self.missions = w.missions
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -709,6 +712,8 @@ public struct SaveSnapshot: Sendable, Codable {
             RulingEngine.adopt(rulings, into: &w, date: date)
         }
         FormableSystem.reapplyIdentity(&w)
+        w.missions = missions
+        w.missions.resize(countries: w.countries.count)
 
         return Simulation(
             restoringWorld: w,
