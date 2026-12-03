@@ -3453,8 +3453,12 @@ func open_battle_choice_modal() -> void:
 	var extra := ""
 	if is_assault:
 		extra = " · Fort Lv %d (Walls Breached)" % int(prompt.get("fortLevel", 1))
-	elif is_river:
-		extra = " · River Crossing" + (" (Ambushed!)" if att_ambushed else "")
+	else:
+		var width := int(prompt.get("frontlineWidth", 0))
+		if width > 0:
+			extra += " · Frontline: %d regiments" % width
+		if is_river:
+			extra += " · River Crossing" + (" (Ambushed!)" if att_ambushed else "")
 	battle_choice_sub.text = "Terrain: %s%s" % [terr_name, extra]
 
 	var att_str := "%s (%s) — %d men · Cmdr: %s (Martial %d)" % [
@@ -3471,7 +3475,21 @@ func open_battle_choice_modal() -> void:
 		str(prompt.get("defenderCommander", "Castellan")),
 		int(prompt.get("defenderMartial", 0))
 	]
-	battle_choice_details.text = "Attacker: %s\nDefender: %s" % [att_str, def_str]
+	var detail_lines: PackedStringArray = [
+		"Attacker: %s" % att_str,
+		"Defender: %s" % def_str
+	]
+	if not is_assault:
+		var flank_txt := str(prompt.get("flankingPreview", ""))
+		var odds_txt := str(prompt.get("oddsSummary", ""))
+		var line_parts: PackedStringArray = []
+		if not odds_txt.is_empty():
+			line_parts.append("Odds: %s" % odds_txt)
+		if not flank_txt.is_empty():
+			line_parts.append(flank_txt)
+		if not line_parts.is_empty():
+			detail_lines.append(" · ".join(line_parts))
+	battle_choice_details.text = "\n".join(detail_lines)
 	battle_choice_panel.visible = true
 
 func _on_tactical_battle_closed() -> void:

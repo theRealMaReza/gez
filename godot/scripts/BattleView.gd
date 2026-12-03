@@ -713,8 +713,13 @@ func _sync_result_panel() -> void:
 		"  Commander: %s (%s)" % [str(res.get("defenderCommanderName", "")), str(res.get("defenderCommanderFate", "Active"))],
 		"War Score Impact: +%.1f%%" % ws_pct
 	]
-	if bool(res.get("wasStackwipe", false)):
+	if bool(res.get("destroyedNoRetreat", false)):
+		lines.append("Surrounded: army lost (nowhere to retreat).")
+	elif bool(res.get("wasStackwipe", false)):
 		lines.append("Total Rout — Defeated army overrun!")
+	var surr_units := int(res.get("surrenderedUnitsLost", 0))
+	if surr_units > 0:
+		lines.append("Surrounded regiments cut down or captured: %d" % surr_units)
 	if bool(res.get("isAssault", false)):
 		var gar := int(res.get("remainingGarrison", 0))
 		if bool(res.get("fortCaptured", false)):
@@ -743,6 +748,8 @@ func _update_selected_info() -> void:
 		ammo_txt = " · Ammo %d/%d" % [int(u.get("ammo", 0)), int(u.get("maxAmmo", 0))]
 	var fatigue_pct := int(round(float(u.get("fatigue", 0.0)) * 100.0))
 	var routing_txt := " · ROUTING!" if bool(u.get("isRouting", false)) else ""
+	if bool(u.get("isSurrounded", false)):
+		routing_txt += " · SURROUNDED!"
 	var equip_txt := ""
 	var eq_key := str(u.get("siegeEquipment", "none"))
 	if bool(state.get("isAssault", false)) and eq_key != "none":

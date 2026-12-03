@@ -252,6 +252,46 @@ func _add_war_card(war: Dictionary) -> void:
 	main.call("bind_breakdown", bd_lbl, func() -> Variant: return main.call("_call_bridge", "getWarScoreBreakdown", [ws_war_id], {}), "War Score Breakdown")
 	card.add_child(bd_lbl)
 
+	var land_battles_var: Variant = war.get("recentLandBattles", [])
+	var land_battles: Array = land_battles_var if land_battles_var is Array else []
+	if not land_battles.is_empty():
+		card.add_child(main.call("_make_label", "Land Battles (%d):" % land_battles.size(), Color(0.95, 0.84, 0.56), 12))
+		for lb_v in land_battles:
+			if lb_v is Dictionary:
+				var lb: Dictionary = lb_v
+				var att_tag: String = str(lb.get("attackerTag", ""))
+				var def_tag: String = str(lb.get("defenderTag", ""))
+				var win_tag: String = str(lb.get("winnerTag", "?"))
+				var lose_tag: String = def_tag if win_tag == att_tag else att_tag
+				var total_lost: int = int(lb.get("attackerLosses", 0)) + int(lb.get("defenderLosses", 0))
+				var width: int = int(lb.get("frontlineWidth", 0))
+				var flank_side: String = str(lb.get("flankingSide", "none"))
+				var flank_txt := ""
+				if flank_side == "attacker":
+					flank_txt = " · %s flanked" % att_tag
+				elif flank_side == "defender":
+					flank_txt = " · %s flanked" % def_tag
+				elif flank_side == "both":
+					flank_txt = " · both flanks wrapped"
+				var trap_txt := ""
+				if bool(lb.get("destroyedNoRetreat", false)):
+					trap_txt = " · Surrounded: army lost"
+				elif bool(lb.get("wasStackwipe", false)):
+					trap_txt = " · Army overrun"
+				var width_txt := (" · Frontline %d" % width) if width > 0 else ""
+				var lb_text: String = "%s (%s): %s beat %s · %dd · %d lost%s%s%s" % [
+					str(lb.get("provinceName", "Province")),
+					str(lb.get("date", "")),
+					win_tag,
+					lose_tag,
+					int(lb.get("days", 1)),
+					total_lost,
+					width_txt,
+					flank_txt,
+					trap_txt
+				]
+				card.add_child(main.call("_make_label", "  • " + lb_text, Color(0.92, 0.88, 0.78), 11))
+
 	var naval_battles_var: Variant = war.get("recentNavalBattles", [])
 	var naval_battles: Array = naval_battles_var if naval_battles_var is Array else []
 	if not naval_battles.is_empty():

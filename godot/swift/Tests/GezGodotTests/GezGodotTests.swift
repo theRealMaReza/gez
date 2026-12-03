@@ -1087,6 +1087,9 @@ struct GezGodotTests {
         let prompt = controller.pendingBattlePromptData()
         #expect(prompt["active"] as? Bool == true)
         #expect(prompt["provinceIndex"] as? Int == bordeaux.index)
+        #expect((prompt["frontlineWidth"] as? Int ?? 0) >= 4)
+        #expect(!(prompt["flankingPreview"] as? String ?? "").isEmpty)
+        #expect(!(prompt["oddsSummary"] as? String ?? "").isEmpty)
 
         // Lead Battle in Person
         #expect(controller.chooseLeadBattleInPerson())
@@ -1098,6 +1101,7 @@ struct GezGodotTests {
         #expect(state1["phase"] as? String == "deployment")
         let units1 = state1["units"] as? [[String: Any]] ?? []
         #expect(units1.count == 2)
+        #expect(units1[0]["isSurrounded"] as? Bool == false)
 
         // Move player unit in deployment zone & start battle
         #expect(controller.deployMoveBattleUnit(unitIndex: 0, x: 220.0, y: 310.0, facing: 0.1))
