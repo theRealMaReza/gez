@@ -94,6 +94,7 @@ public enum NavySystem {
         public let hasCoast: Bool
         public let coastalPopBase: Double
         public let dockBonus: Double
+        public let warDeadAndWounded: Double
         public let floorDelta: Double
         public let maxSailors: Double
     }
@@ -101,7 +102,7 @@ public enum NavySystem {
     public static func sailorComponents(_ world: World, _ country: CountryID) -> SailorComponents {
         let owned = world.provinces(ownedBy: country)
         guard !owned.isEmpty else {
-            return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, floorDelta: 0, maxSailors: 0)
+            return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, warDeadAndWounded: 0, floorDelta: 0, maxSailors: 0)
         }
 
         var coastalBurghers = 0.0
@@ -149,16 +150,18 @@ public enum NavySystem {
         }
 
         guard hasCoast else {
-            return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, floorDelta: 0, maxSailors: 0)
+            return SailorComponents(hasCoast: false, coastalPopBase: 0, dockBonus: 0, warDeadAndWounded: 0, floorDelta: 0, maxSailors: 0)
         }
         let serving = Double(servingCrew(world, for: country))
         let popBase = (coastalBurghers + serving) * ArmyModel.burgherFitShare + coastalPeasants * 0.006
-        let raw = max(0.0, popBase + dockBonus - warDeadAndWounded)
+        let effectiveLoss = min(popBase + dockBonus, warDeadAndWounded)
+        let raw = max(0.0, popBase + dockBonus - effectiveLoss)
         let total = max(0.0, raw.rounded())
         return SailorComponents(
             hasCoast: true,
             coastalPopBase: popBase,
             dockBonus: dockBonus,
+            warDeadAndWounded: effectiveLoss,
             floorDelta: total - raw,
             maxSailors: total
         )

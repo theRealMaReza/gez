@@ -138,55 +138,110 @@ public enum ArmySystem {
         public var peasants: Int = 0
         public var nobles: Int = 0
         public var burghers: Int = 0
+        public var weightedPeasants: Double = 0
+        public var weightedNobles: Double = 0
+        public var weightedBurghers: Double = 0
         public var total: Int { peasants + nobles + burghers }
     }
 
     /// Counts living non-rebel, non-mercenary soldiers and naval ship crews
-    /// currently serving for each country.
+    /// currently serving for each country, along with their home-province
+    /// culture-weighted totals so raising/disbanding conserves fit capacity exactly.
     public static func servingMenByCountry(_ world: World) -> [ServingBreakdown] {
         let C = world.countries.count
         var out = Array(repeating: ServingBreakdown(), count: C)
+        let standing = CultureStanding(world)
         for i in 0..<world.military.armies.count where world.military.armies.alive[i] && !world.military.armies.isRebel[i] {
-            let c = world.military.armies.owner[i].index
+            let owner = world.military.armies.owner[i]
+            let c = owner.index
             guard c >= 0 && c < C else { continue }
             for reg in world.military.armies.regiments[i] where reg.origin != .mercenary {
-                out[c].peasants += reg.peasantMen
-                out[c].nobles += reg.nobleMen
-                out[c].burghers += reg.burgherMen
+                let p = reg.peasantMen
+                let n = reg.nobleMen
+                let b = reg.burgherMen
+                out[c].peasants += p
+                out[c].nobles += n
+                out[c].burghers += b
+                let cf: Double
+                if let hp = reg.homeProvince, hp.index >= 0, hp.index < world.provinces.count {
+                    cf = CultureSystem.provinceManpowerFactor(world, province: hp, owner: owner, standing: standing)
+                } else {
+                    cf = 1.0
+                }
+                out[c].weightedPeasants += Double(p) * cf
+                out[c].weightedNobles += Double(n) * cf
+                out[c].weightedBurghers += Double(b) * cf
             }
         }
         for sIdx in 0..<world.navy.ships.count where world.navy.ships.alive[sIdx] {
             let fIdx = world.navy.ships.fleet[sIdx].index
             guard fIdx >= 0 && fIdx < world.navy.fleets.count && world.navy.fleets.alive[fIdx] else { continue }
-            let c = world.navy.fleets.owner[fIdx].index
+            let owner = world.navy.fleets.owner[fIdx]
+            let c = owner.index
             guard c >= 0 && c < C else { continue }
-            out[c].burghers += world.navy.ships.crew[sIdx]
+            let crew = world.navy.ships.crew[sIdx]
+            out[c].burghers += crew
+            let cf: Double
+            if let hp = world.navy.ships.originProvince[sIdx], hp.index >= 0, hp.index < world.provinces.count {
+                cf = CultureSystem.provinceManpowerFactor(world, province: hp, owner: owner, standing: standing)
+            } else {
+                cf = 1.0
+            }
+            out[c].weightedBurghers += Double(crew) * cf
         }
         for job in world.navy.constructions {
-            let c = job.country.index
+            let owner = job.country
+            let c = owner.index
             guard c >= 0 && c < C else { continue }
-            out[c].burghers += world.navy.shipType(job.shipType).maxCrew
+            let crew = world.navy.shipType(job.shipType).maxCrew
+            out[c].burghers += crew
+            let cf = CultureSystem.provinceManpowerFactor(world, province: job.province, owner: owner, standing: standing)
+            out[c].weightedBurghers += Double(crew) * cf
         }
         return out
     }
 
     public static func servingMen(_ world: World, for country: CountryID) -> ServingBreakdown {
         var b = ServingBreakdown()
+        let standing = CultureStanding(world, only: country)
         for aid in world.military.armies(of: country) {
             for reg in world.military.armies.regiments[Int(aid.rawValue)] where reg.origin != .mercenary {
-                b.peasants += reg.peasantMen
-                b.nobles += reg.nobleMen
-                b.burghers += reg.burgherMen
+                let p = reg.peasantMen
+                let n = reg.nobleMen
+                let br = reg.burgherMen
+                b.peasants += p
+                b.nobles += n
+                b.burghers += br
+                let cf: Double
+                if let hp = reg.homeProvince, hp.index >= 0, hp.index < world.provinces.count {
+                    cf = CultureSystem.provinceManpowerFactor(world, province: hp, owner: country, standing: standing)
+                } else {
+                    cf = 1.0
+                }
+                b.weightedPeasants += Double(p) * cf
+                b.weightedNobles += Double(n) * cf
+                b.weightedBurghers += Double(br) * cf
             }
         }
         for sIdx in 0..<world.navy.ships.count where world.navy.ships.alive[sIdx] {
             let fIdx = world.navy.ships.fleet[sIdx].index
             guard fIdx >= 0 && fIdx < world.navy.fleets.count && world.navy.fleets.alive[fIdx],
                   world.navy.fleets.owner[fIdx] == country else { continue }
-            b.burghers += world.navy.ships.crew[sIdx]
+            let crew = world.navy.ships.crew[sIdx]
+            b.burghers += crew
+            let cf: Double
+            if let hp = world.navy.ships.originProvince[sIdx], hp.index >= 0, hp.index < world.provinces.count {
+                cf = CultureSystem.provinceManpowerFactor(world, province: hp, owner: country, standing: standing)
+            } else {
+                cf = 1.0
+            }
+            b.weightedBurghers += Double(crew) * cf
         }
         for job in world.navy.constructions where job.country == country {
-            b.burghers += world.navy.shipType(job.shipType).maxCrew
+            let crew = world.navy.shipType(job.shipType).maxCrew
+            b.burghers += crew
+            let cf = CultureSystem.provinceManpowerFactor(world, province: job.province, owner: country, standing: standing)
+            b.weightedBurghers += Double(crew) * cf
         }
         return b
     }
@@ -244,6 +299,9 @@ public enum ArmySystem {
         public let servingPeasants: Int
         public let servingNobles: Int
         public let servingBurghers: Int
+        public let availablePeasants: Double
+        public let availableNobles: Double
+        public let availableBurghers: Double
         public let woundedTotal: Int
         public let warDeadTotal: Int
         public let availableManpower: Double
@@ -264,6 +322,7 @@ public enum ArmySystem {
                 excludedVassalProvinces: 0,
                 fitPeasants: 0, fitNobles: 0, fitBurghers: 0,
                 servingPeasants: srv.peasants, servingNobles: srv.nobles, servingBurghers: srv.burghers,
+                availablePeasants: 0, availableNobles: 0, availableBurghers: 0,
                 woundedTotal: 0, warDeadTotal: 0, availableManpower: 0
             )
         }
@@ -323,11 +382,11 @@ public enum ArmySystem {
             }
         }
 
-        // Include currently serving and recovering wounded in the base population so
-        // raising or healing soldiers conserves total fit capacity exactly.
-        let basePeasants = (peasantWeighted + Double(srv.peasants) + woundedP) * ArmyModel.peasantFitShare
-        let baseNobles = (nobleWeighted + Double(srv.nobles) + woundedN) * ArmyModel.nobleFitShare
-        let baseBurghers = (burgherWeighted + Double(srv.burghers) + woundedB) * ArmyModel.burgherFitShare
+        // Include culture-weighted serving and recovering wounded in the base population
+        // so raising or disbanding soldiers conserves total fit capacity exactly.
+        let basePeasants = (peasantWeighted + srv.weightedPeasants + woundedP) * ArmyModel.peasantFitShare
+        let baseNobles = (nobleWeighted + srv.weightedNobles + woundedN) * ArmyModel.nobleFitShare
+        let baseBurghers = (burgherWeighted + srv.weightedBurghers + woundedB) * ArmyModel.burgherFitShare
 
         let popBase = basePeasants + baseNobles + baseBurghers
         let rawBase = popBase + barracksMen
@@ -344,9 +403,13 @@ public enum ArmySystem {
         let fitNobles = max(0.0, capNobles - warDeadN - woundedN)
         let fitBurghers = max(0.0, capBurghers - warDeadB - woundedB)
 
+        let availPeasants = max(0.0, fitPeasants - Double(srv.peasants))
+        let availNobles = max(0.0, fitNobles - Double(srv.nobles))
+        let availBurghers = max(0.0, fitBurghers - Double(srv.burghers))
+
         let unrounded = fitPeasants + fitNobles + fitBurghers
         let total = max(0.0, unrounded.rounded())
-        let available = max(0.0, (unrounded - Double(srv.total)).rounded())
+        let available = max(0.0, (availPeasants + availNobles + availBurghers).rounded())
         let totalWounded = Int((woundedP + woundedN + woundedB).rounded())
         let totalWarDead = Int((warDeadP + warDeadN + warDeadB).rounded())
 
@@ -367,6 +430,9 @@ public enum ArmySystem {
             servingPeasants: srv.peasants,
             servingNobles: srv.nobles,
             servingBurghers: srv.burghers,
+            availablePeasants: availPeasants,
+            availableNobles: availNobles,
+            availableBurghers: availBurghers,
             woundedTotal: totalWounded,
             warDeadTotal: totalWarDead,
             availableManpower: available
@@ -651,6 +717,18 @@ public enum ArmySystem {
 
     // MARK: - Recruiting Professionals & Mercenaries
 
+    /// Maximum men of `category` that `comp` can supply (nobles/burghers first, peasants filling any gap).
+    public static func availableMenForCategory(_ category: UnitCategory, in comp: ManpowerComponents) -> Int {
+        switch category {
+        case .infantry, .ranged:
+            return Int(comp.availablePeasants.rounded(.down))
+        case .cavalry:
+            return Int((comp.availableNobles + comp.availablePeasants).rounded(.down))
+        case .artillery:
+            return Int((comp.availableBurghers + comp.availablePeasants).rounded(.down))
+        }
+    }
+
     public static func recruitRefusal(
         _ world: World,
         _ country: CountryID,
@@ -662,6 +740,8 @@ public enum ArmySystem {
         if !canRecruit(world, country, unitId) { return .unitLocked }
         let u = world.military.unit(unitId)
         if world.military.manpower[country.index] < Double(u.maxMen) { return .notEnoughManpower }
+        let comp = manpowerComponents(world, country)
+        if availableMenForCategory(u.category, in: comp) < u.maxMen { return .notEnoughManpower }
         if checkMoney && world.countries.treasury[country.index] < recruitmentCost(world, country, province, unitId) {
             return .cannotAfford
         }
@@ -1757,7 +1837,8 @@ public enum ArmySystem {
                             let want = min(needed, step)
                             switch reg.origin {
                             case .professional:
-                                let avail = Int(world.military.manpower[owner.index])
+                                let comp = manpowerComponents(world, owner)
+                                let avail = min(Int(world.military.manpower[owner.index]), availableMenForCategory(u.category, in: comp))
                                 let capAdd = min(want, avail)
                                 if capAdd > 0 {
                                     let split = desiredClassSplit(category: u.category, origin: .professional, men: capAdd)

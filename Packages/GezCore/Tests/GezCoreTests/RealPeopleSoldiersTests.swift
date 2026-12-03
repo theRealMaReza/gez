@@ -203,10 +203,10 @@ final class RealPeopleSoldiersTests: XCTestCase {
             ArmySystem.refreshManpower(&world, ser)
         }
 
-        // Serbia runs out of fit men well before 20 waves and is refused further recruitment.
+        // Serbia runs out of fit peasants well before 20 waves and is refused further infantry recruitment.
         XCTAssertGreaterThan(wavesRaised, 0)
         XCTAssertLessThan(wavesRaised, 12)
-        XCTAssertLessThan(world.military.manpower[ser.index], Double(inf.maxMen))
+        XCTAssertLessThan(ArmySystem.manpowerComponents(world, ser).availablePeasants, Double(inf.maxMen))
         XCTAssertEqual(ArmySystem.recruitRefusal(world, ser, in: cap, unit: inf.id), .notEnoughManpower)
 
         // A monthly military tick does NOT refill manpower on a 10-year timer.
