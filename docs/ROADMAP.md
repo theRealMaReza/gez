@@ -541,6 +541,13 @@ and the art pass (Phase 20). Branching mission trees for major 1453 powers
 Mamluks, Aq Qoyunlu/Persia, Timurids, Delhi, Vijayanagara) and regional
 trees for all other nations, reusing the Phase 14 event conditions and
 effects; the Phase 15 historical AI then follows them.
+- **Owner's rules (1 Dec 2026)** and **screen (pick B, 3 Dec 2026):**
+  DESIGN "Mission trees (Phase 21)". Screen mock-ups ✅ (Claude, C18):
+  the tree on the left, a page with the painting, requirements, rewards
+  and a "Complete mission" button on the right; a glowing Missions
+  medallion in the top bar; missions finish when the player clicks
+  (the AI at once). 64 mission pictures to paint in `docs/ART_PROMPTS.md`.
+  Next: **G19** (Gemini) builds the engine, trees, AI and the screen.
 
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).
