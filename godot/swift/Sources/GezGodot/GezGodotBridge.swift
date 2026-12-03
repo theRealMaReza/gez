@@ -882,8 +882,30 @@ public final class GezGodotController {
         let peopleTitle = peopleShowState ? "People of \(w.states.name[stateID.index])" : "People"
         let populationText = Self.formatPeople(breakdown.total)
         let cultures: [[String: Any]] = breakdown.cultureShares().prefix(4).map { entry in
-            [
-                "name": w.cultures.name[entry.0.index],
+            let cid = entry.0
+            let langID = LanguageSystem.cultureLanguage(w, cid)
+            let langName = langID.index < w.languages.count ? w.languages.name[langID.index] : ""
+            let langTip: String
+            if let owner {
+                let rel = LanguageSystem.relation(w, country: owner, language: langID)
+                let satOff = LanguageSystem.satisfactionOffset(w, country: owner, culture: cid)
+                let assimMult = LanguageSystem.assimilationMultiplier(w, country: owner, culture: cid)
+                let satStr = satOff == 0 ? "+0%" : String(format: "%+.0f%%", satOff * 100.0)
+                let relStr: String
+                switch rel {
+                case .yourLanguage: relStr = "Speaks one of your realm's languages"
+                case .sameFamily:   relStr = "Related language family"
+                case .unrelated:    relStr = "Unrelated language family"
+                }
+                langTip = "\(relStr) (\(langName)): Satisfaction \(satStr), Assimilation ×\(String(format: "%.1f", assimMult))."
+            } else {
+                langTip = "Speaks \(langName)."
+            }
+            return [
+                "name": w.cultures.name[cid.index],
+                "languageName": langName,
+                "speaksText": langName.isEmpty ? "" : "speaks \(langName)",
+                "languageTip": langTip,
                 "share": entry.1,
                 "percentText": Self.formatPercent(entry.1)
             ]
@@ -979,6 +1001,19 @@ public final class GezGodotController {
             refCentreDict = ["exists": false]
         }
 
+        let assimilationTip: String
+        if let owner {
+            let majCult = p.majorityCulture[i]
+            let majLang = LanguageSystem.cultureLanguage(w, majCult)
+            let majLangName = majLang.index < w.languages.count ? w.languages.name[majLang.index] : ""
+            let mult = LanguageSystem.assimilationMultiplier(w, country: owner, culture: majCult)
+            let satOff = LanguageSystem.satisfactionOffset(w, country: owner, culture: majCult)
+            let satStr = satOff == 0 ? "+0%" : String(format: "%+.0f%%", satOff * 100.0)
+            assimilationTip = "Share belonging to your primary culture. Majority language (\(majLangName)): Assimilation ×\(String(format: "%.1f", mult)), Satisfaction \(satStr)."
+        } else {
+            assimilationTip = "Share belonging to an accepted or primary culture of the realm."
+        }
+
         return [
             "hasSelection": true,
             "provinceIndex": i,
@@ -1064,6 +1099,7 @@ public final class GezGodotController {
             "conversionText": Self.formatPercent(convProgress),
             "assimilationProgress": assimProgress,
             "assimilationText": Self.formatPercent(assimProgress),
+            "assimilationTip": assimilationTip,
             "religiousUnrest": relUnrest,
             "religiousUnrestText": String(format: "%.1f", relUnrest),
             "devastation": devastation,
@@ -3161,7 +3197,7 @@ public final class GezGodotController {
         }
 
         let lawChangeCost = GovernmentSystem.lawChangeCost(w, player)
-        let lawsArr: [[String: Any]] = g.rules.lawAreas.enumerated().map { a, area in
+        var lawsArr: [[String: Any]] = g.rules.lawAreas.enumerated().map { a, area in
             let currentIdx = g.laws[player.index][a]
             let currentOpt = area.options[currentIdx]
             let pending = g.pending[player.index].first { $0.area == a }
@@ -3186,6 +3222,51 @@ public final class GezGodotController {
                 "pendingText": pendingText,
                 "options": optionsArr
             ]
+        }
+
+        // Court Language law (docs/LANGUAGES.md §3 & §6: same look as the other laws)
+        if w.languages.count > 0 {
+            let courtLang = LanguageSystem.courtLanguage(w, player)
+            let courtTrans = w.countries.courtLanguageTransitionMonths[player.index]
+            let courtIsPrestige = w.languages.isPrestige(courtLang)
+            let courtName = courtLang.index < w.languages.count ? w.languages.name[courtLang.index] : ""
+            let courtDisplay = courtIsPrestige ? "\(courtName) (Prestige)" : courtName
+            let courtEffects: String
+            if courtTrans > 0 {
+                courtEffects = "In transition: no court-language bonuses until settled"
+            } else if courtIsPrestige {
+                courtEffects = "+0.05 Prestige/mo, +5 Clergy loyalty, +10 Opinion with same court"
+            } else {
+                courtEffects = "Easier rule over \(courtName) speakers, +10 Opinion & +10 Marriage with same court"
+            }
+            let courtPendingText = courtTrans > 0 ? "Adopting \(courtName) (\(courtTrans) months left)" : ""
+            let allowedLangs = LanguageSystem.allowedCourtLanguages(w, player)
+            let courtOptionsArr: [[String: Any]] = allowedLangs.compactMap { lid in
+                guard lid != courtLang else { return nil }
+                let isP = w.languages.isPrestige(lid)
+                let lname = w.languages.name[lid.index]
+                let optName = isP ? "\(lname) (Prestige)" : lname
+                let fx = isP
+                    ? "+0.05 Prestige/mo, +5 Clergy loyalty, +10 Opinion with same court"
+                    : "Easier rule over \(lname) speakers, +10 Opinion & +10 Marriage"
+                let refusal = LanguageSystem.changeCourtLanguageRefusal(w, country: player, to: lid, date: s.date)?.reason ?? ""
+                return [
+                    "optionIndex": lid.index,
+                    "name": optName,
+                    "effects": fx,
+                    "refusalReason": refusal
+                ]
+            }
+            lawsArr.append([
+                "areaIndex": g.rules.lawAreas.count,
+                "areaName": "Court Language",
+                "currentOptionIndex": courtLang.index,
+                "currentOptionName": courtDisplay,
+                "currentEffects": courtEffects,
+                "hasPending": courtTrans > 0,
+                "pendingText": courtPendingText,
+                "options": courtOptionsArr
+            ])
         }
 
         let tree = g.rules.reforms[gov] ?? []
@@ -3248,10 +3329,19 @@ public final class GezGodotController {
     }
 
     public func changeLaw(areaIndex: Int, optionIndex: Int) -> [String: Any] {
-        guard let s = session, s.playerCountry != nil else {
+        guard let s = session, let player = s.playerCountry else {
             return ["ok": false, "reason": "No active player country"]
         }
         let areas = s.world.government.rules.lawAreas
+        if areaIndex == areas.count {
+            guard optionIndex >= 0, optionIndex < s.world.languages.count else {
+                return ["ok": false, "reason": "Invalid court language"]
+            }
+            if let err = s.changeCourtLanguage(to: LanguageID(optionIndex)) {
+                return ["ok": false, "reason": err.reason]
+            }
+            return ["ok": true, "reason": ""]
+        }
         guard areaIndex >= 0, areaIndex < areas.count,
               optionIndex >= 0, optionIndex < areas[areaIndex].options.count else {
             return ["ok": false, "reason": "Invalid law area or option"]
@@ -3491,22 +3581,15 @@ public final class GezGodotController {
             let isAccepted = acceptedSet.contains(cid)
             let fam = w.cultures.family[cidIdx]
             let sameFamily = (fam == primaryFamily)
-            let taxMult: Double
-            let mpMult: Double
-            let moodDelta: Double
-            if isPrimary || isAccepted {
-                taxMult = CultureModel.taxAccepted
-                mpMult = CultureModel.manpowerAccepted
-                moodDelta = CultureModel.moodAccepted
-            } else if sameFamily {
-                taxMult = CultureModel.taxSameFamily
-                mpMult = CultureModel.manpowerSameFamily
-                moodDelta = CultureModel.moodSameFamily
-            } else {
-                taxMult = CultureModel.taxForeign
-                mpMult = CultureModel.manpowerForeign
-                moodDelta = CultureModel.moodForeign
-            }
+            let taxMult = CultureSystem.taxMultiplier(w, country: player, culture: cid)
+            let mpMult = CultureSystem.manpowerMultiplier(w, country: player, culture: cid)
+            let langOff = LanguageSystem.satisfactionOffset(w, country: player, culture: cid)
+            let moodDelta = CultureSystem.moodPenalty(w, country: player, culture: cid) + langOff
+            let langID = LanguageSystem.cultureLanguage(w, cid)
+            let langName = langID.index < w.languages.count ? w.languages.name[langID.index] : ""
+            let assimMult = LanguageSystem.assimilationMultiplier(w, country: player, culture: cid)
+            let langOffStr = langOff == 0 ? "+0%" : String(format: "%+.0f%%", langOff * 100.0)
+            let langTip = "Speaks \(langName): Satisfaction \(langOffStr), Assimilation ×\(String(format: "%.1f", assimMult))."
             let refusal = CultureSystem.acceptRefusal(w, country: player, culture: cid)
             let share = totalRealmPop > 0 ? pop / totalRealmPop : 0
             cultureRows.append((
@@ -3518,6 +3601,9 @@ public final class GezGodotController {
                     "cultureIndex": cidIdx,
                     "name": w.cultures.name[cidIdx],
                     "family": fam.replacingOccurrences(of: "_", with: " ").capitalized,
+                    "languageName": langName,
+                    "speaksText": langName.isEmpty ? "" : "speaks \(langName)",
+                    "languageTip": langTip,
                     "populationText": Self.formatPeople(pop),
                     "shareText": Self.formatPercent(share),
                     "isPrimary": isPrimary,
@@ -3933,6 +4019,19 @@ public final class GezGodotController {
                 validationMessage = reason
             }
 
+            let targetCourtLang = LanguageSystem.courtLanguage(w, target)
+            let targetCourtLangName = targetCourtLang.index < w.languages.count ? w.languages.name[targetCourtLang.index] : ""
+            let targetCourtLangNote: String
+            if targetCourtLangName.isEmpty {
+                targetCourtLangNote = ""
+            } else if w.countries.courtLanguageTransitionMonths[ti] > 0 {
+                targetCourtLangNote = "\(targetCourtLangName) (transitioning)"
+            } else if w.languages.isPrestige(targetCourtLang) {
+                targetCourtLangNote = "\(targetCourtLangName) (Prestige)"
+            } else {
+                targetCourtLangNote = targetCourtLangName
+            }
+
             targetInfo = [
                 "hasTarget": true,
                 "index": ti,
@@ -3943,6 +4042,8 @@ public final class GezGodotController {
                 "colorB": Int(rgb.b),
                 "government": w.countries.government[ti].displayName,
                 "religion": w.countries.religion[ti].rawValue.capitalized,
+                "courtLanguageName": targetCourtLangName,
+                "courtLanguageText": targetCourtLangNote,
                 "aiGoalText": s.aiGoalSummary(for: target),
                 "aiSetting": w.ai.setting.displayName,
                 "opinion": opinion,

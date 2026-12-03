@@ -821,7 +821,7 @@ struct GezGodotTests {
         #expect(gov["valid"] as? Bool == true)
         #expect(!(gov["governmentName"] as? String ?? "").isEmpty)
         let laws = gov["laws"] as? [[String: Any]] ?? []
-        #expect(laws.count == 11)
+        #expect(laws.count == 12)
         let estates = gov["estates"] as? [[String: Any]] ?? []
         #expect(!estates.isEmpty)
 
@@ -1924,5 +1924,47 @@ struct GezGodotTests {
         #expect(controller.switchPlayer(tag: "TUR"))
         let turData = controller.mandalaData()
         #expect(turData["playerIsMember"] as? Bool == false)
+    }
+
+    @Test("Languages UI bridge: Court Language law, speaks line, Diplomacy court language, and opinion breakdown")
+    func languagesUIBridge() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        // 1. Government window includes Court Language as a law with the same shape as other laws.
+        let gov = controller.governmentDetails()
+        let laws = gov["laws"] as? [[String: Any]] ?? []
+        let courtLaw = laws.first { ($0["areaName"] as? String) == "Court Language" }
+        #expect(courtLaw != nil)
+        #expect(courtLaw?["currentOptionName"] as? String == "Turkish")
+        if let areaIdx = courtLaw?["areaIndex"] as? Int,
+           let opts = courtLaw?["options"] as? [[String: Any]],
+           let persianOpt = opts.first(where: { ($0["name"] as? String ?? "").contains("Classical Persian") }),
+           let optIdx = persianOpt["optionIndex"] as? Int {
+            let res = controller.changeLaw(areaIndex: areaIdx, optionIndex: optIdx)
+            #expect(res["ok"] as? Bool == true)
+            let updated = controller.governmentDetails()["laws"] as? [[String: Any]] ?? []
+            let updatedCourt = updated.first { ($0["areaName"] as? String) == "Court Language" }
+            #expect(updatedCourt?["hasPending"] as? Bool == true)
+        }
+
+        // 2. Religion & Culture window shows "speaks <Language>" on culture rows.
+        let rel = controller.religionWindowDetails()
+        let cultures = rel["cultures"] as? [[String: Any]] ?? []
+        let turkishRow = cultures.first { ($0["name"] as? String) == "Turkish" }
+        #expect(turkishRow?["speaksText"] as? String == "speaks Turkish")
+
+        // 3. Diplomacy shows court language on target and shared-court opinion bonus in breakdown.
+        #expect(controller.switchPlayer(tag: "POL"))
+        guard let hun = controller.session?.world.countries.id(forTag: "HUN") else {
+            Issue.record("Missing HUN")
+            return
+        }
+        let dip = controller.diplomacyDetails(targetCountryIndex: hun.index)
+        let target = dip["target"] as? [String: Any] ?? [:]
+        #expect(target["courtLanguageName"] as? String == "Latin")
+        let relBreak = controller.relationsBreakdownData(targetCountryIndex: hun.index)
+        let entries = relBreak["entries"] as? [[String: Any]] ?? []
+        #expect(entries.contains { ($0["label"] as? String ?? "").contains("Same court language") })
     }
 }

@@ -439,6 +439,14 @@ public final class GameSession {
         return r
     }
 
+    @discardableResult
+    public func changeCourtLanguage(to language: LanguageID) -> CourtLanguageError? {
+        guard let p = playerCountry else { return .notAllowed }
+        let r = LanguageSystem.changeCourtLanguage(&simulation.world, country: p, to: language, date: date)
+        if r == nil { revision &+= 1 }
+        return r
+    }
+
     public func grantPrivilege(_ privilege: Int) {
         guard let p = playerCountry else { return }
         GovernmentSystem.grantPrivilege(&simulation.world, p, privilege, date: date)
