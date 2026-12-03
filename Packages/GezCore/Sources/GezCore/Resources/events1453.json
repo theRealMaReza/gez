@@ -14617,6 +14617,614 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lang_andalusi_moriscos",
+      "title": "The Moriscos of Granada",
+      "text": "With the Emirate of Granada gone, its Andalusi townsfolk and farmers live under Christian rule. Royal decrees press them to adopt Castilian speech, dress, and custom, while many families slip across the strait to the Maghreb.",
+      "category": "historical",
+      "countries": [],
+      "dateFrom": {
+        "year": 1454,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1650,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 60.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "religion_family",
+          "str": "christian"
+        },
+        {
+          "kind": "not_exists",
+          "str": "GRA"
+        },
+        {
+          "kind": "has_pop_culture",
+          "str": "andalusi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Press assimilation into Castilian custom",
+          "aiWeight": 80.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "andalusi",
+              "str2": "castilian",
+              "num": 0.5,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "all",
+              "int": -1,
+              "num": 6.0
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            },
+            {
+              "kind": "set_global_flag",
+              "str": "andalusi_exodus"
+            }
+          ]
+        },
+        {
+          "label": "Allow Andalusi towns to keep their own ways",
+          "aiWeight": 20.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "andalusi",
+              "str2": "castilian",
+              "num": 0.15,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            },
+            {
+              "kind": "set_global_flag",
+              "str": "andalusi_exodus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_andalusi_maghreb_mor",
+      "title": "Andalusi Exiles in Morocco",
+      "text": "Craftsmen, scholars, and farmers driven from Al-Andalus have settled in the cities of Fez, Tetouan, and Rabat. Over a generation their children mingle with the local populace and become part of Moroccan society.",
+      "category": "historical",
+      "countries": [
+        "MOR"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1660,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "not_exists",
+          "str": "GRA"
+        },
+        {
+          "kind": "has_pop_culture",
+          "str": "andalusi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Welcome them into our cities",
+          "aiWeight": 90.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "andalusi",
+              "str2": "moroccan",
+              "num": 1.0,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Charter separate Andalusi quarters",
+          "aiWeight": 10.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "accept_culture",
+              "str": "andalusi"
+            },
+            {
+              "kind": "ducats",
+              "num": 40.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_andalusi_maghreb_tle",
+      "title": "Andalusi Exiles in Tlemcen",
+      "text": "Families fleeing the fall of Granada have made new homes along the coast and in Tlemcen. Their guilds and orchards enrich the realm as they blend into Algerian life.",
+      "category": "historical",
+      "countries": [
+        "TLE"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1660,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "not_exists",
+          "str": "GRA"
+        },
+        {
+          "kind": "has_pop_culture",
+          "str": "andalusi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Settle them across the realm",
+          "aiWeight": 90.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "andalusi",
+              "str2": "algerian",
+              "num": 1.0,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Charter separate Andalusi quarters",
+          "aiWeight": 10.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "accept_culture",
+              "str": "andalusi"
+            },
+            {
+              "kind": "ducats",
+              "num": 40.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_andalusi_maghreb_tun",
+      "title": "Andalusi Exiles in Tunis",
+      "text": "Skilled weavers, potters, and jurists from Granada have taken refuge in the Hafsid lands. As the decades pass they merge with the townsfolk of Tunis and the Medjerda valley.",
+      "category": "historical",
+      "countries": [
+        "TUN"
+      ],
+      "dateFrom": {
+        "year": 1460,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1660,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 48.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "not_exists",
+          "str": "GRA"
+        },
+        {
+          "kind": "has_pop_culture",
+          "str": "andalusi"
+        }
+      ],
+      "options": [
+        {
+          "label": "Grant them land and workshops",
+          "aiWeight": 90.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "andalusi",
+              "str2": "tunisian",
+              "num": 1.0,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Charter separate Andalusi quarters",
+          "aiWeight": 10.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "accept_culture",
+              "str": "andalusi"
+            },
+            {
+              "kind": "ducats",
+              "num": 40.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_novgorodian_integration",
+      "title": "The End of the Novgorod Veche",
+      "text": "Two decades after Novgorod fell under Moscow's rule, the old boyar families have been resettled and Muscovite servitors hold the estates of the north. The distinct Novgorodian speech and civic identity are giving way to the common Russian realm.",
+      "category": "historical",
+      "countries": [
+        "MOS"
+      ],
+      "dateFrom": {
+        "year": 1473,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1650,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 240.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Novgorod",
+          "int": 619
+        },
+        {
+          "kind": "not_exists",
+          "str": "NOV"
+        },
+        {
+          "kind": "has_pop_culture",
+          "str": "novgorodian"
+        }
+      ],
+      "options": [
+        {
+          "label": "Bind Novgorod fully into the Russian lands",
+          "aiWeight": 90.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "novgorodian",
+              "str2": "russian",
+              "num": 1.0,
+              "target": "all",
+              "int": -1
+            },
+            {
+              "kind": "unrest",
+              "target": "province",
+              "int": 619,
+              "num": 5.0
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Preserve Novgorodian local privileges",
+          "aiWeight": 10.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "accept_culture",
+              "str": "novgorodian"
+            },
+            {
+              "kind": "stability",
+              "int": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_uzbek_chagatai",
+      "title": "Chagatai Speech in Transoxiana",
+      "text": "Having conquered the oasis cities of Transoxiana, the Uzbek khans and their followers have settled beside the courts and bazaars of Samarkand and Bukhara. Their old Kipchak steppe tongue gives way to the Chagatai literary and spoken language of the oasis world, even as they keep their Uzbek name.",
+      "category": "historical",
+      "countries": [
+        "UZB"
+      ],
+      "dateFrom": {
+        "year": 1453,
+        "month": 6,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1700,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 18.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "owns_any",
+          "str": "Samarkand|Bukhara"
+        },
+        {
+          "kind": "not_global_flag",
+          "str": "uzbek_chagatai_adopted"
+        }
+      ],
+      "options": [
+        {
+          "label": "Adopt Chagatai speech in the cities of Transoxiana",
+          "aiWeight": 95.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_language",
+              "str": "uzbek",
+              "str2": "chagatai"
+            },
+            {
+              "kind": "court_language",
+              "str": "chagatai"
+            },
+            {
+              "kind": "set_global_flag",
+              "str": "uzbek_chagatai_adopted"
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Hold to the Kipchak speech of the steppe",
+          "aiWeight": 5.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "set_global_flag",
+              "str": "uzbek_chagatai_adopted"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_turkmen_anatolia",
+      "title": "Settlement of the Anatolian Turkmen",
+      "text": "Half a century of Ottoman tax registers, timars, and market towns has drawn the nomadic Turkmen clans of Anatolia into settled provincial life. Their dialects and customs merge into the wider Ottoman Turkish society.",
+      "category": "historical",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1503,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1700,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 120.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": false,
+      "trigger": [
+        {
+          "kind": "has_pop_culture",
+          "str": "turkmen"
+        }
+      ],
+      "options": [
+        {
+          "label": "Register the Anatolian Turkmen in the provincial defters",
+          "aiWeight": 90.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "culture_convert",
+              "str": "turkmen",
+              "str2": "turkish",
+              "num": 1.0,
+              "target": "region:Anatolia"
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Leave the Turkmen clans to their seasonal pastures",
+          "aiWeight": 10.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "estate_loyalty",
+              "str": "tribes",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang_ottoman_court",
+      "title": "The Language of the Imperial Divan",
+      "text": "Poets, chroniclers, and chancery scribes in Konstantiniyye debate the proper tongue of the Padishah's court. Some urge elevating Classical Persian in the grand Timurid and Safavid fashion; others insist on Ottoman Turkish as the living tongue of the empire's administration.",
+      "category": "historical",
+      "countries": [
+        "TUR"
+      ],
+      "dateFrom": {
+        "year": 1520,
+        "month": 1,
+        "day": 1
+      },
+      "dateTo": {
+        "year": 1700,
+        "month": 12,
+        "day": 31
+      },
+      "exactDate": null,
+      "mtth": 36.0,
+      "mtthModifiers": [],
+      "fireOnce": true,
+      "perCountry": false,
+      "triggeredOnly": false,
+      "major": true,
+      "trigger": [
+        {
+          "kind": "owns",
+          "str": "Konstantiniyye",
+          "int": 721
+        }
+      ],
+      "options": [
+        {
+          "label": "Keep Turkish as the language of the Imperial Divan",
+          "aiWeight": 65.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "court_language",
+              "str": "turkish"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "nobles",
+              "num": 5.0
+            },
+            {
+              "kind": "prestige",
+              "num": 5.0
+            }
+          ]
+        },
+        {
+          "label": "Adopt Classical Persian as the court language",
+          "aiWeight": 35.0,
+          "aiModifiers": [],
+          "effects": [
+            {
+              "kind": "court_language",
+              "str": "classical_persian"
+            },
+            {
+              "kind": "estate_loyalty",
+              "str": "clergy",
+              "num": 5.0
+            },
+            {
+              "kind": "prestige",
+              "num": 10.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }
