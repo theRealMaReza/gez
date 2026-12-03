@@ -263,6 +263,12 @@ public struct CountryTable: Sendable {
     public var primaryCulture: [CultureID] = []
     /// Additional accepted cultures beyond the primary culture.
     public var acceptedCultures: [Set<CultureID>] = []
+    /// Court language of the country (a law; `docs/LANGUAGES.md`).
+    public var courtLanguage: [LanguageID] = []
+    /// Months remaining in a court language transition (0 = settled and active; 24 months when changed).
+    public var courtLanguageTransitionMonths: [Int] = []
+    /// Date when the court language was last changed by law (nil = never changed; 20-year cooldown).
+    public var courtLanguageChangedOn: [GameDate?] = []
 
     private var indexByTag: [String: CountryID] = [:]
 
@@ -328,6 +334,9 @@ public struct CountryTable: Sendable {
         self.prestige.append(0)
         self.primaryCulture.append(CultureID(0))
         self.acceptedCultures.append([])
+        self.courtLanguage.append(LanguageID(0))
+        self.courtLanguageTransitionMonths.append(0)
+        self.courtLanguageChangedOn.append(nil)
         indexByTag[tag] = id
         return id
     }

@@ -287,6 +287,10 @@ public struct Diplomacy: Sendable, Codable {
             let bonus = world.countries.subjectType[target.index] == .vassal ? 30 : 15
             out.append(("Subject realm", bonus))
         }
+
+        if let langBonus = LanguageSystem.courtLanguageOpinionBonus(world, observer: observer, target: target) {
+            out.append(langBonus)
+        }
         return out
     }
 

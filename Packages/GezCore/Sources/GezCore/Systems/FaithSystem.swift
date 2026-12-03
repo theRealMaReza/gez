@@ -293,6 +293,9 @@ public enum FaithSystem {
             let sites = world.faith.holySiteCountHeld[c]
             var p = world.countries.prestige[c]
             p += Double(sites) * FaithModel.holySiteMonthlyPrestige
+            if LanguageSystem.hasPrestigeCourtLanguage(world, CountryID(c)) {
+                p += LanguageModel.prestigeCourtMonthlyPrestige
+            }
             p -= p * FaithModel.prestigeMonthlyDecay
             world.countries.prestige[c] = max(-100, min(100, p))
         }

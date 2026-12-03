@@ -475,12 +475,26 @@ public enum CharacterSystem {
         if ch.age(a, on: date) < 15 || ch.age(b, on: date) < 15 { return .tooYoung }
         if ch.religion[a.index].family != ch.religion[b.index].family { return .differentFaith }
         if abs(ch.age(a, on: date) - ch.age(b, on: date)) > 25 { return .ageGap }
-        // Rulers and heirs of much bigger realms look higher.
+        // Rulers and heirs of much bigger realms look higher (same court language eases acceptance).
         if let theirs = ch.court[b.index], let ours = ch.court[a.index] {
             let isGreat = world.countries.ruler[theirs.index] == b || world.countries.heir[theirs.index] == b
-            if isGreat && power(world, theirs) > power(world, ours) * 2.5 { return .theyRefuse }
+            let langBonus = LanguageSystem.courtLanguageMarriageBonus(world, ours, theirs)
+            let maxRatio = langBonus > 0 ? 3.5 : 2.5
+            if isGreat && power(world, theirs) > power(world, ours) * maxRatio { return .theyRefuse }
         }
         return nil
+    }
+
+    /// Marriage acceptance score between `a` (proposer) and `b` (target), including
+    /// the +10 bonus when both courts share an active court language (`docs/LANGUAGES.md` §3).
+    public static func marriageAcceptance(_ world: World, _ a: CharacterID, _ b: CharacterID, date: GameDate) -> Int {
+        if marriageRefusal(world, a, b, date: date) != nil { return -100 }
+        let ch = world.people.characters
+        guard let ours = ch.court[a.index], let theirs = ch.court[b.index] else { return 0 }
+        let ratio = power(world, ours) / max(1.0, power(world, theirs))
+        var score = Int((min(2.0, ratio) * 15.0).rounded())
+        score += LanguageSystem.courtLanguageMarriageBonus(world, ours, theirs)
+        return score
     }
 
     static func power(_ world: World, _ c: CountryID) -> Double {
@@ -553,8 +567,10 @@ public enum CharacterSystem {
                     .filter { ch.court[$0.index] != c && marriageRefusal(world, x, $0, date: date) == nil
                         && !(ch.court[$0.index].map { world.humanCountries.contains($0) } ?? false) }
                     .max {
-                        let p0 = max(1.0, devByCountry[ch.court[$0.index]!.index])
-                        let p1 = max(1.0, devByCountry[ch.court[$1.index]!.index])
+                        let c0 = ch.court[$0.index]!
+                        let c1 = ch.court[$1.index]!
+                        let p0 = max(1.0, devByCountry[c0.index]) + Double(LanguageSystem.courtLanguageMarriageBonus(world, c, c0)) * 2.0
+                        let p1 = max(1.0, devByCountry[c1.index]) + Double(LanguageSystem.courtLanguageMarriageBonus(world, c, c1)) * 2.0
                         return p0 < p1
                     }
                 if let match = best, random.unit() < 0.6 {

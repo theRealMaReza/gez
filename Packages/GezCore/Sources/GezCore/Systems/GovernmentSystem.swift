@@ -118,6 +118,9 @@ public enum GovernmentSystem {
            c.index < world.faith.holySiteCountHeld.count {
             let sites = world.faith.holySiteCountHeld[c.index]
             t += min(FaithModel.maxHolySiteClergyLoyalty, Double(sites) * FaithModel.holySiteClergyLoyalty)
+            if LanguageSystem.hasPrestigeCourtLanguage(world, c) {
+                t += LanguageModel.prestigeCourtClergyLoyalty
+            }
         }
         return max(0, min(100, t))
     }

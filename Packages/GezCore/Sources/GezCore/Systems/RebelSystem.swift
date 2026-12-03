@@ -768,7 +768,10 @@ public enum RebelSystem {
                 case .zealots:
                     if cls != .slaves && world.pops.religion[i] == f.religion { share = UnrestModel.zealotShare }
                 case .separatists:
-                    if cls != .slaves && world.pops.culture[i] == f.culture { share = UnrestModel.separatistShare }
+                    if cls != .slaves && world.pops.culture[i] == f.culture {
+                        let langMult = f.culture.map { LanguageSystem.separatistStrengthMultiplier(world, country: f.country, culture: $0) } ?? 1.0
+                        share = UnrestModel.separatistShare * langMult
+                    }
                 case .nobles:
                     if cls == .nobles { share = UnrestModel.nobleShare }
                     if cls == .peasants { share = UnrestModel.retinueShare }

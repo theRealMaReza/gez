@@ -120,14 +120,20 @@ public enum CultureSystem {
     @inline(__always)
     public static func taxMultiplier(_ world: World, country: CountryID, culture: CultureID) -> Double {
         if isAccepted(world, country: country, culture: culture) { return CultureModel.taxAccepted }
-        if isSameFamily(world, country: country, culture: culture) { return CultureModel.taxSameFamily }
+        if isSameFamily(world, country: country, culture: culture)
+            || LanguageSystem.isYourLanguage(world, country: country, language: LanguageSystem.cultureLanguage(world, culture)) {
+            return CultureModel.taxSameFamily
+        }
         return CultureModel.taxForeign
     }
 
     @inline(__always)
     public static func manpowerMultiplier(_ world: World, country: CountryID, culture: CultureID) -> Double {
         if isAccepted(world, country: country, culture: culture) { return CultureModel.manpowerAccepted }
-        if isSameFamily(world, country: country, culture: culture) { return CultureModel.manpowerSameFamily }
+        if isSameFamily(world, country: country, culture: culture)
+            || LanguageSystem.isYourLanguage(world, country: country, language: LanguageSystem.cultureLanguage(world, culture)) {
+            return CultureModel.manpowerSameFamily
+        }
         return CultureModel.manpowerForeign
     }
 
@@ -297,7 +303,8 @@ public enum CultureSystem {
 
                 let satBoost = 1.0 + (sat - CultureModel.minAssimilationSatisfaction) * 2.0
                 let devBoost = 1.0 + Double(min(10, world.provinces.development[p])) * 0.04
-                let rate = min(CultureModel.maxMonthlyAssimilationRate, CultureModel.baseAssimilationRate * satBoost * devBoost)
+                let langBoost = LanguageSystem.assimilationMultiplier(world, country: owner, culture: cult)
+                let rate = min(CultureModel.maxMonthlyAssimilationRate, CultureModel.baseAssimilationRate * satBoost * devBoost * langBoost)
 
                 var delta = sz * rate
                 if sz - delta < 1.0 {
@@ -598,17 +605,34 @@ public struct CultureStanding {
     private let k: Int
     private let firstCountry: Int
     private let countryCount: Int
-    private var cat: [UInt8]   // 0 accepted, 1 same family, 2 foreign
+    private let hasLanguages: Bool
+    private var cat: [UInt8]      // 0 accepted, 1 same culture group, 2 foreign
+    private var langCat: [UInt8]  // 0 your language, 1 same language family, 2 unrelated
 
     /// All countries, or only `only` (for code that works one country at a time).
     public init(_ world: World, only: CountryID? = nil) {
         let K = world.cultures.count
+        let L = world.languages.count
         k = K
+        hasLanguages = L > 0
         var famID: [String: Int] = [:]
         var fam = [Int](repeating: -1, count: K)
         for x in 0..<K {
             let f = world.cultures.family[x]
             if let id = famID[f] { fam[x] = id } else { let id = famID.count; famID[f] = id; fam[x] = id }
+        }
+        var langFamID: [String: Int] = [:]
+        var langFam = [Int](repeating: -1, count: L)
+        for x in 0..<L {
+            let f = world.languages.family[x]
+            if let id = langFamID[f] { langFam[x] = id } else { let id = langFamID.count; langFamID[f] = id; langFam[x] = id }
+        }
+        var cultLang = [Int](repeating: -1, count: K)
+        if L > 0 {
+            for x in 0..<K {
+                let li = x < world.cultures.language.count ? world.cultures.language[x].index : -1
+                if li >= 0 && li < L { cultLang[x] = li }
+            }
         }
         let range: Range<Int>
         if let one = only, one.index < world.countries.count {
@@ -621,6 +645,7 @@ public struct CultureStanding {
         firstCountry = range.lowerBound
         countryCount = range.count
         cat = [UInt8](repeating: 2, count: range.count * K)
+        langCat = [UInt8](repeating: L > 0 ? 2 : 1, count: range.count * K)
         for c in range {
             let row = (c - range.lowerBound) * K
             let primary = world.countries.primaryCulture[c].index
@@ -631,6 +656,35 @@ public struct CultureStanding {
             }
             for a in world.countries.acceptedCultures[c] where a.index < K {
                 cat[row + a.index] = 0
+            }
+            if L > 0 {
+                let primaryLang = (primary < K && cultLang[primary] >= 0) ? cultLang[primary] : -1
+                let primaryLangFam = primaryLang >= 0 ? langFam[primaryLang] : -1
+                let courtActive = c < world.countries.courtLanguageTransitionMonths.count
+                    ? world.countries.courtLanguageTransitionMonths[c] == 0
+                    : true
+                var spokenCourtLang = -1
+                var spokenCourtLangFam = -1
+                if courtActive && c < world.countries.courtLanguage.count {
+                    let cl = world.countries.courtLanguage[c].index
+                    if cl >= 0 && cl < L && world.languages.kind[cl] == .spoken {
+                        spokenCourtLang = cl
+                        spokenCourtLangFam = langFam[cl]
+                    }
+                }
+                for x in 0..<K {
+                    let xl = cultLang[x]
+                    guard xl >= 0 else { langCat[row + x] = 1; continue }
+                    if xl == primaryLang || xl == spokenCourtLang {
+                        langCat[row + x] = 0
+                    } else {
+                        let xf = langFam[xl]
+                        if (primaryLangFam >= 0 && xf == primaryLangFam)
+                            || (spokenCourtLangFam >= 0 && xf == spokenCourtLangFam) {
+                            langCat[row + x] = 1
+                        }
+                    }
+                }
             }
         }
     }
@@ -646,21 +700,29 @@ public struct CultureStanding {
     }
 
     @inline(__always)
-    public func tax(_ world: World, _ country: CountryID, _ culture: CultureID) -> Double {
-        switch category(world, country, culture) {
-        case 0: return CultureModel.taxAccepted
-        case 1: return CultureModel.taxSameFamily
-        default: return CultureModel.taxForeign
+    public func languageCategory(_ world: World, _ country: CountryID, _ culture: CultureID) -> UInt8 {
+        guard hasLanguages else { return 1 }
+        let c = country.index - firstCountry
+        if c >= 0 && c < countryCount && culture.index < k {
+            return langCat[c * k + culture.index]
         }
+        return LanguageSystem.relation(world, country: country, language: LanguageSystem.cultureLanguage(world, culture)).rawValue
+    }
+
+    @inline(__always)
+    public func tax(_ world: World, _ country: CountryID, _ culture: CultureID) -> Double {
+        let c = category(world, country, culture)
+        if c == 0 { return CultureModel.taxAccepted }
+        if c == 1 || languageCategory(world, country, culture) == 0 { return CultureModel.taxSameFamily }
+        return CultureModel.taxForeign
     }
 
     @inline(__always)
     public func manpower(_ world: World, _ country: CountryID, _ culture: CultureID) -> Double {
-        switch category(world, country, culture) {
-        case 0: return CultureModel.manpowerAccepted
-        case 1: return CultureModel.manpowerSameFamily
-        default: return CultureModel.manpowerForeign
-        }
+        let c = category(world, country, culture)
+        if c == 0 { return CultureModel.manpowerAccepted }
+        if c == 1 || languageCategory(world, country, culture) == 0 { return CultureModel.manpowerSameFamily }
+        return CultureModel.manpowerForeign
     }
 
     @inline(__always)
@@ -669,6 +731,16 @@ public struct CultureStanding {
         case 0: return CultureModel.moodAccepted
         case 1: return CultureModel.moodSameFamily
         default: return CultureModel.moodForeign
+        }
+    }
+
+    @inline(__always)
+    public func languageMood(_ world: World, _ country: CountryID, _ culture: CultureID) -> Double {
+        guard hasLanguages else { return 0 }
+        switch languageCategory(world, country, culture) {
+        case 0: return LanguageModel.yourLanguageSatisfaction
+        case 1: return LanguageModel.sameFamilySatisfaction
+        default: return LanguageModel.unrelatedSatisfaction
         }
     }
 }

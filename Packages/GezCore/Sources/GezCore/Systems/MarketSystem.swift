@@ -289,6 +289,7 @@ public enum MarketSystem {
                     target += world.taxMood(owner, pops.socialClass[i]) + world.financeMood(owner, pops.socialClass[i])
                         + world.governmentMood(owner, pops.socialClass[i], pops.religion[i])
                         + standing.mood(world, owner, pops.culture[i])
+                        + standing.languageMood(world, owner, pops.culture[i])
                 }
                 target = min(1, max(0, target))
                 pops.satisfaction[i] += MarketModel.satisfactionSpeed * (target - pops.satisfaction[i])
