@@ -32,19 +32,51 @@ public enum PopulationSystem {
 
     public static func runMonthly(_ world: inout World, date: GameDate? = nil) {
         let year = date?.year ?? 1453
+        let hasPM = world.military.provinceManpower.count == world.provinces.count
         for p in 0..<world.provinces.count {
             let range = world.pops.range(for: ProvinceID(p))
             var total = 0.0
             for i in range { total += world.pops.size[i] }
             let ratio = total / capacity(world, p, year: year)
             let yearly = min(maxYearlyGrowth, max(-maxYearlyDecline, maxYearlyGrowth * (1 - ratio)))
-            let factor = 1 + yearly / 12
+            let monthlyGrowth = yearly / 12
+            let factor = 1 + monthlyGrowth
             var after = 0.0
+            var peasantsAfter = 0.0
+            var noblesAfter = 0.0
+            var burghersAfter = 0.0
             for i in range {
                 world.pops.size[i] *= factor
-                after += world.pops.size[i]
+                let sz = world.pops.size[i]
+                after += sz
+                if hasPM && monthlyGrowth > 0 {
+                    switch world.pops.socialClass[i] {
+                    case .peasants: peasantsAfter += sz
+                    case .nobles:   noblesAfter += sz
+                    case .burghers: burghersAfter += sz
+                    case .clergy, .slaves: break
+                    }
+                }
             }
             world.provinces.population[p] = after
+
+            // As the population grows back, a new cohort of young men reaches
+            // fighting age, gradually clearing past war dead. No growth -> no recovery.
+            if hasPM && monthlyGrowth > 0 {
+                let recFrac = min(0.02, monthlyGrowth * ArmyModel.cohortRecoveryScale)
+                if world.military.provinceManpower.warDeadPeasants[p] > 0 {
+                    let capP = peasantsAfter * ArmyModel.peasantFitShare
+                    world.military.provinceManpower.warDeadPeasants[p] = max(0, world.military.provinceManpower.warDeadPeasants[p] - capP * recFrac)
+                }
+                if world.military.provinceManpower.warDeadNobles[p] > 0 {
+                    let capN = noblesAfter * ArmyModel.nobleFitShare
+                    world.military.provinceManpower.warDeadNobles[p] = max(0, world.military.provinceManpower.warDeadNobles[p] - capN * recFrac)
+                }
+                if world.military.provinceManpower.warDeadBurghers[p] > 0 {
+                    let capB = burghersAfter * ArmyModel.burgherFitShare
+                    world.military.provinceManpower.warDeadBurghers[p] = max(0, world.military.provinceManpower.warDeadBurghers[p] - capB * recFrac)
+                }
+            }
         }
     }
 }

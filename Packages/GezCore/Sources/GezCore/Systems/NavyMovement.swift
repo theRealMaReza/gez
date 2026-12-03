@@ -589,11 +589,17 @@ extension NavySystem {
                         let cLoss = max(1, Int((Double(world.navy.ships.crew[sIdx]) * NavyModel.attritionCrewFractionPerDay).rounded()))
                         let actualLoss = min(world.navy.ships.crew[sIdx], cLoss)
                         world.navy.ships.crew[sIdx] -= actualLoss
-                        crewLost += actualLoss
+                        var totalDeadOnShip = actualLoss
                         if world.navy.ships.hull[sIdx] <= 0 {
                             world.navy.ships.alive[sIdx] = false
-                            crewLost += world.navy.ships.crew[sIdx]
+                            totalDeadOnShip += world.navy.ships.crew[sIdx]
                             world.navy.ships.crew[sIdx] = 0
+                        }
+                        crewLost += totalDeadOnShip
+                        if totalDeadOnShip > 0 {
+                            if let home = world.navy.ships.originProvince[sIdx] ?? world.countries.capital[owner.index] {
+                                ArmySystem.recordCasualties(&world, province: home, burghers: totalDeadOnShip, woundedRate: 0.0)
+                            }
                         }
                     }
                     if owner.index < world.navy.lastAttritionLosses.count {

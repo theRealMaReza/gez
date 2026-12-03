@@ -381,6 +381,8 @@ public enum BattleSystem {
 
             let actualDefLosses = applyCombatDamage(
                 &world,
+                battle: &battle,
+                isAttackerSide: false,
                 armies: battle.defenders,
                 targetLosses: targetDefLosses,
                 moraleDamage: computeMoraleDamage(
@@ -392,6 +394,8 @@ public enum BattleSystem {
             )
             let actualAttLosses = applyCombatDamage(
                 &world,
+                battle: &battle,
+                isAttackerSide: true,
                 armies: battle.attackers,
                 targetLosses: targetAttLosses,
                 moraleDamage: computeMoraleDamage(
@@ -437,6 +441,8 @@ public enum BattleSystem {
 
     private static func applyCombatDamage(
         _ world: inout World,
+        battle: inout Battle,
+        isAttackerSide: Bool,
         armies: [ArmyID],
         targetLosses: Int,
         moraleDamage: Double
@@ -457,13 +463,25 @@ public enum BattleSystem {
         for aid in armies {
             let i = Int(aid.rawValue)
             guard i >= 0 && i < world.military.armies.count && world.military.armies.alive[i] else { continue }
+            let owner = world.military.armies.owner[i]
+            let fallbackHome = world.countries.capital[owner.index] ?? battle.province
             var surviving: [Regiment] = []
             for var reg in world.military.armies.regiments[i] {
                 if reg.men > 0 && reg.morale > 0.05 {
                     let share = Double(reg.men) / Double(totalFightingMen)
                     let loss = min(reg.men, Int((Double(totalLoss) * share).rounded()))
-                    reg.men -= loss
+                    let clsLoss = reg.takeLosses(loss)
                     appliedLosses += loss
+                    if reg.origin != .mercenary && loss > 0 {
+                        let home = reg.homeProvince ?? fallbackHome
+                        battle.recordCasualty(
+                            attacker: isAttackerSide,
+                            province: home,
+                            peasants: clsLoss.peasants,
+                            nobles: clsLoss.nobles,
+                            burghers: clsLoss.burghers
+                        )
+                    }
                     reg.morale = max(0.0, reg.morale - moraleDamage)
                 }
                 if reg.men > 0 {
@@ -512,8 +530,50 @@ public enum BattleSystem {
         let isOverrun = loseMen > 0 && battle.dayCount <= 3 && winMen >= loseMen * 8
         let wasStackwipe = (loseMen == 0) || isOverrun
 
+        // Settle real-people battle casualties into wounded (returning over 3 months) and dead.
+        // Winning side: ~1/3 wounded. Defeated retreating side: 15% wounded. Stackwiped/destroyed: 0% wounded.
+        let winCasualties = attackerWon ? battle.attackerCasualties : battle.defenderCasualties
+        let loseCasualties = attackerWon ? battle.defenderCasualties : battle.attackerCasualties
+        for entry in winCasualties {
+            ArmySystem.recordCasualties(
+                &world,
+                province: entry.province,
+                peasants: entry.peasants,
+                nobles: entry.nobles,
+                burghers: entry.burghers,
+                woundedRate: ArmyModel.woundedShareVictory
+            )
+        }
+        let loseWoundedRate = wasStackwipe ? 0.0 : ArmyModel.woundedShareDefeat
+        for entry in loseCasualties {
+            ArmySystem.recordCasualties(
+                &world,
+                province: entry.province,
+                peasants: entry.peasants,
+                nobles: entry.nobles,
+                burghers: entry.burghers,
+                woundedRate: loseWoundedRate
+            )
+        }
+
         if wasStackwipe {
             for aid in losingArmies {
+                let i = Int(aid.rawValue)
+                if i >= 0 && i < world.military.armies.count && world.military.armies.alive[i] {
+                    let owner = world.military.armies.owner[i]
+                    let fallbackHome = world.countries.capital[owner.index] ?? battle.province
+                    for reg in world.military.armies.regiments[i] where reg.origin != .mercenary && reg.men > 0 {
+                        let home = reg.homeProvince ?? fallbackHome
+                        ArmySystem.recordCasualties(
+                            &world,
+                            province: home,
+                            peasants: reg.peasantMen,
+                            nobles: reg.nobleMen,
+                            burghers: reg.burgherMen,
+                            woundedRate: 0.0
+                        )
+                    }
+                }
                 world.military.armies.remove(aid)
             }
         } else {
@@ -532,6 +592,17 @@ public enum BattleSystem {
                     ArmySystem.orderMove(&world, army: aid, to: retreatProv)
                 }
             }
+        }
+
+        var involvedCountries = Set<CountryID>([battle.attackerCountry, battle.defenderCountry])
+        for aid in battle.attackers + battle.defenders {
+            let i = Int(aid.rawValue)
+            if i >= 0 && i < world.military.armies.count {
+                involvedCountries.insert(world.military.armies.owner[i])
+            }
+        }
+        for cid in involvedCountries.sorted(by: { $0.index < $1.index }) {
+            ArmySystem.refreshManpower(&world, cid)
         }
 
         // Update War battle warScore (clamped -0.40 ... +0.40)

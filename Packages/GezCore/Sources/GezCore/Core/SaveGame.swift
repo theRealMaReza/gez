@@ -144,7 +144,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 2
+    public static let currentFormatVersion = 3
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -277,6 +277,7 @@ public struct SaveSnapshot: Sendable, Codable {
         public var battles: [Battle]
         public var recentBattles: [BattleReport]
         public var sieges: [Siege]
+        public var provinceManpower: ProvinceManpowerTable
     }
 
     public struct NavySnapshot: Sendable, Codable {
@@ -459,7 +460,8 @@ public struct SaveSnapshot: Sendable, Codable {
             lastAttritionLosses: w.military.lastAttritionLosses,
             battles: w.military.battles,
             recentBattles: w.military.recentBattles,
-            sieges: w.military.sieges
+            sieges: w.military.sieges,
+            provinceManpower: w.military.provinceManpower
         )
 
         self.navy = NavySnapshot(
@@ -644,6 +646,7 @@ public struct SaveSnapshot: Sendable, Codable {
         w.military.battles = military.battles
         w.military.recentBattles = military.recentBattles
         w.military.sieges = military.sieges
+        w.military.provinceManpower = military.provinceManpower
 
         if let navy {
             w.navy.ships = navy.ships

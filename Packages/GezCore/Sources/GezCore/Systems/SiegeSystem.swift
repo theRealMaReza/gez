@@ -410,24 +410,42 @@ public enum SiegeSystem {
         world.provinces.fortGarrison[p] = max(100, cap / 5)
     }
 
-    private static func applyDiseaseLosses(_ world: inout World, armies: [ArmyID], fraction: Double) {
+    private static func applyDiseaseLosses(_ world: inout World, armies: [ArmyID], fraction: Double, woundedRate: Double = 0.0) {
+        var dirtyCountries = Set<CountryID>()
         for aid in armies {
             let i = Int(aid.rawValue)
+            let owner = world.military.armies.owner[i]
+            let fallbackHome = world.countries.capital[owner.index] ?? world.military.armies.province[i]
             for r in world.military.armies.regiments[i].indices {
                 let men = world.military.armies.regiments[i][r].men
                 let loss = max(1, Int((Double(men) * fraction).rounded()))
-                world.military.armies.regiments[i][r].men = max(0, men - loss)
+                let clsLoss = world.military.armies.regiments[i][r].takeLosses(loss)
+                if !world.military.armies.isRebel[i] && world.military.armies.regiments[i][r].origin != .mercenary {
+                    let home = world.military.armies.regiments[i][r].homeProvince ?? fallbackHome
+                    ArmySystem.recordCasualties(
+                        &world,
+                        province: home,
+                        peasants: clsLoss.peasants,
+                        nobles: clsLoss.nobles,
+                        burghers: clsLoss.burghers,
+                        woundedRate: woundedRate
+                    )
+                    dirtyCountries.insert(owner)
+                }
             }
             world.military.armies.regiments[i].removeAll { $0.men <= 0 }
             if world.military.armies.totalMen(of: aid) == 0 {
                 world.military.armies.remove(aid)
             }
         }
+        for cid in dirtyCountries.sorted(by: { $0.index < $1.index }) {
+            ArmySystem.refreshManpower(&world, cid)
+        }
     }
 
     private static func applyProportionalLosses(_ world: inout World, armies: [ArmyID], totalLoss: Int, totalPool: Int) {
         guard totalPool > 0, totalLoss > 0 else { return }
         let ratio = min(1.0, Double(totalLoss) / Double(totalPool))
-        applyDiseaseLosses(&world, armies: armies, fraction: ratio)
+        applyDiseaseLosses(&world, armies: armies, fraction: ratio, woundedRate: ArmyModel.woundedShareDefeat)
     }
 }

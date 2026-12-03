@@ -106,17 +106,55 @@ public enum BattleWriteBack {
             armySides[aid.rawValue] = engine.units.side[uIdx]
         }
 
+        var involvedCountries = Set<CountryID>([engine.attackerCountry, engine.defenderCountry])
         for rawID in armyRegimentUpdates.keys.sorted() {
             let aid = ArmyID(rawID)
             let aIdx = Int(rawID)
             guard aIdx >= 0, aIdx < world.military.armies.count, world.military.armies.alive[aIdx] else { continue }
             let regMap = armyRegimentUpdates[rawID] ?? [:]
             let uSide = armySides[rawID] ?? .attacker
+            let owner = world.military.armies.owner[aIdx]
+            involvedCountries.insert(owner)
+            let fallbackHome = world.countries.capital[owner.index] ?? engine.province
+            let sideIsStackwiped = (!engine.isAssault && uSide != winnerSide && engine.wasStackwipe)
+            let woundedRate: Double = sideIsStackwiped
+                ? 0.0
+                : (uSide == winnerSide ? ArmyModel.woundedShareVictory : ArmyModel.woundedShareDefeat)
 
             var surviving: [Regiment] = []
             for (rIdx, var reg) in world.military.armies.regiments[aIdx].enumerated() {
+                if sideIsStackwiped {
+                    if reg.origin != .mercenary && reg.men > 0 {
+                        let home = reg.homeProvince ?? fallbackHome
+                        ArmySystem.recordCasualties(
+                            &world,
+                            province: home,
+                            peasants: reg.peasantMen,
+                            nobles: reg.nobleMen,
+                            burghers: reg.burgherMen,
+                            woundedRate: 0.0
+                        )
+                    }
+                    continue
+                }
                 if let upd = regMap[rIdx] {
-                    reg.men = upd.men
+                    let loss = max(0, reg.men - upd.men)
+                    if loss > 0 {
+                        let clsLoss = reg.takeLosses(loss)
+                        if reg.origin != .mercenary {
+                            let home = reg.homeProvince ?? fallbackHome
+                            ArmySystem.recordCasualties(
+                                &world,
+                                province: home,
+                                peasants: clsLoss.peasants,
+                                nobles: clsLoss.nobles,
+                                burghers: clsLoss.burghers,
+                                woundedRate: woundedRate
+                            )
+                        }
+                    } else {
+                        reg.men = upd.men
+                    }
                     reg.morale = upd.morale
                 }
                 if reg.men > 0 {
@@ -129,15 +167,10 @@ public enum BattleWriteBack {
             } else {
                 // Surviving losing armies shatter-retreat in field battles (floor morale so they survive retreat)
                 if !engine.isAssault && uSide != winnerSide {
-                    if engine.wasStackwipe {
-                        world.military.armies.remove(aid)
-                        continue
-                    }
                     for r in surviving.indices {
                         surviving[r].morale = max(0.45, surviving[r].morale)
                     }
                     world.military.armies.regiments[aIdx] = surviving
-                    let owner = world.military.armies.owner[aIdx]
                     let retreatProv = BattleSystem.findRetreatProvince(world: world, for: owner, from: engine.province)
                     if retreatProv != engine.province {
                         world.military.armies.isRetreating[aIdx] = true
@@ -147,6 +180,9 @@ public enum BattleWriteBack {
                     world.military.armies.regiments[aIdx] = surviving
                 }
             }
+        }
+        for cid in involvedCountries.sorted(by: { $0.index < $1.index }) {
+            ArmySystem.refreshManpower(&world, cid)
         }
 
         // 3. Apply siege assault garrison, breaches & fort capture back into World

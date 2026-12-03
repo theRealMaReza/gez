@@ -156,22 +156,197 @@ public struct Regiment: Sendable, Equatable, Codable {
     public var origin: RegimentOrigin
     public var men: Int
     public var morale: Double
-    /// For `.levy` regiments, the province whose pops supplied these men so
-    /// survivors return to work when disbanded.
+    /// The province whose people supplied this regiment (professionals and levies;
+    /// `nil` for foreign mercenaries). Survivors return here on disband and
+    /// wounded recover here after battle.
     public var homeProvince: ProvinceID?
+    /// How many of `men` were drawn from `.nobles` (e.g. cavalry knights/sipahis).
+    public var nobleMen: Int
+    /// How many of `men` were drawn from `.burghers` (e.g. artillery crews).
+    public var burgherMen: Int
+
+    /// How many of `men` were drawn from `.peasants` (zero for mercenaries).
+    public var peasantMen: Int {
+        origin == .mercenary ? 0 : max(0, men - nobleMen - burgherMen)
+    }
 
     public init(
         type: UnitTypeID,
         origin: RegimentOrigin,
         men: Int,
         morale: Double,
-        homeProvince: ProvinceID? = nil
+        homeProvince: ProvinceID? = nil,
+        nobleMen: Int = 0,
+        burgherMen: Int = 0
     ) {
         self.type = type
         self.origin = origin
         self.men = men
         self.morale = morale
         self.homeProvince = homeProvince
+        self.nobleMen = nobleMen
+        self.burgherMen = burgherMen
+    }
+
+    /// Deducts `requestedLoss` men from this regiment proportionally across its
+    /// social-class composition, returning the exact peasant, noble, and burgher
+    /// casualties (all zero for mercenaries).
+    public mutating func takeLosses(_ requestedLoss: Int) -> (peasants: Int, nobles: Int, burghers: Int) {
+        let actual = min(men, max(0, requestedLoss))
+        guard actual > 0 else { return (0, 0, 0) }
+        if origin == .mercenary {
+            men -= actual
+            return (0, 0, 0)
+        }
+        let prevMen = men
+        if actual >= prevMen {
+            let pLoss = peasantMen
+            let nLoss = nobleMen
+            let bLoss = burgherMen
+            men = 0
+            nobleMen = 0
+            burgherMen = 0
+            return (pLoss, nLoss, bLoss)
+        }
+        let ratio = Double(actual) / Double(prevMen)
+        var nLoss = min(nobleMen, Int((Double(nobleMen) * ratio).rounded()))
+        var bLoss = min(burgherMen, Int((Double(burgherMen) * ratio).rounded()))
+        if nLoss + bLoss > actual {
+            let excess = nLoss + bLoss - actual
+            if bLoss >= excess {
+                bLoss -= excess
+            } else {
+                let rem = excess - bLoss
+                bLoss = 0
+                nLoss = max(0, nLoss - rem)
+            }
+        }
+        let pLoss = max(0, actual - nLoss - bLoss)
+        let actualPeasants = peasantMen
+        if pLoss > actualPeasants {
+            // Shift tiny rounding remainder onto remaining nobles/burghers.
+            var extra = pLoss - actualPeasants
+            let addN = min(extra, nobleMen - nLoss)
+            nLoss += addN
+            extra -= addN
+            let addB = min(extra, burgherMen - bLoss)
+            bLoss += addB
+        }
+        let finalPLoss = actual - nLoss - bLoss
+        men -= actual
+        nobleMen = max(0, nobleMen - nLoss)
+        burgherMen = max(0, burgherMen - bLoss)
+        return (finalPLoss, nLoss, bLoss)
+    }
+}
+
+/// Per-province real-people manpower tracking (Struct-of-Arrays, indexed by `ProvinceID.index`).
+///
+/// Tracks:
+/// - `warDead*`: fit-age men killed in battle or attrition whose generation has
+///   not yet grown back through natural population growth.
+/// - `wounded*1/2/3`: wounded soldiers and sailors returning home to their
+///   province's pops over the next 1, 2, and 3 monthly ticks.
+public struct ProvinceManpowerTable: Sendable, Codable, Equatable {
+    public var warDeadPeasants: [Double] = []
+    public var warDeadNobles: [Double] = []
+    public var warDeadBurghers: [Double] = []
+
+    public var woundedPeasants1: [Double] = []
+    public var woundedPeasants2: [Double] = []
+    public var woundedPeasants3: [Double] = []
+    public var woundedNobles1: [Double] = []
+    public var woundedNobles2: [Double] = []
+    public var woundedNobles3: [Double] = []
+    public var woundedBurghers1: [Double] = []
+    public var woundedBurghers2: [Double] = []
+    public var woundedBurghers3: [Double] = []
+
+    public init() {}
+
+    public var count: Int { warDeadPeasants.count }
+
+    public mutating func resize(provinces n: Int) {
+        guard n != warDeadPeasants.count else { return }
+        func fit(_ arr: inout [Double]) {
+            if arr.count < n {
+                arr.append(contentsOf: repeatElement(0.0, count: n - arr.count))
+            } else if arr.count > n {
+                arr.removeLast(arr.count - n)
+            }
+        }
+        fit(&warDeadPeasants)
+        fit(&warDeadNobles)
+        fit(&warDeadBurghers)
+        fit(&woundedPeasants1)
+        fit(&woundedPeasants2)
+        fit(&woundedPeasants3)
+        fit(&woundedNobles1)
+        fit(&woundedNobles2)
+        fit(&woundedNobles3)
+        fit(&woundedBurghers1)
+        fit(&woundedBurghers2)
+        fit(&woundedBurghers3)
+    }
+
+    public mutating func addWarDead(province: ProvinceID, peasants: Double = 0, nobles: Double = 0, burghers: Double = 0) {
+        let p = province.index
+        guard p >= 0 && p < warDeadPeasants.count else { return }
+        if peasants > 0 { warDeadPeasants[p] += peasants }
+        if nobles > 0 { warDeadNobles[p] += nobles }
+        if burghers > 0 { warDeadBurghers[p] += burghers }
+    }
+
+    /// Queues wounded men to recover and return to `province`'s pops evenly over 3 months.
+    public mutating func addWounded(province: ProvinceID, peasants: Double = 0, nobles: Double = 0, burghers: Double = 0) {
+        let p = province.index
+        guard p >= 0 && p < woundedPeasants1.count else { return }
+        if peasants > 0 {
+            let third = peasants / 3.0
+            woundedPeasants1[p] += third
+            woundedPeasants2[p] += third
+            woundedPeasants3[p] += third
+        }
+        if nobles > 0 {
+            let third = nobles / 3.0
+            woundedNobles1[p] += third
+            woundedNobles2[p] += third
+            woundedNobles3[p] += third
+        }
+        if burghers > 0 {
+            let third = burghers / 3.0
+            woundedBurghers1[p] += third
+            woundedBurghers2[p] += third
+            woundedBurghers3[p] += third
+        }
+    }
+
+    public func woundedPeasants(in province: ProvinceID) -> Double {
+        let p = province.index
+        guard p >= 0 && p < woundedPeasants1.count else { return 0 }
+        return woundedPeasants1[p] + woundedPeasants2[p] + woundedPeasants3[p]
+    }
+
+    public func woundedNobles(in province: ProvinceID) -> Double {
+        let p = province.index
+        guard p >= 0 && p < woundedNobles1.count else { return 0 }
+        return woundedNobles1[p] + woundedNobles2[p] + woundedNobles3[p]
+    }
+
+    public func woundedBurghers(in province: ProvinceID) -> Double {
+        let p = province.index
+        guard p >= 0 && p < woundedBurghers1.count else { return 0 }
+        return woundedBurghers1[p] + woundedBurghers2[p] + woundedBurghers3[p]
+    }
+
+    public func woundedTotal(in province: ProvinceID) -> Int {
+        Int((woundedPeasants(in: province) + woundedNobles(in: province) + woundedBurghers(in: province)).rounded())
+    }
+
+    public func warDeadTotal(in province: ProvinceID) -> Double {
+        let p = province.index
+        guard p >= 0 && p < warDeadPeasants.count else { return 0 }
+        return warDeadPeasants[p] + warDeadNobles[p] + warDeadBurghers[p]
     }
 }
 
@@ -289,6 +464,8 @@ public struct Military: Sendable {
     public var recentBattles: [BattleReport] = []
     /// Active sieges against fortified provinces.
     public var sieges: [Siege] = []
+    /// Per-province real-people war dead and 3-month recovering wounded queues.
+    public var provinceManpower = ProvinceManpowerTable()
 
     public init() {}
 

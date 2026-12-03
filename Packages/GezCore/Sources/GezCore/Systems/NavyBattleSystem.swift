@@ -358,6 +358,12 @@ public enum NavyBattleSystem {
             let lostCrew = min(world.navy.ships.crew[sIdx], crewHit)
             world.navy.ships.crew[sIdx] -= lostCrew
             defenderSide.sailorsLost += lostCrew
+            if lostCrew > 0 {
+                let shipOwner = world.navy.fleets.owner[world.navy.ships.fleet[sIdx].index]
+                if let home = world.navy.ships.originProvince[sIdx] ?? world.countries.capital[shipOwner.index] {
+                    ArmySystem.recordCasualties(&world, province: home, burghers: lostCrew, woundedRate: ArmyModel.woundedShareDefeat)
+                }
+            }
 
             let moraleHit = (hullHit / 48.0) + 0.12
             world.navy.ships.morale[sIdx] = max(0, world.navy.ships.morale[sIdx] - moraleHit)
@@ -376,7 +382,14 @@ public enum NavyBattleSystem {
                 }
                 if world.navy.ships.hull[sIdx] <= 0 {
                     world.navy.ships.alive[sIdx] = false
-                    defenderSide.sailorsLost += world.navy.ships.crew[sIdx]
+                    let drowned = world.navy.ships.crew[sIdx]
+                    defenderSide.sailorsLost += drowned
+                    if drowned > 0 {
+                        let shipOwner = world.navy.fleets.owner[world.navy.ships.fleet[sIdx].index]
+                        if let home = world.navy.ships.originProvince[sIdx] ?? world.countries.capital[shipOwner.index] {
+                            ArmySystem.recordCasualties(&world, province: home, burghers: drowned, woundedRate: 0.0)
+                        }
+                    }
                     world.navy.ships.crew[sIdx] = 0
                     defenderSide.shipsSunk += 1
                 }

@@ -162,75 +162,68 @@ public enum Breakdowns {
     public static func manpower(_ world: World, for country: CountryID) -> BreakdownReport {
         let c = country.index
         guard c >= 0, c < world.countries.count else {
-            return BreakdownReport(title: "Manpower Cap", entries: [], total: 0, formattedTotal: "0")
+            return BreakdownReport(title: "Manpower (Fit Men)", entries: [], total: 0, formattedTotal: "0")
         }
         let comp = ArmySystem.manpowerComponents(world, country)
         var entries: [BreakdownEntry] = []
         if comp.maxManpower > 0 {
             entries.append(BreakdownEntry(
-                label: "From population (culture-weighted)",
-                value: comp.popBase,
-                formattedValue: signedInt(comp.popBase)
+                label: "Fit peasants (with barracks)",
+                value: comp.fitPeasants,
+                formattedValue: signedInt(comp.fitPeasants)
             ))
-            if comp.barracksMen > 0 {
+            entries.append(BreakdownEntry(
+                label: "Fit nobles (cavalry)",
+                value: comp.fitNobles,
+                formattedValue: signedInt(comp.fitNobles)
+            ))
+            entries.append(BreakdownEntry(
+                label: "Fit burghers (artillery & ships)",
+                value: comp.fitBurghers,
+                formattedValue: signedInt(comp.fitBurghers)
+            ))
+            let totalServing = comp.servingPeasants + comp.servingNobles + comp.servingBurghers
+            let servingApplied = (comp.fitPeasants + comp.fitNobles + comp.fitBurghers) - comp.availableManpower
+            if totalServing > 0 && servingApplied > 0.01 {
                 entries.append(BreakdownEntry(
-                    label: "Barracks & military buildings",
-                    value: comp.barracksMen,
-                    formattedValue: signedInt(comp.barracksMen)
+                    label: "Currently serving",
+                    value: -servingApplied,
+                    formattedValue: signedInt(-servingApplied)
                 ))
             }
-            if abs(comp.govMod) > 0.0005 {
-                let delta = comp.rawBase * comp.govMod
+            let sumSoFar = entries.reduce(0.0) { $0 + $1.value }
+            let roundAdj = comp.availableManpower - sumSoFar
+            if abs(roundAdj) > 0.01 {
                 entries.append(BreakdownEntry(
-                    label: String(format: "Laws, estates & reforms (%+.0f%%)", comp.govMod * 100.0),
-                    value: delta,
-                    formattedValue: signedInt(delta)
-                ))
-            }
-            if abs(comp.marshalMod) > 0.0005 {
-                let delta = comp.rawBase * comp.marshalMod
-                entries.append(BreakdownEntry(
-                    label: String(format: "Marshal skill (%+.1f%%)", comp.marshalMod * 100.0),
-                    value: delta,
-                    formattedValue: signedInt(delta)
-                ))
-            }
-            if comp.clampedFactor > comp.combinedFactor + 0.0005 {
-                let clampAdj = comp.rawBase * (comp.clampedFactor - comp.combinedFactor)
-                entries.append(BreakdownEntry(
-                    label: "Minimum 25% manpower floor",
-                    value: clampAdj,
-                    formattedValue: signedInt(clampAdj)
-                ))
-            }
-            let floorAdj = comp.maxManpower - comp.unroundedMax
-            if abs(floorAdj) > 0.01 {
-                entries.append(BreakdownEntry(
-                    label: comp.unroundedMax < 500 ? "Minimum realm floor (500)" : "Rounding",
-                    value: floorAdj,
-                    formattedValue: signedInt(floorAdj)
+                    label: "Rounding",
+                    value: roundAdj,
+                    formattedValue: signedInt(roundAdj)
                 ))
             }
         }
 
-        let currentPool = Int(world.military.manpower[c].rounded())
-        let maxStored = Int(world.military.maxManpower[c].rounded())
-        let gain = Int(ArmySystem.monthlyManpowerGain(world, country).rounded())
+        let totalServing = comp.servingPeasants + comp.servingNobles + comp.servingBurghers
         var notes = [
-            "Current pool: \(currentPool) / \(maxStored) men",
-            gain > 0
-                ? "Monthly recovery: +\(gain)/mo (refills over \(Int(ArmyModel.manpowerRecoveryMonths)) months)"
-                : "Monthly recovery: +0/mo (pool at maximum)"
+            "Fit men left to call up: \(Int(comp.availablePeasants.rounded())) peasants · \(Int(comp.availableNobles.rounded())) nobles · \(Int(comp.availableBurghers.rounded())) burghers",
+            "Serving: \(totalServing) men (\(comp.servingPeasants) peasants · \(comp.servingNobles) nobles · \(comp.servingBurghers) burghers)"
         ]
+        if comp.woundedTotal > 0 {
+            notes.append("Wounded returning home: \(comp.woundedTotal) men (over 3 months)")
+        }
+        if comp.warDeadTotal > 0 {
+            notes.append("War dead: \(comp.warDeadTotal) men (refills only as population grows)")
+        } else {
+            notes.append("Refills as wounded recover and population grows")
+        }
         if comp.excludedVassalProvinces > 0 {
             notes.append("\(comp.excludedVassalProvinces) province(s) held by tax-refusing vassals excluded")
         }
 
         return BreakdownReport(
-            title: "Maximum Manpower",
+            title: "Manpower (Fit Men)",
             entries: entries,
-            total: comp.maxManpower,
-            formattedTotal: "\(Int(comp.maxManpower.rounded())) men",
+            total: comp.availableManpower,
+            formattedTotal: "\(Int(comp.availableManpower.rounded())) men",
             notes: notes
         )
     }
@@ -244,7 +237,7 @@ public enum Breakdowns {
         var entries: [BreakdownEntry] = []
         if comp.hasCoast {
             entries.append(BreakdownEntry(
-                label: "Coastal peasants & burghers",
+                label: "Coastal burghers & peasants",
                 value: comp.coastalPopBase,
                 formattedValue: signedInt(comp.coastalPopBase)
             ))
@@ -255,9 +248,16 @@ public enum Breakdowns {
                     formattedValue: signedInt(comp.dockBonus)
                 ))
             }
+            if comp.warDeadAndWounded > 0.01 {
+                entries.append(BreakdownEntry(
+                    label: "War dead & wounded sailors",
+                    value: -comp.warDeadAndWounded,
+                    formattedValue: signedInt(-comp.warDeadAndWounded)
+                ))
+            }
             if abs(comp.floorDelta) > 0.01 {
                 entries.append(BreakdownEntry(
-                    label: comp.maxSailors <= 200.5 ? "Minimum coastal floor" : "Rounding",
+                    label: "Rounding",
                     value: comp.floorDelta,
                     formattedValue: signedInt(comp.floorDelta)
                 ))
@@ -265,10 +265,10 @@ public enum Breakdowns {
         }
         let pool = Int(world.navy.sailors[c].rounded())
         let maxS = Int(world.navy.maxSailors[c].rounded())
-        let gain = Int(NavySystem.monthlySailorGain(world, country).rounded())
+        let serving = NavySystem.servingCrew(world, for: country)
         let notes = comp.hasCoast ? [
-            "Current pool: \(pool) / \(maxS) sailors",
-            gain > 0 ? "Monthly recovery: +\(gain)/mo" : "Monthly recovery: +0/mo (at maximum)"
+            "Available sailors: \(pool) / \(maxS) (serving crews: \(serving))",
+            "Ship crews are drawn from coastal burghers first (peasants fill gaps)"
         ] : ["No un-occupied coastal provinces"]
 
         return BreakdownReport(
