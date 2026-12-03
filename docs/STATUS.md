@@ -294,14 +294,26 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    #140, #141, #142, #145 + Run 8 balance report: 6/6 games to 1550 passed),
    **20.9 part 1 G22 Diplomats & Fabricated Claims ✅** (Gemini, PRs
    #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed),
-   and **20.9 part 2 Soldiers Are Real People ✅** (Gemini, PRs #148, #159 +
-   Run 10 balance report: 6/6 games to 1550 passed).
-   **Next, in order** (Project `claude/PHASE20_9_PROMPTS.md`):
-   encirclement and the battle line (culture and faith names and
-   occupation stripes ✅, Claude), a balance run and a **v0.3 play-test build**, then
+   **20.9 part 2 Soldiers Are Real People ✅** (Gemini, PRs #148, #159 +
+   Run 10 balance report: 6/6 games to 1550 passed), and **20.9 part 3
+   Encirclement, Flanking & EU4 Battle Line ✅** (Gemini, PRs #161, #163 +
+   Run 11 balance report: 6/6 games to 1550 passed; **Phase 20.9 complete**).
+   **Next, in order:** a **v0.3 play-test build**, then
    **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
+
+- **Encirclement, flanking & EU4 battle line ✅** (Gemini, 3 Dec, PRs #161,
+  #163): battle-mode directional casualties (+25% side, +50% rear in melee
+  and ranged) and surrounded unit surrender (0% wounded); EU4-style
+  auto-resolve battle line (frontline width by terrain and military tech,
+  infantry/ranged in centre, cavalry on wings, artillery in back row firing
+  over front at 50% power, wider line wrapping enemy flanks, reserves
+  stepping in); no-retreat army destruction when surrounded or all nearby
+  friendly land is occupied (0% wounded); Battle Prompt odds/flanking,
+  Wars panel Land Battles, and BattleView surrounded status in Phase 20
+  Theme; save format v4 (older saves refused); and Run 11 balance report
+  (`docs/BALANCE_REPORT.md`: 6/6 games to 1550, 0 crashes, 242–266 alive).
 
 - **Soldiers are real people ✅** (Gemini, 3 Dec, PRs #148, #159): every
   non-mercenary regiment remembers its home province and social-class mix

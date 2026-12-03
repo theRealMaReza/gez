@@ -505,8 +505,8 @@ Order (agreed 2 Dec 2026; prompts in the Project's
 #152, 3 Dec 2026, with the Ural, badge and admiral-name leftovers #154)
 → **G22 diplomats and claims ✅** (PRs #144, #146, #149, #150 + Run 9
 balance report) → **soldiers as real people ✅** (PRs #148, #159 + Run 10
-balance report) → encirclement and the battle
-line → balance run → a v0.3 play-test build → then Phase 21.
+balance report) → **encirclement and the battle line ✅** (PRs #161, #163 +
+Run 11 balance report) → a v0.3 play-test build → then Phase 21.
 1. **Diplomats and fabricated claims (EU4 style) ✅** (Gemini, PRs #144,
    #146, #149, #150, 3 Dec 2026). Every country gets
    2 diplomats (+1 from a skilled chancellor). A diplomat travels to
@@ -532,12 +532,16 @@ line → balance run → a v0.3 play-test build → then Phase 21.
    go home over 3 months; the dead are gone, so fewer taxpayers and workers.
    Manpower is the number of fit men left to call up (no timer). Saved in
    format v3; Run 10 balance report (6/6 games to 1550 passed).
-5. **Encirclement and flanking.** Battle mode: a unit hit from the side
-   or behind loses more men, not just morale; a unit surrounded with
-   nowhere to run is cut down or surrenders. Auto-resolve: an EU4-style
-   battle line (frontline width, cavalry on the wings, a bigger army
-   wraps around the flanks and hits harder), so both reward the same
-   things. A beaten army with no safe province to retreat to is lost.
+5. **Encirclement and flanking ✅** (Gemini, PRs #161, #163, 3 Dec 2026).
+   Battle mode: a unit hit from the side (+25%) or behind (+50%) loses more
+   men in melee and ranged combat; a surrounded unit is cut down or
+   surrenders (0% wounded). Auto-resolve: EU4-style battle line (frontline
+   width by terrain and military tech, infantry in the centre, cavalry on
+   the wings, artillery in the back row, reserves stepping in, wider line
+   wrapping the flanks). A beaten army with no safe province to retreat to
+   is lost (0% wounded). Battle prompt odds and Wars panel land-battle
+   reports updated in Phase 20 Theme; save format v4; Run 11 balance report
+   (6/6 games to 1550 passed). **Phase 20.9 complete.**
 
 ### Phase 21: Mission trees
 After the Old World map (20.7) and ruling systems and formables (20.8);

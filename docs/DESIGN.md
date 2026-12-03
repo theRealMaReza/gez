@@ -1476,20 +1476,43 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   refused). Verified by `RealPeopleSoldiersTests` and Run 10 balance report
   (`docs/BALANCE_REPORT.md`: 6/6 games to 1550 passed).
 
-### Encirclement and flanking
+### Encirclement and flanking ✅ (Gemini, PRs #161, #163, 3 Dec 2026)
 - **Battle mode (Total War style):** a unit hit from the side or from
-  behind loses more **men**, not only morale (side about +25%, rear about
-  +50% casualties). A unit surrounded with no way out is cut down or
-  surrenders (its men are lost or captured).
-- **Auto-resolve (EU4 style):** a battle line with a **frontline
-  width** (set by terrain and military tech), infantry in the centre,
-  cavalry on the **wings**, artillery behind. When one army is wider than
-  the other, its extra units **wrap around the flanks** and hit the end
-  units as well. Cavalry on the wings keeps its bonus. Both ways of
-  fighting then reward the same things: more men, more cavalry, good
-  ground.
-- **No retreat:** a beaten army with no safe province to fall back to
-  (surrounded, or all its nearby land occupied) is lost.
+  behind loses more **men**, not only morale (side **+25%**, rear **+50%**
+  casualties in both melee and ranged combat; resisted by Square and
+  Wagon-Laager formations). A unit surrounded by active enemies on 3+
+  quadrants (or trapped in a close front-and-rear pincer) loses morale
+  steadily and, when it breaks or tries to rout while trapped, is cut down
+  or surrenders (`surrendered = true`, **0% wounded** on write-back — dead
+  or captured).
+- **Auto-resolve (EU4 style):** a battle line with a **frontline width**
+  set by terrain (plains/farmland/steppe/desert 100%, forest 80%,
+  hills/marsh 75%, mountains 50%) and military tech (`12 + (tech - 1) / 2`,
+  minimum 4), infantry and ranged in the centre, cavalry on the **wings**,
+  artillery in the **back row** firing over the front at 50% power while
+  screened, and excess regiments waiting in reserve to step in as front
+  units break or fall. When one army's line is wider than the other's, its
+  extra wing units (within flanking reach: 1 slot for infantry/ranged,
+  2 slots for cavalry) **wrap around the flanks** and hit the enemy's end
+  units (+25% casualties, +25% morale pressure, plus cavalry's +35% wing
+  bonus). Both ways of fighting reward the same things: more men, more
+  cavalry on the flanks, good ground.
+- **No retreat:** `BattleSystem.findRetreatProvince` (up to 4 hops, never
+  crossing provinces held by enemy armies) looks for a safe province
+  controlled by the country or its allies/subjects/overlord. A beaten army
+  (in auto-resolve or battle mode) with no safe province to fall back to
+  (surrounded, or all its nearby land occupied) is lost
+  (`destroyedNoRetreat = true`, `wasStackwipe = true`, **0% wounded** —
+  dead or captured).
+- **UI, saves & balance:** Battle Prompt shows frontline width, odds, and
+  flanking preview; Wars panel shows Land Battles per war with frontline
+  width, flanking side, and `"Surrounded: army lost"`; BattleView shows
+  `SURROUNDED!` on encircled units and `"Surrounded: army lost"` /
+  surrendered regiments on the result panel (all in Phase 20 Theme, no new
+  window). Persisted in `SaveGame.swift` format **v4** (older saves
+  refused). Verified by `EncirclementBattleLineTests`, `GezGodotTests`, and
+  Run 11 balance report (`docs/BALANCE_REPORT.md`: 6/6 games to 1550
+  passed, survival 242–266, 0 crashes).
 
 ---
 
