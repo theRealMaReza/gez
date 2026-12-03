@@ -4371,6 +4371,28 @@ public final class GezGodotController {
             let tickingPct = Int((war.tickingWarScore * 100.0).rounded())
             let occPct = wsPct - battlePct - blockadePct - tickingPct
 
+            let recentLandBattles: [[String: Any]] = w.military.recentBattles
+                .filter { b in war.areEnemies(b.attackerCountry, b.defenderCountry) }
+                .suffix(6)
+                .reversed()
+                .map { b in
+                    [
+                        "provinceIndex": b.province.index,
+                        "provinceName": w.provinces.name[b.province.index],
+                        "date": b.endDate.description,
+                        "days": b.daysFought,
+                        "attackerTag": w.countries.tag[b.attackerCountry.index],
+                        "defenderTag": w.countries.tag[b.defenderCountry.index],
+                        "winnerTag": w.countries.tag[b.winner.index],
+                        "attackerLosses": b.attackerLosses,
+                        "defenderLosses": b.defenderLosses,
+                        "wasStackwipe": b.wasStackwipe,
+                        "frontlineWidth": b.frontlineWidth,
+                        "flankingSide": b.flankingSide,
+                        "destroyedNoRetreat": b.destroyedNoRetreat
+                    ]
+                }
+
             let recentNavalBattles: [[String: Any]] = w.navy.recentBattles
                 .filter { b in war.areEnemies(b.attackerCountry, b.defenderCountry) }
                 .suffix(6)
@@ -4449,6 +4471,7 @@ public final class GezGodotController {
                 "blockadePct": blockadePct,
                 "occupationPct": occPct,
                 "tickingPct": tickingPct,
+                "recentLandBattles": recentLandBattles,
                 "recentNavalBattles": recentNavalBattles,
                 "attackersText": war.attackers.map { w.countries.tag[$0.index] }.joined(separator: ", "),
                 "defendersText": war.defenders.map { w.countries.tag[$0.index] }.joined(separator: ", "),
@@ -5041,7 +5064,12 @@ public final class GezGodotController {
             "defenderMartial": prompt.defenderCommanderMartial,
             "playerSide": prompt.playerSide == .attacker ? "attacker" : "defender",
             "fortLevel": prompt.fortLevel,
-            "breached": prompt.breached
+            "breached": prompt.breached,
+            "frontlineWidth": prompt.frontlineWidth,
+            "attackerFrontRegiments": prompt.attackerFrontRegiments,
+            "defenderFrontRegiments": prompt.defenderFrontRegiments,
+            "flankingPreview": prompt.flankingPreview,
+            "oddsSummary": prompt.oddsSummary
         ]
     }
 
@@ -5202,7 +5230,9 @@ public final class GezGodotController {
             "attackerCommanderName": r.attackerCommanderName,
             "attackerCommanderFate": r.attackerCommanderFate.rawValue.capitalized,
             "defenderCommanderName": r.defenderCommanderName,
-            "defenderCommanderFate": r.defenderCommanderFate.rawValue.capitalized
+            "defenderCommanderFate": r.defenderCommanderFate.rawValue.capitalized,
+            "destroyedNoRetreat": r.destroyedNoRetreat,
+            "surrenderedUnitsLost": r.surrenderedUnitsLost
         ]
     }
 
@@ -5283,6 +5313,8 @@ public final class GezGodotController {
                 "siegeEquipment": u.siegeEquipment[i].rawValue,
                 "waypoints": wpList,
                 "isRouting": u.isRouting[i],
+                "isSurrounded": u.isSurrounded[i],
+                "surrendered": u.surrendered[i],
                 "isOnWall": u.isOnWall[i],
                 "inMelee": u.inMeleeWith[i] >= 0,
                 "colorR": Int(rgb.r),
