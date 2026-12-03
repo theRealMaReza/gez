@@ -70,22 +70,60 @@ final class EncirclementBattleLineTests: XCTestCase {
         XCTAssertEqual(rearMult, 1.50, accuracy: 0.001, "Rear hit should deal +50% casualties")
         XCTAssertLessThan(rearSquareMult, rearMult, "Square formation should resist rear flanking casualties")
 
-        // Live melee ticks: same seed, attacker positioned in front vs side vs rear.
-        var frontEng = makeEngine(attackerX: 480.0, attackerY: 400.0, seed: 77)
-        var sideEng = makeEngine(attackerX: 500.0, attackerY: 420.0, seed: 77)
-        var rearEng = makeEngine(attackerX: 520.0, attackerY: 400.0, seed: 77)
-        for _ in 0..<25 {
-            // Keep defender facing fixed so we measure pure directional hit damage.
-            frontEng.units.facing[1] = Double.pi
-            sideEng.units.facing[1] = Double.pi
-            rearEng.units.facing[1] = Double.pi
-            frontEng.stepTicks(1)
-            sideEng.stepTicks(1)
-            rearEng.stepTicks(1)
+        // Live melee ticks: pin defender (unit 2) from the front with unit 0, and strike with unit 1 from front vs side vs rear.
+        func runPinnedMelee(flankerX: Double, flankerY: Double, seed: UInt64) -> Int {
+            var w = world
+            let attArmy = w.military.armies.append(
+                name: "Att",
+                owner: tur,
+                province: prov,
+                regiments: [
+                    Regiment(type: inf.id, origin: .professional, men: 1000, morale: 3.0, homeProvince: prov),
+                    Regiment(type: inf.id, origin: .professional, men: 1000, morale: 3.0, homeProvince: prov),
+                ]
+            )
+            let defArmy = w.military.armies.append(
+                name: "Def",
+                owner: hun,
+                province: prov,
+                regiments: [Regiment(type: inf.id, origin: .professional, men: 1000, morale: 3.0, homeProvince: prov)]
+            )
+            let battle = Battle(
+                id: "dir_melee",
+                province: prov,
+                startDate: GameDate(year: 1453, month: 6, day: 1),
+                attackers: [attArmy],
+                defenders: [defArmy],
+                attackerCountry: tur,
+                defenderCountry: hun,
+                attackerInitialMen: 2000,
+                defenderInitialMen: 1000
+            )
+            var eng = BattleEngine(world: w, battle: battle, playerSide: .defender, seed: seed)
+            // Unit 2 = defender at (500, 400) facing West (pi, i.e. -X).
+            eng.units.posX[2] = 500.0; eng.units.posY[2] = 400.0; eng.units.facing[2] = Double.pi
+            eng.units.formation[2] = .line; eng.units.stance[2] = .hold
+            // Unit 0 = frontal pinner at (480, 400), right in front of defender.
+            eng.units.posX[0] = 480.0; eng.units.posY[0] = 400.0; eng.units.facing[0] = 0.0
+            eng.units.formation[0] = .line; eng.units.stance[0] = .hold
+            // Unit 1 = flanker placed in front, side, or rear within melee contact distance (< 34).
+            eng.units.posX[1] = flankerX; eng.units.posY[1] = flankerY
+            eng.units.facing[1] = DetMath.atan2(400.0 - flankerY, 500.0 - flankerX)
+            eng.units.formation[1] = .line; eng.units.stance[1] = .hold
+            _ = eng.startBattle()
+            for _ in 0..<25 {
+                eng.units.facing[2] = Double.pi
+                eng.units.posX[0] = 480.0; eng.units.posY[0] = 400.0
+                eng.units.posX[1] = flankerX; eng.units.posY[1] = flankerY
+                eng.units.posX[2] = 500.0; eng.units.posY[2] = 400.0
+                eng.stepTicks(1)
+            }
+            return 1000 - eng.units.men[2]
         }
-        let frontLoss = 1000 - frontEng.units.men[1]
-        let sideLoss = 1000 - sideEng.units.men[1]
-        let rearLoss = 1000 - rearEng.units.men[1]
+
+        let frontLoss = runPinnedMelee(flankerX: 478.0, flankerY: 400.0, seed: 77)
+        let sideLoss = runPinnedMelee(flankerX: 500.0, flankerY: 422.0, seed: 77)
+        let rearLoss = runPinnedMelee(flankerX: 522.0, flankerY: 400.0, seed: 77)
 
         XCTAssertGreaterThan(frontLoss, 0)
         XCTAssertGreaterThan(sideLoss, frontLoss, "Side melee hits should kill more men than frontal hits")
@@ -362,13 +400,14 @@ final class EncirclementBattleLineTests: XCTestCase {
         )
 
         // Fight a battle in battleProv where Hungary loses (overmatched 4:1, NOT 8:1 overrun) and verify army is lost with 0% wounded.
+        let turCap = try XCTUnwrap(world.countries.capital[tur.index])
         let woundedBefore = world.military.provinceManpower.woundedTotal(in: battleProv)
         let warDeadBefore = world.military.provinceManpower.warDeadPeasants[battleProv.index]
         _ = world.military.armies.append(
             name: "Ottoman Main",
             owner: tur,
             province: battleProv,
-            regiments: (0..<4).map { _ in Regiment(type: inf.id, origin: .professional, men: 1000, morale: 3.0, homeProvince: battleProv) }
+            regiments: (0..<4).map { _ in Regiment(type: inf.id, origin: .professional, men: 1000, morale: 3.0, homeProvince: turCap) }
         )
         let trappedHunArmy = world.military.armies.append(
             name: "Trapped Garrison",
@@ -401,10 +440,13 @@ final class EncirclementBattleLineTests: XCTestCase {
             "Army lost with no retreat must count its men as dead/captured"
         )
 
-        // Case B: Remove cordon armies, instead occupy all Hungarian provinces -> also no retreat!
+        // Case B: Remove cordon armies, instead occupy all Hungarian and allied/subject provinces -> also no retreat!
         world.military.armies = ArmyTable()
-        for pid in world.provinces(ownedBy: hun) {
-            world.provinces.occupiedBy[pid.index] = tur
+        for pIdx in 0..<world.provinces.count {
+            if let owner = world.provinces.owner[pIdx],
+               owner == hun || world.diplomacy.areAllies(hun, owner) || world.countries.overlord[owner.index] == hun || world.countries.overlord[hun.index] == owner {
+                world.provinces.occupiedBy[pIdx] = tur
+            }
         }
         XCTAssertNil(
             BattleSystem.findRetreatProvince(world: world, for: hun, from: battleProv),
