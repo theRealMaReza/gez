@@ -19,6 +19,12 @@ var province_metrics: PackedFloat32Array = PackedFloat32Array()
 var sea_texts: PackedStringArray = PackedStringArray()
 var sea_metrics: PackedFloat32Array = PackedFloat32Array()
 
+# Phase 20.9: culture names (culture map) or faith names (religion map),
+# one per culture or faith, curved like country names, at every zoom.
+var area_texts: PackedStringArray = PackedStringArray()
+var area_metrics: PackedFloat32Array = PackedFloat32Array()
+var area_curves: PackedFloat32Array = PackedFloat32Array()
+
 # World-space label placement cache keyed by exact zoom & map mode so panning
 # reuses placed labels with viewport culling instead of re-running overlap checks.
 var _cache_dirty: bool = true
@@ -74,6 +80,16 @@ func set_country_curves(curves: PackedFloat32Array) -> void:
 	_cache_dirty = true
 	queue_redraw()
 
+func set_area_labels(texts: PackedStringArray, metrics: PackedFloat32Array, curves: PackedFloat32Array) -> void:
+	area_texts = texts
+	area_metrics = metrics
+	area_curves = curves
+	_cache_dirty = true
+	queue_redraw()
+
+func uses_area_names() -> bool:
+	return map_mode == "culture" or map_mode == "religion"
+
 func set_province_labels(texts: PackedStringArray, metrics: PackedFloat32Array) -> void:
 	province_texts = texts
 	province_metrics = metrics
@@ -100,7 +116,7 @@ func _text_width(which: int, txt: String, fsize: int) -> float:
 	_width_cache[key] = w
 	return w
 
-func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, is_sea: bool, show_provinces: bool) -> Array:
+func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, is_sea: bool, show_provinces: bool, curves: PackedFloat32Array = PackedFloat32Array()) -> Array:
 	if _name_font == null:
 		_name_font = GezTheme.title_font()
 	var out: Array = []
@@ -142,9 +158,14 @@ func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, 
 		var w_world := w_screen * inv_z
 		var h_world := h_screen * inv_z
 		var rect_world := Rect2(wx - w_world * 0.5, wy - h_world * 0.5, w_world, h_world)
+		# Boxes the letters really cover, for the overlap test: one for a
+		# straight name; for a curved one, a chain of small boxes along the
+		# part of the curve the letters use (Phase 20.9: a long curve's
+		# bounding box hid the names of whole faiths, like Sunni).
+		var boxes: Array = [rect_world]
 		var curve := Vector3.ZERO   # angle, length, bend (map pixels); zero = straight
-		if not is_sea and not show_provinces and country_curves.size() >= base_idx + 3:
-			curve = Vector3(country_curves[base_idx], country_curves[base_idx + 1], country_curves[base_idx + 2])
+		if not is_sea and not show_provinces and curves.size() >= base_idx + 3:
+			curve = Vector3(curves[base_idx], curves[base_idx + 1], curves[base_idx + 2])
 			if curve.y > 0.0:
 				# letter-spaced capitals along the country's own curve (old maps)
 				var span := curve.y * z * 0.86
@@ -155,26 +176,44 @@ func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, 
 					w_screen = span
 					var dir := Vector2(cos(curve.x), sin(curve.x))
 					var perp := Vector2(-dir.y, dir.x)
-					var half := dir * curve.y * 0.5
 					var pad := float(font_size) * 0.8 * inv_z
-					var a := Vector2(wx, wy) - half + perp * curve.z
-					var b := Vector2(wx, wy) + half + perp * curve.z
-					rect_world = Rect2(Vector2(wx, wy), Vector2.ZERO).expand(a).expand(b).grow(pad)
+					# how much of the curve the letters fill (as _draw_curved_name spaces them)
+					var n_letters := maxi(label_text.length(), 1)
+					var text_w := _text_width(1, label_text, font_size) - 4.0
+					var gap := 0.0
+					if n_letters > 1:
+						gap = clampf((span - text_w) / float(n_letters - 1), 0.0, float(font_size) * 0.9)
+					var used := minf(text_w + gap * float(n_letters - 1), curve.y * z)
+					var f := clampf(used / maxf(curve.y * z, 0.001), 0.05, 1.0)
+					boxes = []
+					rect_world = Rect2(Vector2(wx, wy), Vector2.ZERO)
+					const SEG := 6
+					for k in range(SEG):
+						var t0 := -f + 2.0 * f * float(k) / float(SEG)
+						var t1 := -f + 2.0 * f * float(k + 1) / float(SEG)
+						var a := Vector2(wx, wy) + dir * (t0 * curve.y * 0.5) + perp * (curve.z * t0 * t0)
+						var b := Vector2(wx, wy) + dir * (t1 * curve.y * 0.5) + perp * (curve.z * t1 * t1)
+						var bx := Rect2(a, Vector2.ZERO).expand(b).grow(pad)
+						boxes.append(bx)
+						rect_world = rect_world.merge(bx)
 
-		var x0 := int(floor(rect_world.position.x / cell_size))
-		var y0 := int(floor(rect_world.position.y / cell_size))
-		var x1 := int(floor(rect_world.end.x / cell_size))
-		var y1 := int(floor(rect_world.end.y / cell_size))
 		var overlaps := false
-		for gx in range(x0, x1 + 1):
-			for gy in range(y0, y1 + 1):
-				var key := (gx << 16) ^ gy
-				if grid.has(key):
-					var bucket: Array = grid[key]
-					for r in bucket:
-						if (r as Rect2).intersects(rect_world):
-							overlaps = true
-							break
+		for bx in boxes:
+			var br: Rect2 = bx
+			var x0 := int(floor(br.position.x / cell_size))
+			var y0 := int(floor(br.position.y / cell_size))
+			var x1 := int(floor(br.end.x / cell_size))
+			var y1 := int(floor(br.end.y / cell_size))
+			for gx in range(x0, x1 + 1):
+				for gy in range(y0, y1 + 1):
+					var key := (gx << 16) ^ gy
+					if grid.has(key):
+						for r in (grid[key] as Array):
+							if (r as Rect2).intersects(br):
+								overlaps = true
+								break
+					if overlaps:
+						break
 				if overlaps:
 					break
 			if overlaps:
@@ -182,12 +221,18 @@ func _place_labels_world(texts: PackedStringArray, metrics: PackedFloat32Array, 
 		if overlaps:
 			continue
 
-		for gx in range(x0, x1 + 1):
-			for gy in range(y0, y1 + 1):
-				var key := (gx << 16) ^ gy
-				if not grid.has(key):
-					grid[key] = []
-				(grid[key] as Array).append(rect_world)
+		for bx in boxes:
+			var br: Rect2 = bx
+			var x0 := int(floor(br.position.x / cell_size))
+			var y0 := int(floor(br.position.y / cell_size))
+			var x1 := int(floor(br.end.x / cell_size))
+			var y1 := int(floor(br.end.y / cell_size))
+			for gx in range(x0, x1 + 1):
+				for gy in range(y0, y1 + 1):
+					var key := (gx << 16) ^ gy
+					if not grid.has(key):
+						grid[key] = []
+					(grid[key] as Array).append(br)
 
 		out.append([
 			wx,
@@ -208,12 +253,15 @@ func _rebuild_cache_if_needed() -> void:
 	_cache_dirty = false
 	_cached_sea = _place_labels_world(sea_texts, sea_metrics, true, false)
 	var show_provinces := MapScale.look(map_zoom) >= 1.1
-	if not show_provinces and map_mode != "political":
+	if uses_area_names():
+		# Phase 20.9: culture or faith names at every zoom, no province names.
+		_cached_main = _place_labels_world(area_texts, area_metrics, false, false, area_curves)
+	elif not show_provinces and map_mode != "political":
 		_cached_main = []
 	elif show_provinces:
 		_cached_main = _place_labels_world(province_texts, province_metrics, false, true)
 	else:
-		_cached_main = _place_labels_world(country_texts, country_metrics, false, false)
+		_cached_main = _place_labels_world(country_texts, country_metrics, false, false, country_curves)
 
 func _draw() -> void:
 	if map_zoom <= 0.0:
@@ -261,7 +309,7 @@ func _draw() -> void:
 		var fsize: int = entry[3]
 		var txt: String = entry[4]
 		var baseline := Vector2(sx - w_scr * 0.5, sy + float(fsize) * 0.35)
-		var lf: Font = font if MapScale.look(map_zoom) >= 1.1 else _name_font
+		var lf: Font = font if (MapScale.look(map_zoom) >= 1.1 and not uses_area_names()) else _name_font
 		draw_string_outline(lf, baseline, txt, HORIZONTAL_ALIGNMENT_CENTER, w_scr, fsize, 3, halo)
 		draw_string(lf, baseline, txt, HORIZONTAL_ALIGNMENT_CENTER, w_scr, fsize, ink)
 

@@ -1438,6 +1438,12 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   faith, across the area where it is the majority, curved and sized like
   country names on the political map (one name per culture or faith at
   every zoom; no group names). Small, scattered areas get no name.
+- **Built (Claude, Phase 20.9):** the name goes on the biggest connected
+  area where the culture or faith is the majority; it needs at least
+  9,000 map pixels (about two average provinces) and 30% of all that
+  culture's or faith's land, else it counts as scattered. Same Cinzel
+  capitals and curves as country names, and no province names in these
+  two modes. CI shots `godot_names_{culture,religion}_*.png`.
 
 ### Soldiers are real people (EU5 style)
 - **Every regiment**, not only levies, is raised from a province's

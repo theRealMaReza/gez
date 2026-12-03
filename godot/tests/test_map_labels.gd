@@ -60,3 +60,20 @@ func test_province_and_sea_labels_measure_fallback_width() -> void:
 		var smw: float = fb.get_string_size(str(se[4]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(se[3])).x
 		runner.check(float(se[2]) >= smw, "sea width (%f) >= measured (%f)" % [float(se[2]), smw])
 	layer.free()
+
+# Phase 20.9: a short name on a very long curve (a faith spread across a
+# continent) only blocks the stretch its letters use, not the curve's whole
+# bounding box, so names further along it still show.
+func test_long_curve_blocks_only_its_letters() -> void:
+	var layer: Control = LabelsScript.new()
+	layer.set("map_zoom", 0.5)
+	var texts := PackedStringArray(["Sunni", "Twelver Shia"])
+	var metrics := PackedFloat32Array([
+		2000.0, 1000.0, 1500000.0,
+		2000.0 + 900.0, 1000.0 + 150.0, 60000.0,
+	])
+	# Sunni: a 3000 px curve, level, bent 200 px; Twelver Shia straight.
+	var curves := PackedFloat32Array([0.0, 3000.0, 200.0, 0.0, 0.0, 0.0])
+	var placed: Array = layer.call("_place_labels_world", texts, metrics, false, false, curves)
+	runner.check(placed.size() == 2, "both faith names placed (got %d)" % placed.size())
+	layer.free()

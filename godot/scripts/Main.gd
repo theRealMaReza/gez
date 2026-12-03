@@ -1756,6 +1756,19 @@ func _refresh_styles_and_country_labels() -> void:
 		_call_bridge("getCountryLabelTexts", [], PackedStringArray()),
 		_call_bridge("getCountryLabelMetrics", [], PackedFloat32Array())
 	)
+	_refresh_area_labels()
+
+# Phase 20.9: culture names on the culture map, faith names on the religion
+# map (the bridge sends nothing in other modes).
+func _refresh_area_labels() -> void:
+	if bridge == null or labels_layer == null:
+		return
+	labels_layer.call(
+		"set_area_labels",
+		_call_bridge("getAreaLabelTexts", [], PackedStringArray()),
+		_call_bridge("getAreaLabelMetrics", [], PackedFloat32Array()),
+		_call_bridge("getAreaLabelCurves", [], PackedFloat32Array())
+	)
 
 # If the top bar's buttons need more room than the window has, shrink the
 # whole row a little so the date, pause and speed buttons stay on screen

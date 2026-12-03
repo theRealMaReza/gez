@@ -164,6 +164,23 @@ func _run_captures() -> void:
 			(mode_btns[mode_key] as BaseButton).emit_signal("pressed")
 			await _save_shot("godot_map_%s.png" % mode_key)
 
+	# Phase 20.9: culture and faith names, zoomed out (whole map, Europe)
+	# and in (Balkans); the "_before" shots hide the names.
+	var lbl_layer: Control = root_node.get("labels_layer")
+	var names_europe: Vector2 = bridge.call("getFocusPoint", 48.0, 18.0)
+	var names_balkans: Vector2 = bridge.call("getFocusPoint", 42.5, 23.5)
+	for nm in ["culture", "religion"]:
+		root_node.call("_select_map_mode", nm)
+		root_node.call("_show_whole_map")
+		await _save_shot("godot_names_%s_world.png" % nm)
+		root_node.call("focus_map_point", names_europe, 0.8 / MapScale.k)
+		await _save_shot("godot_names_%s_europe.png" % nm)
+		lbl_layer.visible = false
+		await _save_shot("godot_names_%s_europe_before.png" % nm)
+		lbl_layer.visible = true
+		root_node.call("focus_map_point", names_balkans, 2.6 / MapScale.k)
+		await _save_shot("godot_names_%s_close.png" % nm)
+
 	# Phase 17: the 3D map, tilted as you zoom in (political mode).
 	if mode_btns.has("political"):
 		(mode_btns["political"] as BaseButton).emit_signal("pressed")

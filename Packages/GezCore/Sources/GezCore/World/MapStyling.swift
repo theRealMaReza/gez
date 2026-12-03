@@ -559,6 +559,110 @@ public enum MapStyling {
         return (sortedIcons, provincePositions, marketCentres)
     }
 
+    /// Phase 20.9: smallest connected area (map pixels, at 48 px per degree
+    /// about two average provinces) that gets a culture or faith name.
+    public static let areaLabelMinPixels = 9000.0
+    /// ...and it must hold at least this share of all the land where that
+    /// culture or faith is the majority (otherwise it is scattered).
+    public static let areaLabelMinShare = 0.3
+
+    /// Phase 20.9: one name per culture (culture map) or faith (religion map),
+    /// over the biggest connected area where it is the majority, curved like
+    /// country names. `keys[i]` is province i's culture or faith (-1 = none),
+    /// `names[k]` the name of key k. Small or scattered areas get no name.
+    /// Sorted biggest first, like country labels.
+    public static func buildAreaLabels(
+        keys: [Int],
+        names: [String],
+        world: World,
+        idMap: ProvinceIDMap,
+        geometry: MapGeometryData
+    ) -> [MapLabelInfo] {
+        let p = world.provinces
+        let n = min(p.count, keys.count, geometry.pixelCount.count)
+        let kc = names.count
+        guard n > 0, kc > 0 else { return [] }
+        var total = [Double](repeating: 0, count: kc)
+        for i in 0..<n where keys[i] >= 0 && keys[i] < kc {
+            total[keys[i]] += Double(geometry.pixelCount[i])
+        }
+        var visited = [Bool](repeating: false, count: n)
+        var bestBlock = [[Int]](repeating: [], count: kc)
+        var bestArea = [Double](repeating: 0, count: kc)
+        for start in 0..<n {
+            let k = keys[start]
+            guard !visited[start], k >= 0, k < kc else { continue }
+            var block: [Int] = []
+            var area = 0.0
+            var stack = [start]
+            visited[start] = true
+            while let i = stack.popLast() {
+                block.append(i)
+                area += Double(geometry.pixelCount[i])
+                for nb in p.neighbors[i] where nb.index < n && !visited[nb.index] && keys[nb.index] == k {
+                    visited[nb.index] = true
+                    stack.append(nb.index)
+                }
+            }
+            if area > bestArea[k] {
+                bestArea[k] = area
+                bestBlock[k] = block
+            }
+        }
+        var labels: [MapLabelInfo] = []
+        for k in 0..<kc where !bestBlock[k].isEmpty {
+            let area = bestArea[k]
+            guard area >= areaLabelMinPixels, area >= total[k] * areaLabelMinShare else { continue }
+            let block = bestBlock[k]
+            var sx = 0.0, sy = 0.0
+            for i in block {
+                let a = Double(geometry.pixelCount[i])
+                sx += Double(p.labelPoint[i].x) * a
+                sy += Double(p.labelPoint[i].y) * a
+            }
+            var x = sx / area
+            var y = sy / area
+            let inBlock = idMap.province(x: Int(x), y: Int(y)).map { $0.index < n && keys[$0.index] == k } ?? false
+            if !inBlock {
+                var bestD = Double.infinity
+                let cx = x, cy = y
+                for i in block {
+                    let d = hypot(Double(p.labelPoint[i].x) - cx, Double(p.labelPoint[i].y) - cy)
+                    if d < bestD {
+                        bestD = d
+                        x = Double(p.labelPoint[i].x)
+                        y = Double(p.labelPoint[i].y)
+                    }
+                }
+            }
+            let pts = block.map { i in
+                (x: Double(p.labelPoint[i].x), y: Double(p.labelPoint[i].y), w: Double(geometry.pixelCount[i]))
+            }
+            let curve = MapLabelInfo.curve(points: pts)
+            labels.append(MapLabelInfo(id: k, text: names[k], x: x, y: y, pixelArea: area,
+                                       angle: curve.angle, length: curve.length, bend: curve.bend))
+        }
+        labels.sort { $0.pixelArea > $1.pixelArea }
+        return labels
+    }
+
+    /// Culture map names (Phase 20.9).
+    public static func cultureLabels(world: World, idMap: ProvinceIDMap, geometry: MapGeometryData) -> [MapLabelInfo] {
+        let p = world.provinces
+        let keys = (0..<p.count).map { p.majorityCulture[$0].index }
+        return buildAreaLabels(keys: keys, names: world.cultures.name, world: world, idMap: idMap, geometry: geometry)
+    }
+
+    /// Religion map names (Phase 20.9).
+    public static func religionLabels(world: World, idMap: ProvinceIDMap, geometry: MapGeometryData) -> [MapLabelInfo] {
+        let p = world.provinces
+        let faiths = Religion.allCases
+        var index: [Religion: Int] = [:]
+        for (k, r) in faiths.enumerated() { index[r] = k }
+        let keys = (0..<p.count).map { index[p.religion[$0]] ?? -1 }
+        return buildAreaLabels(keys: keys, names: faiths.map { $0.displayName }, world: world, idMap: idMap, geometry: geometry)
+    }
+
     /// Computes country, province, and sea zone labels in map pixels.
     public static func buildLabels(
         world: World,
