@@ -643,6 +643,133 @@ public enum MissionSystem {
         return out
     }
 
+    // MARK: - AI Mission Following (Phase 21)
+
+    /// Strategic targets extracted from a country's currently open missions.
+    public struct MissionAITargets: Sendable, Equatable {
+        public var conquerProvinces: [ProvinceID] = []
+        public var claimProvinces: [ProvinceID] = []
+        public var defendProvinces: [ProvinceID] = []
+        public var allyTargets: [CountryID] = []
+        public var buildingKeys: [String] = []
+        public var buildFocus: AIGoalBuildFocus?
+        public var activeMissionKey: String?
+        public var activeMissionName: String?
+
+        public init() {}
+    }
+
+    /// Extracts actionable strategic targets from `country`'s currently open missions.
+    /// In `.historical` mode, non-historical fork branches (`aiHistoricalBranch == false`) are skipped;
+    /// in `.free` mode, any open branch may be pursued.
+    public static func aiTargets(for country: CountryID, in world: World, date: GameDate) -> MissionAITargets {
+        var out = MissionAITargets()
+        guard let tree = activeTree(for: country, in: world) else { return out }
+        let ctx = EventEvalContext(world)
+        let isHistorical = world.ai.setting == .historical
+
+        var seenConquer: Set<ProvinceID> = []
+        var seenClaim: Set<ProvinceID> = []
+        var seenDefend: Set<ProvinceID> = []
+        var seenAlly: Set<CountryID> = []
+        var seenBuilding: Set<String> = []
+        var wantsArmy = false
+        var wantsEconomy = false
+
+        for m in tree.missions {
+            // Respect Historical AI fork preference.
+            if isHistorical, m.forkGroup != nil, !m.aiHistoricalBranch {
+                continue
+            }
+            let st = quickState(of: m, in: tree, world: world, country: country, date: date, ctx: ctx)
+            guard st == .open || st == .inProgress else { continue }
+
+            if out.activeMissionKey == nil {
+                out.activeMissionKey = m.key
+                out.activeMissionName = m.name
+            }
+
+            for cond in m.conditions {
+                switch cond.kind {
+                case "owns":
+                    if let p = cond.int, p >= 0, p < world.provinces.count {
+                        let pid = ProvinceID(p)
+                        if world.provinces.owner[p] == country {
+                            if seenDefend.insert(pid).inserted { out.defendProvinces.append(pid) }
+                        } else {
+                            if seenConquer.insert(pid).inserted { out.conquerProvinces.append(pid) }
+                            if seenClaim.insert(pid).inserted { out.claimProvinces.append(pid) }
+                        }
+                    }
+                case "owns_all", "owns_any":
+                    for raw in (cond.str ?? "").split(separator: "|") {
+                        if let pid = world.provinces.id(named: String(raw)) {
+                            if world.provinces.owner[pid.index] == country {
+                                if seenDefend.insert(pid).inserted { out.defendProvinces.append(pid) }
+                            } else {
+                                if seenConquer.insert(pid).inserted { out.conquerProvinces.append(pid) }
+                                if seenClaim.insert(pid).inserted { out.claimProvinces.append(pid) }
+                            }
+                        }
+                    }
+                case "has_claim":
+                    let pid = cond.int.flatMap { $0 >= 0 && $0 < world.provinces.count ? ProvinceID($0) : nil }
+                        ?? cond.str.flatMap { world.provinces.id(named: $0) }
+                    if let pid, world.provinces.owner[pid.index] != country {
+                        if seenClaim.insert(pid).inserted { out.claimProvinces.append(pid) }
+                        if seenConquer.insert(pid).inserted { out.conquerProvinces.append(pid) }
+                    }
+                case "has_claim_on_any":
+                    for raw in (cond.str ?? "").split(separator: "|") {
+                        if let pid = world.provinces.id(named: String(raw)), world.provinces.owner[pid.index] != country {
+                            if seenClaim.insert(pid).inserted { out.claimProvinces.append(pid) }
+                            if seenConquer.insert(pid).inserted { out.conquerProvinces.append(pid) }
+                        }
+                    }
+                case "owns_region_count":
+                    if let reg = cond.str {
+                        // Prefer neighbouring unowned provinces in that region.
+                        var added = 0
+                        for p in 0..<world.provinces.count where world.provinces.owner[p] == country {
+                            for nb in world.provinces.neighbors[p]
+                            where world.provinces.owner[nb.index] != country && world.provinces.owner[nb.index] != nil {
+                                if world.regionName(of: nb) == reg {
+                                    if seenConquer.insert(nb).inserted { out.conquerProvinces.append(nb) }
+                                    if seenClaim.insert(nb).inserted { out.claimProvinces.append(nb) }
+                                    added += 1
+                                    if added >= 6 { break }
+                                }
+                            }
+                            if added >= 6 { break }
+                        }
+                    }
+                case "allied_with":
+                    if let tag = cond.str, let other = world.countries.id(forTag: tag), other != country {
+                        if seenAlly.insert(other).inserted { out.allyTargets.append(other) }
+                    }
+                case "has_building":
+                    if let key = cond.str, seenBuilding.insert(key).inserted {
+                        out.buildingKeys.append(key)
+                    }
+                    wantsEconomy = true
+                case "army_size_min", "manpower_min":
+                    wantsArmy = true
+                case "treasury_min", "monthly_income_min", "province_dev_min":
+                    wantsEconomy = true
+                default:
+                    break
+                }
+            }
+        }
+
+        if wantsArmy {
+            out.buildFocus = .army
+        } else if wantsEconomy {
+            out.buildFocus = .economy
+        }
+        return out
+    }
+
     // MARK: - Timed Progress Helpers
 
     private static func claimWorkProgress(

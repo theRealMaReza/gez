@@ -105,16 +105,17 @@ public enum AIGoalSystem {
         return out
     }
 
-    /// All currently active `conquer_province` goal targets in `[earliestDate, giveUpDate]` (top active goal prioritized first).
+    /// All currently active `conquer_province` goal targets (Phase 21: driven by open mission tree targets first).
     public static func activeConquerProvinces(for country: CountryID, date: GameDate, in world: World) -> [ProvinceID] {
-        guard !isFreeMode(for: country, in: world),
-              country.index >= 0 && country.index < world.aiRules.goalsByCountry.count else {
+        guard !isFreeMode(for: country, in: world) else {
             return []
         }
+        var out: [ProvinceID] = MissionSystem.aiTargets(for: country, in: world, date: date).conquerProvinces
+        var seen = Set(out)
         let ci = country.index
+        guard ci >= 0 && ci < world.aiRules.goalsByCountry.count else { return out }
         let skipped = ci < world.ai.skippedGoalIDs.count ? world.ai.skippedGoalIDs[ci] : []
         let completed = ci < world.ai.completedGoalIDs.count ? world.ai.completedGoalIDs[ci] : []
-        var out: [ProvinceID] = []
         for idx in world.aiRules.goalsByCountry[ci] {
             let g = world.aiRules.goals[idx]
             guard g.type == .conquerProvince,
@@ -123,21 +124,29 @@ public enum AIGoalSystem {
                   !completed.contains(g.id),
                   date >= g.earliestDate,
                   date <= g.giveUpDate else { continue }
-            out.append(pid)
+            if seen.insert(pid).inserted {
+                out.append(pid)
+            }
         }
         return out
     }
 
-    /// Currently active `defend_province` goal targets in `[earliestDate, giveUpDate]`.
+    /// Mission-driven claim fabrication targets (Historical mode follows historical branch; Free mode may pick any branch).
+    public static func activeMissionClaimTargets(for country: CountryID, date: GameDate, in world: World) -> [ProvinceID] {
+        MissionSystem.aiTargets(for: country, in: world, date: date).claimProvinces
+    }
+
+    /// Currently active `defend_province` goal targets (Phase 21: includes owned provinces required by open missions).
     public static func activeDefendProvinces(for country: CountryID, date: GameDate, in world: World) -> [ProvinceID] {
-        guard !isFreeMode(for: country, in: world),
-              country.index >= 0 && country.index < world.aiRules.goalsByCountry.count else {
+        guard !isFreeMode(for: country, in: world) else {
             return []
         }
+        var out: [ProvinceID] = MissionSystem.aiTargets(for: country, in: world, date: date).defendProvinces
+        var seen = Set(out)
         let ci = country.index
+        guard ci >= 0 && ci < world.aiRules.goalsByCountry.count else { return out }
         let skipped = ci < world.ai.skippedGoalIDs.count ? world.ai.skippedGoalIDs[ci] : []
         let completed = ci < world.ai.completedGoalIDs.count ? world.ai.completedGoalIDs[ci] : []
-        var out: [ProvinceID] = []
         for idx in world.aiRules.goalsByCountry[ci] {
             let g = world.aiRules.goals[idx]
             guard g.type == .defendProvince,
@@ -146,21 +155,24 @@ public enum AIGoalSystem {
                   !completed.contains(g.id),
                   date >= g.earliestDate,
                   date <= g.giveUpDate else { continue }
-            out.append(pid)
+            if seen.insert(pid).inserted {
+                out.append(pid)
+            }
         }
         return out
     }
 
-    /// Currently active `ally_with` goal targets in `[earliestDate, giveUpDate]`.
+    /// Currently active `ally_with` goal targets (Phase 21: includes open mission ally requirements).
     public static func activeAllyTargets(for country: CountryID, date: GameDate, in world: World) -> [CountryID] {
-        guard !isFreeMode(for: country, in: world),
-              country.index >= 0 && country.index < world.aiRules.goalsByCountry.count else {
+        guard !isFreeMode(for: country, in: world) else {
             return []
         }
+        var out: [CountryID] = MissionSystem.aiTargets(for: country, in: world, date: date).allyTargets
+        var seen = Set(out)
         let ci = country.index
+        guard ci >= 0 && ci < world.aiRules.goalsByCountry.count else { return out }
         let skipped = ci < world.ai.skippedGoalIDs.count ? world.ai.skippedGoalIDs[ci] : []
         let completed = ci < world.ai.completedGoalIDs.count ? world.ai.completedGoalIDs[ci] : []
-        var out: [CountryID] = []
         for idx in world.aiRules.goalsByCountry[ci] {
             let g = world.aiRules.goals[idx]
             guard g.type == .allyWith,
@@ -169,7 +181,9 @@ public enum AIGoalSystem {
                   !completed.contains(g.id),
                   date >= g.earliestDate,
                   date <= g.giveUpDate else { continue }
-            out.append(tid)
+            if seen.insert(tid).inserted {
+                out.append(tid)
+            }
         }
         return out
     }
@@ -197,10 +211,15 @@ public enum AIGoalSystem {
         return out
     }
 
-    /// Active `build_up` focus if the top active goal (or any active goal) is a build-up goal.
+    /// Active `build_up` focus (Phase 21: prefers open mission build requirements).
     public static func activeBuildFocus(for country: CountryID, date: GameDate, in world: World) -> AIGoalBuildFocus? {
-        guard !isFreeMode(for: country, in: world),
-              country.index >= 0 && country.index < world.aiRules.goalsByCountry.count else {
+        guard !isFreeMode(for: country, in: world) else {
+            return nil
+        }
+        if let missionFocus = MissionSystem.aiTargets(for: country, in: world, date: date).buildFocus {
+            return missionFocus
+        }
+        guard country.index >= 0 && country.index < world.aiRules.goalsByCountry.count else {
             return nil
         }
         if let top = activeGoal(for: country, in: world), top.type == .buildUp {
