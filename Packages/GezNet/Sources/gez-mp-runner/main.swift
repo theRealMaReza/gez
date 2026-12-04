@@ -30,6 +30,7 @@ func say(_ s: String) {
 
 func finish(_ code: Int32, _ why: String) -> Never {
     say(why)
+    EOSTransport.shutdown()
     exit(code)
 }
 
@@ -99,6 +100,7 @@ while true {
     if Date().timeIntervalSince(started) > timeout { finish(5, "Timed out after \(Int(timeout)) s.") }
     net.pump()
     while logShown < net.log.count { say(net.log[logShown]); logShown += 1 }
+    for line in transport.takeSDKLog() { say("EOS: \(line)") }
     if case .ended(let why) = session.phase {
         finish(isHost ? 6 : (session.session.map { $0.simulation.ticksRun >= days } == true ? 0 : 6), "Ended: \(why)")
     }
@@ -154,5 +156,5 @@ for _ in 0..<200 { net.pump(); Thread.sleep(forTimeInterval: 0.01) }
 let text = lines.joined(separator: "\n") + "\n"
 if let outPath { try? text.write(toFile: outPath, atomically: true, encoding: .utf8) }
 say("Done: \(lines.count) monthly checksums, \(bot.ordersSent) bot orders, \(Int(Date().timeIntervalSince(started))) s.")
-if transport.verboseLog { for l in transport.sdkLog.suffix(40) { say("EOS: \(l)") } }
+EOSTransport.shutdown()
 exit(0)

@@ -278,6 +278,16 @@ jobs:
       - name: Put the Epic headers where GezNet finds them
         shell: bash
         run: cp -R eos-sdk/SDK/Include/. Packages/GezNet/Sources/CGezEOS/eos-include/
+      - name: A keychain Epic may use without asking (macOS)
+        # Epic keeps the anonymous device ID in the keychain; on a CI Mac the
+        # login keychain would wait for a permission click that never comes.
+        if: runner.os == 'macOS'
+        run: |
+          security create-keychain -p gez gez-ci.keychain
+          security default-keychain -s gez-ci.keychain
+          security unlock-keychain -p gez gez-ci.keychain
+          security set-keychain-settings gez-ci.keychain
+          security list-keychains -d user -s gez-ci.keychain
       - name: Build the headless player
         shell: bash
         run: swift build -c release --package-path Packages/GezNet --product gez-mp-runner
@@ -300,7 +310,7 @@ jobs:
           echo "Join code for this run: $CODE"
           EXE="$BIN/gez-mp-runner"; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
           "$EXE" ${{ matrix.role }} --code "$CODE" --name "${{ matrix.out }}" --tag ${{ matrix.tag }} \
-            --days 730 --timeout 3600 --out "${{ runner.temp }}/epic-${{ matrix.out }}.txt"
+            --days 730 --timeout 3000 --verbose --out "${{ runner.temp }}/epic-${{ matrix.out }}.txt"
       - name: Upload checksums
         if: always()
         uses: actions/upload-artifact@v4

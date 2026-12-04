@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdatomic.h>
 
 static char g_error[512] = "Online play (Epic) is not in this build.";
 static char g_local_user[64] = "";
@@ -11,7 +12,13 @@ static char g_local_user[64] = "";
 static gez_eos_event g_events[GEZ_MAX_EVENTS];
 static int g_event_head = 0, g_event_count = 0;
 
+// Epic may log from its own threads: the event queue takes a small lock.
+static atomic_flag g_lock = ATOMIC_FLAG_INIT;
+static void lock(void) { while (atomic_flag_test_and_set_explicit(&g_lock, memory_order_acquire)) {} }
+static void unlock(void) { atomic_flag_clear_explicit(&g_lock, memory_order_release); }
+
 static void push_event(int kind, const char* text) {
+    lock();
     if (g_event_count == GEZ_MAX_EVENTS) {  // drop the oldest
         g_event_head = (g_event_head + 1) % GEZ_MAX_EVENTS;
         g_event_count--;
@@ -20,13 +27,16 @@ static void push_event(int kind, const char* text) {
     e->kind = kind;
     snprintf(e->text, sizeof e->text, "%s", text ? text : "");
     g_event_count++;
+    unlock();
 }
 
 int gez_eos_next_event(gez_eos_event* out) {
-    if (g_event_count == 0) return 0;
+    lock();
+    if (g_event_count == 0) { unlock(); return 0; }
     *out = g_events[g_event_head];
     g_event_head = (g_event_head + 1) % GEZ_MAX_EVENTS;
     g_event_count--;
+    unlock();
     return 1;
 }
 
@@ -64,6 +74,7 @@ void gez_eos_leave_lobby(void) {}
 int gez_eos_send(const char* a, const void* b, uint32_t c) { (void)a; (void)b; (void)c; return 0; }
 int gez_eos_receive(char* a, uint32_t b, void* c, uint32_t d) { (void)a; (void)b; (void)c; (void)d; return -1; }
 uint32_t gez_eos_max_packet(void) { return 1170; }
+void gez_eos_shutdown(void) {}
 
 #else
 
@@ -101,7 +112,7 @@ uint32_t gez_eos_max_packet(void) { return 1170; }
     X(EOS_LobbySearch_SetParameter) X(EOS_LobbySearch_Find) X(EOS_LobbySearch_GetSearchResultCount) \
     X(EOS_LobbySearch_CopySearchResultByIndex) X(EOS_LobbySearch_Release) X(EOS_Lobby_JoinLobby) \
     X(EOS_LobbyDetails_GetLobbyOwner) X(EOS_LobbyDetails_Release) X(EOS_Lobby_LeaveLobby) \
-    X(EOS_Lobby_DestroyLobby)
+    X(EOS_Lobby_DestroyLobby) X(EOS_Platform_Release) X(EOS_Shutdown)
 
 #define DECLARE_PTR(name) static __typeof__(&name) p_##name = NULL;
 EOS_FUNCTIONS(DECLARE_PTR)
@@ -590,4 +601,14 @@ int gez_eos_receive(char* peer_out, uint32_t peer_capacity, void* buffer, uint32
     return (int)written;
 }
 
+#endif
+
+#ifdef GEZ_EOS
+void gez_eos_shutdown(void) {
+    if (!g_platform) return;
+    p_EOS_Logging_SetCallback(NULL);
+    p_EOS_Platform_Release(g_platform);
+    g_platform = NULL;
+    p_EOS_Shutdown();
+}
 #endif

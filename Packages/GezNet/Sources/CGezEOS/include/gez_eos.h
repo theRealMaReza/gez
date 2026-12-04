@@ -62,6 +62,8 @@ uint32_t gez_eos_max_packet(void);
 int gez_eos_next_event(gez_eos_event* out);
 const char* gez_eos_local_user(void);
 const char* gez_eos_last_error(void);
+/// Stops Epic before the program quits (it can't be started again after).
+void gez_eos_shutdown(void);
 
 #ifdef __cplusplus
 }

@@ -85,6 +85,12 @@ public final class EOSTransport: Transport {
     public var maxLobbyAttempts = 30
     public private(set) var sdkLog: [String] = []
 
+    /// Epic's own warnings since the last call (with `verboseLog` on).
+    public func takeSDKLog() -> [String] {
+        defer { sdkLog.removeAll() }
+        return sdkLog
+    }
+
     /// Whether this build can use Epic at all.
     public static var isCompiled: Bool { gez_eos_compiled() != 0 }
 
@@ -98,6 +104,9 @@ public final class EOSTransport: Transport {
     }
 
     public static var isRunning: Bool { gez_eos_available() != 0 }
+
+    /// Stops Epic cleanly before the program quits.
+    public static func shutdown() { gez_eos_shutdown() }
 
     /// `code` is the join code (the host makes one with `JoinCode.make()`).
     public init(host: Bool, code: String, login: EOSLogin, bucket: String) {
