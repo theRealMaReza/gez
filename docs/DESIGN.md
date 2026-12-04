@@ -1424,6 +1424,14 @@ mission trees (Phase 21); multiplayer (Phase 19) moves to the very end.
   risen rebel army stands); stripes about 11 screen pixels apart at every
   zoom, lying flat on the tilted map. CI shots `godot_occupation_war*.png`.
 
+### Game icon (owner's pick E, 3 Dec 2026)
+- A red wax seal pressed with a Cinzel "G", two blue silk ribbons, on
+  parchment, in a rounded tile with a thin gilt edge; drawn in code by
+  `tools/uiart/app_icon.py` (no outside art) into `godot/assets/icon/`
+  (`gez_icon.png` 1024 px, `gez_icon.ico` for Windows). Used as the app
+  icon on Mac, Windows and Linux and on the start-up splash, in place of
+  Godot's default robot.
+
 ### Army and fleet badges when zoomed out (owner's pick A, 3 Dec 2026)
 - When zoomed out (no province names), **one country's armies whose badges
   would overlap become one badge**: the total men (fleets: "TAG ships")
