@@ -72,6 +72,9 @@ public final class GameSession {
     /// Phase 19: the hand-fought battle every computer keeps a copy of.
     var multiplayerBattle: MultiplayerBattle?
     var lastSentBattleTick = 0
+    /// While another player's order runs, `playerCountry` is theirs; this
+    /// keeps who sits at this computer.
+    var localPlayerDuringOrder: CountryID?
     /// Phase 19: set while a multiplayer game runs (lockstep orders and clock).
     public internal(set) var multiplayer: MultiplayerSession?
 

@@ -19,9 +19,12 @@ struct MultiplayerBattle {
 }
 
 extension GameSession {
+    /// The player at this computer (even while another player's order runs).
+    var localPlayer: CountryID? { localPlayerDuringOrder ?? playerCountry }
+
     /// True when this computer's player is the one fighting the battle.
     var isLocalFighter: Bool {
-        guard let b = multiplayerBattle, let me = playerCountry else { return false }
+        guard let b = multiplayerBattle, let me = localPlayer else { return false }
         return b.fighter == me
     }
 
@@ -85,7 +88,7 @@ extension GameSession {
             multiplayerBattle = MultiplayerBattle(battleID: bid, fighter: p, engine: engine)
             clearPendingBattlePrompt(bid)
             lastSentBattleTick = 0
-            if playerCountry == p || multiplayer?.setup.battleMode == .watch {
+            if localPlayer == p || multiplayer?.setup.battleMode == .watch {
                 // The fighter plays their own copy; in watch mode the others see theirs.
                 tacticalBattle = engine
             }
@@ -96,7 +99,7 @@ extension GameSession {
             mb.engine.stepTicks(tick - mb.engine.tickCount)
             let ok = Self.applyBattleAction(action, to: &mb.engine)
             multiplayerBattle = mb
-            if playerCountry != p && multiplayer?.setup.battleMode == .watch {
+            if localPlayer != p && multiplayer?.setup.battleMode == .watch {
                 tacticalBattle = mb.engine
             }
             return ok ? .done : .refused("The battle did not take that order.")

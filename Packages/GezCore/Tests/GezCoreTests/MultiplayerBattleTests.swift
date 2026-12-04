@@ -82,7 +82,7 @@ final class MultiplayerBattleTests: XCTestCase {
         let t = try Self.makeClash(.watch)
         Self.run(t) { t.peerGame.pendingBattlePrompt != nil }
         XCTAssertTrue(t.peerGame.chooseLeadPendingBattleInPerson())
-        Self.run(t) { t.hostGame.tacticalBattle != nil }
+        Self.run(t) { t.hostGame.tacticalBattle != nil && t.peerGame.tacticalBattle != nil }
         XCTAssertNotNil(t.hostGame.tacticalBattle, "the host watches")
         XCTAssertEqual(t.hostGame.tickTacticalBattle(deltaSeconds: 1), 0, "a watcher's copy only follows")
         XCTAssertTrue(t.peerGame.startTacticalBattle())

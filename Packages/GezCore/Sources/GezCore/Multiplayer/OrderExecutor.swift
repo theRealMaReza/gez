@@ -7,9 +7,11 @@ public enum OrderExecutor {
     public static func execute(_ order: PlayerOrder, by country: CountryID, in s: GameSession) -> OrderResult {
         // Run as `country`; put the local player's view back afterwards.
         let saved = s.localViewState()
+        s.localPlayerDuringOrder = saved.player
         s.playerCountry = country
         defer {
             s.restoreLocalView(saved, keepSelection: saved.player == country)
+            s.localPlayerDuringOrder = nil
         }
         return run(order, country, s)
     }
