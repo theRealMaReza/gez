@@ -64,16 +64,25 @@ func _layout_window() -> void:
 	if main == null or main.get_viewport() == null:
 		return
 	var vp := main.get_viewport().get_visible_rect().size
-	var left_edge := 76.0
-	var right_edge := maxf(left_edge + 760.0, vp.x - 306.0)
-	var top_edge := 64.0
-	var bottom_edge := vp.y - 12.0
-	position = Vector2(left_edge, top_edge)
-	size = Vector2(right_edge - left_edge, bottom_edge - top_edge)
-	var page_w := 356.0 if vp.x >= 1380.0 else 308.0
+	var parent_ctrl := get_parent() as Control
+	var p_left := parent_ctrl.offset_left if parent_ctrl != null else 64.0
+	var p_top := parent_ctrl.offset_top if parent_ctrl != null else 56.0
+	var left_pad := 8.0
+	var top_pad := 6.0
+	var outliner_w := 314.0
+	var win_w := maxf(740.0, vp.x - p_left - left_pad - outliner_w)
+	var win_h := maxf(520.0, vp.y - p_top - top_pad - 10.0)
+	position = Vector2(left_pad, top_pad)
+	size = Vector2(win_w, win_h)
+	var page_w := 352.0 if vp.x >= 1380.0 else 304.0
+	var pic_h := 162.0 if vp.x >= 1380.0 else 134.0
 	if _page_card != null:
 		_page_card.custom_minimum_size = Vector2(page_w, 0.0)
-	var tree_w := maxf(540.0, size.x - page_w - 64.0)
+	if _page_pic_frame != null:
+		_page_pic_frame.custom_minimum_size = Vector2(0.0, pic_h + 6.0)
+	if _page_pic != null and _page_pic.get_parent() is Control:
+		(_page_pic.get_parent() as Control).custom_minimum_size = Vector2(0.0, pic_h)
+	var tree_w := maxf(520.0, win_w - page_w - 64.0)
 	_canvas_w = tree_w
 	_col_step = (tree_w - PAD_X * 2.0) / 5.0
 	if visible and not _data.is_empty():
@@ -148,7 +157,7 @@ func _build_ui() -> void:
 	page_outer.add_child(_page_scroll)
 
 	var page_vbox := VBoxContainer.new()
-	page_vbox.add_theme_constant_override("separation", 7)
+	page_vbox.add_theme_constant_override("separation", 5)
 	page_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_child(page_vbox)
 
@@ -643,8 +652,9 @@ func _refresh_page() -> void:
 		_page_rew_box.add_child(none_lbl)
 	else:
 		for rw in rewards:
+			var rws := str(rw)
 			var rwl := Label.new()
-			rwl.text = "+ " + str(rw)
+			rwl.text = rws if (rws.begins_with("+") or rws.begins_with("-")) else "+ " + rws
 			rwl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rwl.add_theme_font_size_override("font_size", GezStyle.fs(13))
 			rwl.add_theme_color_override("font_color", Color("#24602E"))
