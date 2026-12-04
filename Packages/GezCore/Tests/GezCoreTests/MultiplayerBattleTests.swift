@@ -101,6 +101,7 @@ final class MultiplayerBattleTests: XCTestCase {
         XCTAssertNotNil(t.peerGame.finishTacticalBattle())
         Self.run(t) { t.hostGame.tacticalBattle == nil && t.peerGame.tacticalBattle == nil }
         XCTAssertNil(t.hostGame.tacticalBattle)
+        t.catchUp()
         XCTAssertNil(WorldChecksum.describeFirstDifference(t.hostGame.simulation, t.peerGame.simulation))
     }
 
