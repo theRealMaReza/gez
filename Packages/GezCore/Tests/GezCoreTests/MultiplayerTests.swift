@@ -37,9 +37,10 @@ final class MultiplayerTests: XCTestCase {
         return g
     }
 
-    static func makeTable(mode: BattleMode = .autoResolve, delay: Int = 0, seed: UInt64 = 1453) throws -> Table {
+    static func makeTable(mode: BattleMode = .autoResolve, delay: Int = 0, seed: UInt64 = 1453,
+                          hostTag: String = "TUR", peerTag: String = "VEN", timeLimit: Int = 60) throws -> Table {
         var setup = GameSetup(seed: seed, battleMode: mode)
-        setup.battleTimeLimit = 60
+        setup.battleTimeLimit = timeLimit
         let host = MultiplayerSession(hostName: "Ana", setup: setup)
         let peer = MultiplayerSession(joiningAs: "Bo")
         host.sessionFactory = factory
@@ -48,8 +49,8 @@ final class MultiplayerTests: XCTestCase {
         net.connect(peer, as: "bo")
         net.settle()
         XCTAssertEqual(peer.localSlot, 1)
-        host.pickCountry("TUR")
-        peer.pickCountry("VEN")
+        host.pickCountry(hostTag)
+        peer.pickCountry(peerTag)
         net.settle()
         XCTAssertEqual(host.startBlocker, "")
         try host.startGame()
