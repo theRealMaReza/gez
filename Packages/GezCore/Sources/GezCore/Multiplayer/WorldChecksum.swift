@@ -154,3 +154,46 @@ struct FNV {
         add(UInt64(s.utf8.count))
     }
 }
+
+extension WorldChecksum {
+    /// For tests and the desync tools, where both worlds are at hand: the
+    /// first difference down to the item, e.g. "treasuries: Venice (VEN)
+    /// 1203.5 vs 1203.6". nil when the checksums agree.
+    public static func describeFirstDifference(_ a: Simulation, _ b: Simulation) -> String? {
+        let sa = WorldChecksum(a), sb = WorldChecksum(b)
+        guard let part = sa.firstDifference(from: sb) else { return nil }
+        let wa = a.world, wb = b.world
+        func country(_ i: Int) -> String {
+            i < wa.countries.count ? "\(wa.countries.name[i]) (\(wa.countries.tag[i]))" : "country \(i)"
+        }
+        func province(_ i: Int) -> String {
+            i < wa.provinces.count ? "\(wa.provinces.name[i]) (#\(i))" : "province \(i)"
+        }
+        func first<T: Equatable>(_ x: [T], _ y: [T], _ label: (Int) -> String) -> String? {
+            if x.count != y.count { return "\(part): \(x.count) vs \(y.count) entries" }
+            guard let i = x.indices.first(where: { x[$0] != y[$0] }) else { return nil }
+            return "\(part): \(label(i)) \(x[i]) vs \(y[i])"
+        }
+        let detail: String?
+        switch part {
+        case "random numbers": detail = "\(part): \(a.random.rawState) vs \(b.random.rawState) after \(a.ticksRun)/\(b.ticksRun) days"
+        case "date": detail = "\(part): \(a.date) vs \(b.date)"
+        case "province owners": detail = first(wa.provinces.owner.map { $0?.index ?? -1 }, wb.provinces.owner.map { $0?.index ?? -1 }, province)
+        case "occupations": detail = first(wa.provinces.occupiedBy.map { $0?.index ?? -1 }, wb.provinces.occupiedBy.map { $0?.index ?? -1 }, province)
+        case "population": detail = first(wa.provinces.population, wb.provinces.population, province)
+        case "garrisons": detail = first(wa.provinces.fortGarrison, wb.provinces.fortGarrison, province)
+        case "treasuries": detail = first(wa.countries.treasury, wb.countries.treasury, country)
+        case "manpower": detail = first(wa.military.manpower, wb.military.manpower, country)
+        case "stability": detail = first(wa.government.stability, wb.government.stability, country)
+        case "armies":
+            detail = first(wa.military.armies.province.map(\.index), wb.military.armies.province.map(\.index)) { "army \($0) in province" }
+                ?? first(wa.military.armies.alive, wb.military.armies.alive) { "army \($0) alive" }
+        case "regiments": detail = first(wa.military.armies.regiments, wb.military.armies.regiments) { "army \($0)" }
+        case "army routes": detail = first(wa.military.armies.path, wb.military.armies.path) { "army \($0) route" }
+        case "market prices": detail = first(wa.economy.markets.price, wb.economy.markets.price) { "price slot \($0)" }
+        case "pops": detail = first(wa.pops.size, wb.pops.size) { "pop row \($0)" }
+        default: detail = nil
+        }
+        return detail ?? part
+    }
+}
