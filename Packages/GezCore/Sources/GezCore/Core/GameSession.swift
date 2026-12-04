@@ -249,7 +249,8 @@ public final class GameSession {
             simulation.tick()
             actualDays += 1
             if autosaveFrequency.shouldAutosave(on: simulation.date) {
-                if (try? SaveStorage.autosave(simulation, playerTag: playerTag, in: savesDirectory)) != nil {
+                if (try? SaveStorage.save(simulation, name: "Autosave", playerTag: playerTag, isAutosave: true,
+                                          in: savesDirectory, multiplayer: multiplayerSaveInfo)) != nil {
                     didAutosave = true
                 }
             }
@@ -970,7 +971,13 @@ public final class GameSession {
     @discardableResult
     public func saveGame(named name: String) -> URL? {
         do {
-            let url = try SaveStorage.save(simulation, name: name, playerTag: playerTag, in: savesDirectory)
+            if multiplayer != nil, multiplayerBattle != nil {
+                lastSaveStatus = "Can't save during a hand-fought battle."
+                revision &+= 1
+                return nil
+            }
+            let url = try SaveStorage.save(simulation, name: name, playerTag: playerTag, in: savesDirectory,
+                                           multiplayer: multiplayerSaveInfo)
             lastSaveStatus = "Saved '\(name)'"
             refreshSavedGames()
             revision &+= 1
@@ -989,7 +996,28 @@ public final class GameSession {
     }
 
     @discardableResult
+    /// Phase 19: replaces the world with a saved one at the start of a
+    /// multiplayer game (every computer loads the same bytes).
+    func installLoaded(_ loaded: Simulation, playerTag: String) {
+        speed = .paused
+        simulation = loaded
+        pendingBattlePrompt = nil
+        tacticalBattle = nil
+        speedBeforeBattlePrompt = nil
+        multiplayerBattle = nil
+        date = loaded.date
+        playerCountry = loaded.world.countries.id(forTag: playerTag)
+        resetSelection()
+        rebuildLabels()
+        revision &+= 1
+    }
+
     public func loadGame(_ entry: SaveEntry) -> Bool {
+        if multiplayer != nil {
+            lastSaveStatus = "Leave the multiplayer game to load another."
+            revision &+= 1
+            return false
+        }
         speed = .paused
         do {
             let loaded = try SaveStorage.load(from: entry.url)

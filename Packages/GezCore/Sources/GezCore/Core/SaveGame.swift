@@ -77,6 +77,9 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     public var playerName: String?
     public var savedAt: Date
     public var isAutosave: Bool
+    /// Phase 19: set for a multiplayer game (who played which country, the
+    /// host's rules), so the host can continue it with the same friends.
+    public var multiplayer: MultiplayerSaveInfo?
 
     public init(
         formatVersion: Int = SaveSnapshot.currentFormatVersion,
@@ -86,8 +89,10 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         playerTag: String?,
         playerName: String?,
         savedAt: Date = Date(),
-        isAutosave: Bool = false
+        isAutosave: Bool = false,
+        multiplayer: MultiplayerSaveInfo? = nil
     ) {
+        self.multiplayer = multiplayer
         self.formatVersion = formatVersion
         self.gameVersion = gameVersion
         self.name = name
@@ -99,7 +104,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave
+        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave, multiplayer
     }
 
     // A save without a version still lists in the Load menu, so the player
@@ -114,6 +119,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         playerName = try c.decodeIfPresent(String.self, forKey: .playerName)
         savedAt = try c.decode(Date.self, forKey: .savedAt)
         isAutosave = try c.decode(Bool.self, forKey: .isAutosave)
+        multiplayer = try c.decodeIfPresent(MultiplayerSaveInfo.self, forKey: .multiplayer)
     }
 
     /// False for saves from any other version of Gez.
@@ -751,7 +757,8 @@ public enum SaveStorage {
         name: String,
         playerTag: String?,
         isAutosave: Bool = false,
-        savedAt: Date = Date()
+        savedAt: Date = Date(),
+        multiplayer: MultiplayerSaveInfo? = nil
     ) throws -> Data {
         let playerID = playerTag.flatMap { simulation.world.countries.id(forTag: $0) }
         let playerName = playerID.map { simulation.world.countries.name[$0.index] }
@@ -763,7 +770,8 @@ public enum SaveStorage {
             playerTag: playerTag,
             playerName: playerName,
             savedAt: savedAt,
-            isAutosave: isAutosave
+            isAutosave: isAutosave,
+            multiplayer: multiplayer
         )
         let archive = SaveArchive(
             metadata: metadata,
@@ -803,7 +811,8 @@ public enum SaveStorage {
         playerTag: String?,
         isAutosave: Bool = false,
         in directory: URL? = nil,
-        savedAt: Date = Date()
+        savedAt: Date = Date(),
+        multiplayer: MultiplayerSaveInfo? = nil
     ) throws -> URL {
         let dir = try directory ?? defaultDirectory()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -814,7 +823,8 @@ public enum SaveStorage {
             name: name,
             playerTag: playerTag,
             isAutosave: isAutosave,
-            savedAt: savedAt
+            savedAt: savedAt,
+            multiplayer: multiplayer
         )
         try data.write(to: url, options: .atomic)
         return url

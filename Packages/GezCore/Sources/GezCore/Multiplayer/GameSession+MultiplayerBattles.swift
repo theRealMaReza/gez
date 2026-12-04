@@ -168,8 +168,4 @@ extension GameSession {
         bumpRevision()
     }
 
-    /// Continue a multiplayer save (part 8).
-    func loadMultiplayerSave(_ data: Data, playerTag: String) throws {
-        throw MultiplayerError.badSave("Multiplayer saves are not supported yet.")
-    }
 }

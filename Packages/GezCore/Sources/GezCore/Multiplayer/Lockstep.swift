@@ -179,6 +179,10 @@ public final class MultiplayerSession {
     /// swap in their own; nil uses `GameSession(tag:seed:aiSetting:)`.
     public var sessionFactory: ((GameSetup, String) throws -> GameSession)?
 
+    /// Countries played when the save being continued was made (host's
+    /// lobby shows them first). Empty for a new game.
+    public internal(set) var savedSeats: [PlayerSlot] = []
+
     /// Keep every step run (tests, replays, multiplayer saves).
     public var recordSteps = false
     public private(set) var stepLog: [Step] = []

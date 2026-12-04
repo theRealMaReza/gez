@@ -202,6 +202,14 @@ extension GezGodotController {
                 return false
             }
             pumpMultiplayer()
+        case "continue":
+            // Part 8: the host continues a saved game (index into the Load list).
+            guard let s = session, number >= 0, number < s.savedGames.count,
+                  let data = try? Data(contentsOf: s.savedGames[number].url) else { return false }
+            do { try mp.continueSave(data) } catch {
+                hub.notices.append("\(error)")
+                return false
+            }
         case "chat": mp.sendChat(value)
         case "pause": mp.requestPause(number != 0)
         default: return false
@@ -242,6 +250,13 @@ extension GezGodotController {
             "messages": mp.messages,
             "notices": takeNotices(),
             "onlineAvailable": onlineAvailability.isEmpty,
+            "continuing": mp.role == .host ? mp.setup.save != nil : false,
+            "savedSeats": mp.savedSeats.map { ["name": $0.name, "tag": $0.tag] },
+            "saves": (session?.savedGames ?? []).enumerated().map { i, e in
+                ["index": i, "name": e.metadata.name, "date": "\(e.metadata.gameDate)",
+                 "multiplayer": e.metadata.multiplayer != nil, "loadable": e.metadata.isLoadable,
+                 "players": (e.metadata.multiplayer?.players ?? []).map { "\($0.name) (\($0.tag))" }.joined(separator: ", ")]
+            } as [[String: Any]],
         ]
     }
 
