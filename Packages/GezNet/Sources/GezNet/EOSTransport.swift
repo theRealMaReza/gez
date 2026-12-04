@@ -103,6 +103,9 @@ public final class EOSTransport: Transport {
         return ok != 0 ? nil : String(cString: gez_eos_last_error())
     }
 
+    /// Epic's full log instead of warnings only; call before `start`.
+    public static func setVerbose(_ on: Bool) { gez_eos_set_verbose(on ? 1 : 0) }
+
     public static var isRunning: Bool { gez_eos_available() != 0 }
 
     /// Stops Epic cleanly before the program quits.

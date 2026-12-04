@@ -45,6 +45,17 @@ let outPath = arg("--out")
 let seed = UInt64(arg("--seed") ?? "1453") ?? 1453
 let mode = BattleMode(rawValue: arg("--mode") ?? "pause") ?? .pause
 
+/// Waits a moment while letting the system deliver network replies: on a
+/// Mac, Epic answers through the main run loop, which a plain sleep never
+/// turns, so sign-in would wait for ever.
+func waitBriefly(_ seconds: Double) {
+    #if os(macOS)
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
+    #else
+    Thread.sleep(forTimeInterval: seconds)
+    #endif
+}
+
 let exeDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().path
 let libPath = arg("--lib") ?? URL(fileURLWithPath: exeDir).appendingPathComponent(EOSConfig.libraryName).path
 guard let config = EOSConfig.load(searching: [exeDir, FileManager.default.currentDirectoryPath]) else {
@@ -52,6 +63,7 @@ guard let config = EOSConfig.load(searching: [exeDir, FileManager.default.curren
 }
 let cache = NSTemporaryDirectory() + "gez-eos-\(name)"
 try? FileManager.default.createDirectory(atPath: cache, withIntermediateDirectories: true)
+EOSTransport.setVerbose(CommandLine.arguments.contains("--verbose"))
 if let err = EOSTransport.start(config: config, libraryPath: libPath, cacheDirectory: cache,
                                 productVersion: GameVersion.current) {
     finish(4, "Epic did not start: \(err)")
@@ -149,10 +161,14 @@ while true {
        isHost ? !session.setup.players.dropFirst().contains(where: \.connected) : true {
         break
     }
-    Thread.sleep(forTimeInterval: 0.005)
+    if case .lobby = session.phase, Date().timeIntervalSince(lastReport) > 30 {
+        lastReport = Date()
+        say("Still in the lobby after \(Int(Date().timeIntervalSince(started))) s (signed in: \(transport.localAddress.isEmpty ? "no" : "yes")).")
+    }
+    waitBriefly(0.005)
 }
 
-for _ in 0..<200 { net.pump(); Thread.sleep(forTimeInterval: 0.01) }
+for _ in 0..<200 { net.pump(); waitBriefly(0.01) }
 let text = lines.joined(separator: "\n") + "\n"
 if let outPath { try? text.write(toFile: outPath, atomically: true, encoding: .utf8) }
 say("Done: \(lines.count) monthly checksums, \(bot.ordersSent) bot orders, \(Int(Date().timeIntervalSince(started))) s.")

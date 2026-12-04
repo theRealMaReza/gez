@@ -8,7 +8,7 @@
 static char g_error[512] = "Online play (Epic) is not in this build.";
 static char g_local_user[64] = "";
 
-#define GEZ_MAX_EVENTS 64
+#define GEZ_MAX_EVENTS 512
 static gez_eos_event g_events[GEZ_MAX_EVENTS];
 static int g_event_head = 0, g_event_count = 0;
 
@@ -16,6 +16,9 @@ static int g_event_head = 0, g_event_count = 0;
 static atomic_flag g_lock = ATOMIC_FLAG_INIT;
 static void lock(void) { while (atomic_flag_test_and_set_explicit(&g_lock, memory_order_acquire)) {} }
 static void unlock(void) { atomic_flag_clear_explicit(&g_lock, memory_order_release); }
+
+static int g_verbose = 0;
+void gez_eos_set_verbose(int verbose) { g_verbose = verbose; }
 
 static void push_event(int kind, const char* text) {
     lock();
@@ -187,7 +190,7 @@ int gez_eos_init(const char* library_path, const char* product_name, const char*
         return 0;
     }
     p_EOS_Logging_SetCallback(on_log);
-    p_EOS_Logging_SetLogLevel(EOS_LC_ALL_CATEGORIES, EOS_LOG_Warning);
+    p_EOS_Logging_SetLogLevel(EOS_LC_ALL_CATEGORIES, g_verbose ? EOS_LOG_Verbose : EOS_LOG_Warning);
 
     EOS_Platform_Options opt;
     memset(&opt, 0, sizeof opt);
