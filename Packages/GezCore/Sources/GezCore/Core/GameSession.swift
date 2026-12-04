@@ -16,6 +16,8 @@ public final class GameSession {
         didSet {
             clock.speed = speed
             if speed != .paused { lastRunningSpeed = speed }
+            // Multiplayer: the host's clock is everyone's clock.
+            if oldValue != speed, let mp = multiplayer, mp.role == .host { mp.announceStatus() }
         }
     }
     public var playerCountry: CountryID?
@@ -52,13 +54,23 @@ public final class GameSession {
     /// Interactive battle view support (enabled by Godot front-end; left false for App/ and pure simulation tests).
     public var interactiveBattlesEnabled: Bool = false {
         didSet {
-            simulation.interceptHumanBattles = interactiveBattlesEnabled
+            simulation.interceptHumanBattles = interceptsHumanBattles
         }
+    }
+
+    /// Single player: the screens' setting. Multiplayer: the host's battle
+    /// mode, the same on every computer (it changes the daily tick).
+    var interceptsHumanBattles: Bool {
+        if let mp = multiplayer { return mp.setup.battleMode != .autoResolve }
+        return interactiveBattlesEnabled
     }
     public private(set) var pendingBattlePrompt: PendingBattlePrompt?
     public var tacticalBattle: BattleEngine?
     public private(set) var lastTacticalBattleResult: TacticalBattleResult?
     private var pendingAudioEvents: [String] = []
+    private var lockstepTicking = false
+    /// Phase 19: set while a multiplayer game runs (lockstep orders and clock).
+    public internal(set) var multiplayer: MultiplayerSession?
 
     /// Drains simulation audio event cues accumulated during recent `advanceDays` ticks.
     public func consumePendingAudioEvents() -> [String] {
@@ -123,19 +135,29 @@ public final class GameSession {
 
     public var world: World { simulation.world }
 
+    /// Tells the screens something changed (multiplayer orders run outside
+    /// the screens' own calls).
+    func bumpRevision() { revision &+= 1 }
+
     // MARK: - Time & Game Loop
 
     public func togglePause() {
+        if let mp = multiplayer, mp.role == .peer {
+            mp.requestPause(mp.hostSpeed != 0)
+            return
+        }
         speed = (speed == .paused) ? lastRunningSpeed : .paused
     }
 
     public func faster() {
+        if let mp = multiplayer, mp.role == .peer { return }
         if let next = GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.five.rawValue)) {
             speed = next
         }
     }
 
     public func slower() {
+        if let mp = multiplayer, mp.role == .peer { return }
         if let next = GameSpeed(rawValue: max(speed.rawValue - 1, GameSpeed.one.rawValue)) {
             speed = next
         }
@@ -145,16 +167,34 @@ public final class GameSession {
     @discardableResult
     public func advanceTime(elapsedSeconds: Double) -> AdvanceOutcome {
         let days = clock.daysToAdvance(elapsedSeconds: elapsedSeconds)
+        if let mp = multiplayer {
+            // Multiplayer: the lockstep decides when days pass.
+            let before = simulation.date
+            let prevWars = simulation.world.diplomacy.wars.count
+            let ran = mp.frame(days: days)
+            return AdvanceOutcome(daysAdvanced: ran, monthChanged: simulation.date.month != before.month,
+                                  warsCountChanged: simulation.world.diplomacy.wars.count != prevWars,
+                                  didAutosave: false)
+        }
         return advanceDays(days)
+    }
+
+    /// One lockstep day (multiplayer): the same as a normal day, but nothing
+    /// on this computer's screen (a battle prompt, an event, the pause
+    /// setting) may stop or change it, because every computer must run it.
+    func lockstepTick() {
+        lockstepTicking = true
+        defer { lockstepTicking = false }
+        advanceDays(1)
     }
 
     /// Advances the simulation by an explicit number of days.
     @discardableResult
     public func advanceDays(_ days: Int) -> AdvanceOutcome {
-        guard days > 0, pendingBattlePrompt == nil, tacticalBattle == nil else {
+        guard days > 0, lockstepTicking || (pendingBattlePrompt == nil && tacticalBattle == nil) else {
             return AdvanceOutcome(daysAdvanced: 0, monthChanged: false, warsCountChanged: false, didAutosave: false)
         }
-        simulation.interceptHumanBattles = interactiveBattlesEnabled
+        simulation.interceptHumanBattles = interceptsHumanBattles
         let prevMonth = simulation.date.month
         let prevWars = simulation.world.diplomacy.wars.count
 
@@ -206,6 +246,11 @@ public final class GameSession {
                 if (try? SaveStorage.autosave(simulation, playerTag: playerTag, in: savesDirectory)) != nil {
                     didAutosave = true
                 }
+            }
+            if lockstepTicking {
+                // Multiplayer: prompts and pauses are handled by the lockstep.
+                refreshMultiplayerBattlePrompt()
+                continue
             }
             if interactiveBattlesEnabled, let bid = simulation.pendingHumanBattleID {
                 refreshPendingPrompt(forBattleID: bid)
@@ -1309,6 +1354,31 @@ public final class GameSession {
             }
         }
         return (bestName, bestMartial)
+    }
+
+    /// Multiplayer: shows the battle question only to the player whose
+    /// battle is waiting; nobody else gets a prompt.
+    func refreshMultiplayerBattlePrompt() {
+        guard let bid = simulation.pendingHumanBattleID, let me = playerCountry,
+              let b = world.military.battles.first(where: { $0.id == bid }),
+              b.attackerCountry == me || b.defenderCountry == me else {
+            if case .field = pendingBattlePrompt?.kind { pendingBattlePrompt = nil }
+            return
+        }
+        if pendingBattlePrompt?.id != bid { refreshPendingPrompt(forBattleID: bid) }
+    }
+
+    /// Closes this computer's battle question without choosing (multiplayer
+    /// sends the choice as an order instead).
+    public func dismissBattlePrompt() {
+        pendingBattlePrompt = nil
+        speedBeforeBattlePrompt = nil
+        revision &+= 1
+    }
+
+    /// Multiplayer: drop this computer's battle question (the order ran).
+    func clearPendingBattlePrompt(_ battleID: String) {
+        if pendingBattlePrompt?.id == battleID { pendingBattlePrompt = nil }
     }
 
     private func refreshPendingPrompt(forBattleID battleID: String) {

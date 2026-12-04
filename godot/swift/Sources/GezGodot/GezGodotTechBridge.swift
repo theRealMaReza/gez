@@ -217,22 +217,13 @@ extension GezGodotController {
     }
 
     public func setTechFocus(key: String) -> [String: Any] {
-        guard let s = session else { return ["ok": false, "reason": "No game."] }
-        guard let focus = TechFocus(key: key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) else {
-            return ["ok": false, "reason": "Unknown research focus."]
-        }
-        guard s.setTechFocus(focus) else {
-            return ["ok": false, "reason": "No active country."]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.setTechFocus(focus: key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     public func embraceInstitution(index: Int) -> [String: Any] {
-        guard let s = session else { return ["ok": false, "reason": "No game."] }
-        if let refusal = s.embraceInstitution(index) {
-            return ["ok": false, "reason": refusal.reason]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.embraceInstitution(index: index))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     // MARK: - Province panel

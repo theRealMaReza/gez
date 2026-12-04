@@ -100,9 +100,7 @@ extension GezGodotController {
     /// Completes a ready mission for the player country.
     @discardableResult
     public func completeMission(key: String) -> Bool {
-        guard let session, let player = session.playerCountry else { return false }
-        let ok = MissionSystem.completeMission(&session.simulation.world, key: key, for: player, date: session.date)
-        return ok
+        act(.completeMission(key: key)).ok
     }
 
     private static let missionMonthNames = [

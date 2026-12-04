@@ -41,8 +41,7 @@ extension GezGodotController {
 
     @discardableResult
     public func chooseEventOption(instanceID: Int, optionIndex: Int) -> Bool {
-        guard let s = session else { return false }
-        return s.chooseEventOption(instanceID: instanceID, optionIndex: optionIndex)
+        act(.chooseEventOption(instance: instanceID, option: optionIndex)).ok
     }
 
     public func recentEventsList(limit: Int = 6) -> [[String: Any]] {

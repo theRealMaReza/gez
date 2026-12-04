@@ -7,6 +7,15 @@ import SwiftGodotRuntime
 /// all buffer encoding, camera math, labels, and simulation stepping without the
 /// Godot engine runtime loaded.
 public final class GezGodotController {
+    /// Phase 19: every player action is an order. Single player runs it
+    /// now; multiplayer sends it to every computer (`ok` is then a guess and
+    /// a refusal shows up later as a notice).
+    @discardableResult
+    func act(_ order: PlayerOrder) -> OrderResult {
+        guard let s = session else { return .refused("No game.") }
+        return s.perform(order)
+    }
+
     public static let styleTextureWidth = 8192
     /// Rows of the style texture: 0 map-mode colour, 1 owner and state keys,
     /// 2 occupier colour (Phase 20.9 occupation stripes).
@@ -1266,44 +1275,26 @@ public final class GezGodotController {
 
     @discardableResult
     public func buildInSelectedProvince(buildingTypeIndex: Int) -> Bool {
-        guard let s = session,
-              let province = s.selectedProvince,
-              buildingTypeIndex >= 0 && buildingTypeIndex < s.world.economy.buildingTypes.count else {
-            return false
-        }
-        return s.build(BuildingTypeID(buildingTypeIndex), in: province) == nil
+        guard let s = session, let province = s.selectedProvince else { return false }
+        return act(.build(building: buildingTypeIndex, province: province.index)).ok
     }
 
     @discardableResult
     public func raiseSelectedProvinceLevies() -> Bool {
         guard let s = session, let province = s.selectedProvince else { return false }
-        return s.raiseLevies(in: province) == nil
+        return act(.raiseLevies(province: province.index)).ok
     }
 
     @discardableResult
     public func grantSelectedProvince(characterIndex: Int) -> Bool {
-        guard let s = session,
-              let province = s.selectedProvince,
-              let player = s.playerCountry,
-              s.world.provinces.owner[province.index] == player,
-              characterIndex >= 0 && characterIndex < s.world.people.characters.count else {
-            return false
-        }
-        s.grant(province, to: CharacterID(characterIndex))
-        return s.world.provinces.holder[province.index] == CharacterID(characterIndex)
+        guard let s = session, let province = s.selectedProvince else { return false }
+        return act(.grantProvince(province: province.index, character: characterIndex)).ok
     }
 
     @discardableResult
     public func revokeSelectedProvince() -> Bool {
-        guard let s = session,
-              let province = s.selectedProvince,
-              let player = s.playerCountry,
-              s.world.provinces.owner[province.index] == player,
-              s.world.provinces.holder[province.index] != nil else {
-            return false
-        }
-        s.revoke(province)
-        return s.world.provinces.holder[province.index] == nil
+        guard let s = session, let province = s.selectedProvince else { return false }
+        return act(.revokeProvince(province: province.index)).ok
     }
 
     public func marketDetails(marketIndex: Int, categoryKey: String = "") -> [String: Any] {
@@ -1918,21 +1909,7 @@ public final class GezGodotController {
 
     @discardableResult
     public func orderArmyMove(armyId: Int, provinceIndex: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry else { return false }
-        let armies = s.world.military.armies
-        guard armyId >= 0 && armyId < armies.count && armies.alive[armyId],
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count,
-              armies.owner[armyId] == player && !armies.isRebel[armyId],
-              !s.world.military.isInBattle(ArmyID(Int32(armyId))),
-              !armies.isRetreating[armyId] else {
-            return false
-        }
-        let aid = ArmyID(Int32(armyId))
-        let dest = ProvinceID(provinceIndex)
-        s.orderMove(army: aid, to: dest)
-        return s.world.military.armies.province[armyId] == dest
-            || !s.world.military.armies.path[armyId].isEmpty
+        act(.moveArmy(army: armyId, province: provinceIndex)).ok
     }
 
     @discardableResult
@@ -1946,131 +1923,55 @@ public final class GezGodotController {
 
     @discardableResult
     public func splitArmy(armyId: Int) -> Int {
-        guard let s = session,
-              let player = s.playerCountry else { return -1 }
-        let armies = s.world.military.armies
-        guard armyId >= 0 && armyId < armies.count && armies.alive[armyId],
-              armies.owner[armyId] == player && !armies.isRebel[armyId],
-              armies.regiments[armyId].count >= 2,
-              !s.world.military.isInBattle(ArmyID(Int32(armyId))) else {
-            return -1
-        }
-        let countBefore = s.world.military.armies.count
-        s.split(army: ArmyID(Int32(armyId)))
-        guard s.world.military.armies.count > countBefore,
-              let created = s.selectedArmy else {
-            return -1
-        }
-        return Int(created.rawValue)
+        guard let s = session else { return -1 }
+        let r = act(.splitArmy(army: armyId))
+        guard r.ok else { return -1 }
+        if r.pending { return armyId }
+        s.selectedArmy = ArmyID(Int32(r.value))
+        return r.value
     }
 
     @discardableResult
     public func mergeArmies(armyId: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry else { return false }
-        let armies = s.world.military.armies
-        guard armyId >= 0 && armyId < armies.count && armies.alive[armyId],
-              armies.owner[armyId] == player && !armies.isRebel[armyId],
-              !s.world.military.isInBattle(ArmyID(Int32(armyId))) else {
-            return false
-        }
-        let aid = ArmyID(Int32(armyId))
-        let prov = armies.province[armyId]
-        let others = s.world.military.armies(in: prov).filter {
-            $0 != aid && armies.owner[Int($0.rawValue)] == player && !armies.isRebel[Int($0.rawValue)]
-        }
-        guard !others.isEmpty else { return false }
-        s.mergeArmies(into: aid)
-        s.selectedArmy = aid
-        return true
+        guard let s = session else { return false }
+        let r = act(.mergeArmies(army: armyId))
+        if r.ok { s.selectedArmy = ArmyID(Int32(armyId)) }
+        return r.ok
     }
 
     @discardableResult
     public func disbandArmy(armyId: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry else { return false }
-        let armies = s.world.military.armies
-        guard armyId >= 0 && armyId < armies.count && armies.alive[armyId],
-              armies.owner[armyId] == player && !armies.isRebel[armyId],
-              !s.world.military.isInBattle(ArmyID(Int32(armyId))) else {
-            return false
-        }
-        s.disband(army: ArmyID(Int32(armyId)))
-        return !s.world.military.armies.alive[armyId]
+        act(.disbandArmy(army: armyId)).ok
     }
 
     @discardableResult
     public func assignArmyCommander(armyId: Int, characterIndex: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry else { return false }
-        let armies = s.world.military.armies
-        guard armyId >= 0 && armyId < armies.count && armies.alive[armyId],
-              armies.owner[armyId] == player && !armies.isRebel[armyId] else {
-            return false
-        }
-        let aid = ArmyID(Int32(armyId))
-        if characterIndex < 0 {
-            s.assignCommander(nil, to: aid)
-            return s.world.military.armies.commander[armyId] == nil
-        }
-        guard characterIndex < s.world.people.characters.count else { return false }
-        let cid = CharacterID(characterIndex)
-        let validCandidates = ArmySystem.commanderCandidates(s.world, player, date: s.date)
-        guard validCandidates.contains(cid) else { return false }
-        s.assignCommander(cid, to: aid)
-        return s.world.military.armies.commander[armyId] == cid
+        act(.assignCommander(army: armyId, character: characterIndex)).ok
     }
 
     @discardableResult
     public func raiseAllLevies() -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let before = s.world.military.totalMen(of: player, origin: .levy)
-        s.raiseAllLevies()
-        let after = s.world.military.totalMen(of: player, origin: .levy)
-        return after > before
+        act(.raiseAllLevies).ok
     }
 
     @discardableResult
     public func disbandAllLevies() -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let before = s.world.military.totalMen(of: player, origin: .levy)
-        guard before > 0 else { return false }
-        s.disbandLevies()
-        return s.world.military.totalMen(of: player, origin: .levy) == 0
+        act(.disbandAllLevies).ok
     }
 
     @discardableResult
     public func raiseLeviesInProvince(provinceIndex: Int) -> Bool {
-        guard let s = session,
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else {
-            return false
-        }
-        return s.raiseLevies(in: ProvinceID(provinceIndex)) == nil
+        act(.raiseLevies(province: provinceIndex)).ok
     }
 
     @discardableResult
     public func recruitProfessionalInProvince(unitTypeIndex: Int, provinceIndex: Int) -> Bool {
-        guard let s = session,
-              unitTypeIndex >= 0 && unitTypeIndex < s.world.military.unitTypes.count,
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else {
-            return false
-        }
-        let uid = UnitTypeID(UInt8(unitTypeIndex))
-        let pid = ProvinceID(provinceIndex)
-        return s.recruitProfessional(uid, in: pid) == nil
+        act(.recruitProfessional(unit: unitTypeIndex, province: provinceIndex)).ok
     }
 
     @discardableResult
     public func hireMercenaryInProvince(unitTypeIndex: Int, provinceIndex: Int) -> Bool {
-        guard let s = session,
-              unitTypeIndex >= 0 && unitTypeIndex < s.world.military.unitTypes.count,
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else {
-            return false
-        }
-        let uid = UnitTypeID(UInt8(unitTypeIndex))
-        guard s.world.military.unit(uid).category != .artillery else { return false }
-        let pid = ProvinceID(provinceIndex)
-        return s.hireMercenary(uid, in: pid) == nil
+        act(.hireMercenary(unit: unitTypeIndex, province: provinceIndex)).ok
     }
 
     // MARK: - Step 3b: Siege Storm Assault
@@ -2090,34 +1991,19 @@ public final class GezGodotController {
     }
 
     public func assaultFort(provinceIndex: Int) -> [String: Any] {
-        guard let s = session,
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else {
-            return [
-                "captured": false,
-                "attackerLosses": 0,
-                "garrisonLosses": 0,
-                "remainingGarrison": 0,
-                "refusalReason": "Invalid province",
-                "summaryText": "Invalid province"
-            ]
+        let r = act(.assaultFort(province: provinceIndex))
+        if r.pending {
+            return ["captured": false, "attackerLosses": 0, "garrisonLosses": 0, "remainingGarrison": 0,
+                    "refusalReason": "", "summaryText": "Assault ordered"]
         }
-        let pid = ProvinceID(provinceIndex)
-        let res = s.assaultFort(in: pid)
-        let summaryText: String
-        if let refusal = res.refusalReason {
-            summaryText = refusal
-        } else if res.captured {
-            summaryText = "Assault captured fort (-\(res.attackerLosses) attackers)"
-        } else {
-            summaryText = "Assault repelled (-\(res.attackerLosses) attackers, -\(res.garrisonLosses) garrison)"
-        }
+        let res = session?.lastAssaultResult?.result
         return [
-            "captured": res.captured,
-            "attackerLosses": res.attackerLosses,
-            "garrisonLosses": res.garrisonLosses,
-            "remainingGarrison": res.remainingGarrison,
-            "refusalReason": res.refusalReason ?? "",
-            "summaryText": summaryText
+            "captured": r.value == 1,
+            "attackerLosses": res?.attackerLosses ?? 0,
+            "garrisonLosses": res?.garrisonLosses ?? 0,
+            "remainingGarrison": res?.remainingGarrison ?? 0,
+            "refusalReason": r.reason,
+            "summaryText": r.ok ? r.text : r.reason
         ]
     }
 
@@ -2287,72 +2173,30 @@ public final class GezGodotController {
 
     @discardableResult
     public func setTaxLevel(taxClassIndex: Int, level: Double) -> Bool {
-        guard let s = session,
-              s.playerCountry != nil,
-              taxClassIndex >= 0 && taxClassIndex < TaxClass.allCases.count,
-              let tc = TaxClass(rawValue: taxClassIndex),
-              level.isFinite else {
-            return false
-        }
-        s.setTax(tc, level: level)
-        return true
+        act(.setTax(taxClass: taxClassIndex, level: level)).ok
     }
 
     @discardableResult
     public func borrowFromBank(bankIndex: Int, amount: Double) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry,
-              bankIndex >= 0 && bankIndex < s.world.finance.banks.count,
-              amount > 0 && amount.isFinite else {
-            return false
-        }
-        let bank = BankID(bankIndex)
-        guard s.world.loanRate(bank, for: player) != nil,
-              s.world.finance.banks.capital[bankIndex] >= amount else {
-            return false
-        }
-        let countBefore = s.world.finance.loans.count
-        s.borrow(from: bank, amount: amount)
-        return s.world.finance.loans.count > countBefore
+        act(.borrow(bank: bankIndex, amount: amount)).ok
     }
 
     @discardableResult
     public func repayLoan(loanIndex: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry,
-              loanIndex >= 0 && loanIndex < s.world.finance.loans.count else {
-            return false
-        }
+        guard let s = session, loanIndex >= 0 && loanIndex < s.world.finance.loans.count else { return false }
         let loan = s.world.finance.loans[loanIndex]
-        guard loan.country == player,
-              s.world.countries.treasury[player.index] >= loan.principal else {
-            return false
-        }
-        let countBefore = s.world.finance.loans.count
-        s.repay(loan: loanIndex)
-        return s.world.finance.loans.count < countBefore
+        return act(.repayLoan(loan: loanIndex, bank: loan.bank.index, principal: loan.principal)).ok
     }
 
     @discardableResult
     public func debaseOnce() -> Double {
-        guard let s = session,
-              let player = s.playerCountry,
-              GovernmentSystem.canDebase(s.world, player) else {
-            return 0.0
-        }
-        return s.debaseOnce()
+        let r = act(.debaseOnce)
+        return r.ok ? r.amount : 0.0
     }
 
     @discardableResult
     public func setDebasing(on: Bool) -> Bool {
-        guard let s = session, let player = s.playerCountry else {
-            return false
-        }
-        if on && (s.world.countries.bankruptMonthsLeft[player.index] > 0 || !GovernmentSystem.canDebase(s.world, player)) {
-            return false
-        }
-        s.setDebasing(on)
-        return s.world.countries.debasing[player.index] == on
+        act(.setDebasing(on: on)).ok
     }
 
     private static func routeTollRateShare(world w: World, owner: CountryID, path: [MarketID]) -> Double {
@@ -2631,61 +2475,25 @@ public final class GezGodotController {
         toMarketIndex: Int,
         volume: Double
     ) -> [String: Any] {
-        guard let s = session, s.playerCountry != nil else {
-            return ["created": false, "refusalReason": "No active country"]
-        }
-        let eco = s.world.economy
-        guard goodIndex >= 0 && goodIndex < eco.goods.count,
-              fromMarketIndex >= 0 && fromMarketIndex < eco.markets.count,
-              toMarketIndex >= 0 && toMarketIndex < eco.markets.count,
-              volume > 0 && volume.isFinite else {
-            return ["created": false, "refusalReason": "Invalid route selection"]
-        }
-        let refusal = s.createRoute(
-            good: GoodID(goodIndex),
-            from: MarketID(fromMarketIndex),
-            to: MarketID(toMarketIndex),
-            volume: volume
-        )
-        return [
-            "created": refusal == nil,
-            "refusalReason": refusal?.reason ?? ""
-        ]
+        let r = act(.createTradeRoute(good: goodIndex, from: fromMarketIndex, to: toMarketIndex, volume: volume))
+        return ["created": r.ok, "refusalReason": r.reason]
     }
 
     @discardableResult
     public func cancelTradeRoute(routeIndex: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry,
-              routeIndex >= 0 && routeIndex < s.world.economy.routes.count,
-              s.world.economy.routes[routeIndex].owner == player else {
-            return false
-        }
-        s.cancelRoute(routeIndex)
-        return true
+        guard let s = session, routeIndex >= 0 && routeIndex < s.world.economy.routes.count else { return false }
+        let route = s.world.economy.routes[routeIndex]
+        return act(.cancelTradeRoute(route: routeIndex, good: route.good.index, from: route.from.index, to: route.to.index)).ok
     }
 
     @discardableResult
     public func setTollPolicy(key: String) -> Bool {
-        guard let s = session,
-              s.playerCountry != nil,
-              let policy = TollPolicy(rawValue: key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) else {
-            return false
-        }
-        s.setTollPolicy(policy)
-        return true
+        act(.setTollPolicy(key: key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())).ok
     }
 
     @discardableResult
     public func toggleEmbargo(countryIndex: Int) -> Bool {
-        guard let s = session,
-              let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              CountryID(countryIndex) != player else {
-            return false
-        }
-        s.toggleEmbargo(CountryID(countryIndex))
-        return true
+        act(.toggleEmbargo(country: countryIndex)).ok
     }
 
     /// Data for `MapRoutesLayer.gd`: player's trade routes and market centres.
@@ -3194,62 +3002,27 @@ public final class GezGodotController {
 
     @discardableResult
     public func appointCouncilSeat(seatIndex: Int, characterIndex: Int) -> Bool {
-        guard let s = session,
-              let seat = CouncilSeat(rawValue: seatIndex) else { return false }
-        if characterIndex < 0 {
-            s.appoint(seat, nil)
-            return true
-        }
-        guard characterIndex < s.world.people.characters.count else { return false }
-        s.appoint(seat, CharacterID(characterIndex))
-        return true
+        act(.appointCouncil(seat: seatIndex, character: characterIndex)).ok
     }
 
     @discardableResult
     public func appointCouncilNewcomer(seatIndex: Int) -> Bool {
-        guard let s = session,
-              s.playerCountry != nil,
-              let seat = CouncilSeat(rawValue: seatIndex) else { return false }
-        s.appointNewcomer(seat)
-        return true
+        act(.appointNewcomer(seat: seatIndex)).ok
     }
 
     @discardableResult
     public func proposeMarriage(familyCharacterIndex: Int, candidateCharacterIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let ch = s.world.people.characters
-        guard familyCharacterIndex >= 0, familyCharacterIndex < ch.count,
-              candidateCharacterIndex >= 0, candidateCharacterIndex < ch.count else { return false }
-        let a = CharacterID(familyCharacterIndex)
-        let b = CharacterID(candidateCharacterIndex)
-        let family = CharacterSystem.marriageableFamily(s.world, player, date: s.date)
-        guard family.contains(a),
-              CharacterSystem.marriageRefusal(s.world, a, b, date: s.date) == nil else { return false }
-        s.propose(a, b)
-        return true
+        act(.proposeMarriage(family: familyCharacterIndex, candidate: candidateCharacterIndex)).ok
     }
 
     @discardableResult
     public func grantProvinceToCharacter(provinceIndex: Int, characterIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        guard provinceIndex >= 0, provinceIndex < s.world.provinces.count,
-              characterIndex >= 0, characterIndex < s.world.people.characters.count else { return false }
-        let prov = ProvinceID(provinceIndex)
-        guard s.world.provinces.owner[prov.index] == player else { return false }
-        let before = s.world.provinces.holder[prov.index]
-        s.grant(prov, to: CharacterID(characterIndex))
-        return s.world.provinces.holder[prov.index] != before
+        act(.grantProvince(province: provinceIndex, character: characterIndex)).ok
     }
 
     @discardableResult
     public func revokeProvinceHolder(provinceIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        guard provinceIndex >= 0, provinceIndex < s.world.provinces.count else { return false }
-        let prov = ProvinceID(provinceIndex)
-        guard s.world.provinces.owner[prov.index] == player,
-              s.world.provinces.holder[prov.index] != nil else { return false }
-        s.revoke(prov)
-        return s.world.provinces.holder[prov.index] == nil
+        act(.revokeProvince(province: provinceIndex)).ok
     }
 
     public func governmentDetails() -> [String: Any] {
@@ -3428,67 +3201,30 @@ public final class GezGodotController {
 
     @discardableResult
     public func raiseStability() -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let before = s.world.government.stability[player.index]
-        s.raiseStability()
-        return s.world.government.stability[player.index] > before
+        act(.raiseStability).ok
     }
 
     public func changeLaw(areaIndex: Int, optionIndex: Int) -> [String: Any] {
-        guard let s = session, let player = s.playerCountry else {
-            return ["ok": false, "reason": "No active player country"]
-        }
-        let areas = s.world.government.rules.lawAreas
-        if areaIndex == areas.count {
-            guard optionIndex >= 0, optionIndex < s.world.languages.count else {
-                return ["ok": false, "reason": "Invalid court language"]
-            }
-            if let err = s.changeCourtLanguage(to: LanguageID(optionIndex)) {
-                return ["ok": false, "reason": err.reason]
-            }
-            return ["ok": true, "reason": ""]
-        }
-        guard areaIndex >= 0, areaIndex < areas.count,
-              optionIndex >= 0, optionIndex < areas[areaIndex].options.count else {
-            return ["ok": false, "reason": "Invalid law area or option"]
-        }
-        if let refusal = s.changeLaw(area: areaIndex, option: optionIndex) {
-            return ["ok": false, "reason": refusal.reason]
-        }
-        return ["ok": true, "reason": ""]
+        guard let s = session else { return ["ok": false, "reason": "No active player country"] }
+        let r = areaIndex == s.world.government.rules.lawAreas.count
+            ? act(.changeCourtLanguage(language: optionIndex))
+            : act(.changeLaw(area: areaIndex, option: optionIndex))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     @discardableResult
     public func grantPrivilege(privilegeIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let privs = s.world.government.rules.privileges
-        guard privilegeIndex >= 0, privilegeIndex < privs.count else { return false }
-        let had = s.world.government.privileges[player.index].contains(privilegeIndex)
-        if had { return false }
-        s.grantPrivilege(privilegeIndex)
-        return s.world.government.privileges[player.index].contains(privilegeIndex)
+        act(.grantPrivilege(privilege: privilegeIndex)).ok
     }
 
     @discardableResult
     public func revokePrivilege(privilegeIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let privs = s.world.government.rules.privileges
-        guard privilegeIndex >= 0, privilegeIndex < privs.count else { return false }
-        let had = s.world.government.privileges[player.index].contains(privilegeIndex)
-        if !had { return false }
-        s.revokePrivilege(privilegeIndex)
-        return !s.world.government.privileges[player.index].contains(privilegeIndex)
+        act(.revokePrivilege(privilege: privilegeIndex)).ok
     }
 
     @discardableResult
     public func adoptReform(optionIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        guard let next = GovernmentSystem.nextTier(s.world, player),
-              optionIndex >= 0, optionIndex < next.tier.options.count,
-              s.world.government.reformProgress[player.index] >= next.tier.cost else { return false }
-        let beforeCount = s.world.government.reforms[player.index].count
-        s.adoptReform(optionIndex)
-        return s.world.government.reforms[player.index].count > beforeCount
+        act(.adoptReform(option: optionIndex)).ok
     }
 
     // MARK: - Phase 11: Religion, Holy Sites, Movements & Culture
@@ -3776,66 +3512,38 @@ public final class GezGodotController {
     }
 
     public func sendMissionary(provinceIndex: Int) -> [String: Any] {
-        guard let s = session,
-              provinceIndex >= 0, provinceIndex < s.world.provinces.count else {
-            return ["ok": false, "reason": "Invalid province."]
-        }
-        if let refusal = s.sendMissionary(to: ProvinceID(provinceIndex)) {
-            return ["ok": false, "reason": refusal.reason]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.sendMissionary(province: provinceIndex))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     @discardableResult
     public func recallMissionary(provinceIndex: Int) -> Bool {
-        guard let s = session,
-              provinceIndex >= 0, provinceIndex < s.world.provinces.count else {
-            return false
-        }
-        return s.recallMissionary(from: ProvinceID(provinceIndex))
+        act(.recallMissionary(province: provinceIndex)).ok
     }
 
     @discardableResult
     public func resolveHussiteQuestion(choiceKey: String) -> Bool {
-        guard let s = session,
-              let choice = HussiteOutcome(rawValue: choiceKey.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return false
-        }
-        return s.resolveHussiteQuestion(choice)
+        act(.resolveHussiteQuestion(choice: choiceKey.trimmingCharacters(in: .whitespacesAndNewlines))).ok
     }
 
     @discardableResult
     public func adoptReformationReligion(religionKey: String) -> Bool {
-        guard let s = session,
-              let rel = Religion(rawValue: religionKey.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return false
-        }
-        return s.adoptReformationReligion(rel)
+        act(.adoptReformationReligion(religion: religionKey.trimmingCharacters(in: .whitespacesAndNewlines))).ok
     }
 
     public func acceptCulture(cultureIndex: Int) -> [String: Any] {
-        guard let s = session,
-              cultureIndex >= 0, cultureIndex < s.world.cultures.count else {
-            return ["ok": false, "reason": "Invalid culture."]
-        }
-        if let err = s.acceptCulture(CultureID(cultureIndex)) {
-            return ["ok": false, "reason": err.reason]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.acceptCulture(culture: cultureIndex))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     @discardableResult
     public func revokeCulture(cultureIndex: Int) -> Bool {
-        guard let s = session,
-              cultureIndex >= 0, cultureIndex < s.world.cultures.count else {
-            return false
-        }
-        return s.revokeCulture(CultureID(cultureIndex))
+        act(.revokeCulture(culture: cultureIndex)).ok
     }
 
     @discardableResult
     public func advanceSimulationDays(_ days: Int) -> Bool {
-        guard let s = session, days > 0 else { return false }
+        guard let s = session, days > 0, !s.isMultiplayer else { return false }
         let prevInteractive = s.interactiveBattlesEnabled
         s.interactiveBattlesEnabled = false
         s.advanceDays(days)
@@ -4260,83 +3968,43 @@ public final class GezGodotController {
 
     @discardableResult
     public func toggleAlliance(countryIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              countryIndex != player.index else { return false }
-        s.toggleAlliance(with: CountryID(countryIndex))
-        return true
+        act(.toggleAlliance(country: countryIndex)).ok
     }
 
     @discardableResult
     public func toggleGuarantee(countryIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              countryIndex != player.index else { return false }
-        s.toggleGuarantee(with: CountryID(countryIndex))
-        return true
+        act(.toggleGuarantee(country: countryIndex)).ok
     }
 
     @discardableResult
     public func toggleNonAggression(countryIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              countryIndex != player.index else { return false }
-        s.toggleNonAggression(with: CountryID(countryIndex))
-        return true
+        act(.toggleNonAggression(country: countryIndex)).ok
     }
 
     @discardableResult
     public func toggleMilitaryAccess(countryIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              countryIndex != player.index else { return false }
-        s.toggleMilitaryAccess(with: CountryID(countryIndex))
-        return true
+        act(.toggleMilitaryAccess(country: countryIndex)).ok
     }
 
     @discardableResult
     public func improveRelations(countryIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              countryIndex >= 0 && countryIndex < s.world.countries.count,
-              countryIndex != player.index else { return false }
-        return s.improveRelations(with: CountryID(countryIndex))
+        act(.improveRelations(country: countryIndex)).ok
     }
 
     @discardableResult
     public func fabricateClaim(provinceIndex: Int) -> Bool {
-        guard let s = session,
-              provinceIndex >= 0 && provinceIndex < s.world.provinces.count else { return false }
-        return s.fabricateClaim(on: ProvinceID(provinceIndex))
+        act(.fabricateClaim(province: provinceIndex)).ok
     }
 
     @discardableResult
     public func recallDiplomat(missionID: Int) -> Bool {
-        guard let s = session, missionID > 0 else { return false }
-        return s.recallDiplomat(missionID: missionID)
+        act(.recallDiplomat(mission: missionID)).ok
     }
 
     @discardableResult
     public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool = false) -> [String: Any] {
-        guard let s = session, let player = s.playerCountry else {
-            return ["ok": false, "error": "No active game.", "warID": ""]
-        }
-        let w = s.world
-        guard targetCountryIndex >= 0 && targetCountryIndex < w.countries.count,
-              targetCountryIndex != player.index else {
-            return ["ok": false, "error": "Invalid target country.", "warID": ""]
-        }
-        let target = CountryID(targetCountryIndex)
-        let cbs = w.diplomacy.availableCasusBelli(attacker: player, defender: target, in: w)
-        guard cbIndex >= 0 && cbIndex < cbs.count else {
-            return ["ok": false, "error": "Invalid Casus Belli.", "warID": ""]
-        }
-        let res = s.declareWar(on: target, cb: cbs[cbIndex], breakTruce: breakTruce)
-        switch res {
-        case .success(let war):
-            return ["ok": true, "error": "", "warID": war.id]
-        case .failure(let err):
-            return ["ok": false, "error": err.description, "warID": ""]
-        }
+        let r = act(.declareWar(target: targetCountryIndex, casusBelli: cbIndex, breakTruce: breakTruce))
+        return ["ok": r.ok, "error": r.reason, "warID": r.text]
     }
 
     public func warsDetails(includeAIWars: Bool = false) -> [String: Any] {
@@ -4493,23 +4161,9 @@ public final class GezGodotController {
 
     @discardableResult
     public func callAllyToWar(allyCountryIndex: Int, warID: String) -> [String: Any] {
-        guard let s = session, let player = s.playerCountry else {
-            return ["accepted": false, "message": "No active game."]
-        }
-        guard allyCountryIndex >= 0 && allyCountryIndex < s.world.countries.count,
-              allyCountryIndex != player.index else {
-            return ["accepted": false, "message": "Invalid ally."]
-        }
-        let ally = CountryID(allyCountryIndex)
-        let allyName = s.world.countries.name[allyCountryIndex]
-        let res = s.callAllyToWar(ally, warID: warID)
-        switch res {
-        case .accepted:
-            return ["accepted": true, "message": "\(allyName) joined the war."]
-        case .declined(let reasons):
-            let why = reasons.isEmpty ? "Declined" : reasons.joined(separator: "; ")
-            return ["accepted": false, "message": "\(allyName) declined: \(why)"]
-        }
+        let r = act(.callAllyToWar(ally: allyCountryIndex, war: warID))
+        if r.pending { return ["accepted": true, "message": "Call to arms sent."] }
+        return ["accepted": r.ok, "message": r.ok ? r.text : r.reason]
     }
 
     public func peaceNegotiationDetails(
@@ -4670,55 +4324,18 @@ public final class GezGodotController {
         releaseCountryIndices: [Int] = [],
         annulPartnerIndices: [Int] = []
     ) -> [String: Any] {
-        guard let s = session, let player = s.playerCountry else {
-            return ["ok": false, "error": "No active game."]
-        }
-        let w = s.world
-        guard let war = w.diplomacy.wars.first(where: { $0.id == warID }), war.isParticipant(player) else {
-            return ["ok": false, "error": "War not found."]
-        }
-        let loser = war.isAttacker(player) ? war.primaryDefender : war.primaryAttacker
-        let demands = Self.buildPeaceDemands(
-            world: w,
-            player: player,
-            loser: loser,
-            provinceIndices: provinceIndices,
-            indemnityAmount: indemnityAmount,
-            includeReparations: includeReparations,
-            subjectMode: subjectMode,
-            releaseCountryIndices: releaseCountryIndices,
-            annulPartnerIndices: annulPartnerIndices
-        )
-        let offer = PeaceOffer(warID: war.id, winner: player, loser: loser, demands: demands)
-        let res = s.proposePeace(offer)
-        switch res {
-        case .success(let totalCost):
-            townIconsRevision &+= 1
-            return ["ok": true, "error": "", "totalCost": totalCost]
-        case .failure(let err):
-            let msg: String
-            switch err {
-            case .warNotFound: msg = "War not found."
-            case .notBelligerents: msg = "Invalid belligerents."
-            case .exceedsMaxCost(let c): msg = "Demand cost (\(c)%) exceeds 100%."
-            case .invalidDemand(let r): msg = r
-            case .rejected(let eval): msg = "Peace offer refused (score \(eval.score))."
-            }
-            return ["ok": false, "error": msg]
-        }
+        let r = act(.proposePeace(war: warID, provinces: provinceIndices, indemnity: indemnityAmount,
+                                  reparations: includeReparations, subjectMode: subjectMode,
+                                  release: releaseCountryIndices, annul: annulPartnerIndices))
+        if r.ok { townIconsRevision &+= 1 }
+        return ["ok": r.ok, "error": r.reason, "totalCost": r.value]
     }
 
     @discardableResult
     public func respondToPendingPeaceOffer(warID: String, accept: Bool) -> Bool {
-        guard let s = session, let player = s.playerCountry,
-              let offer = s.world.diplomacy.pendingPeaceOffers.first(where: { $0.warID == warID && $0.loser == player }) else {
-            return false
-        }
-        s.respondToPendingPeaceOffer(offer, accept: accept)
-        if accept {
-            townIconsRevision &+= 1
-        }
-        return true
+        let r = act(.respondToPeace(war: warID, accept: accept))
+        if r.ok && accept { townIconsRevision &+= 1 }
+        return r.ok
     }
 
     private static func buildPeaceDemands(
@@ -4732,37 +4349,9 @@ public final class GezGodotController {
         releaseCountryIndices: [Int],
         annulPartnerIndices: [Int]
     ) -> [PeaceDemand] {
-        var demands: [PeaceDemand] = []
-        let cleanProvs = Array(Set(provinceIndices.filter {
-            $0 >= 0 && $0 < w.provinces.count && w.provinces.owner[$0] == loser
-        })).sorted()
-        for pIdx in cleanProvs {
-            demands.append(.cedeProvince(province: ProvinceID(pIdx), to: player))
-        }
-        if includeReparations {
-            demands.append(.warReparations)
-        }
-        if indemnityAmount > 0 {
-            demands.append(.ducatIndemnity(amount: indemnityAmount))
-        }
-        if subjectMode == 1 {
-            demands.append(.makeVassal)
-        } else if subjectMode == 2 {
-            demands.append(.makeTributary)
-        }
-        let cleanReleases = Array(Set(releaseCountryIndices.filter {
-            $0 >= 0 && $0 < w.countries.count && $0 != loser.index && $0 != player.index
-        })).sorted()
-        for cIdx in cleanReleases {
-            demands.append(.releaseNation(country: CountryID(cIdx)))
-        }
-        let cleanAnnuls = Array(Set(annulPartnerIndices.filter {
-            $0 >= 0 && $0 < w.countries.count && $0 != loser.index && $0 != player.index
-        })).sorted()
-        for cIdx in cleanAnnuls {
-            demands.append(.annulTreaty(with: CountryID(cIdx)))
-        }
-        return demands
+        PeaceDemand.build(world: w, winner: player, loser: loser, provinceIndices: provinceIndices,
+                          indemnity: indemnityAmount, reparations: includeReparations, subjectMode: subjectMode,
+                          release: releaseCountryIndices, annul: annulPartnerIndices)
     }
 
     private static func countryPill(_ cid: CountryID, world w: World) -> [String: Any] {
@@ -5089,6 +4678,19 @@ public final class GezGodotController {
     public func chooseAutoResolveBattle() -> [String: Any] {
         guard let s = session else { return ["resolved": false] }
         let wasAssault = s.pendingBattlePrompt?.isAssault ?? false
+        if s.isMultiplayer, let prompt = s.pendingBattlePrompt {
+            // Multiplayer: the choice is an order every computer runs.
+            switch prompt.kind {
+            case .field(let bid):
+                let r = act(.autoResolveBattle(battle: bid))
+                return ["resolved": r.ok, "wasAssault": false, "summaryText": r.ok ? "Auto-resolve battle engaged on campaign map" : r.reason]
+            case .assault(let province):
+                s.dismissBattlePrompt()
+                let r = act(.assaultFort(province: province.index))
+                return ["resolved": r.ok, "wasAssault": true, "captured": false, "attackerLosses": 0,
+                        "garrisonLosses": 0, "remainingGarrison": 0, "summaryText": r.ok ? "Assault ordered" : r.reason]
+            }
+        }
         if let assaultRes = s.chooseAutoResolvePendingBattle() {
             let text: String
             if let refusal = assaultRes.refusalReason {
