@@ -22,6 +22,8 @@ public final class GezGodotController {
     public static let styleTextureRows = 3
 
     public private(set) var session: GameSession?
+    /// Phase 19: the multiplayer game being set up or played, if any.
+    let hub = MultiplayerHub()
     public var mapMode: MapModeKind = .political
     public private(set) var townIconsRevision: Int = 0
     public var timelapseActive: Bool = false
@@ -302,6 +304,8 @@ public final class GezGodotController {
     }
 
     public func tickFrame(deltaSeconds: Double) -> Int {
+        // Phase 19: network messages in, and a multiplayer game may start now.
+        let adopted = pumpMultiplayer()
         guard let s = session else { return 0 }
         let prevOccupation = Self.occupationSignature(s.world)
         let outcome = s.advanceTime(elapsedSeconds: deltaSeconds)
@@ -321,7 +325,14 @@ public final class GezGodotController {
             refreshTownIconsIfChanged()
         }
         if outcome.didAutosave { mask |= 8 }
+        pumpMultiplayer()
+        if adopted { mask |= 16 | 4 }
         return mask
+    }
+
+    /// Phase 19: a multiplayer game replaces this computer's game.
+    func replaceSession(_ game: GameSession) {
+        session = game
     }
 
     // MARK: - Game Menu: Saves & Autosave
@@ -6341,6 +6352,64 @@ public final class GezGodotBridge: RefCounted {
         let styles = controller.mapFleetStyles()
         let ids = styles.keys.sorted()
         return Self.toVariantDictionary(["fleetIds": ids, "styles": ids.map { styles[$0] ?? 0 }])
+    }
+
+    // MARK: - Phase 19: Multiplayer
+
+    /// "" when online play (Epic) can be used, otherwise why not.
+    @Callable
+    public func mpOnlineAvailability() -> String { controller.onlineAvailability }
+
+    /// Host online through Epic; returns the join code ("" on failure: see mpLobby().notices).
+    @Callable
+    public func mpHostOnline(name: String) -> String { controller.hostOnline(name: name) }
+
+    /// Join online by code; false if the code is not a valid one.
+    @Callable
+    public func mpJoinOnline(name: String, code: String) -> Bool { controller.joinOnline(name: name, code: code) }
+
+    /// Host on the local network; returns the code LocalNet.gd announces.
+    @Callable
+    public func mpHostLocal(name: String) -> String { controller.hostLocal(name: name) }
+
+    /// Join on the local network (LocalNet.gd connects, then reports "joined").
+    @Callable
+    public func mpJoinLocal(name: String) -> Bool { controller.joinLocal(name: name) }
+
+    /// Lobby commands: pick (tag), battle_mode (key, seconds), ai (key), start, chat (text), pause (0/1).
+    @Callable
+    public func mpLobbyCommand(command: String, value: String, number: Int) -> Bool {
+        controller.lobbyCommand(command, value, number)
+    }
+
+    @Callable
+    public func mpLobby() -> VariantDictionary { Self.toVariantDictionary(controller.multiplayerLobby()) }
+
+    @Callable
+    public func mpGameStatus() -> VariantDictionary { Self.toVariantDictionary(controller.multiplayerGameStatus()) }
+
+    /// Call every frame while in a lobby (tickFrame does it during a game).
+    /// True the frame the game starts: reload the screens.
+    @Callable
+    public func mpPump() -> Bool { controller.pumpMultiplayer() }
+
+    @Callable
+    public func mpLeave() { controller.leaveMultiplayer() }
+
+    /// LocalNet.gd: messages to send, as [{peer, data (base64)}].
+    @Callable
+    public func mpLocalTakeOutgoing() -> VariantArray {
+        let out = VariantArray()
+        for (peer, data) in controller.localTakeOutgoing() {
+            out.append(Variant(Self.toVariantDictionary(["peer": peer, "data": data.base64EncodedString()])))
+        }
+        return out
+    }
+
+    /// LocalNet.gd: kind is message, lost, joined or failed; data is base64.
+    @Callable
+    public func mpLocalPush(kind: String, peer: String, data: String) {
+        controller.localPush(kind: kind, peer: peer, data: Data(base64Encoded: data) ?? Data())
     }
 
     private static func toVariantDictionary(_ dict: [String: Any]) -> VariantDictionary {

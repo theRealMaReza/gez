@@ -1,0 +1,4 @@
+# The EOS SDK headers are copied here by CI or by hand; never commit them.
+*
+!.keep
+!.gitignore

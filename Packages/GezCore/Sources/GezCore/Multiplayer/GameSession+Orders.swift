@@ -41,6 +41,17 @@ extension GameSession {
         return OrderExecutor.execute(order, by: player, in: self)
     }
 
+    /// Leaves the multiplayer game: this computer carries on alone with the
+    /// same world (the other players' countries go back to the AI).
+    public func endMultiplayer() {
+        guard multiplayer != nil else { return }
+        multiplayer = nil
+        if let me = playerCountry { simulation.world.humanCountries = [me] }
+        simulation.interceptHumanBattles = interactiveBattlesEnabled
+        speed = .paused
+        bumpRevision()
+    }
+
     /// True while a multiplayer game is running: some single-player tools
     /// (switching country, loading saves, cheats) are off.
     public var isMultiplayer: Bool { multiplayer != nil }
