@@ -22,7 +22,7 @@ public enum CharacterSystem {
     /// Chance of dying within a year at this age (medieval adult mortality
     /// roughly doubling every ten years; dangerous childhood).
     public static func yearlyDeathChance(age: Int, sickly: Bool) -> Double {
-        var q = 0.00093 * exp(0.0693 * Double(age))
+        var q = 0.00093 * DetMath.exp(0.0693 * Double(age))
         if age < 5 { q += 0.06 } else if age < 15 { q += 0.01 }
         if sickly { q *= 2 }
         return min(0.9, q)

@@ -311,7 +311,7 @@ public enum EventSystem {
                 }
             }
             let effectiveMTTH = max(1.0, ev.mtth * mult)
-            let prob = 1.0 - pow(0.5, 1.0 / effectiveMTTH)
+            let prob = 1.0 - DetMath.pow(0.5, 1.0 / effectiveMTTH)
             shouldFire = rng.unit() < prob
         }
         guard shouldFire else { return }

@@ -79,4 +79,65 @@ public enum DetMath {
     public static func length(_ dx: Double, _ dy: Double) -> Double {
         (dx * dx + dy * dy).squareRoot()
     }
+
+    /// asin for -1 <= x <= 1, through atan2 (exact square root only).
+    public static func asin(_ x: Double) -> Double {
+        let c = x > 1 ? 1.0 : (x < -1 ? -1.0 : x)
+        return atan2(c, ((1.0 - c) * (1.0 + c)).squareRoot())
+    }
+
+    static let ln2Hi = 6.93147180369123816490e-01
+    static let ln2Lo = 1.90821492927058770002e-10
+    static let invLn2 = 1.4426950408889634
+    static let sqrt2 = 1.4142135623730951
+
+    /// e^x: x = k*ln2 + r with |r| <= ln2/2, a Taylor series for e^r, then
+    /// an exact scale by 2^k. Relative error about 1e-15.
+    public static func exp(_ x: Double) -> Double {
+        if x.isNaN { return x }
+        if x > 709.78 { return .infinity }
+        if x < -745.2 { return 0 }
+        let k = (x * invLn2).rounded()
+        let r = (x - k * ln2Hi) - k * ln2Lo
+        var term = 1.0
+        var sum = 1.0
+        for n in 1..<20 {
+            term = term * r / Double(n)
+            sum += term
+        }
+        return Double(sign: .plus, exponent: Int(k), significand: sum)
+    }
+
+    /// Natural logarithm: x = m * 2^e with m near 1, then
+    /// log(m) = 2 atanh((m - 1) / (m + 1)) as an odd series.
+    public static func log(_ x: Double) -> Double {
+        if x.isNaN || x < 0 { return .nan }
+        if x == 0 { return -.infinity }
+        if x == .infinity { return x }
+        var e = Double(x.exponent)
+        var m = x.significand
+        if m > sqrt2 {
+            m /= 2
+            e += 1
+        }
+        let s = (m - 1) / (m + 1)
+        let s2 = s * s
+        var term = s
+        var acc = s
+        var n = 3.0
+        for _ in 0..<20 {
+            term *= s2
+            acc += term / n
+            n += 2
+        }
+        return e * ln2Hi + (2 * acc + e * ln2Lo)
+    }
+
+    /// a^b for a > 0 (0 for a == 0 and b > 0), as exp(b * log(a)).
+    public static func pow(_ a: Double, _ b: Double) -> Double {
+        if b == 0 { return 1 }
+        if a == 0 { return b > 0 ? 0 : .infinity }
+        if a == 1 { return 1 }
+        return exp(b * log(a))
+    }
 }
