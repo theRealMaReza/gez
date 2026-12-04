@@ -1990,7 +1990,7 @@ struct GezGodotTests {
     @Test("Phase 21: missionTreeData returns Ottoman tree (74 missions) and completeMission advances state")
     func missionTreeBridge() throws {
         let controller = GezGodotController()
-        controller.load1453()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
 
         let data = controller.missionTreeData()
         #expect(data["hasTree"] as? Bool == true)
