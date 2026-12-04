@@ -333,6 +333,7 @@ public final class GezGodotController {
     /// Phase 19: a multiplayer game replaces this computer's game.
     func replaceSession(_ game: GameSession) {
         session = game
+        townIconsRevision &+= 1
     }
 
     // MARK: - Game Menu: Saves & Autosave

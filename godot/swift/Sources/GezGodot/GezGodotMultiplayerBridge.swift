@@ -184,7 +184,6 @@ extension GezGodotController {
 
     private func adopt(_ game: GameSession) {
         replaceSession(game)
-        townIconsRevision &+= 1
     }
 
     // MARK: Lobby
