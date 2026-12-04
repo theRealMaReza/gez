@@ -437,6 +437,8 @@ ICONS = {
      'tug':'M12 3v18M10 3l2-1 2 1M12 6c-4 3-5 7-4 11M12 6c4 3 5 7 4 11M12 6v10',
      'lotus':'M12 20c-3-2-4-6 0-12c4 6 3 10 0 12zM12 20c-5 0-8-3-9-7c4 0 7 2 9 7zM12 20c5 0 8-3 9-7c-4 0-7 2-9 7zM5 21h14',
      'claim':'M4 10l4 3 4-6 4 6 4-3-2 9H6zM12 2l1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L9 4h2z',
+     # Phase 21: mission trees medallion (new entry last)
+     'missions':'M12 21v-5M12 16l-6-5M12 16l6-5M6 11V7M18 11V7M4 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0',
     }
 
 # ---------------------------------------------------------------- concept pieces
@@ -811,9 +813,11 @@ MEDALLIONS = {
     # Phase 20.8: ruling-system and formable medallions (new entries last)
     'shogunate': 'torii', 'mandate': 'sun', 'sejm': 'chamber',
     'kurultai': 'tug', 'mandala': 'lotus', 'crowns': 'claim',
+    # Phase 21: mission trees medallion (new entry last)
+    'missions': 'missions',
 }
 
-RULING_MEDALLIONS = ('shogunate', 'mandate', 'sejm', 'kurultai', 'mandala', 'crowns')
+RULING_MEDALLIONS = ('shogunate', 'mandate', 'sejm', 'kurultai', 'mandala', 'crowns', 'missions')
 
 TRAIT_SEALS = {   # seal colour by kind of trait
     'virtue': (176, 120, 40), 'vice': (150, 34, 26), 'skill': (40, 76, 112),

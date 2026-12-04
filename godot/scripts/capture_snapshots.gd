@@ -627,6 +627,21 @@ func _run_captures() -> void:
 	await _save_shot("godot_mandala.png")
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 21: Mission trees (Ottomans 1453, with done, ready, open, and fork visible).
+	bridge.call("startNewGame", "TUR")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	bridge.call("completeMission", "ott_the_city_is_ours")
+	bridge.call("completeMission", "ott_janissary_corps")
+	bridge.call("completeMission", "ott_caffas_gate")
+	root_node.call("_refresh_top_bar")
+	root_node.call("_toggle_missions_window")
+	var mui = root_node.get("missions_ui")
+	if mui != null:
+		mui.call("select_mission", "ott_kayser_i_rum")
+	await _save_shot("godot_missions.png")
+	root_node.call("_close_top_left_windows", "")
+
 	# Screen check before "Kayser": long names. Hildesheim's prince-bishop has
 	# the longest ruler name of 1453 (Bernhard II of Brunswick-Lüneburg); the
 	# top bar also gets the longest crown name, as after forming it.
@@ -677,6 +692,16 @@ func _run_captures() -> void:
 	]:
 		root_node.call(entry[0])
 		await _save_shot(entry[1])
+	root_node.call("_close_top_left_windows", "")
+	bridge.call("completeMission", "ott_the_city_is_ours")
+	bridge.call("completeMission", "ott_janissary_corps")
+	bridge.call("completeMission", "ott_caffas_gate")
+	root_node.call("_refresh_top_bar")
+	root_node.call("_toggle_missions_window")
+	var mui2 = root_node.get("missions_ui")
+	if mui2 != null:
+		mui2.call("select_mission", "ott_kayser_i_rum")
+	await _save_shot("godot_1280_missions.png")
 	root_node.call("_close_top_left_windows", "")
 	for entry in [
 		["AYU", "_toggle_mandala_window", "godot_1280_mandala.png"],
