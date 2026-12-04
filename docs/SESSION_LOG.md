@@ -347,3 +347,23 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
 - Style texture is now 3 rows (row 2 = occupier colour); `Main.gd` reads
   the row count from the bytes, so a fourth row later needs no GDScript.
 
+
+## Session 22 (3–4 Dec 2026): Phase 19 multiplayer (Claude)
+- Stacked branches (one PR per part, #172–#180): after amending a lower
+  commit, rebase each child with `git rebase --onto <new parent> <old
+  parent tip> <child>` in order, then force-push all. Cancel CI on the
+  middle branches; the lowest changed branch and the top of the stack
+  cover everything, and all will re-run after the rebase on main.
+- Never `git add -A` with scratch folders inside the repo (`godot/_mock`
+  got into a commit); keep mock-up scratch in /tmp.
+- Epic on the CI Mac: a headless program must turn the run loop
+  (`RunLoop.current.run(until:)`), not just sleep, or Epic's replies never
+  arrive. Epic's log at Warning shows almost nothing; use `--verbose`.
+- An Epic job's log only appears when the job ends; the runner's own
+  `--timeout` (3000 s) decides how long a stuck run wastes.
+- Running a player's order inside the simulation swaps `playerCountry`
+  to the issuer; anything that asks "is this my battle?" must use
+  `localPlayerDuringOrder`, not `playerCountry`.
+- The owner's Epic setup went smoothly once the steps followed Epic's
+  own way (Epic Account Services, linked client, no domain); the
+  built-in browser hit a captcha, so the owner did it in Chrome.
