@@ -665,7 +665,6 @@ public enum MissionSystem {
     public static func aiTargets(for country: CountryID, in world: World, date: GameDate) -> MissionAITargets {
         var out = MissionAITargets()
         guard let tree = activeTree(for: country, in: world) else { return out }
-        let ctx = EventEvalContext(world)
         let isHistorical = world.ai.setting == .historical
 
         var seenConquer: Set<ProvinceID> = []
@@ -681,8 +680,17 @@ public enum MissionSystem {
             if isHistorical, m.forkGroup != nil, !m.aiHistoricalBranch {
                 continue
             }
-            let st = quickState(of: m, in: tree, world: world, country: country, date: date, ctx: ctx)
-            guard st == .open || st == .inProgress else { continue }
+            // Fast O(1) openness check (avoids allocating EventEvalContext per country).
+            if world.missions.isCompleted(m.key, for: country) { continue }
+            if closedByBranchName(of: m, in: tree, world: world, country: country) != nil { continue }
+            var prereqsDone = true
+            for req in m.requires where !world.missions.isCompleted(req, for: country) {
+                prereqsDone = false
+                break
+            }
+            guard prereqsDone else { continue }
+            if let from = m.dateFrom, date < from { continue }
+            if let to = m.dateTo, date > to { continue }
 
             if out.activeMissionKey == nil {
                 out.activeMissionKey = m.key
