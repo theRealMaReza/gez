@@ -41,7 +41,7 @@ public enum AutosaveFrequency: String, CaseIterable, Sendable, Codable {
 /// compatibility). Raise it with every release ("Releasing a download" in
 /// docs/HANDOFF.md); "0.2-kayser" was the first alpha.
 public enum GameVersion {
-    public static let current = "0.3-dev"
+    public static let current = "0.3"
 }
 
 public enum SaveGameError: Error, Equatable, Sendable, CustomStringConvertible {
