@@ -39,6 +39,7 @@ const TooltipManagerScript := preload("res://scripts/TooltipManager.gd")
 const AlertsRowScript := preload("res://scripts/AlertsRow.gd")
 const ChartLayerScript := preload("res://scripts/MapChartLayer.gd")
 const TitleScreensScript := preload("res://scripts/TitleScreens.gd")
+const MultiplayerScript := preload("res://scripts/Multiplayer.gd")
 const ProvinceDrawerScript := preload("res://scripts/ProvinceDrawer.gd")
 const MarketPanelScript := preload("res://scripts/MarketPanel.gd")
 const MapModeBarScript := preload("res://scripts/MapModeBar.gd")
@@ -268,6 +269,7 @@ var drag_start_offset: Vector2 = Vector2.ZERO
 ## screenshot script turns this off).
 var show_main_menu_at_start: bool = true
 var title_screens: Control
+var mp_ui: Control   # Multiplayer.gd (Phase 19 part 9)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -289,6 +291,11 @@ func _start_world() -> void:
 
 func open_main_menu() -> void:
 	title_screens.call("show_menu")
+
+## Phase 19: the main menu's "Play with Friends".
+func open_play_with_friends() -> void:
+	if mp_ui != null:
+		mp_ui.call("open_play_with_friends")
 
 # Safe bridge caller that always checks bridge.has_method() first so an
 # out-of-date GDExtension binary logs a clear warning instead of crashing.
@@ -670,6 +677,12 @@ func _build_scene_ui() -> void:
 	add_child(title_screens)
 	title_screens.call("setup", self)
 
+	# 13. Multiplayer (Phase 19 part 9): Play with Friends, the lobby on the
+	# map and the Players window. On top, so its windows show over the menu.
+	mp_ui = MultiplayerScript.new()
+	add_child(mp_ui)
+	mp_ui.call("setup", self)
+
 # Every window uses the shared Phase 20 window style (gold frame, leather
 # band, parchment page). `bg` is kept so older callers still work.
 func _make_panel_style(_bg := Color(0.14, 0.11, 0.08, 0.96)) -> StyleBox:
@@ -921,6 +934,10 @@ func _build_side_bar() -> void:
 	set_side_visible("sejm", false)
 	add_side_button("kurultai", "The Kurultai", "The Great Khagan, Khaganate Authority, Chinggisid bloodlines, horde legitimacy, and Great Kurultai forecast.", _toggle_kurultai_window)
 	set_side_visible("kurultai", false)
+	add_side_button("globe", "Players", "Who is playing, who is connected, what everyone is waiting for, and chat.", func() -> void:
+		if mp_ui != null:
+			mp_ui.call("toggle_players_window"))
+	set_side_visible("globe", false)
 	add_side_button("mandala", "The Mandala", "Mandala Splendour, rival centres, outer tribute rings, and Bunga Mas.", _toggle_mandala_window)
 	set_side_visible("mandala", false)
 	# old names, still used by the refresh code
@@ -1021,6 +1038,7 @@ func _sync_side_bar() -> void:
 		"sejm": _window_open(sejm_ui, "sejm_panel"),
 		"kurultai": _window_open(kurultai_ui, "kurultai_panel"),
 		"mandala": _window_open(mandala_ui, "mandala_panel"),
+		"globe": mp_ui != null and bool(mp_ui.players_window.visible),
 	}
 	var sig := str(open)
 	if sig == _last_side_sig:
@@ -2854,6 +2872,12 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 	var summary: String = str(_call_bridge("getProvinceSummaryAt", [map_x, map_y], ""))
 	selection_label.text = summary if not summary.is_empty() else "Deep Sea"
 	_refresh_play_as_button()
+
+	# Phase 19: in the multiplayer lobby, clicking a country picks it.
+	if mp_ui != null and bool(mp_ui.call("lobby_open")) and sel_id >= 2:
+		var lobby_tag: String = str(_call_bridge("getSelectedProvinceOwnerTag", [], ""))
+		mp_ui.call("pick_country", lobby_tag)
+		return
 
 	# If Nation Picker is open, clicking any country on the map selects it in the Nation Picker.
 	if nation_picker_panel.visible and sel_id >= 2:

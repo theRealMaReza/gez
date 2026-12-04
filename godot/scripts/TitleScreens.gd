@@ -78,6 +78,7 @@ func _build_menu() -> void:
 		["Continue", "Back to the game.", _on_continue],
 		["New Game", "Choose a country of 1453 to play.", _on_new_game],
 		["Load Game", "Open a saved game.", _on_load],
+		["Play with Friends", "Host or join a multiplayer game: online by code, or on this network.", _on_friends],
 		["Settings", "Sound, autosave and event pauses.", _on_settings],
 		["Quit", "Leave the game.", _on_quit],
 	]:
@@ -165,6 +166,10 @@ func _on_load() -> void:
 	hide_screens()
 	if main_view != null:
 		main_view.call("_toggle_game_menu")
+
+func _on_friends() -> void:
+	if main_view != null:
+		main_view.call("open_play_with_friends")
 
 func _on_settings() -> void:
 	hide_screens()

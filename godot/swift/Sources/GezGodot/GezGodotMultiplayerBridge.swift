@@ -179,6 +179,12 @@ extension GezGodotController {
             adopt(game)
             return true
         }
+        // Keep the lockstep moving even while the map isn't ticking (a battle
+        // view is open): orders go out, arrived steps run. No days pass here.
+        if net.session.phase == .playing {
+            net.session.frame(days: 0)
+            net.pump()
+        }
         return false
     }
 
