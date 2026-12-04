@@ -543,21 +543,40 @@ Run 11 balance report) → a v0.3 play-test build → then Phase 21.
    reports updated in Phase 20 Theme; save format v4; Run 11 balance report
    (6/6 games to 1550 passed). **Phase 20.9 complete.**
 
-### Phase 21: Mission trees
-After the Old World map (20.7) and ruling systems and formables (20.8);
-missions can lead into formables and the new systems. Moved here from Phase 14 by the owner (16 Nov 2026): after 3D (Phase 17)
-and the art pass (Phase 20). Branching mission trees for major 1453 powers
-(Ottomans, France, England, Castile, Portugal, Austria, Hungary, Venice,
-Mamluks, Aq Qoyunlu/Persia, Timurids, Delhi, Vijayanagara) and regional
-trees for all other nations, reusing the Phase 14 event conditions and
-effects; the Phase 15 historical AI then follows them.
+### Phase 21: Mission trees ✅ (Gemini, PRs #162, #165, #166, #167, #168)
+After the Old World map (20.7), ruling systems and formables (20.8), and
+Kayser play-test changes (20.9); missions lead into formables, ruling
+systems, claims, diplomats, cultures and languages. Moved here from Phase
+14 by the owner (16 Nov 2026): after 3D (Phase 17) and the art pass
+(Phase 20).
 - **Owner's rules (1 Dec 2026)** and **screen (pick B, 3 Dec 2026):**
   DESIGN "Mission trees (Phase 21)". Screen mock-ups ✅ (Claude, C18):
   the tree on the left, a page with the painting, requirements, rewards
   and a "Complete mission" button on the right; a glowing Missions
-  medallion in the top bar; missions finish when the player clicks
-  (the AI at once). 124 mission pictures to paint in `docs/ART_PROMPTS.md`.
-  Next: **G19** (Gemini) builds the engine, trees, AI and the screen.
+  medallion in the top bar; missions finish when the player clicks (the AI
+  at once). 124 mission pictures to paint in `docs/ART_PROMPTS.md`.
+- **Built:**
+  1. **Engine & generator** (#162): `Missions.swift`, `MissionSystem.swift`,
+     `MissionLoader.swift`, `tools/missions/missiongen.py`, reusing Phase
+     14 conditions/effects (plus mission-bonus diplomats and permanent
+     claims).
+  2. **Major power trees & save format v5** (#165): 23 major powers (27
+     trees including formables, 1,764 missions, 65–74 each; all 124
+     `docs/ART_PROMPTS.md` keys present; `docs/HISTORY_NOTES.md` updated)
+     and save format **v5** (refusing older saves).
+  3. **Regional trees** (#166): 20 regional trees (600 missions) covering
+     every remaining 1453 nation (47 trees / 2,364 missions total; all 415
+     countries covered and verified satisfiable by unit tests).
+  4. **AI integration** (#167): Historical AI follows its country's
+     mission tree (historical branch at forks); Free AI may pick any open
+     branch; both complete ready missions automatically.
+  5. **Mission tree screen** (#168): `MissionsPanel.gd` (pick B, gold
+     `"?"` parchment placeholder until paintings are added), `missions`
+     top-bar medallion with glow and red count badge, `getMissionTreeData()`
+     / `completeMission(key)` bridge, and CI screenshots
+     `godot_missions.png` & `godot_1280_missions.png`.
+  6. **Balance & docs**: Run 12 six-game balance report (1453–1550) in
+     `docs/BALANCE_REPORT.md` and updated DESIGN, ROADMAP, HANDOFF, STATUS.
 
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).

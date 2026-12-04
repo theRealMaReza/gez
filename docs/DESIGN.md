@@ -1650,18 +1650,29 @@ paintings in it are rough stand-ins drawn in code).
     ready); otherwise disabled with "Not yet: 2 requirements left"; for a
     done mission no button, just the date in the italic line.
 - **Pictures:** each mission names a picture in its data (`picture =`):
-  its own painting in `godot/assets/paintings/missions/<key>`, or an
-  existing event painting (`events/<name>`) to share one. Loaded with
-  `GezStyle.painting(...)`. Missing → the plain placeholder (the event
-  placeholder, `event_placeholder.jpg`, cropped to 16:9, with the compass
-  rose), so nothing ever looks broken before the owner paints it. List of
-  pictures to paint: `docs/ART_PROMPTS.md`, "Mission pictures".
+  its own painting in `godot/assets/paintings/missions/<key>` (list of
+  124 pictures to paint in `docs/ART_PROMPTS.md`, "Mission pictures").
+  Until a real picture exists there, every mission shows the parchment
+  placeholder with a large gold `"?"` (Phase 20 look, no fallback to
+  shared event paintings), both in the tree and on the right-hand page.
+  Adding a file in `godot/assets/paintings/missions/<key>` replaces the
+  `"?"` automatically.
 - **Data from the game:** one bridge call `getMissionTreeData()`
   returning the country's tree (columns, missions with key, name,
   column, row, picture, state, progress 0–1, requirements with met /
   count text, rewards text, fork group, unlocks, done date) and one action
   `completeMission(key)`. Polled like the Imperial Diet and rebuilt only
   when its signature changes.
+- **Persistence & AI:** mission progress (completed missions, active
+  branch locks, modifiers, and completion dates) is saved in save format
+  **v5** (older saves are refused). The **Historical AI** follows its
+  country's mission tree (historical branch at forks), while the **Free
+  AI** may pick any open branch; both AI modes complete ready missions
+  automatically.
+- **Built (PRs #162, #165, #166, #167, #168):** 47 trees / 2,364 missions
+  total — 23 major powers (27 trees including formables, 1,764 missions,
+  65–74 each; Ottomans = 74) and 20 regional trees (600 missions) covering
+  all 415 1453 countries.
 - **CI screenshots:** `godot_missions.png` (Ottomans with a few missions
-  done, one ready, one in progress, and a fork in view) and
-  `godot_1280_missions.png`; compare them with `docs/mockups/missions_B.jpg`.
+  done, two ready, and a fork in view) and `godot_1280_missions.png`;
+  verified against `docs/mockups/missions_B.jpg`.

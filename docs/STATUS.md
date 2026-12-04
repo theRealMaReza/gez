@@ -4,15 +4,15 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 3 December 2026 (**Phase 20.9 map look ✅**: occupation
-stripes, culture and faith names, Ural, badges, admiral names, PRs #151,
-#152, #154; Phase 21 mission tree screen picked, B;
-before that 2 December: **Phase 20.5 ✅ & Alpha build "Kayser"
-(`v0.2-kayser`) released**: tagged on `main` at `1691426` after full green
-CI run `46971227131`, and published for Mac, Windows and Linux at
-`https://therealmareza.github.io` / `theRealMaReza.github.io` Releases.
-PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
-`main` CI finishes without timing out.)
+Last updated: 4 December 2026 (**Phase 21 Mission Trees ✅**: Gemini,
+PRs #162, #165, #166, #167, #168; 47 trees / 2,364 missions covering all
+415 countries, Historical/Free AI mission following, pick-B Missions
+window + top-bar medallion, save format v5, and Run 12 balance report;
+before that 3 December: **Phase 20.9 complete ✅** and **Game icon ✅**
+#169; 2 December: **Phase 20.5 ✅ & Alpha build "Kayser" (`v0.2-kayser`)
+released** on `main` at `1691426` and published for Mac, Windows and
+Linux at `https://therealmareza.github.io` /
+`theRealMaReza.github.io` Releases.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -299,13 +299,31 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
    **20.9 part 1 G22 Diplomats & Fabricated Claims ✅** (Gemini, PRs
    #144, #146, #149, #150 + Run 9 balance report: 6/6 games to 1550 passed),
    **20.9 part 2 Soldiers Are Real People ✅** (Gemini, PRs #148, #159 +
-   Run 10 balance report: 6/6 games to 1550 passed), and **20.9 part 3
+   Run 10 balance report: 6/6 games to 1550 passed), **20.9 part 3
    Encirclement, Flanking & EU4 Battle Line ✅** (Gemini, PRs #161, #163 +
-   Run 11 balance report: 6/6 games to 1550 passed; **Phase 20.9 complete**).
+   Run 11 balance report: 6/6 games to 1550 passed; **Phase 20.9 complete**),
+   and **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167,
+   #168 + Run 12 balance report: 6/6 games to 1550 passed).
    **Next, in order:** a **v0.3 play-test build**, then
-   **Phase 21 mission trees**, and **Phase 19 multiplayer last**.
+   **Phase 19 multiplayer last**.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
+
+- **Phase 21: Mission trees ✅** (Gemini, 3–4 Dec, PRs #162, #165, #166,
+  #167, #168): mission engine & generator (`tools/missions/missiongen.py`)
+  reusing Phase 14 conditions/effects; 23 major powers (27 trees including
+  formables, 1,764 missions, 65–74 each; all 124 `docs/ART_PROMPTS.md`
+  keys wired) + 20 regional trees (600 missions) covering all 415 1453
+  countries (47 trees / 2,364 missions total); Historical AI follows its
+  country's mission tree (historical branch at forks) and Free AI picks any
+  open branch; `MissionsPanel.gd` (owner's pick B, gold `"?"` parchment
+  placeholder until paintings in `godot/assets/paintings/missions/<key>`
+  are added), top-bar `missions` medallion with glow and red count badge,
+  `getMissionTreeData()` / `completeMission(key)` bridge, CI screenshots
+  `godot_missions.png` & `godot_1280_missions.png`; save format v5 (older
+  saves refused); and Run 12 balance report (`docs/BALANCE_REPORT.md`: 6/6
+  games to 1550, 0 crashes, 0–1 in debt, Ottomans hold Konstantiniyye 6/6
+  and reach 48–63p in Historical games).
 
 - **Encirclement, flanking & EU4 battle line ✅** (Gemini, 3 Dec, PRs #161,
   #163): battle-mode directional casualties (+25% side, +50% rear in melee

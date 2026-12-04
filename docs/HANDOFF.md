@@ -6,7 +6,7 @@ judgment calls) and `CLAUDE.md` (rules). Lessons from past sessions and reviews 
 `docs/SESSION_LOG.md` (read only the part a task needs). This file says where the project
 stands, how to work on it, and what to do next.
 
-Last updated: Phase 20.9 complete — Encirclement, Flanking & EU4 Battle Line (3 December 2026). Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), and **Phase 20.9 ✅** — G21 **Languages & Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance report), part 1 G22 **Diplomats & Fabricated Claims ✅** (PRs #144, #146, #149, #150; save format v2; Run 9 balance report), **Occupation Stripes & Culture/Faith Names ✅** (Claude, PRs #151, #152, #154), part 2 **Soldiers Are Real People ✅** (Gemini, PRs #148, #159; save format v3; Run 10 balance report), and part 3 **Encirclement, Flanking & EU4 Battle Line ✅** (Gemini, PRs #161, #163; save format v4; Run 11 balance report) — are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: v0.3 play-test build, Phase 21 mission trees, and Phase 19 multiplayer.
+Last updated: **Phase 21 complete — Mission trees (4 December 2026).** Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), **Phase 20.9 ✅** (Languages & Culture Groups, Diplomats & Fabricated Claims, Occupation Stripes & Culture/Faith Names, Soldiers Are Real People, Encirclement & Battle Line), and **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167, #168; 47 trees / 2,364 missions covering all 415 countries; save format v5; Run 12 balance report) are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: v0.3 play-test build and Phase 19 multiplayer.
 
 How to test Phase 17 by hand on Mac:
 1. `git pull`, `./godot/build_mac.sh`, Cmd+Q Godot, reopen the project.
@@ -75,12 +75,13 @@ Everything below is built, tested on CI and visible in the app.
 | Historical events (Phase 14) | `Packages/GezCore/Sources/GezCore/Events/`, `Systems/EventSystem.swift`, `Scenario/EventLoader.swift`, `data/events/*.txt` (`events1453.json` via `eventgen.py`), `godot/scripts/EventPopup.gd`, `GezGodotEventBridge.swift`: 66 condition-triggered historical events with 2–4 choices and counterfactual fallbacks + 4 interactive chronicle pop-up events (rebel risings, vassal murder plots, ruler deaths), fixed reusable condition/effect vocabulary for future missions, dedicated saved RNG stream `world.events.rngState`, AI weighted choices, `pauseOnEvents` setting, Godot modal event popup, and collapsible Recent Events list in the alerts area |
 | AI behaviour setting (Phase 15) | `Packages/GezCore/Sources/GezCore/AI/AIGoals.swift`, `Scenario/AIGoalsLoader.swift`, `Systems/AIGoalSystem.swift`, `data/ai/goals_1453.txt` (`ai_goals1453.json` via `aigen.py`), `DiplomacyAISystem.swift`, `BuildingSystem.swift`, `ArmySystem.swift`, `EventSystem.swift`, `SaveGame.swift`, `GameSession.swift`, `godot/scripts/{Main,DiplomacyPanel}.gd`: New-game "AI behaviour" selector (`Historical` default vs `Free`); 157 historical goals across 28 key 1453 tags (incl. post-1453 Ottoman targets and Hungary defending Belgrade in 1456 linked to `hist_belgrade_1456_hun`), skipping impossible/expired/too-weak goals and falling back to Free AI when lists run out; Free AI driven by threats, weak neighbours, trade wealth, and ruler traits; full save/load with legacy save fallback to Historical; and Country View AI Goal line |
 | Interface and art (Phase 20) | `godot/scripts/{GezTheme,GezStyle,Portrait,AlertsRow,Motion,MapChartLayer,TitleScreens}.gd`, `godot/assets/ui/` (made by `tools/uiart/`), `godot/assets/fonts/`: one shared Theme (gold frames, leather, parchment, banners, gold buttons, Cinzel / EB Garamond) set as the project default; top bar of medallions, screens in a medallion column on the left, glowing alert medallions; goods, building, trait, shield and portrait art; compact tooltip cards; unrolling windows; curved country names, painted-chart look zoomed out, forests; main menu and loading screen. The owner's paintings go in `godot/assets/paintings/` (`docs/ART_PROMPTS.md`) |
+| Mission trees (Phase 21) | `Packages/GezCore/Sources/GezCore/Missions/Missions.swift`, `Systems/MissionSystem.swift`, `Scenario/MissionLoader.swift`, `data/missions/*.txt` (`missions1453.json` via `tools/missions/missiongen.py`), `godot/swift/Sources/GezGodot/GezGodotMissionsBridge.swift`, `godot/scripts/MissionsPanel.gd`: 47 trees / 2,364 missions (23 major powers / 27 trees = 1,764 missions, 65–74 each; 20 regional trees = 600 missions covering all 415 countries), reusing Phase 14 conditions/effects, exclusive forks per country, formable tree switching, Historical AI following trees & Free AI picking any branch, pick-B window + glowing top-bar `missions` medallion (gold `"?"` placeholder until paintings in `godot/assets/paintings/missions/<key>` are added), save format v5 |
 | App windows (old Apple app) | Top bar: treasury (Budget), Trade, Court, Stability (Government), Armies (manpower, field armies, commanders, levies, recruitment). Province panel tabs: Overview (holder, supply, levy, buildings), Economy, People. Market panel. Map modes Q–I; 2D army counters and marching arrows |
 | Tests | GezCore simulation tests (incl. `StartingWarsTests`, `FingerprintTests`, `BattleEngineTests`, `FaithTests`, `CultureTests`, `PlagueTests`, `FamineTests`, `UnrestTests`, `TechnologyTests`, `AIGoalTests`, six long runs), GezGodot bridge tests (incl. Phase 9, Phase 11, Phase 12, Phase 13, Phase 14 & Phase 15 bridge tests), App snapshot tests; note `FingerprintTests` updates whenever economy/manpower/pop rules change |
 
-Also built (Phases 7–8): diplomacy, war and peace, auto-resolved battles,
-sieges, save/load and autosave, nation picker, alerts. Not started (later
-phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), mission trees (Phase 21).
+Also built (Phases 7–8, 18, 21): diplomacy, war and peace, auto-resolved battles,
+sieges, save/load (format v5) and autosave, nation picker, alerts, chronicle/ledger/timelapse, mission trees. Not started (later
+phase): multiplayer (Phase 19).
 
 ## What to do next
 
@@ -100,12 +101,12 @@ phases): chronicle (Phase 18, Gemini, in progress), multiplayer (Phase 19), miss
    are merged on `main`), and **20.5 balance fixes, screen check & alpha
    "Kayser" ✅** (`v0.2-kayser`, 2 Dec 2026), and **Phase 20.9 G21 Languages &
    Culture Groups ✅** (PRs #137, #139, #140, #141, #142, #145; Run 8 balance
-   report), and **Phase 20.9 map look ✅** (Claude: occupation stripes #151,
-   culture and faith names #152, Ural / merged badges / admiral names
-   #154). **Next:** remaining Phase 20.9 items, **Phase 21 mission
-   trees** (screen picked: DESIGN "Mission tree screen", mock-up B,
-   `docs/mockups/missions_B.jpg`; Gemini builds it in G19), then
-   **Phase 19 multiplayer** (Gemini).
+   report), **Phase 20.9 complete ✅** (occupation stripes #151, culture and
+   faith names #152, Ural / merged badges / admiral names #154, diplomats &
+   claims #144/#146/#149/#150, real-people soldiers #148/#159, encirclement
+   & battle line #161/#163), and **Phase 21 mission trees ✅** (Gemini, PRs
+   #162, #165, #166, #167, #168 + Run 12 balance report). **Next:** v0.3
+   play-test build, then **Phase 19 multiplayer** (Gemini).
 3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
    distances, `hypot` in the AI), which can differ between Mac, Windows and
    Linux; move it to `Core/DetMath.swift` before multiplayer (Phase 19),
@@ -545,6 +546,7 @@ of them are reproducible (same input, byte-identical output).
 | `data/technology/` | `python3 tools/technology/techgen.py` (stores Mainz index and regions: rerun after any map change) | `technology1453.json` |
 | `data/rulings/` (Phase 20.8 ruling systems and formables; guide: `docs/RULING_SYSTEMS.md`) | `python3 tools/rulings/rulinggen.py` (before eventgen: events may name systems and formables) | `rulings1453.json` |
 | `data/events/` | `python3 tools/events/eventgen.py` (validates tags, provinces, characters, conditions & effects) | `events1453.json` |
+| `data/missions/` | `python3 tools/missions/missiongen.py` (validates 47 trees / 2,364 missions, conditions, effects, forks, prerequisites & 1453 coverage) | `missions1453.json` |
 | `data/ai/goals_1453.txt` | `python3 tools/ai/aigen.py` (validates tags, provinces, goal types, dates & priorities) | `ai_goals1453.json` |
 | `data/heraldry/choices.txt` | push it; the Heraldry workflow downloads and converts | `App/Resources/Heraldry/arms_<TAG>.png`, `data/heraldry/credits.json` |
 | interface art (Phase 20: frames, medallions, seals, goods icons) | `python3 tools/uiart/ui_art_concept.py --kit godot/assets/ui`, then (after changing `godot/scripts/GezTheme.gd`) `godot --headless --path godot --import` and `godot --headless --path godot --script res://tools/build_theme.gd` | `godot/assets/ui/`, `godot/assets/ui/gez_theme.tres` |

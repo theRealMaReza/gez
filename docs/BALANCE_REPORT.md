@@ -501,3 +501,53 @@ reports in Phase 20 Theme; and save format v4.
   Historical games (40–62p) and 2 of 3 Free games (37–43p), alongside France
   (43–62p), England (46–65p), Castile (38–44p), Aragon (22–43p), Ming
   (163–178p), and Vijayanagara (41–60p).
+
+---
+
+## Run 12 — Mission Trees (Phase 21) (4 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47271860729`, commit `57f8204`)
+after implementing **Phase 21: Mission trees** (PRs #162, #165, #166, #167,
+#168): mission tree engine & generator (`tools/missions/missiongen.py`)
+reusing Phase 14 conditions and effects, 23 major power trees (27 trees
+including formables, 1,764 missions, 65–74 each) and 20 regional trees (600
+missions) covering all 415 1453 countries (47 trees / 2,364 missions total),
+Phase 15 Historical AI following its country's mission tree (historical branch
+at forks) and Free AI picking any open branch, `MissionsPanel.gd` (owner's
+pick B) + top-bar `missions` medallion, and save format v5 (refusing older
+saves).
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | `TUR` provs | Median / Max treasury | In debt | Pop (M) | Median / Max tech | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 240 | 175 | 40 / 36 | 63 | 999 / 380,712 | 0 | 421.2 | 34 / 60 | 5 / 2 yr | 56.8 |
+| Historical, seed 2 | 236 | 179 | 39 / 26 | 59 | 826 / 550,200 | 0 | 410.2 | 34 / 57 | 5 / 1 yr | 56.8 |
+| Historical, seed 3 | 252 | 163 | 37 / 29 | 48 | 1,372 / 476,090 | 1 | 427.2 | 33 / 60 | 3 / 1 yr | 60.9 |
+| Free, seed 1 | 249 | 166 | 45 / 34 | 22 | 1,078 / 541,247 | 0 | 418.7 | 34 / 57 | 5 / 1 yr | 61.4 |
+| Free, seed 2 | 259 | 156 | 42 / 40 | 31 | 866 / 420,119 | 0 | 419.4 | 34 / 51 | 2 / 2 yr | 58.3 |
+| Free, seed 3 | 270 | 145 | 43 / 42 | 22 | 1,266 / 565,369 | 0 | 416.9 | 34 / 60 | 4 / 3 yr | 79.7 |
+
+### Run 11 → Run 12 comparison
+- **Mission-driven Historical AI follows history noticeably better:**
+  - **Ottomans** hold Konstantiniyye in **all 6 games** and reach **48–63
+    provinces** across all 3 Historical games (63, 59, 48 — steadier and
+    stronger than Run 11's 40–62p), while Free AI diverges freely (22–31p).
+  - **Granada** falls cleanly in **3/3 Historical games** (`GRA:gone`) and
+    2/3 Free games.
+  - **Aq Qoyunlu vs Qara Qoyunlu:** in Historical seeds 1 and 2, `QAR` is
+    eliminated while `AKK` grows to **23–27 provinces** (mirroring the
+    historical 1467–1469 triumph).
+  - **Muscovy** survives and expands to **14–21 provinces** in all 3
+    Historical games (crushing Novgorod in seeds 1–2), whereas Free AI
+    produces sandbox outcomes (`MOS:2p` / `MOS:gone` in seeds 2–3).
+- **World stability, economy, population, and tech stay healthy:** 236–270
+  realms survive to 1550 (zero crashes), world population 410.2–427.2M,
+  median treasury 826–1,372 with **0–1 realms in debt** (0 in 5 of 6 games),
+  median tech steady at 33–34 (max 51–60), and 2–5 active wars at 1550
+  (oldest 1–3 years).
+- **Major powers:** France (55–67p), England (48–65p), Castile (37–45p),
+  Aragon (26–42p), Mamluks (37–69p), Ming (164–180p), and Vijayanagara
+  (45–72p) all remain strong and competitive.
+- **Speed:** 56.8–79.7 ms/day on CI (vs Run 11's 43.7–76.3 ms/day),
+  reflecting the added monthly mission evaluation across all 415 countries.
