@@ -86,6 +86,11 @@ final class GezNetTests: XCTestCase {
             peer.frame(days: 0)
             wire()
         }
+        for _ in 0..<5 {   // let the guest run the last steps
+            wire()
+            peer.frame(days: 0)
+        }
+        XCTAssertEqual(host.session!.simulation.ticksRun, peer.session!.simulation.ticksRun)
         XCTAssertGreaterThan(host.session!.simulation.ticksRun, 30)
         XCTAssertNil(WorldChecksum.describeFirstDifference(host.session!.simulation, peer.session!.simulation))
     }
