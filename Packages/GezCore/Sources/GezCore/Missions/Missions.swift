@@ -184,42 +184,61 @@ public struct MissionTreeDef: Sendable, Equatable {
 }
 
 /// Immutable collection of all mission trees loaded from `missions1453.json` (not saved).
+/// Backed by a reference-counted immutable storage box so copying `World` stays O(1)
+/// and keeps stack frames small in debug builds.
 public struct MissionRules: Sendable {
-    public var trees: [MissionTreeDef] = []
-    public var treeIndexByID: [String: Int] = [:]
-    public var treeIndexByTag: [String: Int] = [:]
-    public var treeIndexByFormable: [String: Int] = [:]
+    private final class Storage: @unchecked Sendable {
+        let trees: [MissionTreeDef]
+        let treeIndexByID: [String: Int]
+        let treeIndexByTag: [String: Int]
+        let treeIndexByFormable: [String: Int]
+        let regionalTreeIndices: [Int]
+
+        init(trees: [MissionTreeDef]) {
+            self.trees = trees
+            var byID: [String: Int] = [:]
+            var byTag: [String: Int] = [:]
+            var byFormable: [String: Int] = [:]
+            var reg: [Int] = []
+            for (i, t) in trees.enumerated() {
+                byID[t.id] = i
+                for tag in t.tags {
+                    byTag[tag] = i
+                }
+                if let fk = t.formableKey, !fk.isEmpty {
+                    byFormable[fk] = i
+                }
+                if t.regionalFilter != nil {
+                    reg.append(i)
+                }
+            }
+            reg.sort { a, b in
+                let fa = trees[a].regionalFilter!
+                let fb = trees[b].regionalFilter!
+                if fa.fallback != fb.fallback { return !fa.fallback }
+                if fa.priority != fb.priority { return fa.priority > fb.priority }
+                return a < b
+            }
+            self.treeIndexByID = byID
+            self.treeIndexByTag = byTag
+            self.treeIndexByFormable = byFormable
+            self.regionalTreeIndices = reg
+        }
+    }
+
+    private var storage = Storage(trees: [])
+
+    public var trees: [MissionTreeDef] { storage.trees }
+    public var treeIndexByID: [String: Int] { storage.treeIndexByID }
+    public var treeIndexByTag: [String: Int] { storage.treeIndexByTag }
+    public var treeIndexByFormable: [String: Int] { storage.treeIndexByFormable }
     /// Regional tree indices sorted by descending priority, with fallback last.
-    public var regionalTreeIndices: [Int] = []
+    public var regionalTreeIndices: [Int] { storage.regionalTreeIndices }
 
     public init() {}
 
     public mutating func setTrees(_ newTrees: [MissionTreeDef]) {
-        self.trees = newTrees
-        self.treeIndexByID = [:]
-        self.treeIndexByTag = [:]
-        self.treeIndexByFormable = [:]
-        var reg: [Int] = []
-        for (i, t) in newTrees.enumerated() {
-            treeIndexByID[t.id] = i
-            for tag in t.tags {
-                treeIndexByTag[tag] = i
-            }
-            if let fk = t.formableKey, !fk.isEmpty {
-                treeIndexByFormable[fk] = i
-            }
-            if t.regionalFilter != nil {
-                reg.append(i)
-            }
-        }
-        reg.sort { a, b in
-            let fa = newTrees[a].regionalFilter!
-            let fb = newTrees[b].regionalFilter!
-            if fa.fallback != fb.fallback { return !fa.fallback }
-            if fa.priority != fb.priority { return fa.priority > fb.priority }
-            return a < b
-        }
-        self.regionalTreeIndices = reg
+        self.storage = Storage(trees: newTrees)
     }
 
     public func tree(id: String) -> MissionTreeDef? {
