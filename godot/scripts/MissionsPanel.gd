@@ -65,10 +65,10 @@ func _layout_window() -> void:
 		return
 	var vp := main.get_viewport().get_visible_rect().size
 	var parent_ctrl := get_parent() as Control
-	var p_left := parent_ctrl.offset_left if parent_ctrl != null else 64.0
-	var p_top := parent_ctrl.offset_top if parent_ctrl != null else 56.0
+	var p_left := parent_ctrl.offset_left if parent_ctrl != null else 70.0
+	var p_top := parent_ctrl.offset_top if parent_ctrl != null else 6.0
 	var left_pad := 8.0
-	var top_pad := 6.0
+	var top_pad := 62.0
 	var outliner_w := 314.0
 	var win_w := maxf(740.0, vp.x - p_left - left_pad - outliner_w)
 	var win_h := maxf(520.0, vp.y - p_top - top_pad - 10.0)

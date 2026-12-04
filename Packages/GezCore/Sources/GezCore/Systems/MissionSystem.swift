@@ -408,7 +408,14 @@ public enum MissionSystem {
                 }
             }
             let joined = joinNames(names)
-            let text = names.count > 1 ? "Own \(joined) (\(owned) of \(required))" : "Own \(joined)"
+            let text: String
+            if names.count <= 1 {
+                text = "Own \(joined)"
+            } else if required < names.count {
+                text = "Own \(required) of \(joined) (\(min(owned, required)) of \(required))"
+            } else {
+                text = "Own \(joined) (\(owned) of \(required))"
+            }
             let (prog, ptxt) = claimWorkProgress(for: country, provinces: pids, in: world)
             return MissionRequirementStatus(text: text, met: met, progress: met ? nil : prog, progressText: met ? nil : ptxt)
 

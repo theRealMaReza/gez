@@ -309,7 +309,13 @@ struct MissionTests {
         #expect(EventSystem.evaluate([cond], in: world, for: tur, date: date))
         let desc = MissionSystem.describeCondition(cond, in: world, for: tur, date: date)
         #expect(desc.met)
-        #expect(desc.text.contains("of 2"))
+        #expect(desc.text == "Own 2 of Konstantiniyye, Edirne, Athens and Trebizond (2 of 2)")
+
+        // owns_all with full count
+        let fullCond = EventCondition(kind: "owns_all", str: "Konstantiniyye|Edirne")
+        let fullDesc = MissionSystem.describeCondition(fullCond, in: world, for: tur, date: date)
+        #expect(fullDesc.met)
+        #expect(fullDesc.text == "Own Konstantiniyye and Edirne (2 of 2)")
 
         // army_size_min and navy_size_min
         #expect(EventSystem.evaluate([EventCondition(kind: "army_size_min", int: 1000)], in: world, for: tur, date: date))
