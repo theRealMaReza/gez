@@ -149,16 +149,16 @@ func _run_captures() -> void:
 
 	# Phase 19: Play with Friends, the lobby on the map (a local-network game
 	# hosted here, so it needs no internet) and the Players window.
-	var mp: Control = root_node.get("mp_ui")
-	if mp != null:
+	var mp_screen: Control = root_node.get("mp_ui")
+	if mp_screen != null:
 		root_node.call("open_main_menu")
 		root_node.call("open_play_with_friends")
 		await _save_shot("godot_mp_friends.png")
-		mp.call("_host_local")
+		mp_screen.call("_host_local")
 		for _i in range(6):
 			await _settle(2)
 		await _save_shot("godot_mp_lobby.png")
-		mp.call("_leave")
+		mp_screen.call("_leave")
 		ts.call("hide_screens")
 
 	# Whole-world map & sample map modes.
