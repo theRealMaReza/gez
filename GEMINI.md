@@ -19,6 +19,13 @@ for small chores (a red CI fix, a rebase, a typo).
    systems, formables, regional flavour): where things go, what you may
    change, saves, tests.
 
+**Phase 19 multiplayer belongs to Claude (owner, 3 Dec 2026).** Do not
+write, change or merge multiplayer code (`Packages/GezCore/Sources/GezCore/Multiplayer/`,
+`Packages/GezNet`, `godot/scripts/Multiplayer.gd`, `LocalNet.gd`, the
+multiplayer bridge, the `mp-*` CI jobs). If your work needs a change
+there, say so in your PR and leave it for Claude. New player actions must
+still go through `GameSession.perform(order)` so they work in multiplayer.
+
 ## How to work
 
 - **Always start from the latest `main`.** Before each new branch run

@@ -51,7 +51,7 @@ Decided by the owner on 13 November 2026 (session 6, on claude.ai).
 | 26 | Saves | **Local saves only** (no iCloud) |
 | 27 | Map size | **Split India first** (about 95 to about 250 provinces), then other thin areas if needed |
 | 28 | Audio | **Sound effects and ambience only, no music or instruments** |
-| 29 | Multiplayer | **Epic Online Services (EOS) with join codes** (changed session 6, replacing Game Center); own free server as backup. Host chooses per game what happens when someone fights a battle manually |
+| 29 | Multiplayer | **Epic Online Services (EOS) with join codes** (changed session 6, replacing Game Center); no backup server of our own (owner, 3 Dec 2026), free local Wi-Fi play instead. Host chooses per game what happens when someone fights a battle manually |
 | 30 | Windows | **Yes, through Godot** (decided 14 Nov 2026): the screens move to Godot before Phase 9 (Phase 8.5); the Swift simulation stays |
 | + | Help | **Tooltips only** (no guided tutorial) |
 | + | Chronicle | **History book, graphs and timelapse near the end** |
@@ -80,7 +80,7 @@ multiplayer at the very end: owner, 2 Dec 2026).
 | 20.8 Ruling systems and formables ✅ | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
 | 20.9 Kayser play-test changes | **Gemini** (rules and screens); Claude (map look: occupation stripes, culture and faith names) | Owner's play-test of Kayser, 2 Dec 2026: diplomats and fabricated claims, occupation shown on the map, culture and faith names, soldiers as real people (EU5), encirclement and flanking |
 | 21 Mission trees | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, ruling systems and formables, and 20.9 |
-| 19 Multiplayer | **Gemini** (Claude reviews the sync) | **Last, after every other phase** (owner, 2 Dec 2026); Epic Online Services (EOS) with join codes, as decided in session 6 |
+| 19 Multiplayer | **Claude** writes, tests and merges it (owner, 3 Dec 2026) | **Last, after every other phase** (owner, 2 Dec 2026); Epic Online Services (EOS) with join codes, as decided in session 6 |
 
 Who does what from 23 Nov 2026 (owner): **Gemini writes most code and
 tests and merges its own pull requests when CI is green**; Claude does
@@ -371,9 +371,15 @@ covers Mac, iPad and a possible Windows version.
 4. Owner's one-time setup: free Epic developer account, a "Gez" product,
    download the EOS SDK, store the product IDs as GitHub secrets (never in
    chat). The website needs a short privacy policy mentioning Epic.
-5. **Backups**: if Epic's terms change, our own small relay on a free host
-   (Cloudflare Durable Objects first; Oracle or Google Cloud free VMs);
-   free local Wi-Fi play between nearby devices as a bonus.
+5. **Local Wi-Fi play** between nearby computers, without Epic. No backup
+   relay server of our own (owner, 3 Dec 2026).
+
+Who: **Claude** writes, tests and merges all of Phase 19 (owner, 3 Dec
+2026); Gemini does not touch it. Built as PRs #172–#179 (parts 1–9):
+DetMath in the campaign, every action an order, lockstep tests and the
+desync check, Epic P2P, join codes, local Wi-Fi, battles by hand,
+multiplayer saves, and the screens (Play with Friends, the lobby on the
+map, the Players window).
 Note: the iPad version still needs Apple's paid account to install at all.
 
 ### Phase 20: Interface and art (the EU look) ✅ (session 13, PRs #4–#11 and part 9, written by Claude)

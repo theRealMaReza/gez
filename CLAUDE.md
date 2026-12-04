@@ -19,6 +19,9 @@ Claude no longer reviews Gemini's PRs (nor looks back at merged ones).
 Claude checks its own PRs with `docs/HANDOFF.md`, "Checking your own
 pull request". Until #85 is merged, the old rule above still applies.
 
+**Phase 19 multiplayer is Claude's (owner, 3 Dec 2026):** Claude writes,
+tests, checks and merges it; Gemini does not touch it.
+
 **Start with `docs/HANDOFF.md`**: current state, the owner's wishes, how to
 build and verify from the cloud workspace. **The agreed plan is
 `docs/ROADMAP.md`**: work through its phases in order.

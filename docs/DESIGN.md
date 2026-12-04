@@ -1676,3 +1676,37 @@ paintings in it are rough stand-ins drawn in code).
 - **CI screenshots:** `godot_missions.png` (Ottomans with a few missions
   done, two ready, and a fork in view) and `godot_1280_missions.png`;
   verified against `docs/mockups/missions_B.jpg`.
+
+## Multiplayer (Phase 19, Claude, PRs #172–#179)
+- **Lockstep.** Every computer runs the whole simulation. Only player
+  orders travel. The host numbers orders into *steps* (orders, then at most
+  one day); every computer runs the same steps in the same order. Peers
+  acknowledge steps; the host runs at most 30 steps ahead of the slowest.
+  Any player may pause; only the host sets the speed.
+- **Every action is an order** (`PlayerOrder`, about 80 kinds, run by
+  `OrderExecutor`). `GameSession.perform(order)` runs it at once in single
+  player and queues it in multiplayer. New player actions must go through
+  it. System orders: a player left; a battle's time limit ran out.
+- **Same result everywhere.** Campaign maths uses `DetMath` (exp, log,
+  pow, asin, distances), never the platform's; randomness only through
+  `GameRandom`. Golden-bit tests run on Linux, Mac and Windows.
+- **Desync check.** Each month every computer sends a checksum of 26 named
+  parts of the world; a mismatch names the first part and item that
+  differs and shows "Out of sync" in the Players window.
+- **Online through Epic Online Services**: anonymous device sign-in (no
+  Epic account), lobby found by join code (`KZ7-QM4` style: 6 letters and
+  digits without look-alikes), peer-to-peer with Epic's relays as
+  fallback. No backup server of our own (owner, 3 Dec 2026).
+- **Local network play** without Epic: Godot ENet on port 47850, games
+  announced on UDP 47851.
+- **Battles fought by hand** (host's choice per game): *pause* (everyone
+  waits, with a time limit of 1–15 minutes, then auto-resolve), *auto-resolve
+  only*, or *watch* (other players see the battle live). Battle commands
+  are orders too, so every computer plays the same battle.
+- **Saves.** A multiplayer save remembers who played which country; the
+  host can continue it and players get their old seats back. Saves are
+  refused during a hand-fought battle.
+- **Screens** (owner's picks, 3 Dec 2026): "Play with Friends" on the main
+  menu (host online, join by code, games on this network); the lobby on the
+  map like the nation picker; a Players window in game (who is connected,
+  what everyone waits for, chat).
