@@ -321,9 +321,10 @@ Linux at `https://therealmareza.github.io` /
   multiplayer saves keep players' seats. Screens (owner's picks A, B, B):
   Play with Friends, the lobby on the map, the Players window. Tested:
   two games identical for 10 years; Mac, Windows and Linux matched 37
-  months. **Open:** the CI game between a Mac host and a Windows guest
-  through Epic (Windows signs in; Mac fix pushed 4 Dec), the six balance
-  games, website privacy page PR (`theRealMaReza.github.io` #1).
+  months; a Mac host and a Windows guest played two years through Epic in
+  CI and matched all 24 months; Run 13 balance 6/6 games to 1550. **Open:**
+  merge after the v0.3 tag (rebase, then #172…#180 in order); website
+  privacy page PR (`theRealMaReza.github.io` #1).
   Owner's guide: `docs/MULTIPLAYER_TESTING.md`. No backup relay server
   (owner, 3 Dec).
 
