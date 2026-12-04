@@ -270,6 +270,10 @@ PR #130 fixed `Long simulation tests (Linux)` to run in release mode so
   countries' are nudged apart (**owner's pick A**), the fleet window
   shows the admiral's whole name (#154, `godot_map_ural.png`,
   `godot_badges_seasia.png`).
+- **Game icon ✅** (Claude, #169, 3 Dec 2026): a red wax seal pressed
+  with a G on parchment (**owner's pick E**) replaces Godot's robot on
+  the Mac, Windows and Linux builds and the start-up splash; drawn in
+  code by `tools/uiart/app_icon.py`.
 - **Owner played Kayser (2 Dec 2026) and liked it.** Changes wanted
   before mission trees, planned as **Phase 20.9** (ROADMAP; details in
   DESIGN "Kayser play-test changes"): EU4-style diplomats and fabricated
