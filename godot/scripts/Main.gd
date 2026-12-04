@@ -28,6 +28,7 @@ const MandatePanelScript := preload("res://scripts/MandatePanel.gd")
 const SejmPanelScript := preload("res://scripts/SejmPanel.gd")
 const KurultaiPanelScript := preload("res://scripts/KurultaiPanel.gd")
 const MandalaPanelScript := preload("res://scripts/MandalaPanel.gd")
+const MissionsPanelScript := preload("res://scripts/MissionsPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -151,6 +152,11 @@ var top_bar_hbox: HBoxContainer
 var top_bar_panel: PanelContainer
 var pause_btn: TextureButton
 var play_as_btn: Button
+var missions_btn: TextureButton
+var missions_glow: TextureRect
+var missions_badge: PanelContainer
+var missions_badge_label: Label
+var missions_ui: PanelContainer
 var menu_btn: TextureButton
 var speed_buttons: Array[Button] = []
 
@@ -613,6 +619,12 @@ func _build_scene_ui() -> void:
 	add_window(timelapse_ui)
 	timelapse_ui.call("setup", self)
 
+	missions_ui = PanelContainer.new()
+	missions_ui.name = "MissionsUI"
+	missions_ui.set_script(MissionsPanelScript)
+	add_window(missions_ui)
+	missions_ui.call("setup", self)
+
 	# 6e. Diplomacy & Wars/Peace windows
 	diplomacy_ui = PanelContainer.new()
 	diplomacy_ui.name = "DiplomacyUI"
@@ -739,6 +751,52 @@ func _build_top_bar() -> void:
 	bind_tip(play_as_btn, "Play As Selected Nation", "Take immediate control of the country owning the currently selected province.")
 	play_as_btn.pressed.connect(_on_play_as_pressed)
 	hbox.add_child(play_as_btn)
+
+	# Phase 21: Missions medallion left of the Game Menu button (glows + red count badge when ready)
+	var missions_wrap := Control.new()
+	missions_wrap.name = "MissionsMedallionWrap"
+	missions_wrap.custom_minimum_size = Vector2(38.0, 38.0)
+	missions_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hbox.add_child(missions_wrap)
+
+	missions_glow = TextureRect.new()
+	missions_glow.texture = GezStyle.tex("res://assets/ui/alert_glow.png")
+	missions_glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	missions_glow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	missions_glow.position = Vector2(-9.0, -9.0)
+	missions_glow.size = Vector2(56.0, 56.0)
+	missions_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	missions_glow.visible = false
+	missions_wrap.add_child(missions_glow)
+
+	missions_btn = GezStyle.medallion_button("missions", 36.0)
+	missions_btn.position = Vector2(1.0, 1.0)
+	bind_tip(missions_btn, "Missions", "Open your country's branching mission tree.")
+	missions_btn.pressed.connect(_toggle_missions_window)
+	missions_wrap.add_child(missions_btn)
+
+	missions_badge = PanelContainer.new()
+	missions_badge.position = Vector2(22.0, -2.0)
+	missions_badge.custom_minimum_size = Vector2(16.0, 16.0)
+	missions_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_sb := StyleBoxFlat.new()
+	badge_sb.bg_color = Color("#A81D18")
+	badge_sb.border_color = Color("#D6A654")
+	badge_sb.set_border_width_all(1)
+	badge_sb.set_corner_radius_all(8)
+	badge_sb.set_content_margin_all(0)
+	missions_badge.add_theme_stylebox_override("panel", badge_sb)
+	missions_badge.visible = false
+	missions_wrap.add_child(missions_badge)
+
+	missions_badge_label = Label.new()
+	missions_badge_label.text = "1"
+	missions_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	missions_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	missions_badge_label.add_theme_font_size_override("font_size", 10)
+	missions_badge_label.add_theme_color_override("font_color", Color("#FAF0D7"))
+	missions_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	missions_badge.add_child(missions_badge_label)
 
 	menu_btn = GezStyle.medallion_button("menu", 36.0)
 	bind_tip(menu_btn, "Game Menu (Esc)", "Save/load campaigns, configure autosaves, toggle event pausing, adjust sound effects and quit.")
@@ -1805,6 +1863,7 @@ func _refresh_top_bar() -> void:
 	var cr: int = int(top.get("colorR", 180))
 	var cg: int = int(top.get("colorG", 140))
 	var cb: int = int(top.get("colorB", 80))
+	_refresh_missions_badge()
 
 	var country_str := "%s (%s)" % [c_name, c_tag]
 	if country_str != _last_top_country_str:
@@ -2839,6 +2898,10 @@ func _on_speed_selected(spd: int) -> void:
 	_refresh_top_bar()
 
 func _close_top_left_windows(except_key: String = "") -> void:
+	if except_key != "missions" and missions_ui != null:
+		missions_ui.visible = false
+		if missions_btn != null:
+			GezStyle.set_medallion_on(missions_btn, false)
 	if except_key != "budget" and budget_ui != null:
 		budget_ui.call("close_window")
 	if except_key != "trade" and trade_ui != null:
@@ -3033,6 +3096,40 @@ func _toggle_timelapse_window() -> void:
 	if opening:
 		_close_top_left_windows("timelapse")
 	timelapse_ui.call("toggle_window")
+
+func _toggle_missions_window() -> void:
+	if missions_ui == null:
+		return
+	var opening: bool = not missions_ui.visible
+	if opening:
+		_close_top_left_windows("missions")
+		missions_ui.call("open_panel")
+	else:
+		missions_ui.visible = false
+	if missions_btn != null:
+		GezStyle.set_medallion_on(missions_btn, opening)
+
+func _on_missions_closed() -> void:
+	if missions_btn != null:
+		GezStyle.set_medallion_on(missions_btn, false)
+
+func _refresh_missions_badge() -> void:
+	if bridge == null or missions_btn == null:
+		return
+	var raw: Variant = _call_bridge("getMissionTreeData", [], {})
+	if not (raw is Dictionary):
+		return
+	var d: Dictionary = raw
+	var ready_c: int = int(d.get("readyCount", 0))
+	var done_c: int = int(d.get("doneCount", 0))
+	var total_c: int = int(d.get("totalCount", 0))
+	if missions_glow != null:
+		missions_glow.visible = ready_c > 0
+	if missions_badge != null and missions_badge_label != null:
+		missions_badge.visible = ready_c > 0
+		missions_badge_label.text = str(ready_c)
+	var tip_title := "Missions — %d ready" % ready_c if ready_c > 0 else "Missions — %d of %d done" % [done_c, total_c]
+	bind_tip(missions_btn, tip_title, "Open your country's branching mission tree.")
 
 # Markers for the Plague, Unrest and Institutions map modes (called with the faith overlay).
 func _refresh_calamity_overlay() -> void:

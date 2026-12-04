@@ -1986,4 +1986,26 @@ struct GezGodotTests {
         let entries = relBreak["entries"] as? [[String: Any]] ?? []
         #expect(entries.contains { ($0["label"] as? String ?? "").contains("Same court language") })
     }
+
+    @Test("Phase 21: missionTreeData returns Ottoman tree (74 missions) and completeMission advances state")
+    func missionTreeBridge() throws {
+        let controller = GezGodotController()
+        controller.load1453()
+
+        let data = controller.missionTreeData()
+        #expect(data["hasTree"] as? Bool == true)
+        #expect(data["treeID"] as? String == "ottomans")
+        #expect(data["totalCount"] as? Int == 74)
+        #expect((data["columns"] as? [String] ?? []).count == 5)
+        let readyBefore = data["readyCount"] as? Int ?? 0
+        #expect(readyBefore >= 1)
+
+        // Complete ott_the_city_is_ours via bridge action
+        #expect(controller.completeMission(key: "ott_the_city_is_ours"))
+        let after = controller.missionTreeData()
+        #expect((after["doneCount"] as? Int ?? 0) >= 1)
+        let missions = after["missions"] as? [[String: Any]] ?? []
+        let city = missions.first { ($0["key"] as? String) == "ott_the_city_is_ours" }
+        #expect(city?["state"] as? String == "done")
+    }
 }
