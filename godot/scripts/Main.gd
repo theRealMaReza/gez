@@ -228,6 +228,8 @@ var picker_ruler_label: Label
 var picker_treasury_label: Label
 var picker_provinces_label: Label
 var picker_ai_option: OptionButton
+var picker_fog_check: CheckBox   # owner, 5 Dec 2026: fog of war on/off for a new game
+var _last_fog_sig: int = 0
 var picker_ai_keys: Array[String] = []
 var picker_ai_descs: Array[String] = []
 var picker_ai_desc_label: Label
@@ -1345,6 +1347,12 @@ func _build_nation_picker_panel() -> void:
 	picker_ai_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(picker_ai_desc_label)
 
+	picker_fog_check = CheckBox.new()
+	picker_fog_check.text = "Fog of war"
+	picker_fog_check.button_pressed = true
+	bind_tip(picker_fog_check, "Fog of War", "On: you see only your own land and the provinces next to it, what your allies and subjects see, and the land around your armies and fleets. Armies elsewhere are hidden. The computer players are not affected.")
+	vbox.add_child(picker_fog_check)
+
 	var actions_row := HBoxContainer.new()
 	actions_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(actions_row)
@@ -1938,6 +1946,7 @@ func _process(delta: float) -> void:
 	if mask != 0:
 		_refresh_top_bar()
 		if (mask & 1) != 0:
+			_refresh_fog_if_changed()
 			_refresh_armies()
 			_refresh_fleets()
 			if province_panel.visible and current_prov_tab == "overview":
@@ -2006,6 +2015,21 @@ func _is_text_input_focused() -> bool:
 # colours for the occupation stripes), read from the size the bridge sent.
 func _style_rows(style_bytes: PackedByteArray) -> int:
 	return maxi(1, style_bytes.size() / maxi(1, style_tex_width * 4))
+
+## Owner, 5 Dec 2026: what the player can see changes as armies move; the
+## fogged land is dimmed through the style texture, so rebuild it then.
+func _refresh_fog_if_changed() -> void:
+	if bridge == null:
+		return
+	var sig: int = int(_call_bridge("getFogSignature", [], 0))
+	if sig == _last_fog_sig:
+		return
+	_last_fog_sig = sig
+	var style_bytes: PackedByteArray = _call_bridge("getStyleBytes", [], PackedByteArray())
+	if style_bytes.is_empty() or _style_img == null:
+		return
+	_style_img.set_data(style_tex_width, _style_rows(style_bytes), false, Image.FORMAT_RGBA8, style_bytes)
+	style_tex.update(_style_img)
 
 func _refresh_styles_and_country_labels() -> void:
 	if bridge == null:
@@ -2613,7 +2637,8 @@ func _on_picker_start_pressed() -> void:
 	var ai_key := "historical"
 	if picker_ai_option != null and picker_ai_option.selected >= 0 and picker_ai_option.selected < picker_ai_keys.size():
 		ai_key = picker_ai_keys[picker_ai_option.selected]
-	var ok: bool = bool(_call_bridge("startNewGameWithAI", [selected_picker_tag, ai_key], false))
+	var fog_on: bool = picker_fog_check == null or picker_fog_check.button_pressed
+	var ok: bool = bool(_call_bridge("startNewGameWithOptions", [selected_picker_tag, ai_key, fog_on], false))
 	if ok:
 		nation_picker_panel.visible = false
 		_after_world_replaced()

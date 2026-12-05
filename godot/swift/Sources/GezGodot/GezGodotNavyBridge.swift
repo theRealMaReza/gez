@@ -86,6 +86,7 @@ extension GezGodotController {
         hasher.combine(w.diplomacy.wars.count)
         hasher.combine(w.navy.battles.count)
         hasher.combine(w.navy.blockadedProvinces.count)
+        hasher.combine(fogSignature())
         for i in 0..<fleets.count where fleets.alive[i] {
             hasher.combine(i)
             switch fleets.location[i] {
@@ -149,6 +150,11 @@ extension GezGodotController {
         // Group stacks cleanly so multiple fleets in the same port or sea zone stagger vertically.
         var byLocKey: [Int: [Int]] = [:]
         for i in 0..<fleets.count where fleets.alive[i] {
+            // Owner, 5 Dec 2026: fleets in fog are hidden.
+            switch fleets.location[i] {
+            case .port(let p): if !fogShowsUnit(owner: fleets.owner[i], province: p) { continue }
+            case .sea(let z): if !fogShowsUnit(owner: fleets.owner[i], sea: z) { continue }
+            }
             let key: Int
             switch fleets.location[i] {
             case .port(let p): key = 100000 + p.index

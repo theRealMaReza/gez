@@ -94,6 +94,7 @@ extension GezGodotController {
         var out: [[String: Any]] = []
         for i in 0..<armies.count where armies.alive[i] {
             let owner = armies.owner[i]
+            guard fogShowsUnit(owner: owner, province: armies.province[i]) else { continue }
             var entry: [String: Any] = [
                 "armyId": i,
                 "style": modelStyle(countryIndex: owner.index).rawValue,

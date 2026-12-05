@@ -103,10 +103,12 @@ public final class GameSession {
         tag: String = Scenario1453.defaultPlayerTag,
         seed: UInt64 = 1453,
         savesDirectory: URL? = nil,
-        aiSetting: AIBehaviourSetting = .historical
+        aiSetting: AIBehaviourSetting = .historical,
+        fogOfWar: Bool = true
     ) throws {
         var initialWorld = Scenario1453.makeWorld()
         initialWorld.ai.setting = aiSetting
+        initialWorld.fogOfWar = fogOfWar
         let sim = Simulation(world: initialWorld, startDate: Scenario1453.startDate, seed: seed)
         let map = try ProvinceIDMap.loadBundled()
         let seas = try ProvinceIDMap.loadBundledSeas()
@@ -945,10 +947,11 @@ public final class GameSession {
         revision &+= 1
     }
 
-    public func startNewGame(tag: String, seed: UInt64 = 1453, aiSetting: AIBehaviourSetting = .historical) {
+    public func startNewGame(tag: String, seed: UInt64 = 1453, aiSetting: AIBehaviourSetting = .historical, fogOfWar: Bool = true) {
         speed = .paused
         var freshWorld = Scenario1453.makeWorld()
         freshWorld.ai.setting = aiSetting
+        freshWorld.fogOfWar = fogOfWar
         let sim = Simulation(world: freshWorld, startDate: Scenario1453.startDate, seed: seed)
         simulation = sim
         simulation.interceptHumanBattles = interactiveBattlesEnabled
