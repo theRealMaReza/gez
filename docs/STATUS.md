@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 4 December 2026 (**Phase 19 multiplayer built** by Claude, draft PRs #172–#180, merging after v0.3; **Phase 21 Mission Trees ✅**: Gemini,
+Last updated: 4 December 2026 (**Phase 19 multiplayer merged** (Claude, PRs #172–#180, into v0.3); **Phase 21 Mission Trees ✅**: Gemini,
 PRs #162, #165, #166, #167, #168; 47 trees / 2,364 missions covering all
 415 countries, Historical/Free AI mission following, pick-B Missions
 window + top-bar medallion, save format v5, and Run 12 balance report;
@@ -304,14 +304,13 @@ Linux at `https://therealmareza.github.io` /
    Run 11 balance report: 6/6 games to 1550 passed; **Phase 20.9 complete**),
    and **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167,
    #168 + Run 12 balance report: 6/6 games to 1550 passed).
-   **Next, in order:** a **v0.3 play-test build** (Gemini chat), then
-   merge **Phase 19 multiplayer** (Claude, draft PRs #172–#180, waiting
-   for the v0.3 tag).
+   **Next, in order:** a **v0.3 play-test build** (Gemini chat), which now
+   includes **Phase 19 multiplayer** (merged 4 Dec).
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
 
-- **Phase 19: Multiplayer, built, not merged yet** (Claude, 3–4 Dec,
-  draft PRs #172–#180, stacked; the owner moved it from Gemini to Claude
+- **Phase 19: Multiplayer ✅** (Claude, 3–4 Dec, merged 4 Dec,
+  PRs #172–#180; the owner moved it from Gemini to Claude
   on 3 Dec). Lockstep: only orders travel, every computer runs the same
   simulation (`DetMath` everywhere, about 80 order kinds through
   `GameSession.perform`), monthly checksums name the first difference.
@@ -322,9 +321,8 @@ Linux at `https://therealmareza.github.io` /
   Play with Friends, the lobby on the map, the Players window. Tested:
   two games identical for 10 years; Mac, Windows and Linux matched 37
   months; a Mac host and a Windows guest played two years through Epic in
-  CI and matched all 24 months; Run 13 balance 6/6 games to 1550. **Open:**
-  merge after the v0.3 tag (rebase, then #172…#180 in order); website
-  privacy page PR (`theRealMaReza.github.io` #1).
+  CI and matched all 24 months; Run 13 balance 6/6 games to 1550. Website privacy page live (`therealmareza.github.io/privacy.html`).
+  **Next:** Gemini tags and publishes v0.3 from main, with multiplayer.
   Owner's guide: `docs/MULTIPLAYER_TESTING.md`. No backup relay server
   (owner, 3 Dec).
 
