@@ -6,7 +6,7 @@ judgment calls) and `CLAUDE.md` (rules). Lessons from past sessions and reviews 
 `docs/SESSION_LOG.md` (read only the part a task needs). This file says where the project
 stands, how to work on it, and what to do next.
 
-Last updated: **Phase 21 complete — Mission trees (4 December 2026).** Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), **Phase 20.9 ✅** (Languages & Culture Groups, Diplomats & Fabricated Claims, Occupation Stripes & Culture/Faith Names, Soldiers Are Real People, Encirclement & Battle Line), and **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167, #168; 47 trees / 2,364 missions covering all 415 countries; save format v5; Run 12 balance report) are done. Alpha **"Kayser"** (`v0.2-kayser`) is tagged on `main` (`1691426`) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases). Next: v0.3 play-test build and Phase 19 multiplayer.
+Last updated: **Play-test build "Fatih" (`v0.3-fatih`) released (4 December 2026).** Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), **Phase 20.9 ✅** (Languages & Culture Groups, Diplomats & Fabricated Claims, Occupation Stripes & Culture/Faith Names, Soldiers Are Real People, Encirclement & Battle Line), **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167, #168, #181; 47 trees / 2,364 missions covering all 415 countries; save format v5; Run 12 balance report), **Game icon ✅** (#169, red wax seal with G), and **Phase 19 Multiplayer ✅** (Claude, PRs #172–#180, #182; lockstep, Epic Online Services + LAN, host battle choice, multiplayer saves, Run 13 balance report) are done. Play-test build **"Fatih"** (`v0.3-fatih`) is tagged on `main` (`dd642df0`, CI run `47470578263`, with EOS staged in Mac & Windows builds) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases), replacing `v0.2-kayser`. Next: owner play-test of Fatih (single-player and Play with Friends), paintings, and raising `GameVersion.current` to `"0.4-dev"` when v0.4 work starts.
 
 How to test Phase 17 by hand on Mac:
 1. `git pull`, `./godot/build_mac.sh`, Cmd+Q Godot, reopen the project.
@@ -104,9 +104,15 @@ phase): multiplayer (Phase 19).
    report), **Phase 20.9 complete ✅** (occupation stripes #151, culture and
    faith names #152, Ural / merged badges / admiral names #154, diplomats &
    claims #144/#146/#149/#150, real-people soldiers #148/#159, encirclement
-   & battle line #161/#163), and **Phase 21 mission trees ✅** (Gemini, PRs
-   #162, #165, #166, #167, #168 + Run 12 balance report). **Next:** v0.3
-   play-test build, then **Phase 19 multiplayer** (Claude, PRs #172–#179).
+   & battle line #161/#163), **Phase 21 mission trees ✅** (Gemini, PRs
+   #162, #165, #166, #167, #168, #181 + Run 12 balance report), **Phase 19
+   multiplayer ✅** (Claude, PRs #172–#180, #182 + Run 13 balance report),
+   and **play-test build "Fatih" (`v0.3-fatih`) ✅** (tagged on `dd642df0`,
+   live at https://therealmareza.github.io). **Next:** owner play-test of
+   Fatih, paintings, and optional landmarks; raise `GameVersion.current` to
+   `"0.4-dev"` before new v0.4 save/code changes. Remember: every new
+   player action must go through `GameSession.perform(order)` so it works
+   in multiplayer.
 3. Follow-ups: Touch/Pencil battle controls are untested
    (no iPad build of the Godot game yet). Army table slots are never reused; the Ottomans start over
    their relation-slot limit (6/5); two temporary branches
@@ -436,8 +442,9 @@ sizes given in map pixels by `MapScale.k`.
 
 ## Website (session 6; moved to `theRealMaReza.github.io`, Nov 2026)
 
-Public site at https://therealmareza.github.io (alpha **"Kayser"** `v0.2-kayser`
-live since 2 Dec 2026; see "Releasing a download"), from the separate public
+Public site at https://therealmareza.github.io (play-test build **"Fatih"**
+`v0.3-fatih` live since 4 Dec 2026, replacing alpha **"Kayser"** `v0.2-kayser`;
+see "Releasing a download"), from the separate public
 repo `theRealMaReza/theRealMaReza.github.io` (plain HTML, no build; GitHub
 Pages deploys every push to `main`). Owner's choices: free github.io address;
 Mac and Windows downloads free, iPad "later" (needs Apple's $99/year account);
@@ -450,7 +457,7 @@ an unsigned app" steps on the page.
 
 ### Releasing a download (from 14 Nov 2026)
 The **website repo** has `.github/workflows/release.yml` ("Release", run
-by hand with a version name; Claude can dispatch it). It takes the newest
+by hand with a version name and optional `run_id`; Claude or Gemini can dispatch it). It takes the newest
 CI run on this repo's `main` whose Mac, Windows and Linux Godot exports
 all passed and publishes them as a Release of the website repo:
 `Gez-Mac.zip`, `Gez-Windows.zip`, `Gez-Linux.tar.gz`. The site links to

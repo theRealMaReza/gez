@@ -13,7 +13,8 @@ via the `ci-snapshots` branch, and ask the owner multiple-choice questions
 
 Decided by the owner on 13 November 2026 (session 6, on claude.ai).
 - **Alpha** (the build after Phase 20.5, the balance and play-test pass): **"Kayser"**, after
-  *Kayser-i Rûm* ("Caesar of Rome"), the title Mehmed II took in 1453.
+  *Kayser-i Rûm* ("Caesar of Rome"), the title Mehmed II took in 1453 (`v0.2-kayser`, 2 Dec 2026).
+- **Play-test build v0.3**: **"Fatih"** ("the Conqueror", Mehmed II's title after May 1453; `v0.3-fatih`, 4 Dec 2026) — includes Phase 20.9, Phase 21 mission trees, Phase 19 multiplayer (Epic + LAN), and the red wax-seal game icon.
 - **Beta builds**: each iteration gets its own name; theme not chosen yet
   (ideas offered: years after 1453 such as Belgrade 1456, Granada 1492,
   Calicut 1498; market cities; rivers). Ask the owner when a beta comes.
@@ -78,9 +79,9 @@ multiplayer at the very end: owner, 2 Dec 2026).
 | 20.6 Polish ✅ | Claude (parts 1–4; Gemini's parts were moved to Claude) | Interface and 3D polish, no rule changes; plan in the Project doc `claude/UI_3D_PROPOSAL_REVIEW.md`. Part 2 Main.gd split (#26); part 3 map-mode dock (#32), outliner (#33; market stays its own window); part 1 label widths (#35), glyphs (#36), drawer margin (#37), Court relatives once (#40, owner's pick A); part 4 models (#38) and battle view (#39) |
 | 20.7 Old World map | Claude (foundation #43, borders and landmarks); **Gemini** (regions, reviewed by Claude) | Before 21, so mission trees are written once for the final list of countries |
 | 20.8 Ruling systems and formables ✅ | Claude (engine); **Gemini** (regional flavour, formables, HRE, the other systems) | Before 21, so mission trees can lead into them (owner, 22 Nov 2026) |
-| 20.9 Kayser play-test changes | **Gemini** (rules and screens); Claude (map look: occupation stripes, culture and faith names) | Owner's play-test of Kayser, 2 Dec 2026: diplomats and fabricated claims, occupation shown on the map, culture and faith names, soldiers as real people (EU5), encirclement and flanking |
-| 21 Mission trees | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, ruling systems and formables, and 20.9 |
-| 19 Multiplayer | **Claude** writes, tests and merges it (owner, 3 Dec 2026) | **Last, after every other phase** (owner, 2 Dec 2026); Epic Online Services (EOS) with join codes, as decided in session 6 |
+| 20.9 Kayser play-test changes ✅ | **Gemini** (rules and screens); Claude (map look: occupation stripes, culture and faith names) | Owner's play-test of Kayser, 2 Dec 2026: diplomats and fabricated claims, occupation shown on the map, culture and faith names, soldiers as real people (EU5), encirclement and flanking |
+| 21 Mission trees ✅ | Gemini (screen built from Claude's mock-ups) | After the alpha, the Old World map, ruling systems and formables, and 20.9 |
+| 19 Multiplayer ✅ | **Claude** writes, tests and merges it (owner, 3 Dec 2026) | **Last, after every other phase** (owner, 2 Dec 2026); Epic Online Services (EOS) with join codes, as decided in session 6; included in **v0.3 "Fatih"** (owner, 4 Dec 2026) |
 
 Who does what from 23 Nov 2026 (owner): **Gemini writes most code and
 tests and merges its own pull requests when CI is green**; Claude does
@@ -583,6 +584,7 @@ systems, claims, diplomats, cultures and languages. Moved here from Phase
      `godot_missions.png` & `godot_1280_missions.png`.
   6. **Balance & docs**: Run 12 six-game balance report (1453–1550) in
      `docs/BALANCE_REPORT.md` and updated DESIGN, ROADMAP, HANDOFF, STATUS.
+- **Play-test build "Fatih" (`v0.3-fatih`, Gemini, 4 Dec 2026) ✅**: fixed the Missions window top banner clip and partial `owns_all` requirement wording and set `GameVersion.current = "0.3"` (#181); verified Mac/Windows EOS staging (`stage_eos.sh`), wax-seal icon, and startup on `main` (`dd642df0`, CI run `47470578263`, including Phase 19 multiplayer #172–#180/#182); tagged `v0.3-fatih` and published `Gez-Mac.zip` (127 MiB), `Gez-Windows.zip` (116 MiB) and `Gez-Linux.tar.gz` (102 MiB) via `theRealMaReza.github.io` Releases.
 
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).

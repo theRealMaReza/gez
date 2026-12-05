@@ -4,15 +4,13 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 4 December 2026 (**Phase 19 multiplayer merged** (Claude, PRs #172–#180, into v0.3); **Phase 21 Mission Trees ✅**: Gemini,
-PRs #162, #165, #166, #167, #168; 47 trees / 2,364 missions covering all
-415 countries, Historical/Free AI mission following, pick-B Missions
-window + top-bar medallion, save format v5, and Run 12 balance report;
-before that 3 December: **Phase 20.9 complete ✅** and **Game icon ✅**
-#169; 2 December: **Phase 20.5 ✅ & Alpha build "Kayser" (`v0.2-kayser`)
-released** on `main` at `1691426` and published for Mac, Windows and
-Linux at `https://therealmareza.github.io` /
-`theRealMaReza.github.io` Releases.)
+Last updated: 4 December 2026 (**Play-test build "Fatih" (`v0.3-fatih`)
+released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
+and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
+Releases with EOS online play and wax-seal icon, replacing Kayser; includes
+**Phase 19 multiplayer ✅** Claude PRs #172–#180/#182, **Phase 21 Mission
+Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
+**Game icon ✅** #169; earlier: **Alpha "Kayser" (`v0.2-kayser`)** 2 Dec.)
 
 ## Repo move (21–22 Nov 2026)
 - Old account `yv28f5k922-dot` suspended (owner appealed). New repo
@@ -35,7 +33,8 @@ Linux at `https://therealmareza.github.io` /
   CK3-style real people of 1453. Mac and Windows (Godot); no iPad for now.
 - No music ever. Local saves only. No extra paid services (art: free
   models, our code, and paintings the owner makes in the Gemini app). Never ask for API keys in chat.
-- Alpha build name: **"Kayser"** (after Phase 20.5).
+- Build names: alpha **"Kayser"** (`v0.2-kayser`, 2 Dec 2026); play-test
+  build **"Fatih"** (`v0.3-fatih`, 4 Dec 2026).
 
 ## Where things stand
 - Phases 0–18 and **20** done (map, economy, trade, characters,
@@ -285,12 +284,10 @@ Linux at `https://therealmareza.github.io` /
   **Multiplayer moves to the very end.**
 
 ## Next
-1. Owner, when convenient: download and play-test **Alpha "Kayser"**
-   (`https://therealmareza.github.io`), check frame rate on the M1 when
-   zoomed out (painted chart), zoomed in over towns, in a battle (smoke,
-   haze), and when opening windows (Chronicle, Ledger, Timelapse,
-   ruling-system medallions); optional M1 border benchmark
-   (`res://tools/profile_map.gd`) and paintings (`docs/ART_PROMPTS.md`).
+1. Owner, when convenient: download and play-test **Fatih (`v0.3-fatih`)**
+   (`https://therealmareza.github.io`), including Mission Trees, Phase 20.9
+   changes, and **Play with Friends** (online via Epic join code or LAN;
+   guide in `docs/MULTIPLAYER_TESTING.md`), plus paintings (`docs/ART_PROMPTS.md`).
 2. **Done:** Phases 0–18, 20, **20.5 & Alpha "Kayser" ✅**, 20.6 ✅,
    20.7 Old World map regions ✅ (optional landmarks remain), 20.8
    ruling systems, screens, regional flavour & formables ✅,
@@ -302,10 +299,13 @@ Linux at `https://therealmareza.github.io` /
    Run 10 balance report: 6/6 games to 1550 passed), **20.9 part 3
    Encirclement, Flanking & EU4 Battle Line ✅** (Gemini, PRs #161, #163 +
    Run 11 balance report: 6/6 games to 1550 passed; **Phase 20.9 complete**),
-   and **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167,
-   #168 + Run 12 balance report: 6/6 games to 1550 passed).
-   **Next, in order:** a **v0.3 play-test build** (Gemini chat), which now
-   includes **Phase 19 multiplayer** (merged 4 Dec).
+   **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167,
+   #168, #181 + Run 12 balance report: 6/6 games to 1550 passed),
+   **Phase 19 Multiplayer ✅** (Claude, PRs #172–#180, #182 + Run 13
+   balance report), and **Play-test build "Fatih" (`v0.3-fatih`) ✅**
+   (4 Dec 2026, tagged on `dd642df0`, live at `https://therealmareza.github.io`).
+   **Next:** owner play-test of **Fatih**, paintings (`docs/ART_PROMPTS.md`),
+   and optional landmarks.
    Also fixed from the play-test: map stays on screen at its edges
    (#134), no wasteland on the Gulf of Sidra coast (#135).
 
@@ -322,7 +322,7 @@ Linux at `https://therealmareza.github.io` /
   two games identical for 10 years; Mac, Windows and Linux matched 37
   months; a Mac host and a Windows guest played two years through Epic in
   CI and matched all 24 months; Run 13 balance 6/6 games to 1550. Website privacy page live (`therealmareza.github.io/privacy.html`).
-  **Next:** Gemini tags and publishes v0.3 from main, with multiplayer.
+  **Released in `v0.3-fatih`** (4 Dec 2026, EOS verified in Mac & Windows exports).
   Owner's guide: `docs/MULTIPLAYER_TESTING.md`. No backup relay server
   (owner, 3 Dec).
 
