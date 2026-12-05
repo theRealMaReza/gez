@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 4 December 2026 (**Play-test build "Fatih" (`v0.3-fatih`)
+Last updated: 5 December 2026 (**after v0.3: alerts, trade fixes, flags, the dark UI rework**; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
 released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
 and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
 Releases with EOS online play and wax-seal icon, replacing Kayser; includes
@@ -282,6 +282,15 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   encirclement and flanking in battle mode and an EU4-style battle line
   in auto-resolve; beaten armies with nowhere to retreat are lost.
   **Multiplayer moves to the very end.**
+
+- **After the owner played v0.3 "Fatih" (5 Dec 2026, Claude):**
+  multiplayer screen fixes (#184); EU4-style alerts and work in progress
+  in the outliner (#185); trade repaired with a merchant's 10% cut, losing
+  player routes that pause, no computer routes on full roads (#186, Run 14
+  balance: realms richer, nothing broken); 145 missing flags (14
+  historical, 131 designed, #187); no "Play as …" in a game; **UI rework
+  (#188): the dark look, five menu tabs, the province strip along the
+  bottom, Diplomacy on clicking another country, one Economy window.**
 
 ## Next
 1. Owner, when convenient: download and play-test **Fatih (`v0.3-fatih`)**

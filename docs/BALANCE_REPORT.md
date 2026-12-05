@@ -587,3 +587,28 @@ run checks that.
   lockstep work, so this is most likely a slow CI machine; worth a look
   if it repeats.
 - **Verdict:** 6/6 games to 1550, no crashes; no balance change needed.
+
+## Run 14 — Trade fixes (5 December 2026)
+
+Six AI-only games to 1550 (CI run `47531222084`, PR #186): the merchant's
+10% cut, paused losing player routes, no computer routes on full links.
+
+| Game | Alive | Pop (M) | Median / Max treasury | In debt | Median tech | Wars | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 259 | 413.1 | 1,850 / 563,977 | 0 | 34 | 7 | 56.5 |
+| Historical, seed 2 | 260 | 411.9 | 2,189 / 454,878 | 0 | 34 | 3 | 91.2 |
+| Historical, seed 3 | 238 | 423.6 | 2,315 / 556,920 | 0 | 34 | 2 | 70.1 |
+| Free, seed 1 | 266 | 408.1 | 1,902 / 406,834 | 0 | 34 | 3 | 60.0 |
+| Free, seed 2 | 251 | 408.9 | 1,904 / 461,672 | 0 | 34 | 5 | 52.6 |
+| Free, seed 3 | 264 | 422.4 | 1,927 / 428,293 | 0 | 34 | 3 | 52.6 |
+
+- Same world as Run 13: 238–266 realms alive, 408–424M people, median tech
+  34, the Ottomans hold Konstantiniyye in all six.
+- **Richer realms:** median treasury 1,850–2,315 (Run 13: 725–1,490), from
+  the merchant's cut. Nobody in debt. Watch whether armies grow too big;
+  lower `TradeModel.merchantShare` (10%) if so.
+- The trade report (`only=trade`) for Venice run like a player: −20 a
+  month before, **+5 to +7 a month after** (plus ~10 in tolls); crowded
+  links 0–3 instead of 11–14.
+- Speed: one game at 91 ms a day on a busy CI day (everything else ran at
+  the same time); the others 52–70.
