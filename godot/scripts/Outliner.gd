@@ -18,6 +18,7 @@ const SECTIONS := [
 	{"key": "fleets", "title": "Fleets", "icon": "fleets"},
 	{"key": "sieges", "title": "Sieges", "icon": "alert_underSiege"},
 	{"key": "building", "title": "Building", "icon": "build"},
+	{"key": "diplomats", "title": "Diplomats", "icon": "diplomacy"},
 ]
 
 var panel: PanelContainer        # the open list
@@ -74,14 +75,14 @@ func _build() -> void:
 	_scroll.add_child(_rows)
 
 	_empty_label = Label.new()
-	_empty_label.text = "No armies, fleets, sieges or building work."
+	_empty_label.text = "No armies, fleets, sieges, building work or diplomats abroad."
 	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty_label.custom_minimum_size = Vector2(WIDTH - 40.0, 0)
 	vbox.add_child(_empty_label)
 
 	fold_button = GezStyle.medallion_button("armies", 40.0)
 	fold_button.name = "OutlinerFolded"
-	main.bind_tip(fold_button, "Open the Outliner", "Your armies, fleets, sieges and building work.")
+	main.bind_tip(fold_button, "Open the Outliner", "Your armies, fleets, sieges, building work and diplomats.")
 	fold_button.visible = false
 	add_child(fold_button)
 	fold_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -132,7 +133,7 @@ func _rebuild(data: Dictionary) -> void:
 		if items.is_empty():
 			continue
 		any = true
-		_add_section_header(sec, items.size())
+		_add_section_header(sec, items.size(), data)
 		if bool(_folded_sections.get(key, false)):
 			continue
 		for item in items:
@@ -146,7 +147,7 @@ func _rebuild(data: Dictionary) -> void:
 	_scroll.custom_minimum_size = Vector2(WIDTH - 28.0, minf(_rows.get_combined_minimum_size().y, cap))
 	panel.reset_size()
 
-func _add_section_header(sec: Dictionary, count: int) -> void:
+func _add_section_header(sec: Dictionary, count: int, data: Dictionary = {}) -> void:
 	var key: String = sec["key"]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -155,7 +156,10 @@ func _add_section_header(sec: Dictionary, count: int) -> void:
 	var open := not bool(_folded_sections.get(key, false))
 	row.add_child(GezStyle.icon_rect(GezStyle.medallion(str(sec["icon"])), 24.0))
 	var l := Label.new()
-	l.text = "%s (%d)" % [str(sec["title"]), count] if open else "%s (%d), folded" % [str(sec["title"]), count]
+	var n := "%d" % count
+	if key == "diplomats":
+		n = "%d of %d busy" % [int(data.get("diplomatsBusy", count)), int(data.get("diplomatsTotal", count))]
+	l.text = "%s (%s)" % [str(sec["title"]), n] if open else "%s (%s), folded" % [str(sec["title"]), n]
 	l.theme_type_variation = "Heading"
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(l)
@@ -189,6 +193,26 @@ func _add_row(kind: String, item: Dictionary) -> void:
 		num_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		top.add_child(num_l)
 
+	# Owner's pick A (5 Dec 2026): a bar for anything under way, with the
+	# time left beside it in the line below.
+	if item.has("progress"):
+		var bar_row := HBoxContainer.new()
+		bar_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(bar_row)
+		var pad := Control.new()
+		pad.custom_minimum_size = Vector2(18, 0)
+		pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar_row.add_child(pad)
+		var bar := ProgressBar.new()
+		bar.min_value = 0.0
+		bar.max_value = 1.0
+		bar.value = clampf(float(item.get("progress", 0.0)), 0.0, 1.0)
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(WIDTH - 70.0, 9)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar_row.add_child(bar)
+
 	var status := Label.new()
 	status.text = "      " + str(item.get("status", ""))
 	status.clip_text = true
@@ -216,8 +240,6 @@ func _number_text(kind: String, item: Dictionary) -> String:
 			return "%.1fk" % (men / 1000.0) if men >= 1000 else str(men)
 		"fleets":
 			return "%d ships" % int(item.get("ships", 0))
-		"building":
-			return "%d%%" % int(item.get("percent", 0))
 	return ""
 
 ## Jump the map to a row: select the army or fleet, or the province for
@@ -233,6 +255,12 @@ func _jump(kind: String, item: Dictionary) -> void:
 			main._call_bridge("clearSelectedArmy", [])
 			main._call_bridge("selectFleet", [int(item.get("fleetId", -1))], false)
 			main._after_fleet_action()
+		"diplomats":
+			# relations: open Diplomacy on that country; claims: the province
+			if int(item.get("provinceIndex", -1)) >= 0:
+				main._select_province_by_index(int(item.get("provinceIndex", -1)))
+			else:
+				main._open_diplomacy_with(int(item.get("countryIndex", -1)))
 		_:
 			main._select_province_by_index(int(item.get("provinceIndex", -1)))
 	var pt := Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0)))

@@ -12,6 +12,13 @@ const SEVERITY := {
 	# amber: needs attention
 	"peaceOffer": "attention", "lowStability": "attention", "disloyalEstate": "attention",
 	"refusingVassal": "attention", "highInflation": "attention", "rebels": "attention", "event": "attention",
+	# owner's picks (5 Dec 2026): warnings…
+	"warDeclared": "danger", "armyStarving": "danger",
+	"lowManpower": "attention", "claimExpiring": "attention",
+	# …idle helpers…
+	"idleArmy": "attention", "idleFleet": "attention", "diplomatFree": "good",
+	# …and things you can do now
+	"canBuild": "good", "missionReady": "good", "crownReady": "good",
 	# blue: at sea
 	"navalBattle": "sea",
 	# green: good news
@@ -42,6 +49,16 @@ const ADVICE := {
 	"techLevel": "A new technology level can be reached. See Technology.",
 	"institution": "A new institution is spreading. See Technology & Institutions.",
 	"event": "Something has happened that needs your decision.",
+	"warDeclared": "War has been declared on you. Click to see the war.",
+	"armyStarving": "More men stand in this province than it can feed: they die of hunger and disease each month. Move or split them.",
+	"lowManpower": "Few fit men are left to fill your regiments. Avoid costly battles until it grows back.",
+	"claimExpiring": "A claim you fabricated runs out within a year. Use it in a war, or lose it.",
+	"idleArmy": "You are at war and an army is standing still: not moving, besieging or fighting.",
+	"idleFleet": "You are at war and a fleet is doing nothing.",
+	"diplomatFree": "A diplomat has nothing to do. Send them to improve relations or fabricate a claim. Click to open Diplomacy.",
+	"canBuild": "Nothing is being built and your treasury can pay for a building. Click to go to a good province for it.",
+	"missionReady": "A mission is ready to complete. Click to open your missions.",
+	"crownReady": "You meet the requirements to proclaim a new crown. Click to see it.",
 }
 const SIZE := 40.0
 

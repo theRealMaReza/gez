@@ -65,6 +65,14 @@ struct AlertsBanner: View {
                     model.showWars = true
                     model.showPeaceForWarID = info.warID
                 }
+            case .diplomatFree, .idleArmy, .idleFleet, .canBuild, .missionReady, .crownReady,
+                 .warDeclared, .lowManpower, .armyStarving, .claimExpiring:
+                // Owner's picks (5 Dec 2026); the old Apple screens just point at the place.
+                systemImage = "bell.badge"
+                tint = info.kind == .warDeclared || info.kind == .armyStarving ? .red : .orange
+                action = {
+                    if let p = info.province { model.select(province: p) }
+                }
             case .breach:
                 systemImage = "flame.fill"
                 tint = .orange

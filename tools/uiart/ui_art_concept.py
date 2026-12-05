@@ -810,6 +810,10 @@ MEDALLIONS = {
     'alert_bankrupt': 'coin_down', 'alert_highInflation': 'coin_down', 'alert_navalBattle': 'ship',
     'alert_blockadedPort': 'anchor', 'alert_plague': 'skull', 'alert_famine': 'wheat', 'alert_earthquake': 'mountain',
     'alert_rebels': 'torch', 'alert_techLevel': 'astrolabe', 'alert_institution': 'book', 'alert_event': 'bell',
+    # owner's picks after the v0.3 play-test (5 Dec 2026)
+    'alert_diplomatFree': 'quill', 'alert_idleArmy': 'helmet', 'alert_idleFleet': 'anchor', 'alert_canBuild': 'hammer',
+    'alert_missionReady': 'flag', 'alert_crownReady': 'crown', 'alert_warDeclared': 'sword', 'alert_lowManpower': 'people',
+    'alert_armyStarving': 'bag', 'alert_claimExpiring': 'hourglass',
     # Phase 20.8: ruling-system and formable medallions (new entries last)
     'shogunate': 'torii', 'mandate': 'sun', 'sejm': 'chamber',
     'kurultai': 'tug', 'mandala': 'lotus', 'crowns': 'claim',
