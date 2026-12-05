@@ -279,6 +279,17 @@ public struct GameAlertInfo: Identifiable, Sendable, Equatable {
         case techLevel
         case institution
         case event
+        // Owner's picks (5 Dec 2026): idle helpers, things you can do, warnings.
+        case diplomatFree
+        case idleArmy
+        case idleFleet
+        case canBuild
+        case missionReady
+        case crownReady
+        case warDeclared
+        case lowManpower
+        case armyStarving
+        case claimExpiring
     }
 
     public let id: String

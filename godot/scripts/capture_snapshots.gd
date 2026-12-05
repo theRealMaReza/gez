@@ -749,5 +749,43 @@ func _run_captures() -> void:
 	await _save_shot("godot_1280_event_popup.png")
 	_clear_events(bridge)
 
+	# Owner's picks (5 Dec 2026): the new alerts at the start of a game, then
+	# work under way in the outliner (bars and time left).
+	bridge.call("startNewGame", "TUR")
+	root_node.call("_after_world_replaced")
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_refresh_top_bar")
+	root_node.set("_last_alerts_sig", "__init__")
+	await _settle(4)
+	await _save_shot("godot_alerts_start.png")
+	var places := {"kons": Vector2(41.01, 28.95), "bursa": Vector2(40.19, 29.06),
+		"venice": Vector2(45.44, 12.33), "smederevo": Vector2(44.66, 20.93)}
+	var prov := {}
+	for key in places:
+		var pt: Vector2 = bridge.call("getFocusPoint", places[key].x, places[key].y)
+		prov[key] = int(bridge.call("selectAt", int(round(pt.x)), int(round(pt.y)))) - 2
+	for key in ["kons", "bursa"]:
+		if int(prov[key]) < 0:
+			continue
+		root_node.call("_select_province_by_index", int(prov[key]))
+		for t in range(60):
+			if bool(bridge.call("buildInSelectedProvince", t)):
+				break
+	if int(prov["venice"]) >= 0:
+		root_node.call("_select_province_by_index", int(prov["venice"]))
+		var vd: Dictionary = bridge.call("getSelectedProvinceDetails", false)
+		bridge.call("improveRelations", int(vd.get("ownerIndex", -1)))
+	if int(prov["smederevo"]) >= 0:
+		bridge.call("fabricateClaim", int(prov["smederevo"]))
+	bridge.call("advanceSimulationDays", 45)
+	_clear_events(bridge)
+	root_node.call("_close_top_left_windows", "")
+	root_node.call("_refresh_top_bar")
+	var outl2 = root_node.get("outliner")
+	if outl2 != null:
+		outl2.call("refresh", true)
+	await _settle(4)
+	await _save_shot("godot_outliner_progress.png")
+
 	print("All Godot snapshots captured to: " + out_dir)
 	quit(0)
