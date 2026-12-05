@@ -327,6 +327,8 @@ public struct SaveSnapshot: Sendable, Codable {
     public var missions: MissionsState
     /// Fog of war on or off (v0.5, format 6).
     public var fogOfWar: Bool
+    /// Game-managed trade settings (v0.5, format 6).
+    public var tradeAuto: TradeAutomationState
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -498,6 +500,7 @@ public struct SaveSnapshot: Sendable, Codable {
         self.rulings = w.rulings
         self.missions = w.missions
         self.fogOfWar = w.fogOfWar
+        self.tradeAuto = w.tradeAuto
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -698,6 +701,8 @@ public struct SaveSnapshot: Sendable, Codable {
             w.events.resize(countries: w.countries.count)
         }
         w.fogOfWar = fogOfWar
+        w.tradeAuto = tradeAuto
+        w.tradeAuto.resize(countries: w.countries.count)
         if let ai {
             w.ai = ai
             w.ai.resize(countries: w.countries.count)

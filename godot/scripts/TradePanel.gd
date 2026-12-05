@@ -7,6 +7,9 @@ var capacity_box: VBoxContainer
 var routes_box: VBoxContainer
 var new_route_box: VBoxContainer
 var policy_box: VBoxContainer
+var auto_box: VBoxContainer   # owner, 5 Dec 2026: suggested and game-managed trade
+var _last_auto_sig: String = ""
+var _auto_slider_value: int = -1
 
 var draft_category_key: String = ""
 var draft_good_index: int = -1
@@ -89,6 +92,12 @@ func _build_trade_panel() -> void:
 
 	body.add_child(HSeparator.new())
 
+	auto_box = VBoxContainer.new()
+	auto_box.add_theme_constant_override("separation", 5)
+	body.add_child(auto_box)
+
+	body.add_child(HSeparator.new())
+
 	routes_box = VBoxContainer.new()
 	routes_box.add_theme_constant_override("separation", 4)
 	body.add_child(routes_box)
@@ -168,11 +177,13 @@ func refresh() -> void:
 		_clear_children(capacity_box)
 		capacity_box.add_child(_make_label("No active player country.", Color(0.80, 0.75, 0.66), 13))
 		_clear_children(routes_box)
+		_clear_children(auto_box)
 		_clear_children(new_route_box)
 		_clear_children(policy_box)
 		return
 
 	_refresh_capacity(d)
+	_refresh_auto(d)
 	_refresh_routes(d)
 	_refresh_new_route(d)
 	_refresh_policy(d)
@@ -204,6 +215,131 @@ func _refresh_capacity(d: Dictionary) -> void:
 	var hint := _make_label("Each route uses 1 + volume/100 capacity. Cancel routes or end wars to free capacity.", Color(0.68, 0.64, 0.56), 11)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	capacity_box.add_child(hint)
+
+## Owner, 5 Dec 2026: the share of your trade capacity the game runs for
+## you (slider), what it aims for (Profit / Shortages), a Stop button, and
+## the best routes to open by hand.
+func _refresh_auto(d: Dictionary) -> void:
+	var pct: int = int(d.get("autoPercent", 0))
+	var mode: int = int(d.get("autoModeKey", 0))
+	var sugs_v: Variant = d.get("suggestedRoutes", [])
+	var sugs: Array = sugs_v if sugs_v is Array else []
+	var sig := "%d|%d|%s|%s" % [pct, mode, str(d.get("autoUsedText", "")), var_to_str(sugs)]
+	if sig == _last_auto_sig and auto_box.get_child_count() > 0:
+		return
+	_last_auto_sig = sig
+	_clear_children(auto_box)
+
+	var hdr := _make_label("Suggested trade", Color(0.96, 0.90, 0.72), 14)
+	auto_box.add_child(hdr)
+
+	var mode_row := HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", 6)
+	auto_box.add_child(mode_row)
+	mode_row.add_child(_make_label("Aim for:", Color(0.84, 0.80, 0.72), 12))
+	for spec in [[0, "Profit", "Routes that earn the most after the merchant's cut, transport and tolls."], [1, "Shortages", "Bring goods your own markets lack: cheaper prices and better-supplied people, as long as the trip does not lose money."]]:
+		var mk: int = spec[0]
+		var mb := Button.new()
+		mb.text = spec[1]
+		mb.tooltip_text = spec[2]
+		mb.modulate = Color(1.0, 0.88, 0.40) if mk == mode else Color(0.86, 0.84, 0.78)
+		mb.pressed.connect(func() -> void:
+			_call_bridge("setTradeAutomation", [pct, mk], false)
+			_after_auto_change()
+		)
+		mode_row.add_child(mb)
+
+	var slider_row := HBoxContainer.new()
+	slider_row.add_theme_constant_override("separation", 8)
+	auto_box.add_child(slider_row)
+	slider_row.add_child(_make_label("Game runs", Color(0.84, 0.80, 0.72), 12))
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 10.0
+	slider.value = float(pct)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.tooltip_text = "Share of your trade capacity the game fills for you each month, opening the best routes and swapping out ones that lose money. Your own routes are never touched."
+	slider_row.add_child(slider)
+	var pct_lbl := _make_label("%d%%" % pct, Color(0.95, 0.92, 0.84), 12)
+	pct_lbl.custom_minimum_size = Vector2(40.0, 0.0)
+	slider_row.add_child(pct_lbl)
+	slider.value_changed.connect(func(v: float) -> void:
+		pct_lbl.text = "%d%%" % int(v)
+	)
+	slider.drag_ended.connect(func(changed: bool) -> void:
+		if changed:
+			_call_bridge("setTradeAutomation", [int(slider.value), mode], false)
+			_after_auto_change()
+	)
+
+	if pct > 0:
+		var on_row := HBoxContainer.new()
+		on_row.add_theme_constant_override("separation", 6)
+		auto_box.add_child(on_row)
+		var on_lbl := _make_label("The game runs %s capacity of routes for you (%s)." % [str(d.get("autoUsedText", "0")), "profit" if mode == 0 else "shortages"], Color(0.62, 0.86, 0.56), 11)
+		on_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		on_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		on_row.add_child(on_lbl)
+		var stop_btn := Button.new()
+		stop_btn.text = "Stop"
+		stop_btn.tooltip_text = "Stop the game trading for you. Its routes stay open and become yours to manage."
+		stop_btn.pressed.connect(func() -> void:
+			_call_bridge("setTradeAutomation", [0, mode], false)
+			_after_auto_change()
+		)
+		on_row.add_child(stop_btn)
+
+	if sugs.is_empty():
+		var none := _make_label("No good routes to suggest right now (no free capacity, or no profitable trips in range).", Color(0.70, 0.66, 0.58), 11)
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		auto_box.add_child(none)
+		return
+	for item in sugs:
+		if not (item is Dictionary):
+			continue
+		var sgg: Dictionary = item
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		auto_box.add_child(row)
+		var swatch := ColorRect.new()
+		swatch.custom_minimum_size = Vector2(10.0, 10.0)
+		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		swatch.color = Color(float(sgg.get("colorR", 200)) / 255.0, float(sgg.get("colorG", 170)) / 255.0, float(sgg.get("colorB", 80)) / 255.0)
+		row.add_child(swatch)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 1)
+		row.add_child(info)
+		var t_lbl := _make_label(str(sgg.get("titleText", "")), Color(0.95, 0.92, 0.84), 12)
+		t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(t_lbl)
+		var d_lbl := _make_label(str(sgg.get("detailsText", "")), Color(0.62, 0.86, 0.56), 11)
+		d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(d_lbl)
+		row.tooltip_text = str(sgg.get("pathText", ""))
+		var open_btn := Button.new()
+		open_btn.text = "Open"
+		open_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var g_i: int = int(sgg.get("goodIndex", -1))
+		var f_i: int = int(sgg.get("fromMarketIndex", -1))
+		var to_i: int = int(sgg.get("toMarketIndex", -1))
+		var vol: float = float(sgg.get("volume", 25.0))
+		open_btn.pressed.connect(func() -> void:
+			var res_v: Variant = _call_bridge("createTradeRoute", [g_i, f_i, to_i, vol], {})
+			var res: Dictionary = res_v if res_v is Dictionary else {}
+			action_refusal_text = "" if bool(res.get("created", false)) else str(res.get("refusalReason", ""))
+			_after_auto_change()
+		)
+		row.add_child(open_btn)
+
+func _after_auto_change() -> void:
+	_last_auto_sig = ""
+	if main_view != null and main_view.has_method("_after_economy_action"):
+		main_view.call("_after_economy_action")
+	else:
+		refresh()
 
 func _refresh_routes(d: Dictionary) -> void:
 	var routes_var: Variant = d.get("routes", [])
@@ -248,7 +384,10 @@ func _refresh_routes(d: Dictionary) -> void:
 		info.add_theme_constant_override("separation", 1)
 		row.add_child(info)
 
-		var title_lbl := _make_label(str(r.get("titleText", "")), Color(0.95, 0.92, 0.84), 12)
+		var title_txt: String = str(r.get("titleText", ""))
+		if bool(r.get("managed", false)):
+			title_txt += "  (run by the game)"
+		var title_lbl := _make_label(title_txt, Color(0.95, 0.92, 0.84), 12)
 		title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_child(title_lbl)
 

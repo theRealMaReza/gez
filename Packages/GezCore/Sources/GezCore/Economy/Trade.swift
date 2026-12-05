@@ -20,6 +20,9 @@ public struct TradeRoute: Sendable, Equatable, Codable {
     /// A player's route that kept losing money: it moves nothing until the
     /// trip pays again, then resumes by itself (owner, 5 Dec 2026).
     public var paused: Bool = false
+    /// Opened and run by the game for its owner (owner, 5 Dec 2026:
+    /// suggested trade slider). The player can still cancel it.
+    public var managed: Bool = false
 
     public init(owner: CountryID, good: GoodID, from: MarketID, to: MarketID, volume: Double) {
         self.owner = owner
@@ -30,7 +33,7 @@ public struct TradeRoute: Sendable, Equatable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case owner, good, from, to, volume, path, moved, profit, monthsLosing, paused
+        case owner, good, from, to, volume, path, moved, profit, monthsLosing, paused, managed
     }
 
     public init(from decoder: Decoder) throws {
@@ -46,6 +49,7 @@ public struct TradeRoute: Sendable, Equatable, Codable {
         monthsLosing = try c.decode(Int.self, forKey: .monthsLosing)
         // Saves from before 5 Dec 2026 have no paused routes.
         paused = try c.decodeIfPresent(Bool.self, forKey: .paused) ?? false
+        managed = try c.decode(Bool.self, forKey: .managed)
     }
 }
 
@@ -261,7 +265,7 @@ public enum TradeSystem {
 
     /// Value a link can carry this month (ports, roads, market halls and
     /// caravanserais at either end raise it).
-    static func linkCapacities(_ world: World) -> [Double] {
+    public static func linkCapacities(_ world: World) -> [Double] {
         let eco = world.economy
         let T = eco.buildings.typeCount
         func level(_ m: MarketID, _ key: String) -> Double {
