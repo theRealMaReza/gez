@@ -3180,6 +3180,42 @@ func _toggle_budget_window() -> void:
 		_close_top_left_windows("budget")
 	budget_ui.call("toggle_window")
 
+# ---------- one Economy window (owner's pick B, 5 Dec 2026) ----------
+# The Budget and Trade windows share one tab row, so they act as one
+# Economy window: Budget | Trade Routes | Markets | Loans.
+func economy_tabs(active: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	for spec in [["budget", "Budget"], ["trade", "Trade Routes"], ["markets", "Markets"], ["loans", "Loans"]]:
+		var b := Button.new()
+		b.theme_type_variation = "Tab"
+		b.toggle_mode = true
+		b.text = str(spec[1])
+		b.button_pressed = spec[0] == active
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var key: String = spec[0]
+		b.pressed.connect(func() -> void:
+			b.set_pressed_no_signal(key == active)
+			_open_economy_tab(key))
+		row.add_child(b)
+	return row
+
+func _open_economy_tab(key: String) -> void:
+	match key:
+		"budget", "loans":
+			if not _window_open(budget_ui, "budget_panel"):
+				_toggle_budget_window()
+			if key == "loans" and budget_ui != null and budget_ui.has_method("show_loans"):
+				budget_ui.call("show_loans")
+		"trade":
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
+		"markets":
+			_select_map_mode("markets")
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
+	call_deferred("_sync_side_bar")
+
 func _toggle_trade_window() -> void:
 	if trade_ui == null:
 		return
