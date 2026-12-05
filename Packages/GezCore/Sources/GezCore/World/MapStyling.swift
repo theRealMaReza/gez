@@ -290,6 +290,7 @@ public struct GameAlertInfo: Identifiable, Sendable, Equatable {
         case lowManpower
         case armyStarving
         case claimExpiring
+        case tradePaused
     }
 
     public let id: String

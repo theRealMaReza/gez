@@ -50,6 +50,13 @@ extension GameSession {
                                      label: "Low Manpower (\(Int((mp / maxMP * 100).rounded()))%)"))
         }
 
+        // Trade routes that paused themselves after losing money.
+        let paused = w.economy.routes.filter { $0.owner == player && $0.paused }.count
+        if paused > 0 {
+            out.append(GameAlertInfo(id: "trade-paused", kind: .tradePaused,
+                                     label: paused == 1 ? "A Trade Route Is Paused" : "\(paused) Trade Routes Paused"))
+        }
+
         // Idle helpers: a free diplomat; armies and fleets standing still in a war.
         let free = w.diplomacy.availableDiplomats(for: player, in: w)
         if free > 0 {

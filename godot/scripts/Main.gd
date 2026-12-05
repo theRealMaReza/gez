@@ -2899,9 +2899,9 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 func _refresh_play_as_button() -> void:
 	if bridge == null or play_as_btn == null:
 		return
-	var owner_name: String = str(_call_bridge("getSelectedOwnerName", [], ""))
-	play_as_btn.visible = not owner_name.is_empty()
-	play_as_btn.text = "Play as " + owner_name
+	# Owner, 5 Dec 2026: no "Play as …" once a game is running; you pick
+	# your country in the nation picker before the game starts.
+	play_as_btn.visible = false
 
 func _on_play_as_pressed() -> void:
 	var switched: bool = bool(_call_bridge("playAsSelectedOwner", [], false))
@@ -3401,6 +3401,9 @@ func _on_alert_pressed(alert: Dictionary) -> void:
 				_toggle_armies_window()
 		"idleFleet":
 			_toggle_fleets_window()
+		"tradePaused":
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
 		"lowManpower":
 			_toggle_armies_window()
 		"diplomatFree":
