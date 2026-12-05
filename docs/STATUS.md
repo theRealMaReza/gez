@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 5 December 2026 (**after v0.3: alerts, trade fixes, flags, the dark UI rework**; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
+Last updated: 5 December 2026 (**Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
 released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
 and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
 Releases with EOS online play and wax-seal icon, replacing Kayser; includes
@@ -34,7 +34,8 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
 - No music ever. Local saves only. No extra paid services (art: free
   models, our code, and paintings the owner makes in the Gemini app). Never ask for API keys in chat.
 - Build names: alpha **"Kayser"** (`v0.2-kayser`, 2 Dec 2026); play-test
-  build **"Fatih"** (`v0.3-fatih`, 4 Dec 2026).
+  build **"Fatih"** (`v0.3-fatih`, 4 Dec 2026); play-test build
+  **"Skanderbeg"** (`v0.4-skanderbeg`, 5 Dec 2026).
 
 ## Where things stand
 - Phases 0–18 and **20** done (map, economy, trade, characters,
@@ -291,9 +292,16 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   historical, 131 designed, #187); no "Play as …" in a game; **UI rework
   (#188): the dark look, five menu tabs, the province strip along the
   bottom, Diplomacy on clicking another country, one Economy window.**
+- **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) ✅** (Claude, 5 Dec
+  2026): `GameVersion` "0.4" (#189, save format still v5), builds from
+  `main` CI run `47552568095` (Epic in Mac and Windows, Linux loads the
+  1453 world), live at `https://therealmareza.github.io`. Published
+  before the slow debug test job finished (owner's call). **To do:** push
+  the tag `v0.4-skanderbeg` (commit `2eeb4d55`) from the Mac; the cloud
+  session can't push tags.
 
 ## Next
-1. Owner, when convenient: download and play-test **Fatih (`v0.3-fatih`)**
+1. Owner, when convenient: download and play-test **Skanderbeg (`v0.4-skanderbeg`)**
    (`https://therealmareza.github.io`), including Mission Trees, Phase 20.9
    changes, and **Play with Friends** (online via Epic join code or LAN;
    guide in `docs/MULTIPLAYER_TESTING.md`), plus paintings (`docs/ART_PROMPTS.md`).

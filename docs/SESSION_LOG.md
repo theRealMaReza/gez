@@ -413,3 +413,23 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   locally before pushing; it needs no Swift.
 - `[safe:]` exists only for some arrays in GezCore; Swift-syntax checks
   here don't catch type errors.
+
+## Session 24 (5 Dec 2026): Play-test build "Skanderbeg" (`v0.4-skanderbeg`) (Claude)
+- PR #189 set `GameVersion.current` to "0.4" (save format v5 unchanged);
+  merged at `2eeb4d55`. Main CI run `47552568095`: all three exports,
+  Epic multiplayer and lockstep passed; `stage_eos.sh` printed "Online
+  play (Epic) is in this build." in the Mac and Windows export logs
+  (that line only prints after the library is copied and `eos.json`
+  written); the Linux export printed "Gez: 1453 world loaded".
+- The owner chose not to wait for `Simulation tests, debug (Linux)`
+  (about 2 hours; it timed out at v0.3). Published with the website
+  Release workflow and `run_id=47552568095`.
+- **The cloud session cannot push tags** to the game repo: `git push` of a
+  tag and the git/tags API both got 403 from the proxy. The website
+  Release creates its own tag, so the download is not blocked; push the
+  game tag from the Mac.
+- `tools/ci/status.sh --wait` piped into `tail` shows nothing until it
+  ends; write to a file and read it instead. Its "No CI runs yet" line
+  can stay the only output for a long time even while the run is going.
+- Double quotes in the release notes are lost (the workflow puts the
+  notes inside a shell `"..."`); avoid them or fix the workflow.
