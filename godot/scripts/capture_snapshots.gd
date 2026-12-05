@@ -98,6 +98,18 @@ func _run_captures() -> void:
 	root_node.set("prov_show_build", false)
 	root_node.set("current_prov_tab", "overview")
 
+	# Owner's pick A (5 Dec 2026): each province tab must fit the strip
+	# without scrolling. Shot with the market window closed.
+	var mp0 = root_node.get("market_panel")
+	if mp0 is Control:
+		(mp0 as Control).visible = false
+	for tab in ["overview", "economy", "people", "military"]:
+		root_node.set("current_prov_tab", tab)
+		root_node.call("_refresh_province_panel")
+		await _save_shot("godot_province_%s.png" % tab)
+	root_node.set("current_prov_tab", "overview")
+	root_node.call("_refresh_province_panel")
+
 	# Close province/market panels for clean per-window captures.
 	var pp = root_node.get("province_panel")
 	if pp is Control:

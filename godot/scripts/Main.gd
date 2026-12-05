@@ -3081,19 +3081,33 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 	if sel_id >= 2:
 		prov_show_build = false
 		prov_show_shipbuild = false
+		# Owner, 5 Dec 2026: close up, a click opens only the province window.
+		# Zoomed out (once the big country names show), a click opens that
+		# country's diplomacy, or your own Realm window for your own land.
+		if _is_far_zoom():
+			var pd_v: Variant = _call_bridge("getSelectedProvinceDetails", [false], {})
+			var pd: Dictionary = pd_v if pd_v is Dictionary else {}
+			var owner_idx := int(pd.get("ownerIndex", -1))
+			if bool(pd.get("isForeignOwner", false)) and owner_idx >= 0:
+				province_panel.visible = false
+				_open_diplomacy_with(owner_idx)
+				return
+			if bool(pd.get("isPlayerOwned", false)):
+				province_panel.visible = false
+				if gov_ui != null and not bool(gov_ui.call("is_open")):
+					_toggle_government_window()
+				return
 		_refresh_province_panel()
-		# Owner, 5 Dec 2026: clicking another country's land brings up all
-		# its diplomacy (alliances, claims, war…), like EU4.
-		var pd_v: Variant = _call_bridge("getSelectedProvinceDetails", [false], {})
-		var pd: Dictionary = pd_v if pd_v is Dictionary else {}
-		var owner_idx := int(pd.get("ownerIndex", -1))
-		if bool(pd.get("isForeignOwner", false)) and owner_idx >= 0:
-			_open_diplomacy_with(owner_idx)
 	elif sel_sea > 0:
 		_refresh_sea_panel()
 	else:
 		province_panel.visible = false
 		sea_panel.visible = false
+
+## True once the map is zoomed out far enough to show big country names
+## instead of province names (same test as MapLabelsLayer).
+func _is_far_zoom() -> bool:
+	return MapScale.look(zoom) < 1.1
 
 func _refresh_play_as_button() -> void:
 	if bridge == null or play_as_btn == null:

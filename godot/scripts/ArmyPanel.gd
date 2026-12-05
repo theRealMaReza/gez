@@ -785,19 +785,19 @@ func append_province_military_sections(parent: VBoxContainer, d: Dictionary) -> 
 			)
 			levy_row.add_child(disb_btn)
 
+		# Owner, 5 Dec 2026: the recruit list opens in the province window's
+		# small window above the strip (ProvinceDrawer._refresh_popup), so the
+		# strip itself never has to scroll.
 		var rec_toggle := Button.new()
-		rec_toggle.text = "Hide Recruit Menu" if prov_show_recruit else "Recruit Regiments..."
+		rec_toggle.text = "Recruit Regiments..."
 		rec_toggle.pressed.connect(func() -> void:
-			prov_show_recruit = not prov_show_recruit
+			if main_view != null and main_view.get("province_drawer") != null:
+				main_view.get("province_drawer").call("_close_popup")
+			prov_show_recruit = true
 			if main_view != null:
 				main_view.call("_refresh_province_panel")
 		)
 		parent.add_child(rec_toggle)
-
-		if prov_show_recruit:
-			var units_var: Variant = d.get("recruitUnits", [])
-			var units: Array = units_var if units_var is Array else []
-			_build_recruit_unit_rows(parent, units, prov_idx)
 
 	# 2. Fortress & Siege progress + Storm Assault button
 	var fort_lvl: int = int(d.get("fortLevel", 0))

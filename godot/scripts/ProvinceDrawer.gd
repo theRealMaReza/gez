@@ -24,9 +24,20 @@ var prov_status_label: Label
 var prov_tab_buttons: Dictionary = {}
 var prov_content_box: VBoxContainer   # filled by the tab builders, then flowed into columns
 var prov_columns: HBoxContainer       # the strip's columns (owner's pick B, 5 Dec 2026)
+var prov_columns_clip: Control        # holds prov_columns; clips instead of scrolling
+var prov_summary_box: VBoxContainer   # key numbers under the name (owner's pick A, 5 Dec 2026)
+var prov_overflow: Array = []         # rows that did not fit; shown by the "More..." button
+# A small window above the strip for long lists (build, shipyard, recruit, More...)
+var prov_popup: PanelContainer
+var prov_popup_title: Label
+var prov_popup_box: VBoxContainer
+var prov_popup_kind: String = ""
 const STRIP_H := 262.0
-const LEFT_W := 290.0
-const COL_W := 300.0
+const LEFT_W := 270.0
+const COL_W := 270.0
+const COL_SEP := 18.0
+const TAB_ROW_H := 40.0
+const TABS := [["overview", "Overview"], ["economy", "Economy"], ["people", "People"], ["military", "Military"]]
 var current_prov_tab: String = "overview"
 var prov_show_build: bool = false
 var prov_show_shipbuild: bool = false
@@ -134,36 +145,48 @@ func _build_province_panel() -> void:
 	prov_status_label = _make_label("", Color(0.78, 0.73, 0.64), 12)
 	vbox.add_child(prov_status_label)
 
-	# Tabs: Overview, Economy, People
+	# Key numbers, always visible whatever the tab (owner's pick A, 5 Dec 2026)
+	vbox.add_child(HSeparator.new())
+	prov_summary_box = VBoxContainer.new()
+	prov_summary_box.add_theme_constant_override("separation", 3)
+	vbox.add_child(prov_summary_box)
+
+	strip.add_child(VSeparator.new())
+
+	# Right side: the four tabs on top, the tab's contents in columns below.
+	# Nothing scrolls: rows that do not fit go behind a "More..." button.
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	strip.add_child(right)
 	var tabs_row := HBoxContainer.new()
-	tabs_row.add_theme_constant_override("separation", 4)
-	vbox.add_child(tabs_row)
+	tabs_row.add_theme_constant_override("separation", 6)
+	right.add_child(tabs_row)
 	prov_tab_buttons.clear()
-	for tab_spec in [["overview", "Overview"], ["economy", "Economy"], ["people", "People"]]:
+	for tab_spec in TABS:
 		var tk: String = tab_spec[0]
 		var tt: String = tab_spec[1]
 		var tb := Button.new()
 		tb.text = tt
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(118.0, 0.0)
 		var tab_key := tk
 		tb.pressed.connect(func() -> void:
 			current_prov_tab = tab_key
+			_close_popup()
 			refresh_province()
 		)
 		tabs_row.add_child(tb)
 		prov_tab_buttons[tk] = tb
 
-	strip.add_child(VSeparator.new())
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0.0, STRIP_H - 30.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	strip.add_child(scroll)
+	prov_columns_clip = Control.new()
+	prov_columns_clip.clip_contents = true
+	prov_columns_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prov_columns_clip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	prov_columns_clip.custom_minimum_size = Vector2(0.0, STRIP_H - TAB_ROW_H - 30.0)
+	right.add_child(prov_columns_clip)
 	prov_columns = HBoxContainer.new()
-	prov_columns.add_theme_constant_override("separation", 18)
-	scroll.add_child(prov_columns)
+	prov_columns.add_theme_constant_override("separation", int(COL_SEP))
+	prov_columns_clip.add_child(prov_columns)
 	# The tab builders fill this (hidden) list; _flow_columns() then deals
 	# its rows into columns across the strip.
 	prov_content_box = VBoxContainer.new()
@@ -175,6 +198,58 @@ func _build_province_panel() -> void:
 	province_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 12)
 	province_panel.offset_right = -92.0   # clear of the zoom and map-mode buttons
 	province_panel.offset_top = -(STRIP_H + 12.0)
+	_build_popup()
+
+## A small window just above the strip, for lists too long for it: the
+## build menu, the shipyard, recruiting and the "More..." rows.
+func _build_popup() -> void:
+	prov_popup = PanelContainer.new()
+	prov_popup.name = "ProvincePopup"
+	prov_popup.visible = false
+	prov_popup.add_theme_stylebox_override("panel", _make_panel_style())
+	add_child(prov_popup)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	prov_popup.add_child(v)
+	var hdr := HBoxContainer.new()
+	v.add_child(hdr)
+	prov_popup_title = _make_label("", Color(0.97, 0.90, 0.68), 16)
+	GezStyle.as_title(prov_popup_title)
+	prov_popup_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(prov_popup_title)
+	var close_btn := GezStyle.medallion_button("close", 28.0)
+	close_btn.tooltip_text = "Close"
+	close_btn.pressed.connect(func() -> void:
+		_close_popup()
+		refresh_province()
+	)
+	hdr.add_child(close_btn)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(440.0, 360.0)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	prov_popup_box = VBoxContainer.new()
+	prov_popup_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prov_popup_box.add_theme_constant_override("separation", 5)
+	sc.add_child(prov_popup_box)
+	prov_popup.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	prov_popup.offset_left = 12.0 + LEFT_W + 24.0
+	prov_popup.offset_bottom = -(STRIP_H + 18.0)
+
+func _open_popup(kind: String, title: String) -> void:
+	prov_popup_kind = kind
+	prov_popup_title.text = title
+	_clear_children(prov_popup_box)
+	prov_popup.visible = true
+
+func _close_popup() -> void:
+	prov_popup_kind = ""
+	if prov_popup != null:
+		prov_popup.visible = false
+	prov_show_build = false
+	prov_show_shipbuild = false
+	if main != null and main.army_ui != null:
+		main.army_ui.set("prov_show_recruit", false)
 
 func _build_sea_panel() -> void:
 	sea_panel = PanelContainer.new()
@@ -220,10 +295,13 @@ func refresh_province() -> void:
 	var d: Dictionary = _call_bridge("getSelectedProvinceDetails", [prov_people_show_state], {})
 	if not bool(d.get("hasSelection", false)):
 		province_panel.visible = false
+		if prov_popup != null:
+			prov_popup.visible = false
 		_last_prov_sig = ""
 		return
 
-	var sig := "%s|%s|%s|%s" % [current_prov_tab, str(prov_show_build), str(prov_show_shipbuild), var_to_str(d)]
+	var show_recruit: bool = main.army_ui != null and bool(main.army_ui.get("prov_show_recruit"))
+	var sig := "%s|%s|%s|%s|%s" % [current_prov_tab, str(prov_show_build), str(prov_show_shipbuild), str(show_recruit), var_to_str(d)]
 	if sig == _last_prov_sig and province_panel.visible:
 		return
 	_last_prov_sig = sig
@@ -259,10 +337,19 @@ func refresh_province() -> void:
 		var btn: Button = prov_tab_buttons[k]
 		btn.modulate = Color(1.0, 0.88, 0.40) if k == current_prov_tab else Color(0.86, 0.84, 0.78)
 
+	var p_idx: int = int(d.get("provinceIndex", -1))
+	var cal_v: Variant = _call_bridge("getProvinceCalamityDetails", [p_idx], {}) if p_idx >= 0 else {}
+	var cal: Dictionary = cal_v if cal_v is Dictionary else {}
+	_fill_summary(d, cal)
+
 	_clear_children(prov_content_box)
 	for c in prov_columns.get_children():
 		prov_columns.remove_child(c)
 		c.queue_free()
+	for o in prov_overflow:
+		if is_instance_valid(o) and (o as Node).get_parent() == null:
+			(o as Node).queue_free()
+	prov_overflow.clear()
 	match current_prov_tab:
 		"overview":
 			_build_province_overview_tab(d)
@@ -270,27 +357,77 @@ func refresh_province() -> void:
 			_build_province_economy_tab(d)
 		"people":
 			_build_province_people_tab(d)
+		"military":
+			_build_province_military_tab(d)
 	_flow_columns()
+	_refresh_popup(d)
+
+## The numbers under the province's name (owner's pick A, 5 Dec 2026).
+func _fill_summary(d: Dictionary, cal: Dictionary) -> void:
+	_clear_children(prov_summary_box)
+	var p_idx: int = int(d.get("provinceIndex", -1))
+	_add_kv_row(prov_summary_box, "Development", str(d.get("developmentText", "")), "Province Development", "Raises local tax base, trade production, manpower recovery, fort capacity and building slots.")
+	_add_kv_row(prov_summary_box, "Population", str(d.get("populationText", "0")), "Total Inhabitants", "Combined population supporting taxes, production, manpower and sailors.")
+	if bool(cal.get("hasProvince", false)):
+		var unrest: float = float(cal.get("unrest", 0.0))
+		var u_row := _add_kv_row(prov_summary_box, "Unrest", "%s / 100" % str(cal.get("unrestText", "0")))
+		var u_col: Color = Color(0.96, 0.42, 0.38) if unrest >= 40.0 else (Color(0.96, 0.78, 0.40) if unrest >= 20.0 else Color(0.62, 0.86, 0.56))
+		(u_row.get_child(1) as Label).add_theme_color_override("font_color", GezStyle.ink(u_col))
+		if p_idx >= 0:
+			bind_breakdown(u_row, func() -> Variant: return _call_bridge("getUnrestBreakdown", [p_idx], {}), "Province Unrest Breakdown")
+	var sup_row := _add_kv_row(prov_summary_box, "Supply", str(d.get("supplyText", "")))
+	if p_idx >= 0:
+		bind_breakdown(sup_row, func() -> Variant: return _call_bridge("getProvinceSupplyBreakdown", [p_idx], {}), "Province Supply Limit")
+	var fort_lvl: int = int(d.get("fortLevel", 0))
+	if fort_lvl > 0:
+		_add_kv_row(prov_summary_box, "Fortress", "Lv %d · %d" % [fort_lvl, int(d.get("fortGarrison", 0))], "Fortress", "Fort level and the men in its garrison.")
+	var worth: String = str(d.get("worthText", ""))
+	if not worth.is_empty():
+		_add_kv_row(prov_summary_box, "Worth", worth.split(" · ")[0], "Total Monthly Value", "Estimated combined market value of all goods produced in this province.")
 
 ## Deal the tab's rows into columns across the strip, starting a new column
 ## when the current one is full. Headings (and separators) never end a column.
+## Owner, 5 Dec 2026: the strip never scrolls. When the columns run out of
+## room, the rest goes behind a "More..." button that opens a small window.
 func _flow_columns() -> void:
-	var max_h := STRIP_H - 44.0
+	var max_h := STRIP_H - TAB_ROW_H - 40.0
+	var avail_w := prov_columns_clip.size.x
+	if avail_w < COL_W:
+		avail_w = get_viewport_rect().size.x + province_panel.offset_right - 12.0 - LEFT_W - 60.0
+	var max_cols: int = maxi(1, int(floor((avail_w + COL_SEP) / (COL_W + COL_SEP))))
+	var more_h := 34.0
 	var col: VBoxContainer = null
+	var cols := 0
 	var h := 0.0
 	var pending_heading: Array = []
-	for k in prov_content_box.get_children():
+	var items: Array = prov_content_box.get_children()
+	for k in items:
 		prov_content_box.remove_child(k)
+	for n in range(items.size()):
+		var k: Node = items[n]
+		if not prov_overflow.is_empty():
+			prov_overflow.append(k)
+			continue
 		var kh := 0.0
 		if k is Control:
-			(k as Control).custom_minimum_size.x = maxf((k as Control).custom_minimum_size.x, 0.0)
 			kh = (k as Control).get_combined_minimum_size().y
 		var is_heading := k is HSeparator or (k is Label and (k as Label).theme_type_variation == "Heading")
-		if col == null or (h > 0.0 and h + kh > max_h):
+		var limit := max_h - (more_h if cols == max_cols else 0.0)
+		if col == null or (h > 0.0 and h + kh > limit):
+			if cols >= max_cols:
+				# out of room: this row and the rest go behind "More..."
+				for ph in pending_heading:
+					ph.get_parent().remove_child(ph)
+					prov_overflow.append(ph)
+				pending_heading.clear()
+				if not (k is HSeparator):
+					prov_overflow.append(k)
+				continue
 			col = VBoxContainer.new()
 			col.custom_minimum_size = Vector2(COL_W, 0.0)
 			col.add_theme_constant_override("separation", 5)
 			prov_columns.add_child(col)
+			cols += 1
 			h = 0.0
 			# a heading left at the foot of the last column moves with its rows
 			for ph in pending_heading:
@@ -298,12 +435,65 @@ func _flow_columns() -> void:
 				col.add_child(ph)
 				h += (ph as Control).get_combined_minimum_size().y + 5.0
 			pending_heading.clear()
+			if k is HSeparator:
+				continue   # no rule at the top of a column
 		col.add_child(k)
 		h += kh + 5.0
 		if is_heading:
 			pending_heading = [k]
 		else:
 			pending_heading.clear()
+	if not prov_overflow.is_empty() and col != null:
+		var more := Button.new()
+		more.text = "More... (%d)" % prov_overflow.size()
+		more.tooltip_text = "Show the rest of this tab"
+		more.pressed.connect(func() -> void:
+			_open_popup("more", "%s: %s" % [prov_title_label.text, _tab_title(current_prov_tab)])
+			for o in prov_overflow:
+				if is_instance_valid(o):
+					prov_popup_box.add_child(o)
+			prov_overflow.clear()
+		)
+		col.add_child(more)
+
+func _tab_title(key: String) -> String:
+	for t in TABS:
+		if t[0] == key:
+			return t[1]
+	return key
+
+## A section heading inside a tab.
+func _heading(txt: String) -> Label:
+	var l := _make_label(txt, Color(0.95, 0.88, 0.65), 13)
+	l.theme_type_variation = "Heading"
+	prov_content_box.add_child(l)
+	return l
+
+## Keeps the small window above the strip in step with the build, shipyard
+## and recruit buttons.
+func _refresh_popup(d: Dictionary) -> void:
+	var show_recruit: bool = main.army_ui != null and bool(main.army_ui.get("prov_show_recruit"))
+	var name_txt: String = str(d.get("name", "Province"))
+	if prov_show_build and bool(d.get("isPlayerOwned", false)):
+		_open_popup("build", "Build in " + name_txt)
+		_fill_build_menu(d, prov_popup_box)
+	elif prov_show_shipbuild:
+		_open_popup("ships", "Shipyard: " + name_txt)
+		_fill_shipyard(d, prov_popup_box)
+	elif show_recruit and bool(d.get("isPlayerOwned", false)):
+		_open_popup("recruit", "Recruit in " + name_txt)
+		var units_var: Variant = d.get("recruitUnits", [])
+		var units: Array = units_var if units_var is Array else []
+		main.army_ui.call("_build_recruit_unit_rows", prov_popup_box, units, int(d.get("provinceIndex", -1)))
+	elif prov_popup_kind == "more" and prov_popup.visible:
+		_clear_children(prov_popup_box)
+		for o in prov_overflow:
+			if is_instance_valid(o):
+				prov_popup_box.add_child(o)
+		prov_overflow.clear()
+	else:
+		prov_popup_kind = ""
+		prov_popup.visible = false
 
 func _add_kv_row(parent: VBoxContainer, label_txt: String, value_txt: String, tip_title: String = "", tip_body: String = "") -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -438,52 +628,50 @@ func _build_province_overview_tab(d: Dictionary) -> void:
 			)
 			claim_row.add_child(fab_btn)
 
-	_add_kv_row(prov_content_box, "Development", str(d.get("developmentText", "")), "Province Development", "Raises local tax base, trade production, manpower recovery, fort capacity and building slots.")
 	_add_kv_row(prov_content_box, "Land", str(d.get("landText", "")), "Terrain & Geography", "Affects army combat width, movement speed, attacker terrain penalties and supply capacity.")
 	var river_txt: String = str(d.get("riverBordersText", ""))
 	if not river_txt.is_empty():
 		_add_kv_row(prov_content_box, "River borders", river_txt, "River Crossings", "Attacking across a river inflicts a crossing penalty in land battles unless outmanoeuvred.")
-	var sup_row := _add_kv_row(prov_content_box, "Supply limit", str(d.get("supplyText", "")))
-	if prov_idx_here >= 0:
-		bind_breakdown(sup_row, func() -> Variant: return _call_bridge("getProvinceSupplyBreakdown", [prov_idx_here], {}), "Province Supply Limit")
+	_append_holy_lines(d)
+	_append_province_tech_section(prov_idx_here)
 
-	if main.army_ui != null:
-		main.army_ui.call("append_province_military_sections", prov_content_box, d)
-
-	_append_province_docks_section(d)
-
-	prov_content_box.add_child(HSeparator.new())
-
-	# Buildings section
-	_add_kv_row(prov_content_box, "Buildings", str(d.get("slotsText", "0 / 0 slots")))
+	# Buildings: small cards, two to a row; effects and upkeep on hover
+	_heading("Buildings  " + str(d.get("slotsText", "0 / 0 slots")))
 	var built_details_var: Variant = d.get("builtBuildingDetails", [])
 	var built_details: Array = built_details_var if built_details_var is Array else []
 	if not built_details.is_empty():
-		for bd in built_details:
-			if bd is Dictionary:
-				var bdict: Dictionary = bd
-				var bname: String = str(bdict.get("name", ""))
-				var blvl: int = int(bdict.get("level", 1))
-				var bmax: int = int(bdict.get("maxLevel", 3))
-				var bup: String = str(bdict.get("upkeepText", ""))
-				var title_txt := "%s Lv %d/%d" % [bname, blvl, bmax]
-				if not bup.is_empty():
-					title_txt += " · upkeep %s" % bup
-				var b_row := HBoxContainer.new()
-				b_row.add_theme_constant_override("separation", 6)
-				prov_content_box.add_child(b_row)
-				var b_icon := GezStyle.building_icon(bname)
-				if b_icon != null:
-					b_row.add_child(GezStyle.icon_rect(b_icon, 34.0))
-				var b_title := _make_label(title_txt, Color(0.94, 0.90, 0.80), 12)
-				b_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				b_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				b_row.add_child(b_title)
-				var beff: String = str(bdict.get("effectText", ""))
-				if not beff.is_empty():
-					var eff_lbl := _make_label("  " + beff, Color(0.76, 0.72, 0.64), 11)
-					eff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					prov_content_box.add_child(eff_lbl)
+		var grid: GridContainer = null
+		for n in range(built_details.size()):
+			var bd: Variant = built_details[n]
+			if not (bd is Dictionary):
+				continue
+			if grid == null or grid.get_child_count() >= 2:
+				grid = GridContainer.new()
+				grid.columns = 2
+				grid.add_theme_constant_override("h_separation", 6)
+				prov_content_box.add_child(grid)
+			var bdict: Dictionary = bd
+			var bname: String = str(bdict.get("name", ""))
+			var blvl: int = int(bdict.get("level", 1))
+			var bmax: int = int(bdict.get("maxLevel", 3))
+			var bup: String = str(bdict.get("upkeepText", ""))
+			var beff: String = str(bdict.get("effectText", ""))
+			var card := HBoxContainer.new()
+			card.custom_minimum_size = Vector2((COL_W - 6.0) * 0.5, 0.0)
+			card.add_theme_constant_override("separation", 4)
+			var b_icon := GezStyle.building_icon(bname)
+			if b_icon != null:
+				card.add_child(GezStyle.icon_rect(b_icon, 26.0))
+			var b_title := _make_label("%s %d/%d" % [bname, blvl, bmax], Color(0.94, 0.90, 0.80), 12)
+			b_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b_title.clip_text = true
+			b_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			card.add_child(b_title)
+			var tip := beff
+			if not bup.is_empty():
+				tip += ("\n" if not tip.is_empty() else "") + "Upkeep " + bup
+			bind_tip(card, "%s (level %d of %d)" % [bname, blvl, bmax], tip)
+			grid.add_child(card)
 	else:
 		var built_arr: Array = d.get("builtBuildings", [])
 		if built_arr.is_empty():
@@ -514,112 +702,112 @@ func _build_province_overview_tab(d: Dictionary) -> void:
 			prov_content_box.add_child(c_row)
 
 	if is_mine:
-		var build_toggle := Button.new()
-		build_toggle.text = "Hide Build Menu" if prov_show_build else "Build..."
-		build_toggle.pressed.connect(func() -> void:
-			prov_show_build = not prov_show_build
+		var build_btn := Button.new()
+		build_btn.text = "Build..."
+		build_btn.tooltip_text = "Choose a building to build or upgrade here"
+		build_btn.pressed.connect(func() -> void:
+			_close_popup()
+			prov_show_build = true
 			refresh_province()
 		)
-		prov_content_box.add_child(build_toggle)
+		prov_content_box.add_child(build_btn)
 
-		if prov_show_build:
-			var cat_row := HBoxContainer.new()
-			cat_row.add_theme_constant_override("separation", 4)
-			prov_content_box.add_child(cat_row)
-			var cats: Array = d.get("buildCategories", [])
-			for cat in cats:
-				if cat is Dictionary:
-					var ck: String = str(cat.get("key", ""))
-					var ct: String = str(cat.get("title", ck))
-					var cbtn := Button.new()
-					cbtn.text = ct
-					cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					if ck == prov_build_category:
-						cbtn.modulate = Color(1.0, 0.88, 0.40)
-					var cat_key := ck
-					cbtn.pressed.connect(func() -> void:
-						prov_build_category = cat_key
-						refresh_province()
-					)
-					cat_row.add_child(cbtn)
+## The build menu, in the small window above the strip.
+func _fill_build_menu(d: Dictionary, box: VBoxContainer) -> void:
+	var cat_row := HBoxContainer.new()
+	cat_row.add_theme_constant_override("separation", 4)
+	box.add_child(cat_row)
+	var cats: Array = d.get("buildCategories", [])
+	for cat in cats:
+		if cat is Dictionary:
+			var ck: String = str(cat.get("key", ""))
+			var ct: String = str(cat.get("title", ck))
+			var cbtn := Button.new()
+			cbtn.text = ct
+			cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if ck == prov_build_category:
+				cbtn.modulate = Color(1.0, 0.88, 0.40)
+			var cat_key := ck
+			cbtn.pressed.connect(func() -> void:
+				prov_build_category = cat_key
+				refresh_province()
+			)
+			cat_row.add_child(cbtn)
 
-			var options: Array = d.get("buildableOptions", [])
-			for opt in options:
-				if not (opt is Dictionary):
-					continue
-				if str(opt.get("category", "")) != prov_build_category:
-					continue
-				var t_idx: int = int(opt.get("typeIndex", -1))
-				var b_name: String = str(opt.get("name", ""))
-				var base_name: String = str(opt.get("baseName", b_name))
-				var cur_lvl: int = int(opt.get("currentLevel", 0))
-				var max_lvl: int = int(opt.get("maxLevel", 3))
-				var next_lvl: int = int(opt.get("level", 1))
-				var b_cost: int = int(opt.get("cost", 0))
-				var b_ducats_base: int = int(opt.get("ducatsBase", b_cost))
-				var b_months: int = int(opt.get("months", 0))
-				var mats_txt: String = str(opt.get("materialsText", "None"))
-				var can_build: bool = bool(opt.get("canBuild", false))
-				var is_applicable: bool = bool(opt.get("isApplicable", true))
-				var refusal: String = str(opt.get("refusalReason", ""))
-				var effect: String = str(opt.get("effectText", ""))
+	var options: Array = d.get("buildableOptions", [])
+	for opt in options:
+		if not (opt is Dictionary):
+			continue
+		if str(opt.get("category", "")) != prov_build_category:
+			continue
+		var t_idx: int = int(opt.get("typeIndex", -1))
+		var b_name: String = str(opt.get("name", ""))
+		var base_name: String = str(opt.get("baseName", b_name))
+		var cur_lvl: int = int(opt.get("currentLevel", 0))
+		var max_lvl: int = int(opt.get("maxLevel", 3))
+		var next_lvl: int = int(opt.get("level", 1))
+		var b_cost: int = int(opt.get("cost", 0))
+		var b_ducats_base: int = int(opt.get("ducatsBase", b_cost))
+		var b_months: int = int(opt.get("months", 0))
+		var mats_txt: String = str(opt.get("materialsText", "None"))
+		var can_build: bool = bool(opt.get("canBuild", false))
+		var is_applicable: bool = bool(opt.get("isApplicable", true))
+		var refusal: String = str(opt.get("refusalReason", ""))
+		var effect: String = str(opt.get("effectText", ""))
 
-				var card := VBoxContainer.new()
-				card.add_theme_constant_override("separation", 2)
-				prov_content_box.add_child(card)
+		var card := VBoxContainer.new()
+		card.add_theme_constant_override("separation", 2)
+		box.add_child(card)
 
-				var hdr := HBoxContainer.new()
-				hdr.add_theme_constant_override("separation", 6)
-				card.add_child(hdr)
+		var hdr := HBoxContainer.new()
+		hdr.add_theme_constant_override("separation", 6)
+		card.add_child(hdr)
 
-				var lvl_str := "Lv %d/%d" % [cur_lvl, max_lvl] if cur_lvl >= max_lvl else "Lv %d → %d/%d" % [cur_lvl, next_lvl, max_lvl]
-				var title_col := Color(0.95, 0.92, 0.84) if (can_build or is_applicable) else Color(0.62, 0.58, 0.52)
-				var opt_icon := GezStyle.building_icon(base_name)
-				if opt_icon != null:
-					var oi := GezStyle.icon_rect(opt_icon, 40.0)
-					if not (can_build or is_applicable):
-						oi.modulate = Color(1, 1, 1, 0.5)
-					hdr.add_child(oi)
-				var title_lbl := _make_label("%s (%s)" % [base_name, lvl_str], title_col, 12)
-				title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				hdr.add_child(title_lbl)
+		var lvl_str := "Lv %d/%d" % [cur_lvl, max_lvl] if cur_lvl >= max_lvl else "Lv %d → %d/%d" % [cur_lvl, next_lvl, max_lvl]
+		var title_col := Color(0.95, 0.92, 0.84) if (can_build or is_applicable) else Color(0.62, 0.58, 0.52)
+		var opt_icon := GezStyle.building_icon(base_name)
+		if opt_icon != null:
+			var oi := GezStyle.icon_rect(opt_icon, 40.0)
+			if not (can_build or is_applicable):
+				oi.modulate = Color(1, 1, 1, 0.5)
+			hdr.add_child(oi)
+		var title_lbl := _make_label("%s (%s)" % [base_name, lvl_str], title_col, 12)
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr.add_child(title_lbl)
 
-				var b_btn := Button.new()
-				b_btn.text = "%dd · %d mo" % [b_cost, b_months]
-				b_btn.disabled = not can_build
-				b_btn.tooltip_text = refusal if not refusal.is_empty() else ("Build " + b_name)
-				var build_idx := t_idx
-				b_btn.pressed.connect(func() -> void:
-					if bool(_call_bridge("buildInSelectedProvince", [build_idx], false)):
-						main.play_sfx("building_finished")
-						main._after_economy_action()
-				)
-				hdr.add_child(b_btn)
+		var b_btn := Button.new()
+		b_btn.text = "%dd · %d mo" % [b_cost, b_months]
+		b_btn.disabled = not can_build
+		b_btn.tooltip_text = refusal if not refusal.is_empty() else ("Build " + b_name)
+		var build_idx := t_idx
+		b_btn.pressed.connect(func() -> void:
+			if bool(_call_bridge("buildInSelectedProvince", [build_idx], false)):
+				main.play_sfx("building_finished")
+				main._after_economy_action()
+		)
+		hdr.add_child(b_btn)
 
-				var cost_txt := "Cost: %dd (base %dd) · Goods: %s" % [b_cost, b_ducats_base, mats_txt]
-				var cost_lbl := _make_label(cost_txt, Color(0.82, 0.78, 0.70), 11)
-				cost_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				card.add_child(cost_lbl)
+		var cost_txt := "Cost: %dd (base %dd) · Goods: %s" % [b_cost, b_ducats_base, mats_txt]
+		var cost_lbl := _make_label(cost_txt, Color(0.82, 0.78, 0.70), 11)
+		cost_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(cost_lbl)
 
-				if not effect.is_empty():
-					var eff_lbl := _make_label(effect, Color(0.72, 0.78, 0.68), 11)
-					eff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					card.add_child(eff_lbl)
+		if not effect.is_empty():
+			var eff_lbl := _make_label(effect, Color(0.72, 0.78, 0.68), 11)
+			eff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			card.add_child(eff_lbl)
 
-				if not can_build and not refusal.is_empty():
-					var ref_col := Color(0.95, 0.44, 0.38) if is_applicable else Color(0.70, 0.55, 0.50)
-					var ref_lbl := _make_label(refusal, ref_col, 11)
-					ref_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					card.add_child(ref_lbl)
+		if not can_build and not refusal.is_empty():
+			var ref_col := Color(0.95, 0.44, 0.38) if is_applicable else Color(0.70, 0.55, 0.50)
+			var ref_lbl := _make_label(refusal, ref_col, 11)
+			ref_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			card.add_child(ref_lbl)
 
-				card.add_child(HSeparator.new())
+		card.add_child(HSeparator.new())
 
 func _build_province_economy_tab(d: Dictionary) -> void:
 	var hdr := HBoxContainer.new()
 	prov_content_box.add_child(hdr)
-	var e_lbl := _make_label("Economy", Color(0.96, 0.90, 0.72), 14)
-	e_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr.add_child(e_lbl)
 
 	var m_idx: int = int(d.get("marketIndex", -1))
 	var m_name: String = str(d.get("marketName", ""))
@@ -629,7 +817,9 @@ func _build_province_economy_tab(d: Dictionary) -> void:
 		m_btn.tooltip_text = "Show prices, supply and demand in this market"
 		var market_id := m_idx
 		m_btn.pressed.connect(func() -> void: main._open_market_panel(market_id))
+		m_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hdr.add_child(m_btn)
+	_heading("Goods made here")
 
 	var goods: Array = d.get("goodsProduced", [])
 	for g in goods:
@@ -705,12 +895,9 @@ func _build_province_people_tab(d: Dictionary) -> void:
 	)
 	hdr.add_child(btn_state)
 
-	_add_kv_row(prov_content_box, "Population", str(d.get("populationText", "0")), "Total Inhabitants", "Combined population supporting taxes, production, manpower and sailors.")
-	_add_kv_row(prov_content_box, "In service", str(d.get("militaryServiceText", "None")), "Soldiers & Sailors from Here", str(d.get("militaryServiceTip", "")))
-
-	prov_content_box.add_child(_make_label("Cultures", Color(0.84, 0.78, 0.66), 12))
+	_heading("Cultures")
 	var cultures: Array = d.get("cultures", [])
-	for c_item in cultures:
+	for c_item in _top_with_rest(cultures, 5, "other cultures"):
 		if c_item is Dictionary:
 			var cname: String = str(c_item.get("name", ""))
 			var speaks: String = str(c_item.get("speaksText", ""))
@@ -718,10 +905,9 @@ func _build_province_people_tab(d: Dictionary) -> void:
 			var lang_tip: String = str(c_item.get("languageTip", ""))
 			_add_kv_row(prov_content_box, label_txt, str(c_item.get("percentText", "")), cname if not lang_tip.is_empty() else "", lang_tip)
 
-	prov_content_box.add_child(HSeparator.new())
-	prov_content_box.add_child(_make_label("Religions", Color(0.84, 0.78, 0.66), 12))
+	_heading("Religions")
 	var religions: Array = d.get("religions", [])
-	for r_item in religions:
+	for r_item in _top_with_rest(religions, 4, "other faiths"):
 		if r_item is Dictionary:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 6)
@@ -739,9 +925,9 @@ func _build_province_people_tab(d: Dictionary) -> void:
 			row.add_child(rl)
 			row.add_child(_make_label(str(r_item.get("percentText", "")), Color(0.95, 0.92, 0.84), 12))
 
-	prov_content_box.add_child(HSeparator.new())
 	var classes: Array = d.get("classes", [])
 	if not classes.is_empty():
+		_heading("Classes")
 		var cls_row := HBoxContainer.new()
 		cls_row.add_theme_constant_override("separation", 8)
 		prov_content_box.add_child(cls_row)
@@ -760,7 +946,7 @@ func _build_province_people_tab(d: Dictionary) -> void:
 		prov_content_box.add_child(s_lbl)
 
 	if not prov_people_show_state:
-		prov_content_box.add_child(HSeparator.new())
+		_heading("Faith & culture")
 		var p_idx: int = int(d.get("provinceIndex", -1))
 		var is_mine: bool = bool(d.get("isPlayerOwned", false))
 		var conv_rate := str(d.get("monthlyConversionRateText", "—"))
@@ -787,29 +973,7 @@ func _build_province_people_tab(d: Dictionary) -> void:
 			"Net monthly migration from war/plague/famine and current physical devastation reducing local output."
 		)
 
-		var hs_list: Array = d.get("holySites", [])
-		for hs_v in hs_list:
-			if hs_v is Dictionary:
-				var hs: Dictionary = hs_v
-				var hl := _make_label(
-					"Holy Site: %s (%s)" % [str(hs.get("name", "")), str(hs.get("religions", ""))],
-					Color(0.95, 0.84, 0.42),
-					12
-				)
-				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				prov_content_box.add_child(hl)
-
-		var rc_v: Variant = d.get("reformationCentre", {})
-		if rc_v is Dictionary and bool((rc_v as Dictionary).get("exists", false)):
-			var rc := rc_v as Dictionary
-			prov_content_box.add_child(_make_label(
-				"Centre of Reformation: %s (%d)" % [str(rc.get("religion", "")), int(rc.get("foundedYear", 0))],
-				Color(0.98, 0.68, 0.42),
-				12
-			))
-
 		_append_province_calamity_section(p_idx)
-		_append_province_tech_section(p_idx)
 
 		if is_mine and p_idx >= 0:
 			var has_miss := bool(d.get("hasMissionary", false))
@@ -840,6 +1004,51 @@ func _build_province_people_tab(d: Dictionary) -> void:
 				)
 				prov_content_box.add_child(send_btn)
 
+## Military tab: soldiers from here, levies and recruiting, the fortress
+## and any siege, the port and its ships.
+func _build_province_military_tab(d: Dictionary) -> void:
+	_add_kv_row(prov_content_box, "In service", str(d.get("militaryServiceText", "None")), "Soldiers & Sailors from Here", str(d.get("militaryServiceTip", "")))
+	if main.army_ui != null:
+		main.army_ui.call("append_province_military_sections", prov_content_box, d)
+	_append_province_docks_section(d)
+	if prov_content_box.get_child_count() <= 1:
+		prov_content_box.add_child(_make_label("No fort, port or levies here.", Color(0.70, 0.66, 0.58), 12))
+
+## Holy sites and the Centre of Reformation (Overview tab).
+func _append_holy_lines(d: Dictionary) -> void:
+	var hs_list: Array = d.get("holySites", [])
+	for hs_v in hs_list:
+		if hs_v is Dictionary:
+			var hs: Dictionary = hs_v
+			var hl := _make_label(
+				"Holy Site: %s (%s)" % [str(hs.get("name", "")), str(hs.get("religions", ""))],
+				Color(0.95, 0.84, 0.42),
+				12
+			)
+			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			prov_content_box.add_child(hl)
+	var rc_v: Variant = d.get("reformationCentre", {})
+	if rc_v is Dictionary and bool((rc_v as Dictionary).get("exists", false)):
+		var rc := rc_v as Dictionary
+		prov_content_box.add_child(_make_label(
+			"Centre of Reformation: %s (%d)" % [str(rc.get("religion", "")), int(rc.get("foundedYear", 0))],
+			Color(0.98, 0.68, 0.42),
+			12
+		))
+
+## The first `keep` entries of a list of {name, percentText}; the rest are
+## folded into one "N other ..." entry whose hover lists them.
+func _top_with_rest(items: Array, keep: int, rest_name: String) -> Array:
+	if items.size() <= keep + 1:
+		return items
+	var out: Array = items.slice(0, keep)
+	var names: PackedStringArray = PackedStringArray()
+	for it in items.slice(keep):
+		if it is Dictionary:
+			names.append("%s %s" % [str((it as Dictionary).get("name", "")), str((it as Dictionary).get("percentText", ""))])
+	out.append({"name": "%d %s" % [names.size(), rest_name], "percentText": "", "languageTip": "\n".join(names), "colorR": 120, "colorG": 110, "colorB": 100})
+	return out
+
 # Phase 12: plague, immunity, famine, unrest with its causes and rebel progress.
 func _append_province_calamity_section(p_idx: int) -> void:
 	if p_idx < 0:
@@ -849,8 +1058,7 @@ func _append_province_calamity_section(p_idx: int) -> void:
 	if not bool(c.get("hasProvince", false)):
 		return
 	var mine: bool = bool(c.get("isPlayerOwned", false))
-	prov_content_box.add_child(HSeparator.new())
-	prov_content_box.add_child(_make_label("Health & Harvest", Color(0.84, 0.78, 0.66), 12))
+	_heading("Health & harvest")
 
 	var outbreaks: Array = c.get("outbreaks", [])
 	for o_v in outbreaks:
@@ -911,7 +1119,7 @@ func _append_province_calamity_section(p_idx: int) -> void:
 		)
 		measures.add_child(c_btn)
 
-	prov_content_box.add_child(HSeparator.new())
+	_heading("Unrest")
 	var unrest: float = float(c.get("unrest", 0.0))
 	var u_col: Color = Color(0.96, 0.42, 0.38) if unrest >= 40.0 else (Color(0.96, 0.78, 0.40) if unrest >= 20.0 else Color(0.84, 0.78, 0.66))
 	var u_lbl := _make_label("Unrest %s / 100" % str(c.get("unrestText", "0")), u_col, 12)
@@ -950,8 +1158,7 @@ func _append_province_tech_section(p_idx: int) -> void:
 	var insts: Array = t.get("institutions", [])
 	if insts.is_empty():
 		return
-	prov_content_box.add_child(HSeparator.new())
-	prov_content_box.add_child(_make_label("Institutions", Color(0.95, 0.88, 0.65), 13))
+	_heading("Institutions")
 	for i_v in insts:
 		if not (i_v is Dictionary):
 			continue
@@ -973,7 +1180,7 @@ func _append_province_docks_section(d: Dictionary) -> void:
 	if not has_docks and not blockaded and ship_jobs.is_empty() and stationed.is_empty():
 		return
 
-	prov_content_box.add_child(HSeparator.new())
+	_heading("Port")
 	if blockaded:
 		prov_content_box.add_child(_make_label("PORT BLOCKADED BY ENEMY FLEET", Color(0.96, 0.42, 0.38), 12))
 
@@ -1003,36 +1210,43 @@ func _append_province_docks_section(d: Dictionary) -> void:
 	var buildable_v: Variant = d.get("buildableShips", [])
 	var buildable: Array = buildable_v if buildable_v is Array else []
 	if not buildable.is_empty():
-		var ship_toggle := Button.new()
-		ship_toggle.text = "Hide Shipyard" if prov_show_shipbuild else "Build Ships..."
-		ship_toggle.pressed.connect(func() -> void:
-			prov_show_shipbuild = not prov_show_shipbuild
+		var ship_btn := Button.new()
+		ship_btn.text = "Build Ships..."
+		ship_btn.pressed.connect(func() -> void:
+			_close_popup()
+			prov_show_shipbuild = true
 			refresh_province()
 		)
-		prov_content_box.add_child(ship_toggle)
-		if prov_show_shipbuild:
-			for sh_v in buildable:
-				if not (sh_v is Dictionary):
-					continue
-				var sh: Dictionary = sh_v
-				var st_idx: int = int(sh.get("shipTypeIndex", -1))
-				var can_b: bool = bool(sh.get("canBuild", false))
-				var sbtn := Button.new()
-				sbtn.text = "%s (%s) · %dd · %d sailors · %dmo" % [
-					str(sh.get("name", "Ship")),
-					str(sh.get("shipClass", "")),
-					int(sh.get("cost", 0)),
-					int(sh.get("sailorsCost", 0)),
-					int(sh.get("months", 0))
-				]
-				sbtn.tooltip_text = ("Goods: " + str(sh.get("materialsText", "None"))) if can_b else str(sh.get("refusalReason", "Cannot build"))
-				sbtn.disabled = not can_b
-				sbtn.pressed.connect(func() -> void:
-					if bool(_call_bridge("buildShipInSelectedProvince", [st_idx], false)):
-						main.play_sfx("building_finished")
-						main._after_fleet_action()
-				)
-				prov_content_box.add_child(sbtn)
+		prov_content_box.add_child(ship_btn)
+
+## The shipyard, in the small window above the strip.
+func _fill_shipyard(d: Dictionary, box: VBoxContainer) -> void:
+	var buildable_v: Variant = d.get("buildableShips", [])
+	var buildable: Array = buildable_v if buildable_v is Array else []
+	if buildable.is_empty():
+		box.add_child(_make_label("No ships can be built here.", Color(0.80, 0.75, 0.66), 12))
+	for sh_v in buildable:
+		if not (sh_v is Dictionary):
+			continue
+		var sh: Dictionary = sh_v
+		var st_idx: int = int(sh.get("shipTypeIndex", -1))
+		var can_b: bool = bool(sh.get("canBuild", false))
+		var sbtn := Button.new()
+		sbtn.text = "%s (%s) · %dd · %d sailors · %dmo" % [
+			str(sh.get("name", "Ship")),
+			str(sh.get("shipClass", "")),
+			int(sh.get("cost", 0)),
+			int(sh.get("sailorsCost", 0)),
+			int(sh.get("months", 0))
+		]
+		sbtn.tooltip_text = ("Goods: " + str(sh.get("materialsText", "None"))) if can_b else str(sh.get("refusalReason", "Cannot build"))
+		sbtn.disabled = not can_b
+		sbtn.pressed.connect(func() -> void:
+			if bool(_call_bridge("buildShipInSelectedProvince", [st_idx], false)):
+				main.play_sfx("building_finished")
+				main._after_fleet_action()
+		)
+		box.add_child(sbtn)
 
 func refresh_sea() -> void:
 	var d: Dictionary = _call_bridge("getSelectedSeaDetails", [], {})
@@ -1040,6 +1254,8 @@ func refresh_sea() -> void:
 		sea_panel.visible = false
 		return
 	province_panel.visible = false
+	if prov_popup != null:
+		prov_popup.visible = false
 	sea_panel.visible = true
 	var title: String = str(d.get("name", "Sea Zone"))
 	if bool(d.get("isInland", false)):
@@ -1070,6 +1286,8 @@ func refresh_sea() -> void:
 ## the bottom right), and of the zoom buttons otherwise.
 func _process(_delta: float) -> void:
 	if province_panel == null or not province_panel.visible or main == null:
+		if prov_popup != null and prov_popup.visible:
+			prov_popup.visible = false
 		return
 	var want := -92.0
 	var mp: Variant = main.get("market_panel")
