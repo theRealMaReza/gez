@@ -458,7 +458,9 @@ func _build_leave_window() -> void:
 	var w := _window("Leave the game?", 380, false)
 	leave_window = w[0]
 	var col: VBoxContainer = w[1]
-	_label(col, "You will go back to the main menu. The others can carry on without you; your country is run by the computer until you rejoin.", 16, GezTheme.INK, true).custom_minimum_size = Vector2(340, 0)
+	_label(col, "You will go back to the main menu.", 16)
+	_label(col, "The others carry on; the computer runs", 16)
+	_label(col, "your country until you rejoin.", 16)
 	var r := _row(col, 12)
 	_button(r, "Stay", func() -> void: leave_window.visible = false, 150, 17)
 	_button(r, "Leave", func() -> void:
@@ -474,6 +476,9 @@ func _chat_sig(d: Dictionary) -> String:
 func _ask_leave() -> void:
 	leave_window.visible = true
 	leave_window.move_to_front()
+	_center_leave_window.call_deferred()
+
+func _center_leave_window() -> void:
 	leave_window.reset_size()
 	leave_window.position = ((size - leave_window.size) * 0.5).floor()
 
