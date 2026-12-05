@@ -393,9 +393,9 @@ func _fill_summary(d: Dictionary, cal: Dictionary) -> void:
 ## room, the rest goes behind a "More..." button that opens a small window.
 func _flow_columns() -> void:
 	var max_h := STRIP_H - TAB_ROW_H - 40.0
-	var avail_w := prov_columns_clip.size.x
-	if avail_w < COL_W:
-		avail_w = get_viewport_rect().size.x + province_panel.offset_right - 12.0 - LEFT_W - 60.0
+	# Width the strip is about to have (it stops short of the market window
+	# or the zoom buttons), not its size from the last frame.
+	var avail_w := get_viewport_rect().size.x + _wanted_offset_right() - 12.0 - LEFT_W - 64.0
 	var max_cols: int = maxi(1, int(floor((avail_w + COL_SEP) / (COL_W + COL_SEP))))
 	var more_h := 34.0
 	var col: VBoxContainer = null
@@ -681,6 +681,7 @@ func _build_province_overview_tab(d: Dictionary) -> void:
 		_add_kv_row(prov_content_box, "River borders", river_txt, "River Crossings", "Attacking across a river inflicts a crossing penalty in land battles unless outmanoeuvred.")
 	_append_holy_lines(d)
 	_append_province_tech_section(prov_idx_here)
+	_append_province_calamity_section(prov_idx_here)
 
 	# Buildings: small cards, two to a row; effects and upkeep on hover
 	_heading("Buildings  " + str(d.get("slotsText", "0 / 0 slots")))
@@ -1020,7 +1021,6 @@ func _build_province_people_tab(d: Dictionary) -> void:
 			"Net monthly migration from war/plague/famine and current physical devastation reducing local output."
 		)
 
-		_append_province_calamity_section(p_idx)
 
 		if is_mine and p_idx >= 0:
 			var has_miss := bool(d.get("hasMissionary", false))
@@ -1336,9 +1336,15 @@ func _process(_delta: float) -> void:
 		if prov_popup != null and prov_popup.visible:
 			prov_popup.visible = false
 		return
-	var want := -92.0
-	var mp: Variant = main.get("market_panel")
-	if mp is Control and (mp as Control).visible:
-		want = (mp as Control).offset_left - 12.0
+	var want := _wanted_offset_right()
 	if not is_equal_approx(province_panel.offset_right, want):
 		province_panel.offset_right = want
+
+## Right edge of the strip: short of the market window when it is open,
+## of the zoom and map-mode buttons otherwise.
+func _wanted_offset_right() -> float:
+	if main != null:
+		var mp: Variant = main.get("market_panel")
+		if mp is Control and (mp as Control).visible:
+			return (mp as Control).offset_left - 12.0
+	return -92.0
