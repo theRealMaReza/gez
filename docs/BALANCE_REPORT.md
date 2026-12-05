@@ -551,3 +551,39 @@ saves).
   (45–72p) all remain strong and competitive.
 - **Speed:** 56.8–79.7 ms/day on CI (vs Run 11's 43.7–76.3 ms/day),
   reflecting the added monthly mission evaluation across all 415 countries.
+
+## Run 13 — Multiplayer (Phase 19) (4 December 2026)
+
+Six AI-only games from 1453 to 1550 (CI run `47382634518`, commit `bb016cd`,
+top of the Phase 19 stack, PRs #172–#180). Phase 19 moved the campaign's
+platform maths to `DetMath` and routed every player action through orders;
+single-player games should play the same kind of world as before, and this
+run checks that.
+
+### Results at 1550
+
+| Game | Alive (of 415) | Vanished | `CAS` / `ARA` provs | `TUR` provs | Median / Max treasury | In debt | Pop (M) | Median / Max tech | Wars / oldest | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 243 | 172 | 44 / 31 | 53 | 881 / 515,344 | 0 | 426.3 | 34 / 60 | 5 / 2 yr | 52.8 |
+| Historical, seed 2 | 241 | 174 | 39 / 26 | 56 | 725 / 487,942 | 0 | 404.4 | 34 / 58 | 3 / 2 yr | 57.8 |
+| Historical, seed 3 | 250 | 165 | 40 / 29 | 44 | 1,490 / 469,946 | 0 | 423.6 | 33 / 59 | 4 / 2 yr | 57.9 |
+| Free, seed 1 | 256 | 159 | 51 / 37 | 23 | 916 / 559,301 | 1 | 422.0 | 34 / 57 | 6 / 2 yr | 54.2 |
+| Free, seed 2 | 262 | 153 | 42 / 43 | 38 | 894 / 533,340 | 0 | 417.5 | 34 / 51 | 6 / 1 yr | 86.9 |
+| Free, seed 3 | 257 | 158 | 38 / 42 | 49 | 994 / 485,268 | 0 | 407.7 | 34 / 59 | 4 / 2 yr | 49.9 |
+
+### Run 12 → Run 13 comparison
+- **Same kind of world.** 241–262 realms survive (Run 12: 236–270),
+  population 404–426M (410–427M), median treasury 725–1,490 (826–1,372),
+  0–1 realms in debt, median tech 33–34 (max 51–60), 3–6 wars at 1550.
+  The new exact maths changes individual games (seeds no longer give the
+  same history as Run 12), not the overall balance.
+- **Ottomans** hold Konstantiniyye in **all 6 games** again; 44–56
+  provinces in Historical games (Run 12: 48–63), 23–49 in Free.
+- **Granada** falls in 3/3 Historical games; **Muscovy** survives in all
+  3 Historical games (8–23 provinces); **Aq Qoyunlu** beats Qara Qoyunlu
+  in Historical seeds 1–2 (29–33 provinces, `QAR` gone), as in Run 12.
+- **Speed** 50–58 ms a day in five games; Free seed 2 took 86.9 ms (Run
+  12's slowest was 79.7, also a Free game). Single-player games skip all
+  lockstep work, so this is most likely a slow CI machine; worth a look
+  if it repeats.
+- **Verdict:** 6/6 games to 1550, no crashes; no balance change needed.

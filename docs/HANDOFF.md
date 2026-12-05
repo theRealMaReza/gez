@@ -106,11 +106,8 @@ phase): multiplayer (Phase 19).
    claims #144/#146/#149/#150, real-people soldiers #148/#159, encirclement
    & battle line #161/#163), and **Phase 21 mission trees ✅** (Gemini, PRs
    #162, #165, #166, #167, #168 + Run 12 balance report). **Next:** v0.3
-   play-test build, then **Phase 19 multiplayer** (Gemini).
-3. Follow-ups: the campaign still uses platform maths (`MarketModel.km`
-   distances, `hypot` in the AI), which can differ between Mac, Windows and
-   Linux; move it to `Core/DetMath.swift` before multiplayer (Phase 19),
-   as the battle code already is. Touch/Pencil battle controls are untested
+   play-test build, then **Phase 19 multiplayer** (Claude, PRs #172–#179).
+3. Follow-ups: Touch/Pencil battle controls are untested
    (no iPad build of the Godot game yet). Army table slots are never reused; the Ottomans start over
    their relation-slot limit (6/5); two temporary branches
    (`claude/fingerprint-base`, `claude/fingerprint-speedonly`) can be
@@ -252,11 +249,12 @@ From Gemini's proposals, reviewed by Claude:
 - **Gemini** (Gemini 4 Neon, in Antigravity on the owner's Mac) writes
   most code and tests: the 20.7 regions, 20.8 flavour, formables, the HRE
   and the other ruling systems, the 20.5 balance fixes and the "Kayser"
-  builds, Phase 21 mission trees and Phase 19 multiplayer.
+  builds and Phase 21 mission trees.
 - **Claude** writes the 20.8 ruling-systems engine and the smooth
   borders and landmarks, does all visual design (mock-ups for the owner
   to pick, then a screenshot check of what Gemini builds), the screen
-  check before "Kayser", and painting prompts.
+  check before "Kayser", and painting prompts. **Phase 19 multiplayer
+  is Claude's** (owner, 3 Dec 2026): Claude writes, tests and merges it.
 - **Merging:** Gemini merges its own pull requests once every CI job
   passes. Pull requests labelled **`needs-claude`** wait for Claude (the
   list is in `GEMINI.md`: looks, region PRs, save format, shared engine,
