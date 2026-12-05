@@ -19,7 +19,8 @@ public final class GezGodotController {
     public static let styleTextureWidth = 8192
     /// Rows of the style texture: 0 map-mode colour, 1 owner and state keys,
     /// 2 occupier colour (Phase 20.9 occupation stripes).
-    public static let styleTextureRows = 3
+    /// 3 fog of war: red 255 where the player cannot see (owner, 5 Dec 2026).
+    public static let styleTextureRows = 4
 
     public private(set) var session: GameSession?
     /// Phase 19: the multiplayer game being set up or played, if any.
@@ -530,12 +531,12 @@ public final class GezGodotController {
     }
 
     @discardableResult
-    public func startNewGame(tag: String, aiSettingKey: String = AIBehaviourSetting.historical.rawValue) -> Bool {
+    public func startNewGame(tag: String, aiSettingKey: String = AIBehaviourSetting.historical.rawValue, fogOfWar: Bool = true) -> Bool {
         guard let s = session else { return false }
         let normalized = tag.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard s.world.countries.id(forTag: normalized) != nil else { return false }
         let setting = AIBehaviourSetting(rawValue: aiSettingKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) ?? .historical
-        s.startNewGame(tag: normalized, aiSetting: setting)
+        s.startNewGame(tag: normalized, aiSetting: setting, fogOfWar: fogOfWar)
         townIconsRevision &+= 1
         return true
     }
@@ -619,7 +620,83 @@ public final class GezGodotController {
         return ""
     }
 
+    // MARK: Fog of war (owner, 5 Dec 2026; display only)
+
+    private var fogCacheKey: Int = Int.min
+    private var fogCache: (vis: FogOfWar.Visibility, friends: Set<CountryID>)?
+
+    /// What the player can see now, or nil when fog is off (or no player).
+    /// Cached per game day and session revision.
+    func fogState() -> (vis: FogOfWar.Visibility, friends: Set<CountryID>)? {
+        guard let s = session, let player = s.playerCountry, s.world.fogOfWar, !timelapseActive else { return nil }
+        var h = Hasher()
+        h.combine(s.date.ordinal)
+        h.combine(s.revision)
+        h.combine(player.index)
+        let key = h.finalize()
+        if key != fogCacheKey || fogCache == nil {
+            fogCache = (FogOfWar.visibility(for: player, in: s.world), FogOfWar.sharers(of: player, in: s.world))
+            fogCacheKey = key
+        }
+        return fogCache
+    }
+
+    /// False when `owner`'s unit standing in `province` is hidden by fog.
+    func fogShowsUnit(owner: CountryID, province: ProvinceID) -> Bool {
+        guard let f = fogState() else { return true }
+        return f.friends.contains(owner) || f.vis.canSee(province)
+    }
+
+    func fogShowsUnit(owner: CountryID, sea: SeaZoneID) -> Bool {
+        guard let f = fogState() else { return true }
+        return f.friends.contains(owner) || f.vis.canSee(sea: sea)
+    }
+
+    /// True when the province is in fog for the player.
+    func fogHides(_ province: ProvinceID) -> Bool {
+        guard let f = fogState() else { return false }
+        return !f.vis.canSee(province)
+    }
+
+    /// Changes whenever what the player can see changes (map dimming).
+    public func fogSignature() -> Int {
+        guard let f = fogState() else { return 0 }
+        var h = Hasher()
+        h.combine(f.vis.provinces)
+        return h.finalize()
+    }
+
+    public var fogOfWarOn: Bool { session?.world.fogOfWar ?? false }
+
+    /// CI screenshots only: turn fog off so shots of battles and enemy
+    /// armies still show them. Not reachable from any screen.
+    public func setFogOfWarForSnapshots(_ on: Bool) {
+        session?.simulation.world.fogOfWar = on
+    }
+
+    /// Province details; in fog, what the player cannot know is withheld
+    /// (garrison, buildings, building work, troops raised there, fleets in port).
     public func selectedProvinceDetails(peopleShowState: Bool = false) -> [String: Any] {
+        var d = selectedProvinceDetailsUnfogged(peopleShowState: peopleShowState)
+        guard let s = session, let province = s.selectedProvince, fogHides(province) else {
+            if (d["hasSelection"] as? Bool) == true { d["fogged"] = false }
+            return d
+        }
+        d["fogged"] = true
+        d["fortGarrison"] = -1
+        d["maxGarrison"] = -1
+        d["builtBuildingDetails"] = [[String: Any]]()
+        d["builtBuildings"] = [String]()
+        d["constructions"] = [[String: Any]]()
+        d["shipConstructions"] = [[String: Any]]()
+        d["stationedFleets"] = [[String: Any]]()
+        d["slotsText"] = "unknown"
+        d["militaryServiceText"] = "Unknown"
+        d["isBesieged"] = false
+        return d
+    }
+
+    func selectedProvinceDetailsUnfogged(peopleShowState: Bool = false) -> [String: Any] {
         guard let s = session, let province = s.selectedProvince else {
             return ["hasSelection": false]
         }
@@ -1448,6 +1525,7 @@ public final class GezGodotController {
         hasher.combine(w.diplomacy.wars.count)
         hasher.combine(w.military.battles.count)
         hasher.combine(w.military.sieges.count)
+        hasher.combine(fogSignature())
         for i in 0..<armies.count where armies.alive[i] {
             hasher.combine(i)
             hasher.combine(armies.province[i].index)
@@ -1499,6 +1577,7 @@ public final class GezGodotController {
             guard prov.index >= 0 && prov.index < positions.count else { continue }
             let pos = positions[prov.index]
             let owner = armies.owner[i]
+            guard fogShowsUnit(owner: owner, province: prov) else { continue }
             let isRebel = armies.isRebel[i]
             let isPlayer = (owner == s.playerCountry && !isRebel)
             let isEnemy = enemyCountries.contains(owner)
@@ -4016,9 +4095,63 @@ public final class GezGodotController {
     }
 
     @discardableResult
-    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool = false) -> [String: Any] {
-        let r = act(.declareWar(target: targetCountryIndex, casusBelli: cbIndex, breakTruce: breakTruce))
-        return ["ok": r.ok, "error": r.reason, "warID": r.text]
+    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool = false, callAllies: [Int] = []) -> [String: Any] {
+        let r = act(.declareWar(target: targetCountryIndex, casusBelli: cbIndex, breakTruce: breakTruce, callAllies: callAllies))
+        var out: [String: Any] = ["ok": r.ok, "error": r.reason, "warID": r.text]
+        // Owner, 5 Dec 2026: say which called allies joined and which refused.
+        if r.ok, !callAllies.isEmpty, let s = session,
+           let war = s.world.diplomacy.wars.first(where: { $0.id == r.text }) {
+            let w = s.world
+            var joined: [String] = []
+            var refused: [String] = []
+            for i in callAllies where i >= 0 && i < w.countries.count {
+                if war.isParticipant(CountryID(i)) { joined.append(w.countries.name[i]) } else { refused.append(w.countries.name[i]) }
+            }
+            var parts: [String] = []
+            if !joined.isEmpty { parts.append("Joined you: " + joined.joined(separator: ", ") + ".") }
+            if !refused.isEmpty { parts.append("Refused (alliance broken): " + refused.joined(separator: ", ") + ".") }
+            out["alliesMessage"] = parts.joined(separator: " ")
+        }
+        return out
+    }
+
+    /// Owner, 5 Dec 2026: everyone likely to fight on each side if the player
+    /// declares on `targetCountryIndex` with casus belli `cbIndex` (the same
+    /// list order as `casusBelli` in the diplomacy details).
+    public func warDeclarationPreview(targetCountryIndex: Int, cbIndex: Int) -> [String: Any] {
+        guard let s = session, let player = s.playerCountry else { return ["ok": false] }
+        let w = s.world
+        guard targetCountryIndex >= 0, targetCountryIndex < w.countries.count, targetCountryIndex != player.index else {
+            return ["ok": false]
+        }
+        let target = CountryID(targetCountryIndex)
+        let cbs = w.diplomacy.availableCasusBelli(attacker: player, defender: target, in: w)
+        let cbType: CasusBelli = (cbIndex >= 0 && cbIndex < cbs.count) ? cbs[cbIndex].type : .noCB
+        func row(_ e: WarJoinPreview) -> [String: Any] {
+            let rgb = Self.countryRGB(w, e.country)
+            return [
+                "countryIndex": e.country.index,
+                "name": w.countries.name[e.country.index],
+                "tag": w.countries.tag[e.country.index],
+                "colorR": Int(rgb.r), "colorG": Int(rgb.g), "colorB": Int(rgb.b),
+                "kind": e.kind.rawValue,
+                "willJoin": e.willJoin,
+                "reason": e.reason,
+                "reasonsText": e.factors.joined(separator: "\n"),
+                "score": e.score,
+                "soldiers": w.totalSoldiers(of: e.country)
+            ]
+        }
+        let all = w.previewWar(attacker: player, defender: target, casusBelli: cbType)
+        return [
+            "ok": true,
+            "attackerName": w.countries.name[player.index],
+            "defenderName": w.countries.name[target.index],
+            "attackerSoldiers": w.totalSoldiers(of: player),
+            "defenderSoldiers": w.totalSoldiers(of: target),
+            "attackers": all.filter { $0.side == .attacker }.map(row),
+            "defenders": all.filter { $0.side == .defender }.map(row)
+        ]
     }
 
     public func warsDetails(includeAIWars: Bool = false) -> [String: Any] {
@@ -4478,6 +4611,12 @@ public final class GezGodotController {
                 bytes[row2 + 1] = UInt8((c >> 8) & 0xFF)
                 bytes[row2 + 2] = UInt8((c >> 16) & 0xFF)
                 bytes[row2 + 3] = 255
+            }
+        }
+        if let f = fogState() {
+            // Province value v is province index v - 2 (0 and 1: no province).
+            for pi in 0..<min(f.vis.provinces.count, width - 2) where !f.vis.provinces[pi] {
+                bytes[(3 * width + pi + 2) * 4] = 255
             }
         }
         let count = min(colors.count, width)
@@ -5347,6 +5486,27 @@ public final class GezGodotBridge: RefCounted {
         controller.startNewGame(tag: tag, aiSettingKey: aiSetting)
     }
 
+    /// Owner, 5 Dec 2026: New Game with the AI behaviour and fog of war choice.
+    @Callable
+    public func startNewGameWithOptions(tag: String, aiSetting: String, fogOfWar: Bool) -> Bool {
+        controller.startNewGame(tag: tag, aiSettingKey: aiSetting, fogOfWar: fogOfWar)
+    }
+
+    @Callable
+    public func getFogSignature() -> Int {
+        controller.fogSignature()
+    }
+
+    @Callable
+    public func isFogOfWarOn() -> Bool {
+        controller.fogOfWarOn
+    }
+
+    @Callable
+    public func setFogOfWarForSnapshots(on: Bool) {
+        controller.setFogOfWarForSnapshots(on)
+    }
+
     @Callable
     public func switchPlayer(tag: String) -> Bool {
         controller.switchPlayer(tag: tag)
@@ -6055,8 +6215,16 @@ public final class GezGodotBridge: RefCounted {
     }
 
     @Callable
-    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool) -> VariantDictionary {
-        Self.toVariantDictionary(controller.declareWar(targetCountryIndex: targetCountryIndex, cbIndex: cbIndex, breakTruce: breakTruce))
+    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool, callAlliesCSV: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.declareWar(
+            targetCountryIndex: targetCountryIndex, cbIndex: cbIndex, breakTruce: breakTruce,
+            callAllies: Self.parseIntCSV(callAlliesCSV)
+        ))
+    }
+
+    @Callable
+    public func getWarDeclarationPreview(targetCountryIndex: Int, cbIndex: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.warDeclarationPreview(targetCountryIndex: targetCountryIndex, cbIndex: cbIndex))
     }
 
     @Callable

@@ -5,6 +5,32 @@ import Testing
 
 @Suite("GezGodotController Tests")
 struct GezGodotTests {
+    @Test("Fog of war hides foreign armies the player cannot see and dims fogged land")
+    func fogOfWarHidesArmies() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        #expect(controller.fogOfWarOn)
+        let counters = (controller.mapArmiesData()["counters"] as? [[String: Any]]) ?? []
+        let width = GezGodotController.styleTextureWidth
+        let bytes = controller.styleBytes()
+        var fogged = 0
+        for v in 2..<width where bytes[(3 * width + v) * 4] == 255 { fogged += 1 }
+        #expect(fogged > 0, "far land is in fog")
+        // Every army shown stands in land the player can see, or is a friend's.
+        for c in counters {
+            let p = (c["provinceIndex"] as? Int) ?? -1
+            #expect(p >= 0)
+            if (c["isPlayer"] as? Bool) != true {
+                #expect(bytes[(3 * width + p + 2) * 4] == 0 || (c["ownerTag"] as? String) == "TUR")
+            }
+        }
+        // Fog off: a new game without fog shows every army.
+        #expect(controller.startNewGame(tag: "TUR", fogOfWar: false))
+        let all = (controller.mapArmiesData()["counters"] as? [[String: Any]]) ?? []
+        #expect(all.count > counters.count)
+        #expect(controller.fogSignature() == 0)
+    }
+
     @Test("Loads 1453 world, encodes map textures, and advances speeds 1-5")
     func controllerLoadsAndAdvances() {
         let controller = GezGodotController()
@@ -24,7 +50,7 @@ struct GezGodotTests {
         #expect(seaBytes.count == 8304 * 5112 * 2)
         let styleBytes = controller.styleBytes()
         #expect(styleBytes.count == GezGodotController.styleTextureWidth * GezGodotController.styleTextureRows * 4)
-        #expect(GezGodotController.styleTextureRows == 3)
+        #expect(GezGodotController.styleTextureRows == 4)
 
         // Verify water (v = 0) and wasteland (v = 1) owner encodings in row 1.
         let width = GezGodotController.styleTextureWidth
@@ -301,6 +327,7 @@ struct GezGodotTests {
     func mapArmiesSelectionAndActions() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         #expect(controller.topBarArmiesText.hasPrefix("Armies "))
 
         let mapArmies = controller.mapArmiesData()
@@ -372,6 +399,7 @@ struct GezGodotTests {
     func recruitmentAndSiegeAssault() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
 
         let win = controller.armiesWindowDetails()
         #expect(win["valid"] as? Bool == true)
@@ -1230,6 +1258,7 @@ struct GezGodotTests {
     func testNavalBridgeFunctions() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "VEN"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         guard let s = controller.session,
               let ven = s.world.countries.id(forTag: "VEN"),
               let tur = s.world.countries.id(forTag: "TUR"),
@@ -1754,6 +1783,7 @@ struct GezGodotTests {
 
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         let metrics = controller.townIconMetrics()
         let data = controller.townModelData()
         #expect(!data.isEmpty)

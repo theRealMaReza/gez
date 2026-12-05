@@ -68,7 +68,7 @@ public struct BotPlayer: Sendable {
         case 92..<95:
             if warlike, let other = neighbour(of: mine, me: me, w),
                !w.diplomacy.availableCasusBelli(attacker: me, defender: CountryID(other), in: w).isEmpty {
-                send(.declareWar(target: other, casusBelli: 0, breakTruce: false), s)
+                send(.declareWar(target: other, casusBelli: 0, breakTruce: false, callAllies: []), s)
             }
         default:
             for war in w.diplomacy.activeWars(for: me) where war.isParticipant(me) {

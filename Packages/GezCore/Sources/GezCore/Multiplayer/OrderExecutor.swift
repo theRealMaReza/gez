@@ -333,11 +333,12 @@ public enum OrderExecutor {
         case let .recallDiplomat(mission):
             guard mission > 0 else { return invalid }
             return s.recallDiplomat(missionID: mission) ? .done : invalid
-        case let .declareWar(target, cbIndex, breakTruce):
+        case let .declareWar(target, cbIndex, breakTruce, callAllies):
             guard let tid = country(target) else { return .refused("Invalid target country.") }
             let cbs = w.diplomacy.availableCasusBelli(attacker: p, defender: tid, in: w)
             guard cbIndex >= 0 && cbIndex < cbs.count else { return .refused("Invalid Casus Belli.") }
-            switch s.declareWar(on: tid, cb: cbs[cbIndex], breakTruce: breakTruce) {
+            let allies = callAllies.compactMap { country($0) }
+            switch s.declareWar(on: tid, cb: cbs[cbIndex], breakTruce: breakTruce, callAllies: allies) {
             case .success(let war): return OrderResult(ok: true, text: war.id)
             case .failure(let err): return .refused(err.description)
             }
