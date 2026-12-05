@@ -72,7 +72,7 @@ func _build_budget_panel() -> void:
 
 	var header := HBoxContainer.new()
 	outer.add_child(header)
-	var title := _make_label("Budget", Color(0.97, 0.90, 0.68), 18)
+	var title := _make_label("Economy", Color(0.97, 0.90, 0.68), 18)
 	GezStyle.as_title(title)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -80,6 +80,8 @@ func _build_budget_panel() -> void:
 	close_btn.tooltip_text = "Close Budget window"
 	close_btn.pressed.connect(close_window)
 	header.add_child(close_btn)
+	if main_view != null and main_view.has_method("economy_tabs"):
+		outer.add_child(main_view.call("economy_tabs", "budget"))
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(390.0, 490.0)

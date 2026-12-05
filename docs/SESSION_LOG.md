@@ -393,3 +393,23 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   both Mac and Windows export logs, inspect `icon.icns` from the downloaded
   `Gez-Mac.zip` to confirm the red wax-seal G, and boot the exported binary
   to verify the 1453 world loads cleanly.
+
+## Session 22b (4–5 Dec 2026): after the owner played v0.3 "Fatih"
+- The owner's notes after playing: multiplayer screens awkward, no EU4
+  alerts, can't see work in progress, trade shrinks to +0.5 a month,
+  flags missing, the look. Asking all questions in one go (owner's wish,
+  "just ask me all the questions") worked better than one at a time for
+  a long list; still multiple choice with a recommendation.
+- Measure before fixing: a by-hand CI job (`only=trade`, TradeReportTests)
+  showed the real causes of the trade complaint (losing 1453 routes that
+  never stop, ~1,000 computer routes crowding links, gaps closing).
+- The CI runner pool is shared by the whole account (incl. the website's
+  GitHub Pages deploy): six balance games plus PR runs plus previews
+  queue everything for an hour. Cancel superseded runs; previews need
+  `only=all` (no screenshots-only option yet: worth adding).
+- A theme saved by the workspace's Godot (`tools/build_theme.gd`) loads
+  fine in CI; the export failure was an old test (ink on parchment).
+  Run `godot --headless --path godot --script res://tests/run_tests.gd`
+  locally before pushing; it needs no Swift.
+- `[safe:]` exists only for some arrays in GezCore; Swift-syntax checks
+  here don't catch type errors.

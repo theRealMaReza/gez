@@ -99,7 +99,9 @@ var windows_layer: Control   # every window lives here (right of the side column
 var side_bar: PanelContainer
 var side_bar_buttons: Dictionary = {}   # screen key -> medallion TextureButton
 const SIDEBAR_WIDTH := 70.0
-const WINDOWS_TOP_SHIFT := 6.0
+const WINDOWS_TOP_SHIFT := 44.0   # under the top bar and the menu tabs
+const MENU_TABS_TOP := 50.0
+const MENU_TABS_H := 38.0
 var fleet_ui: Control
 var budget_ui: Control
 var trade_ui: Control
@@ -446,7 +448,7 @@ func _build_scene_ui() -> void:
 	windows_layer = Control.new()
 	windows_layer.name = "Windows"
 	windows_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	windows_layer.offset_left = SIDEBAR_WIDTH
+	windows_layer.offset_left = 0.0   # the side column became the menu tabs (5 Dec 2026)
 	windows_layer.offset_top = WINDOWS_TOP_SHIFT
 	windows_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(windows_layer)
@@ -853,6 +855,7 @@ func _build_top_bar() -> void:
 	fps_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 6)
 
 	_build_side_bar()
+	_build_menu_tabs()
 
 ## One top-bar figure: a medallion and its number. Clicking either opens the
 ## matching screen. Returns the number (a flat bar button).
@@ -903,6 +906,10 @@ func _build_side_bar() -> void:
 	side_bar.offset_bottom = 0.0
 	add_child(side_bar)
 	move_child(side_bar, top_bar_panel.get_index())   # under the top bar's gold moulding
+	# Owner's pick B (5 Dec 2026): the screens are reached from five named
+	# tabs under the top bar (_build_menu_tabs). The column stays, hidden, as
+	# the record of each screen's badge, glow and visibility.
+	side_bar.visible = false
 	var col := VBoxContainer.new()
 	col.name = "SideButtons"
 	col.add_theme_constant_override("separation", 4)
@@ -970,6 +977,7 @@ func add_side_button(key: String, title: String, summary: String, on_press: Call
 	b.position = Vector2(1.0, 1.0)
 	holder.add_child(b)
 	bind_tip(b, title, summary)
+	side_info[key] = [title, summary, on_press]
 	b.pressed.connect(func() -> void:
 		on_press.call()
 		call_deferred("_sync_side_bar")
@@ -1022,6 +1030,189 @@ func set_side_visible(key: String, vis: bool) -> void:
 
 var _last_side_sig: String = ""
 
+# ---------- menu tabs (owner's pick B, 5 Dec 2026) ----------
+# Five named tabs under the top bar; each drops down its screens, named and
+# described, so nothing hides behind an unlabelled medallion.
+const MENU_GROUPS := [
+	["Realm", "government", ["government", "court", "religion", "rebels", "technology", "missions", "crowns",
+		"capital", "shogunate", "mandate", "sejm", "kurultai", "mandala"]],
+	["Economy", "budget", ["budget", "trade"]],
+	["Military", "armies", ["armies", "fleets", "wars"]],
+	["Diplomacy", "diplomacy", ["diplomacy", "globe"]],
+	["Records", "chronicle", ["chronicle", "ledger", "timelapse"]],
+]
+var side_info: Dictionary = {}       # key -> [title, summary, on_press]
+var menu_tabs: PanelContainer
+var menu_tab_buttons: Array = []     # one Button per group
+var menu_drop: PanelContainer
+var menu_catcher: Control
+var _menu_open := -1
+var _last_menu_sig := ""
+
+func _build_menu_tabs() -> void:
+	side_info["missions"] = ["Missions", "Your country's branching mission tree.", _toggle_missions_window]
+	menu_tabs = PanelContainer.new()
+	menu_tabs.name = "MenuTabs"
+	var sb := GezTheme.dark_box(GezTheme.PANEL_2, GezTheme.EDGE_DIM, 0, 8.0, 3.0, 4)
+	sb.border_width_bottom = 1
+	sb.set_corner_radius_all(0)
+	menu_tabs.add_theme_stylebox_override("panel", sb)
+	menu_tabs.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	menu_tabs.offset_top = MENU_TABS_TOP
+	menu_tabs.offset_bottom = MENU_TABS_TOP + MENU_TABS_H
+	add_child(menu_tabs)
+	move_child(menu_tabs, top_bar_panel.get_index())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	menu_tabs.add_child(row)
+	for i in MENU_GROUPS.size():
+		var g: Array = MENU_GROUPS[i]
+		var b := Button.new()
+		b.theme_type_variation = "Tab"
+		b.toggle_mode = true
+		b.text = "%s  ▾" % g[0]
+		b.icon = GezStyle.medallion(str(g[1]))
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.add_theme_font_override("font", GezTheme.caps_font())
+		b.add_theme_font_size_override("font_size", GezStyle.fs(16))
+		b.custom_minimum_size = Vector2(0, MENU_TABS_H - 6.0)
+		var idx := i
+		b.pressed.connect(func() -> void: _toggle_menu(idx))
+		row.add_child(b)
+		menu_tab_buttons.append(b)
+	# a click anywhere else closes an open menu
+	menu_catcher = Control.new()
+	menu_catcher.name = "MenuCatcher"
+	menu_catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu_catcher.visible = false
+	menu_catcher.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			_close_menu())
+	add_child(menu_catcher)
+	menu_drop = PanelContainer.new()
+	menu_drop.name = "MenuDrop"
+	menu_drop.visible = false
+	add_child(menu_drop)
+
+func _toggle_menu(i: int) -> void:
+	if _menu_open == i:
+		_close_menu()
+		return
+	_menu_open = i
+	for k in menu_tab_buttons.size():
+		(menu_tab_buttons[k] as Button).set_pressed_no_signal(k == i)
+	for c in menu_drop.get_children():
+		menu_drop.remove_child(c)
+		c.queue_free()
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	menu_drop.add_child(col)
+	for key in MENU_GROUPS[i][2]:
+		if not _menu_item_shown(key):
+			continue
+		var info: Array = side_info[key]
+		var item := Button.new()
+		item.theme_type_variation = "BarButton"
+		item.custom_minimum_size = Vector2(340, 50)
+		item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.add_child(h)
+		var ic := GezStyle.icon_rect(GezStyle.medallion(key), 36.0)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(ic)
+		var tv := VBoxContainer.new()
+		tv.add_theme_constant_override("separation", 0)
+		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(tv)
+		var t := Label.new()
+		t.text = str(info[0])
+		t.add_theme_font_override("font", GezTheme.bold_font())
+		t.add_theme_font_size_override("font_size", GezStyle.fs(17))
+		tv.add_child(t)
+		var sm := Label.new()
+		sm.text = str(info[1])
+		sm.add_theme_font_size_override("font_size", GezStyle.fs(14))
+		sm.add_theme_color_override("font_color", GezTheme.INK_SOFT)
+		sm.clip_text = true
+		sm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		sm.custom_minimum_size = Vector2(270, 0)
+		tv.add_child(sm)
+		var note := _menu_item_note(key)
+		if not note.is_empty():
+			var nl := Label.new()
+			nl.text = note
+			nl.add_theme_color_override("font_color", GezTheme.GOOD)
+			h.add_child(nl)
+		var on_press: Callable = info[2]
+		item.pressed.connect(func() -> void:
+			_close_menu()
+			on_press.call()
+			call_deferred("_sync_side_bar"))
+		col.add_child(item)
+	menu_catcher.visible = true
+	menu_drop.visible = true
+	menu_drop.reset_size()
+	var tab: Button = menu_tab_buttons[i]
+	menu_drop.position = Vector2(tab.get_global_rect().position.x, MENU_TABS_TOP + MENU_TABS_H + 2.0)
+	move_child(menu_catcher, get_child_count() - 1)
+	move_child(menu_drop, get_child_count() - 1)
+
+func _close_menu() -> void:
+	_menu_open = -1
+	if menu_drop != null:
+		menu_drop.visible = false
+	if menu_catcher != null:
+		menu_catcher.visible = false
+	for b in menu_tab_buttons:
+		(b as Button).set_pressed_no_signal(false)
+
+## Screens whose side medallion is hidden (another realm's ruling system,
+## Players outside multiplayer) are left out of the menus too.
+func _menu_item_shown(key: String) -> bool:
+	if not side_info.has(key):
+		return false
+	if key == "missions":
+		return true
+	var b: TextureButton = side_bar_buttons.get(key, null)
+	return b != null and (b.get_parent() as Control).visible
+
+## The badge or glow a side medallion would show ("" when none).
+func _menu_item_note(key: String) -> String:
+	var b: TextureButton = side_bar_buttons.get(key, null)
+	if b == null:
+		return ""
+	var badge: Label = b.get_parent().get_node_or_null("Badge")
+	if badge != null and badge.visible:
+		return "● " + badge.text
+	var glow := b.get_parent().get_node_or_null("Glow")
+	if glow is Control and (glow as Control).visible:
+		return "● ready"
+	return ""
+
+## A dot on a tab when one of its screens has news.
+func _sync_menu_tabs() -> void:
+	if menu_tab_buttons.is_empty():
+		return
+	var marks: Array = []
+	for g in MENU_GROUPS:
+		var any := false
+		for key in g[2]:
+			if _menu_item_shown(key) and not _menu_item_note(key).is_empty():
+				any = true
+		marks.append(any)
+	var sig := str(marks)
+	if sig == _last_menu_sig:
+		return
+	_last_menu_sig = sig
+	for i in MENU_GROUPS.size():
+		(menu_tab_buttons[i] as Button).text = "%s  ▾%s" % [MENU_GROUPS[i][0], "  ●" if marks[i] else ""]
+
 ## Red enamel on the medallion of every open screen.
 func _sync_side_bar() -> void:
 	var open := {
@@ -1040,6 +1231,7 @@ func _sync_side_bar() -> void:
 		"mandala": _window_open(mandala_ui, "mandala_panel"),
 		"globe": mp_ui != null and bool(mp_ui.players_window.visible),
 	}
+	_sync_menu_tabs()
 	var sig := str(open)
 	if sig == _last_side_sig:
 		return
@@ -2890,6 +3082,13 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 		prov_show_build = false
 		prov_show_shipbuild = false
 		_refresh_province_panel()
+		# Owner, 5 Dec 2026: clicking another country's land brings up all
+		# its diplomacy (alliances, claims, war…), like EU4.
+		var pd_v: Variant = _call_bridge("getSelectedProvinceDetails", [false], {})
+		var pd: Dictionary = pd_v if pd_v is Dictionary else {}
+		var owner_idx := int(pd.get("ownerIndex", -1))
+		if bool(pd.get("isForeignOwner", false)) and owner_idx >= 0:
+			_open_diplomacy_with(owner_idx)
 	elif sel_sea > 0:
 		_refresh_sea_panel()
 	else:
@@ -2980,6 +3179,42 @@ func _toggle_budget_window() -> void:
 	if opening:
 		_close_top_left_windows("budget")
 	budget_ui.call("toggle_window")
+
+# ---------- one Economy window (owner's pick B, 5 Dec 2026) ----------
+# The Budget and Trade windows share one tab row, so they act as one
+# Economy window: Budget | Trade Routes | Markets | Loans.
+func economy_tabs(active: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	for spec in [["budget", "Budget"], ["trade", "Trade Routes"], ["markets", "Markets"], ["loans", "Loans"]]:
+		var b := Button.new()
+		b.theme_type_variation = "Tab"
+		b.toggle_mode = true
+		b.text = str(spec[1])
+		b.button_pressed = spec[0] == active
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var key: String = spec[0]
+		b.pressed.connect(func() -> void:
+			b.set_pressed_no_signal(key == active)
+			_open_economy_tab(key))
+		row.add_child(b)
+	return row
+
+func _open_economy_tab(key: String) -> void:
+	match key:
+		"budget", "loans":
+			if not _window_open(budget_ui, "budget_panel"):
+				_toggle_budget_window()
+			if key == "loans" and budget_ui != null and budget_ui.has_method("show_loans"):
+				budget_ui.call("show_loans")
+		"trade":
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
+		"markets":
+			_select_map_mode("markets")
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
+	call_deferred("_sync_side_bar")
 
 func _toggle_trade_window() -> void:
 	if trade_ui == null:
@@ -3223,7 +3458,7 @@ func _build_alerts_bar() -> void:
 	add_child(alerts_row)
 	# AlertsRow places itself over the open map (owner's pick A, 2 Dec 2026)
 	alerts_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
-	alerts_row.position = Vector2(get_viewport_rect().size.x * 0.5, 54.0)
+	alerts_row.position = Vector2(get_viewport_rect().size.x * 0.5, MENU_TABS_TOP + MENU_TABS_H + 4.0)
 
 func _refresh_alerts_bar() -> void:
 	if alerts_row == null or bridge == null:

@@ -22,7 +22,11 @@ var prov_capital_row: HBoxContainer
 var prov_occupied_label: Label
 var prov_status_label: Label
 var prov_tab_buttons: Dictionary = {}
-var prov_content_box: VBoxContainer
+var prov_content_box: VBoxContainer   # filled by the tab builders, then flowed into columns
+var prov_columns: HBoxContainer       # the strip's columns (owner's pick B, 5 Dec 2026)
+const STRIP_H := 262.0
+const LEFT_W := 290.0
+const COL_W := 300.0
 var current_prov_tab: String = "overview"
 var prov_show_build: bool = false
 var prov_show_shipbuild: bool = false
@@ -66,13 +70,19 @@ func _build_province_panel() -> void:
 	province_panel = PanelContainer.new()
 	province_panel.name = "ProvincePanel"
 	province_panel.visible = false
-	province_panel.custom_minimum_size = Vector2(330.0, 0.0)
+	# Owner's pick B (5 Dec 2026): a wide strip along the bottom, EU4-style:
+	# name, owner and tabs on the left, the tab's contents in columns.
+	province_panel.custom_minimum_size = Vector2(0.0, STRIP_H)
 	province_panel.add_theme_stylebox_override("panel", _make_panel_style())
 	add_child(province_panel)
 
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", 14)
+	province_panel.add_child(strip)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 6)
-	province_panel.add_child(vbox)
+	vbox.custom_minimum_size = Vector2(LEFT_W, 0.0)
+	strip.add_child(vbox)
 
 	# Title + close button
 	var header := HBoxContainer.new()
@@ -143,29 +153,28 @@ func _build_province_panel() -> void:
 		tabs_row.add_child(tb)
 		prov_tab_buttons[tk] = tb
 
-	vbox.add_child(HSeparator.new())
+	strip.add_child(VSeparator.new())
 
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(310.0, 270.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vbox.add_child(scroll)
-
-	# Phase 20.6: room at the bottom, so the last row (scrolled or not)
-	# never sits on the gold frame, and a little gap for the scroll bar.
-	var pad := MarginContainer.new()
-	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_bottom", 10)
-	pad.add_theme_constant_override("margin_right", 6)
-	scroll.add_child(pad)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0.0, STRIP_H - 30.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	strip.add_child(scroll)
+	prov_columns = HBoxContainer.new()
+	prov_columns.add_theme_constant_override("separation", 18)
+	scroll.add_child(prov_columns)
+	# The tab builders fill this (hidden) list; _flow_columns() then deals
+	# its rows into columns across the strip.
 	prov_content_box = VBoxContainer.new()
-	prov_content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prov_content_box.visible = false
 	prov_content_box.add_theme_constant_override("separation", 5)
-	pad.add_child(prov_content_box)
-	var foot := Control.new()
-	foot.custom_minimum_size = Vector2(0.0, 6.0)
-	vbox.add_child(foot)
+	prov_content_box.custom_minimum_size = Vector2(COL_W, 0.0)
+	strip.add_child(prov_content_box)
 
-	province_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	province_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 12)
+	province_panel.offset_right = -92.0   # clear of the zoom and map-mode buttons
+	province_panel.offset_top = -(STRIP_H + 12.0)
 
 func _build_sea_panel() -> void:
 	sea_panel = PanelContainer.new()
@@ -251,6 +260,9 @@ func refresh_province() -> void:
 		btn.modulate = Color(1.0, 0.88, 0.40) if k == current_prov_tab else Color(0.86, 0.84, 0.78)
 
 	_clear_children(prov_content_box)
+	for c in prov_columns.get_children():
+		prov_columns.remove_child(c)
+		c.queue_free()
 	match current_prov_tab:
 		"overview":
 			_build_province_overview_tab(d)
@@ -258,6 +270,40 @@ func refresh_province() -> void:
 			_build_province_economy_tab(d)
 		"people":
 			_build_province_people_tab(d)
+	_flow_columns()
+
+## Deal the tab's rows into columns across the strip, starting a new column
+## when the current one is full. Headings (and separators) never end a column.
+func _flow_columns() -> void:
+	var max_h := STRIP_H - 44.0
+	var col: VBoxContainer = null
+	var h := 0.0
+	var pending_heading: Array = []
+	for k in prov_content_box.get_children():
+		prov_content_box.remove_child(k)
+		var kh := 0.0
+		if k is Control:
+			(k as Control).custom_minimum_size.x = maxf((k as Control).custom_minimum_size.x, 0.0)
+			kh = (k as Control).get_combined_minimum_size().y
+		var is_heading := k is HSeparator or (k is Label and (k as Label).theme_type_variation == "Heading")
+		if col == null or (h > 0.0 and h + kh > max_h):
+			col = VBoxContainer.new()
+			col.custom_minimum_size = Vector2(COL_W, 0.0)
+			col.add_theme_constant_override("separation", 5)
+			prov_columns.add_child(col)
+			h = 0.0
+			# a heading left at the foot of the last column moves with its rows
+			for ph in pending_heading:
+				ph.get_parent().remove_child(ph)
+				col.add_child(ph)
+				h += (ph as Control).get_combined_minimum_size().y + 5.0
+			pending_heading.clear()
+		col.add_child(k)
+		h += kh + 5.0
+		if is_heading:
+			pending_heading = [k]
+		else:
+			pending_heading.clear()
 
 func _add_kv_row(parent: VBoxContainer, label_txt: String, value_txt: String, tip_title: String = "", tip_body: String = "") -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -1019,3 +1065,15 @@ func refresh_sea() -> void:
 		sea_neighbors_label.text = nb_str
 	sea_coast_title_label.text = "Coast (%d provinces)" % int(d.get("coastCount", 0))
 	sea_coast_label.text = str(d.get("coastText", ""))
+
+## The strip stops short of the market window when that is open (it sits at
+## the bottom right), and of the zoom buttons otherwise.
+func _process(_delta: float) -> void:
+	if province_panel == null or not province_panel.visible or main == null:
+		return
+	var want := -92.0
+	var mp: Variant = main.get("market_panel")
+	if mp is Control and (mp as Control).visible:
+		want = (mp as Control).offset_left - 12.0
+	if not is_equal_approx(province_panel.offset_right, want):
+		province_panel.offset_right = want

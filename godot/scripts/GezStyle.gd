@@ -96,18 +96,14 @@ static func close_button(on_pressed: Callable) -> TextureButton:
 ## that reads on parchment: keeps its hue (green stays green, red stays
 ## red) but makes it dark; greys and creams become ink.
 static func ink(c: Color) -> Color:
+	# Dark look (owner, 5 Dec 2026): light colours already read on the dark
+	# panels; only dark ones (picked for parchment) are lifted.
 	var lum := 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
-	if lum < 0.45:
+	if lum >= 0.45:
 		return c
 	if c.s < 0.28:
-		# cream / white / grey: ink, softer for the dimmer greys
-		return GezTheme.INK if lum > 0.80 else GezTheme.INK_SOFT
-	var h := c.h
-	if h > 0.10 and h < 0.17 and c.s < 0.6:
-		# pale gold (the old "names and headings" colour): deep red accent
-		return GezTheme.ACCENT
-	var out := Color.from_hsv(h, clampf(c.s * 1.1, 0.55, 0.95), 0.42 if (h > 0.2 and h < 0.5) else 0.55, c.a)
-	return out
+		return GezTheme.INK_SOFT if lum > 0.15 else GezTheme.INK
+	return Color.from_hsv(c.h, clampf(c.s, 0.35, 0.62), 0.95, c.a)
 
 ## Turn an existing label into a red cloth title banner (drops the old
 ## colour and size overrides so the "Title" theme style shows).

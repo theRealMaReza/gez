@@ -85,6 +85,15 @@ phase): multiplayer (Phase 19).
 
 ## What to do next
 
+**Now (5 Dec 2026):** the owner's v0.3 notes are done (#184–#188):
+alerts and the outliner's progress, trade repairs, flags, and the dark UI
+rework (tabs, province strip, Diplomacy on click, one Economy window). Next:
+a play-test build with all of it; then whatever the owner finds. Possible
+follow-ups: a screenshots-only CI option; the top bar itself in the
+EU5 style; the remaining windows (Court, Government, Religion, Armies) laid
+out afresh in the dark look, if the owner wants more than the new colours;
+watch whether the richer realms (Run 14) field too-large armies.
+
 0. **Paintings**: the owner makes them in the Gemini app from
    `docs/ART_PROMPTS.md` and drops them in `godot/assets/paintings/`
    (or attaches them in a chat; Claude commits them). Nothing else to do.
