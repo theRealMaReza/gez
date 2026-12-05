@@ -382,7 +382,9 @@ func _fill_summary(d: Dictionary, cal: Dictionary) -> void:
 		bind_breakdown(sup_row, func() -> Variant: return _call_bridge("getProvinceSupplyBreakdown", [p_idx], {}), "Province Supply Limit")
 	var fort_lvl: int = int(d.get("fortLevel", 0))
 	if fort_lvl > 0:
-		_add_kv_row(prov_summary_box, "Fortress", "Lv %d · %d" % [fort_lvl, int(d.get("fortGarrison", 0))], "Fortress", "Fort level and the men in its garrison.")
+		var garrison: int = int(d.get("fortGarrison", 0))
+		var g_txt: String = "unknown" if bool(d.get("fogged", false)) or garrison < 0 else str(garrison)
+		_add_kv_row(prov_summary_box, "Fortress", "Lv %d · %s" % [fort_lvl, g_txt], "Fortress", "Fort level and the men in its garrison.")
 	var worth: String = str(d.get("worthText", ""))
 	if not worth.is_empty():
 		_add_kv_row(prov_summary_box, "Worth", worth.split(" · ")[0], "Total Monthly Value", "Estimated combined market value of all goods produced in this province.")
@@ -684,6 +686,10 @@ func _build_province_overview_tab(d: Dictionary) -> void:
 	_append_province_calamity_section(prov_idx_here)
 
 	# Buildings: small cards, two to a row; effects and upkeep on hover
+	if bool(d.get("fogged", false)):
+		_heading("Buildings")
+		prov_content_box.add_child(_make_label("Unknown: in fog of war", Color(0.70, 0.66, 0.58), 12))
+		return
 	_heading("Buildings  " + str(d.get("slotsText", "0 / 0 slots")))
 	var built_details_var: Variant = d.get("builtBuildingDetails", [])
 	var built_details: Array = built_details_var if built_details_var is Array else []
@@ -1054,6 +1060,11 @@ func _build_province_people_tab(d: Dictionary) -> void:
 ## Military tab: soldiers from here, levies and recruiting, the fortress
 ## and any siege, the port and its ships.
 func _build_province_military_tab(d: Dictionary) -> void:
+	if bool(d.get("fogged", false)):
+		var f_lbl := _make_label("In fog of war: troops, garrison and ships here are unknown. Move an army or fleet nearby, or ally with a neighbour, to see.", Color(0.78, 0.74, 0.66), 12)
+		f_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		prov_content_box.add_child(f_lbl)
+		return
 	_add_kv_row(prov_content_box, "In service", str(d.get("militaryServiceText", "None")), "Soldiers & Sailors from Here", str(d.get("militaryServiceTip", "")))
 	if main.army_ui != null:
 		main.army_ui.call("append_province_military_sections", prov_content_box, d)
