@@ -484,6 +484,10 @@ as the Release workflow's `notes` (no double quotes; they get stripped).
 With each release, also tell the owner the download counts so far:
 `gh api repos/theRealMaReza/theRealMaReza.github.io/releases --jq '.[] | [.tag_name, (.assets[] | "\(.name)=\(.download_count)")]'`
 (counts are per file and include the owner's own downloads).
+The website shows both to visitors (owner's pick, 5 Dec 2026): a
+"What's New in Each Build" list and "N downloads so far" in the Download
+section, read live from the website repo's releases by `app.js`, so the
+release notes are what visitors see; no page edits per release.
 **Before each release, raise `GameVersion.current`** in
 `Packages/GezCore/Sources/GezCore/Core/SaveGame.swift` to the release's
 name (for example "0.4"), then the next "-dev" right after. **Tags:** the cloud session can't push tags to the game repo (proxy 403, Dec 2026); the website Release makes its own tag, and the game tag is pushed from the Mac. Saves from any
