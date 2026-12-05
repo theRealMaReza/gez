@@ -2260,7 +2260,8 @@ public final class GezGodotController {
                 if isBlocked {
                     detailsText = "Blocked: no open way"
                 } else {
-                    let losingSuffix = isLosing ? " · losing money" : ""
+                    let losingSuffix = r.paused ? " · paused (losing money); resumes when it pays"
+                        : (isLosing ? " · losing money" : "")
                     detailsText = String(
                         format: "%.0f of %.0f/yr · %+.1f/yr · tolls %.1f/yr%@",
                         movedYr, r.volume, profitYr, tollsYr, losingSuffix
@@ -2283,7 +2284,8 @@ public final class GezGodotController {
                     "profitYearly": profitYr,
                     "tollsYearly": tollsYr,
                     "isBlocked": isBlocked,
-                    "isLosing": isLosing,
+                    "isLosing": isLosing || r.paused,
+                    "paused": r.paused,
                     "monthsLosing": r.monthsLosing,
                     "pathText": pathText,
                     "detailsText": detailsText

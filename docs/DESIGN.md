@@ -1753,3 +1753,16 @@ The owner's complaints: hard to find things, and the look. Picks:
   Loans; routes show running or paused, how much gets through, and profit
   (`dark_economy_B.jpg`).
 - No "Play as …" button during a game.
+## Trade fixes (owner's pick, 5 Dec 2026, after playing v0.3)
+The trade report (CI `only=trade`, `TradeReportTests`) showed, for Venice
+run like a player over 30 years: its 1453 routes lost money from the first
+month and never stopped (−20 a month); the computer grew from ~100 to ~1,000
+routes, so crowded links let through only a quarter to a half of Venice's
+goods; and buying and selling closed the price gaps routes live on.
+Fixes ("repair + merchant's cut"):
+- **Merchant's cut:** merchants keep 10% of what they sell on top of the
+  price gap, so a busy, short route still earns something.
+- **Losing player routes pause** after 3 losing months (amber alert "Trade
+  route paused"); a paused route moves nothing and resumes by itself when
+  the trip pays again. Computer routes still cancel after 6 losing months.
+- **No new computer routes on full links.**

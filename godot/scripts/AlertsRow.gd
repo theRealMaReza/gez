@@ -14,7 +14,7 @@ const SEVERITY := {
 	"refusingVassal": "attention", "highInflation": "attention", "rebels": "attention", "event": "attention",
 	# owner's picks (5 Dec 2026): warnings…
 	"warDeclared": "danger", "armyStarving": "danger",
-	"lowManpower": "attention", "claimExpiring": "attention",
+	"lowManpower": "attention", "claimExpiring": "attention", "tradePaused": "attention",
 	# …idle helpers…
 	"idleArmy": "attention", "idleFleet": "attention", "diplomatFree": "good",
 	# …and things you can do now
@@ -59,6 +59,7 @@ const ADVICE := {
 	"canBuild": "Nothing is being built and your treasury can pay for a building. Click to go to a good province for it.",
 	"missionReady": "A mission is ready to complete. Click to open your missions.",
 	"crownReady": "You meet the requirements to proclaim a new crown. Click to see it.",
+	"tradePaused": "A trade route lost money three months running, so its merchants stopped. It starts again by itself when the trip pays. Click to see your routes.",
 }
 const SIZE := 40.0
 

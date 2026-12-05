@@ -17,6 +17,9 @@ public struct TradeRoute: Sendable, Equatable, Codable {
     public var profit: Double = 0
     /// Months in a row the route lost money.
     public var monthsLosing: Int = 0
+    /// A player's route that kept losing money: it moves nothing until the
+    /// trip pays again, then resumes by itself (owner, 5 Dec 2026).
+    public var paused: Bool = false
 
     public init(owner: CountryID, good: GoodID, from: MarketID, to: MarketID, volume: Double) {
         self.owner = owner
@@ -24,6 +27,25 @@ public struct TradeRoute: Sendable, Equatable, Codable {
         self.from = from
         self.to = to
         self.volume = volume
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case owner, good, from, to, volume, path, moved, profit, monthsLosing, paused
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        owner = try c.decode(CountryID.self, forKey: .owner)
+        good = try c.decode(GoodID.self, forKey: .good)
+        from = try c.decode(MarketID.self, forKey: .from)
+        to = try c.decode(MarketID.self, forKey: .to)
+        volume = try c.decode(Double.self, forKey: .volume)
+        path = try c.decode([MarketID].self, forKey: .path)
+        moved = try c.decode(Double.self, forKey: .moved)
+        profit = try c.decode(Double.self, forKey: .profit)
+        monthsLosing = try c.decode(Int.self, forKey: .monthsLosing)
+        // Saves from before 5 Dec 2026 have no paused routes.
+        paused = try c.decodeIfPresent(Bool.self, forKey: .paused) ?? false
     }
 }
 
@@ -72,6 +94,12 @@ public enum TradeModel {
         volume * basePrice * Double(max(steps, 1)) / 10
     }
     public static let losingMonthsBeforeAICancels = 6
+    /// A player's route pauses after this many losing months in a row.
+    public static let losingMonthsBeforePause = 3
+    /// Merchants keep this share of what they sell, on top of the price gap
+    /// (owner's pick, 5 Dec 2026): a busy route always earns something, so
+    /// trade does not shrink to nothing as prices even out.
+    public static let merchantShare = 0.10
     /// Computer countries run at most this many routes.
     public static let maxAIRoutes = 8
 }
@@ -181,7 +209,7 @@ extension World {
                 costShare += countries.tollPolicy[o.index].rate
             }
         }
-        let perUnit = sell - buy * (1 + costShare)
+        let perUnit = sell * (1 + TradeModel.merchantShare) - buy * (1 + costShare)
         let cap = TradeModel.capacityUse(volume: volume, basePrice: economy.goods.basePrice[good.index], steps: path.count - 1)
         return (perUnit * volume, path, cap)
     }
@@ -279,6 +307,7 @@ public enum TradeSystem {
         var routeLinks: [[Int]] = []
         for r in eco.routes {
             var links: [Int] = []
+            if r.paused { routeLinks.append([]); continue }
             if r.path.count > 1 {
                 for k in 1..<r.path.count {
                     let l = eco.linkLookup[r.path[k - 1].index * mc + r.path[k].index]
@@ -291,7 +320,7 @@ public enum TradeSystem {
         }
         var delivered = Array(repeating: 0.0, count: eco.routes.count)
         for (k, r) in eco.routes.enumerated() {
-            guard r.path.count > 1 else { continue }
+            guard r.path.count > 1, !r.paused else { continue }
             var scale = 1.0
             for l in routeLinks[k] where load[l] > capacity[l] { scale = min(scale, capacity[l] / load[l]) }
             let want = r.volume / 12 * scale
@@ -314,6 +343,21 @@ public enum TradeSystem {
         let price = world.economy.markets.price
         for k in world.economy.routes.indices {
             var r = world.economy.routes[k]
+            if r.paused {
+                // Resume once the trip would pay again at today's prices.
+                r.moved = 0
+                r.profit = 0
+                // Count only what actually sells at the destination, or a
+                // route that loses for lack of buyers would restart and lose again.
+                if let est = world.routeEstimate(owner: r.owner, good: r.good, from: r.from, to: r.to,
+                                                 volume: r.volume, knownPath: r.path.count > 1 ? r.path : nil) {
+                    let di = r.to.index * G + r.good.index
+                    let unsold = price[di] * (1 + TradeModel.merchantShare) * (1 - min(1, max(0, sold[di])))
+                    if est.profit / max(r.volume, 1e-9) - unsold > 0 { r.paused = false }
+                }
+                world.economy.routes[k] = r
+                continue
+            }
             let units = delivered[k]
             let buy = price[r.from.index * G + r.good.index]
             let sell = price[r.to.index * G + r.good.index] * sold[r.to.index * G + r.good.index]
@@ -329,8 +373,12 @@ public enum TradeSystem {
                 }
             }
             r.moved = units
-            r.profit = units * sell - cost
+            r.profit = units * sell * (1 + TradeModel.merchantShare) - cost
             r.monthsLosing = r.profit < 0 ? r.monthsLosing + 1 : 0
+            if r.monthsLosing >= TradeModel.losingMonthsBeforePause && world.humanCountries.contains(r.owner) {
+                r.paused = true
+                r.monthsLosing = 0
+            }
             profit[r.owner.index] += r.profit
             world.economy.routes[k] = r
         }
@@ -345,6 +393,21 @@ public enum TradeSystem {
         }
         let eco = world.economy
         let G = eco.goods.count
+        // Roads already full get no new computer routes (owner, 5 Dec 2026:
+        // ~1,000 routes squeezed everyone's trade, the player's too).
+        let mc = eco.markets.count
+        let capacity = linkCapacities(world)
+        var load = Array(repeating: 0.0, count: eco.marketLinks.count)
+        func links(_ path: [MarketID]) -> [Int] {
+            guard path.count > 1 else { return [] }
+            return (1..<path.count).map { eco.linkLookup[path[$0 - 1].index * mc + path[$0].index] }.filter { $0 >= 0 }
+        }
+        for r in eco.routes where !r.paused {
+            for l in links(r.path) { load[l] += r.volume * eco.goods.basePrice[r.good.index] }
+        }
+        func hasRoom(_ path: [MarketID], _ value: Double) -> Bool {
+            links(path).allSatisfy { load[$0] + value <= capacity[$0] }
+        }
         for c in world.countries.ids where c.index % 12 == month % 12 && !world.humanCountries.contains(c) {
             guard let capital = world.countries.capital[c.index], let home = world.market(of: capital) else { continue }
             let free = world.tradeCapacity(c) - world.tradeCapacityUsed(c)
@@ -362,7 +425,7 @@ public enum TradeSystem {
             for m in eco.markets.ids where m != home {
                 if let p = path(from: m), p.count - 1 <= maxSteps { paths[m.index] = p }
             }
-            var best: (profit: Double, good: GoodID, from: MarketID, volume: Double)?
+            var best: (profit: Double, good: GoodID, from: MarketID, volume: Double, path: [MarketID])?
             for g in eco.goods.ids {
                 let i = home.index * G + g.index
                 guard eco.markets.demand[i] > eco.markets.supply[i] * 1.1 else { continue }
@@ -374,14 +437,16 @@ public enum TradeSystem {
                     guard eco.markets.supply[s] > eco.markets.demand[s] * 1.1,
                           eco.markets.price[s] < eco.markets.price[i] * 0.75 else { continue }
                     guard let est = world.routeEstimate(owner: c, good: g, from: src, to: home, volume: volume, knownPath: known),
-                          est.capacity <= free, est.profit > 0 else { continue }
+                          est.capacity <= free, est.profit > 0,
+                          hasRoom(known, volume * eco.goods.basePrice[g.index]) else { continue }
                     if best == nil || est.profit > best!.profit {
-                        best = (est.profit, g, src, volume)
+                        best = (est.profit, g, src, volume, known)
                     }
                 }
             }
-            if let b = best, b.profit > 2 {
-                create(&world, owner: c, good: b.good, from: b.from, to: home, volume: b.volume)
+            if let b = best, b.profit > 2,
+               create(&world, owner: c, good: b.good, from: b.from, to: home, volume: b.volume) == nil {
+                for l in links(b.path) { load[l] += b.volume * eco.goods.basePrice[b.good.index] }
             }
         }
     }
