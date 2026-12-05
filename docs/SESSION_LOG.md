@@ -367,3 +367,29 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
 - The owner's Epic setup went smoothly once the steps followed Epic's
   own way (Epic Account Services, linked client, no domain); the
   built-in browser hit a captcha, so the owner did it in Chrome.
+
+
+## Session 23 (4 Dec 2026): Play-test build "Fatih" (`v0.3-fatih`) (Gemini)
+- `windows_layer.offset_top` in `Main.gd` is `WINDOWS_TOP_SHIFT = 6.0` (not
+  `56.0`); windows added to `windows_layer` must position at `y = 62.0`
+  (matching `FormablesPanel` / `ImperialDietPanel`) so their top gold frame
+  and title banner aren't clipped under the top bar (`MissionsPanel.gd`,
+  PR #181).
+- `MissionSystem.describeCondition` for `owns_all` with a partial count
+  (`required < names.count`, e.g. `Thessaloniki|Athens|Trebizond:2`) now
+  formats as `"Own 2 of ... (1 of 2)"` and clamps owned to `required` so
+  lists and counts agree across all mission trees (PR #181).
+- After a stacked PR merge wave (PRs #172–#180), cancel the superseded
+  queued `main` CI runs so the latest `main` commit (`dd642df0`) gets all
+  runners immediately.
+- `Simulation tests, debug (Linux)` hit its 120-minute timeout on
+  `47470578263` even though every release-mode test, long simulation,
+  lockstep check, Epic multiplayer test, and all three Godot exports passed;
+  GitHub marks a timed-out run's conclusion as `cancelled`. Added an
+  optional `run_id` input to `theRealMaReza.github.io`'s
+  `.github/workflows/release.yml` so verified export runs can be published
+  directly.
+- Always verify `stage_eos.sh` (`Online play (Epic) is in this build.`) in
+  both Mac and Windows export logs, inspect `icon.icns` from the downloaded
+  `Gez-Mac.zip` to confirm the red wax-seal G, and boot the exported binary
+  to verify the 1453 world loads cleanly.
