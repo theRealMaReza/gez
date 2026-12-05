@@ -25,6 +25,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Packages/GezCore"),
+        .package(path: "../../Packages/GezNet"),
         swiftGodotDep
     ],
     targets: [
@@ -32,6 +33,7 @@ let package = Package(
             name: "GezGodot",
             dependencies: [
                 .product(name: "GezCore", package: "GezCore"),
+                .product(name: "GezNet", package: "GezNet"),
                 swiftGodotRuntimeDep
             ],
             swiftSettings: [.swiftLanguageMode(.v5)],

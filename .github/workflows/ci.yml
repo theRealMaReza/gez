@@ -219,6 +219,124 @@ jobs:
         run: |
           ls -la lockstep || true
           python3 tools/ci/compare_lockstep.py lockstep/lockstep-linux.txt lockstep/lockstep-linux-2.txt lockstep/lockstep-mac.txt lockstep/lockstep-windows.txt
+  net-tests:
+    # Phase 19: GezNet (packet framing, join codes, the network glue) on
+    # Linux, without the Epic SDK.
+    name: Network tests (Linux)
+    needs: changes
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && needs.changes.outputs.sim == 'true'
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test GezNet
+        run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezNet
+
+  mp-epic:
+    # Phase 19: a Mac copy hosts and a Windows copy joins through Epic
+    # (anonymous device sign-in, join code, peer to peer with Epic's relays),
+    # bots play two years, and both write their monthly world checksums.
+    # The code comes from the run number, so the two jobs find each other.
+    name: Multiplayer through Epic (${{ matrix.side }})
+    needs: changes
+    if: >-
+      github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' &&
+      needs.changes.outputs.sim == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: Mac host
+            os: macos-15
+            role: --host
+            tag: TUR
+            out: mac
+          - side: Windows guest
+            os: windows-latest
+            role: --join
+            tag: VEN
+            out: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      EOS_SDK_TOKEN: ${{ secrets.EOS_SDK_TOKEN }}
+    steps:
+      - uses: compnerd/gha-setup-swift@main
+        if: runner.os == 'Windows'
+        with:
+          swift-version: swift-6.1-release
+          swift-build: 6.1-RELEASE
+      - uses: actions/checkout@v5
+      - name: Epic SDK from the private eos-sdk repo (Phase 19)
+        uses: actions/checkout@v5
+        with:
+          repository: theRealMaReza/eos-sdk
+          token: ${{ secrets.EOS_SDK_TOKEN }}
+          path: eos-sdk
+      - name: Put the Epic headers where GezNet finds them
+        shell: bash
+        run: cp -R eos-sdk/SDK/Include/. Packages/GezNet/Sources/CGezEOS/eos-include/
+      - name: A keychain Epic may use without asking (macOS)
+        # Epic keeps the anonymous device ID in the keychain; on a CI Mac the
+        # login keychain would wait for a permission click that never comes.
+        if: runner.os == 'macOS'
+        run: |
+          security create-keychain -p gez gez-ci.keychain
+          security default-keychain -s gez-ci.keychain
+          security unlock-keychain -p gez gez-ci.keychain
+          security set-keychain-settings gez-ci.keychain
+          security list-keychains -d user -s gez-ci.keychain
+      - name: Build the headless player
+        shell: bash
+        run: swift build -c release --package-path Packages/GezNet --product gez-mp-runner
+      - name: Play two years through Epic
+        shell: bash
+        env:
+          GEZ_EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
+          GEZ_EOS_SANDBOX_ID: ${{ secrets.EOS_SANDBOX_ID }}
+          GEZ_EOS_DEPLOYMENT_ID: ${{ secrets.EOS_DEPLOYMENT_ID }}
+          GEZ_EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
+          GEZ_EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
+        run: |
+          BIN="$(swift build -c release --package-path Packages/GezNet --show-bin-path)"
+          case "${{ runner.os }}" in
+            macOS) cp eos-sdk/SDK/Bin/libEOSSDK-Mac-Shipping.dylib "$BIN/" ;;
+            Windows) cp eos-sdk/SDK/Bin/EOSSDK-Win64-Shipping.dll "$BIN/" ;;
+          esac
+          PY_BIN="$(command -v python3 || command -v python)"
+          CODE="$("$PY_BIN" tools/ci/run_code.py "${{ github.run_id }}-${{ github.run_attempt }}")"
+          echo "Join code for this run: $CODE"
+          EXE="$BIN/gez-mp-runner"; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          "$EXE" ${{ matrix.role }} --code "$CODE" --name "${{ matrix.out }}" --tag ${{ matrix.tag }} \
+            --days 730 --timeout 3000 --verbose --out "${{ runner.temp }}/epic-${{ matrix.out }}.txt"
+      - name: Upload checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epic-${{ matrix.out }}
+          path: ${{ runner.temp }}/epic-*.txt
+          if-no-files-found: ignore
+
+  mp-epic-compare:
+    name: Multiplayer through Epic (compare)
+    needs: mp-epic
+    if: always() && needs.mp-epic.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: epic-*
+          merge-multiple: true
+          path: epic
+      - name: Mac and Windows games must match month by month
+        run: |
+          ls -la epic || true
+          test -s epic/epic-mac.txt && test -s epic/epic-windows.txt || { echo "::error::a side wrote no checksums (see its log)"; exit 1; }
+          python3 tools/ci/compare_lockstep.py epic/epic-mac.txt epic/epic-windows.txt
+
   godot-extension:
     # The SwiftGodot extension that connects GezCore to the Godot screens.
     name: Godot extension (macOS)
@@ -352,8 +470,27 @@ jobs:
     env:
       GODOT_VERSION: 4.7.2-stable
       GODOT_TEMPLATE_DIR_VERSION: 4.7.2.stable
+      # Phase 19: Epic Online Services (empty for forks: the game then says
+      # online play is not in this build).
+      EOS_SDK_TOKEN: ${{ secrets.EOS_SDK_TOKEN }}
+      EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
+      EOS_SANDBOX_ID: ${{ secrets.EOS_SANDBOX_ID }}
+      EOS_DEPLOYMENT_ID: ${{ secrets.EOS_DEPLOYMENT_ID }}
+      EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
+      EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v5
+      - name: Epic SDK from the private eos-sdk repo (Phase 19)
+        if: env.EOS_SDK_TOKEN != ''
+        uses: actions/checkout@v5
+        with:
+          repository: theRealMaReza/eos-sdk
+          token: ${{ secrets.EOS_SDK_TOKEN }}
+          path: eos-sdk
+      - name: Put the Epic headers where GezNet finds them
+        if: env.EOS_SDK_TOKEN != ''
+        shell: bash
+        run: cp -R eos-sdk/SDK/Include/. Packages/GezNet/Sources/CGezEOS/eos-include/
       - name: Restore Swift build cache
         # Pull requests reuse main's last build: only changed code recompiles.
         uses: actions/cache/restore@v4
@@ -385,6 +522,7 @@ jobs:
           mkdir -p godot/build/mac
           "$GODOT_BIN" --headless --path godot --export-release "macOS" build/mac/Gez.app
           ./godot/stage_resources.sh godot/build/mac/Gez.app/Contents/Resources
+          ./godot/stage_eos.sh mac godot/build/mac/Gez.app/Contents/Frameworks godot/build/mac/Gez.app/Contents/Resources
           codesign --force --deep --sign - godot/build/mac/Gez.app || true
           # Start the exported game once and check the Swift part loads.
           GEZ_EXE="$(ls -d godot/build/mac/Gez.app/Contents/MacOS/* | head -1)"
@@ -498,12 +636,31 @@ jobs:
     env:
       GODOT_VERSION: 4.7.2-stable
       GODOT_TEMPLATE_DIR_VERSION: 4.7.2.stable
+      # Phase 19: Epic Online Services (empty for forks: the game then says
+      # online play is not in this build).
+      EOS_SDK_TOKEN: ${{ secrets.EOS_SDK_TOKEN }}
+      EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
+      EOS_SANDBOX_ID: ${{ secrets.EOS_SANDBOX_ID }}
+      EOS_DEPLOYMENT_ID: ${{ secrets.EOS_DEPLOYMENT_ID }}
+      EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
+      EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
     steps:
       - uses: compnerd/gha-setup-swift@main
         with:
           swift-version: swift-6.3.2-release
           swift-build: 6.3.2-RELEASE
       - uses: actions/checkout@v5
+      - name: Epic SDK from the private eos-sdk repo (Phase 19)
+        if: env.EOS_SDK_TOKEN != ''
+        uses: actions/checkout@v5
+        with:
+          repository: theRealMaReza/eos-sdk
+          token: ${{ secrets.EOS_SDK_TOKEN }}
+          path: eos-sdk
+      - name: Put the Epic headers where GezNet finds them
+        if: env.EOS_SDK_TOKEN != ''
+        shell: bash
+        run: cp -R eos-sdk/SDK/Include/. Packages/GezNet/Sources/CGezEOS/eos-include/
       - name: Restore Swift build cache
         # Pull requests reuse main's last build: only changed code recompiles.
         uses: actions/cache/restore@v4
@@ -555,6 +712,7 @@ jobs:
           Copy-Item -Force S:\App\Resources\Terrain\terrain.jpg, S:\App\Resources\Terrain\height.png, S:\App\Resources\Terrain\edges.png S:\godot\build\windows\Resources\Terrain\
           Copy-Item -Force S:\App\Resources\Heraldry\*.png S:\godot\build\windows\Resources\Heraldry\
           Get-ChildItem S:\godot\bin -Filter *.dll | Copy-Item -Force -Destination S:\godot\build\windows\
+          bash S:/godot/stage_eos.sh windows S:/godot/build/windows S:/godot/build/windows
           # Start the exported game once and check the Swift part loads.
           $exe = if (Test-Path S:\godot\build\windows\Gez.console.exe) { "S:\godot\build\windows\Gez.console.exe" } else { "S:\godot\build\windows\Gez.exe" }
           $log = & $exe --headless --quit-after 30 2>&1 | Out-String

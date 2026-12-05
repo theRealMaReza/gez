@@ -30,3 +30,7 @@ godot/profile_map.txt
 *.import
 *.uid
 tools/models/icon_models.bin
+
+# Phase 19: the Epic SDK and product IDs never go in this public repo
+/eos-sdk/
+eos.json
