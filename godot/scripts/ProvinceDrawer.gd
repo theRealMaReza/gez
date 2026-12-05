@@ -32,7 +32,7 @@ var prov_popup: PanelContainer
 var prov_popup_title: Label
 var prov_popup_box: VBoxContainer
 var prov_popup_kind: String = ""
-const STRIP_H := 262.0
+const STRIP_H := 280.0
 const LEFT_W := 270.0
 const COL_W := 270.0
 const COL_SEP := 18.0
@@ -143,7 +143,7 @@ func _build_province_panel() -> void:
 	vbox.add_child(prov_occupied_label)
 
 	prov_status_label = _make_label("", Color(0.78, 0.73, 0.64), 12)
-	vbox.add_child(prov_status_label)
+	prov_status_label.visible = false   # shown on hover over the owner (room for the key numbers)
 
 	# Key numbers, always visible whatever the tab (owner's pick A, 5 Dec 2026)
 	vbox.add_child(HSeparator.new())
@@ -232,9 +232,11 @@ func _build_popup() -> void:
 	prov_popup_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prov_popup_box.add_theme_constant_override("separation", 5)
 	sc.add_child(prov_popup_box)
-	prov_popup.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	prov_popup.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	prov_popup.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	prov_popup.offset_left = 12.0 + LEFT_W + 24.0
 	prov_popup.offset_bottom = -(STRIP_H + 18.0)
+	prov_popup.offset_top = prov_popup.offset_bottom - 8.0   # grows upward to fit
 
 func _open_popup(kind: String, title: String) -> void:
 	prov_popup_kind = kind
@@ -330,8 +332,8 @@ func refresh_province() -> void:
 	prov_occupied_label.text = "Occupied by " + occ
 
 	var status: String = str(d.get("countryStatus", ""))
-	prov_status_label.visible = not status.is_empty()
 	prov_status_label.text = status
+	prov_owner_label.tooltip_text = owner_name + ("\n" + status if not status.is_empty() else "")
 
 	for k in prov_tab_buttons.keys():
 		var btn: Button = prov_tab_buttons[k]
@@ -401,6 +403,10 @@ func _flow_columns() -> void:
 	var h := 0.0
 	var pending_heading: Array = []
 	var items: Array = prov_content_box.get_children()
+	# Measure while still in the tree (theme fonts), wrapping text at COL_W.
+	var heights: Array = []
+	for k in items:
+		heights.append(_est_h(k, COL_W))
 	for k in items:
 		prov_content_box.remove_child(k)
 	for n in range(items.size()):
@@ -408,9 +414,7 @@ func _flow_columns() -> void:
 		if not prov_overflow.is_empty():
 			prov_overflow.append(k)
 			continue
-		var kh := 0.0
-		if k is Control:
-			kh = (k as Control).get_combined_minimum_size().y
+		var kh: float = heights[n]
 		var is_heading := k is HSeparator or (k is Label and (k as Label).theme_type_variation == "Heading")
 		var limit := max_h - (more_h if cols == max_cols else 0.0)
 		if col == null or (h > 0.0 and h + kh > limit):
@@ -455,6 +459,49 @@ func _flow_columns() -> void:
 			prov_overflow.clear()
 		)
 		col.add_child(more)
+
+## Height a row will take in a column `w` wide. Wrapping labels report a
+## huge height before they are laid out, so their text is measured with the
+## font instead; boxes add up (VBox) or take the tallest part (HBox).
+func _est_h(n: Node, w: float) -> float:
+	if not (n is Control):
+		return 0.0
+	var c := n as Control
+	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+		var l := c as Label
+		var font := l.get_theme_font("font")
+		var fs := l.get_theme_font_size("font_size")
+		if font == null:
+			return 20.0
+		return font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, maxf(w, 40.0), fs).y + 2.0
+	if c is VBoxContainer:
+		var sep := float(c.get_theme_constant("separation"))
+		var tot := 0.0
+		var cnt := 0
+		for ch in c.get_children():
+			if ch is Control and (ch as Control).visible:
+				tot += _est_h(ch, w)
+				cnt += 1
+		return tot + sep * maxf(0.0, float(cnt - 1))
+	if c is HBoxContainer:
+		var fixed := 0.0
+		var flex: Array = []
+		for ch in c.get_children():
+			if not (ch is Control) or not (ch as Control).visible:
+				continue
+			var cc := ch as Control
+			if cc is Label and (cc as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+				flex.append(cc)
+			else:
+				fixed += cc.get_combined_minimum_size().x
+		var rest := maxf(60.0, (w - fixed) / maxf(1.0, float(flex.size())))
+		var hmax := c.get_combined_minimum_size().y if flex.is_empty() else 0.0
+		for ch in c.get_children():
+			if ch is Control and (ch as Control).visible:
+				var cc := ch as Control
+				hmax = maxf(hmax, _est_h(cc, rest) if flex.has(cc) else cc.get_combined_minimum_size().y)
+		return hmax
+	return c.get_combined_minimum_size().y
 
 func _tab_title(key: String) -> String:
 	for t in TABS:
