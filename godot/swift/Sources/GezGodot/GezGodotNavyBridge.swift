@@ -558,67 +558,38 @@ extension GezGodotController {
 
     @discardableResult
     public func buildShipInSelectedProvince(shipTypeIndex: Int) -> Bool {
-        guard let s = session,
-              let province = s.selectedProvince,
-              shipTypeIndex >= 0 && shipTypeIndex < s.world.navy.shipTypes.count else {
-            return false
-        }
-        return s.buildShip(ShipTypeID(shipTypeIndex), in: province) == nil
+        guard let s = session, let province = s.selectedProvince else { return false }
+        return act(.buildShip(ship: shipTypeIndex, province: province.index)).ok
     }
 
     @discardableResult
     public func assignFleetAdmiral(fleetId: Int, characterIndex: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let fleets = s.world.navy.fleets
-        guard fleetId >= 0 && fleetId < fleets.count && fleets.alive[fleetId],
-              fleets.owner[fleetId] == player else { return false }
-        let charID: CharacterID?
-        if characterIndex >= 0 {
-            guard characterIndex < s.world.people.characters.count else { return false }
-            charID = CharacterID(characterIndex)
-        } else {
-            charID = nil
-        }
-        s.assignAdmiral(charID, to: FleetID(fleetId))
-        return true
+        act(.assignAdmiral(fleet: fleetId, character: characterIndex)).ok
     }
 
     @discardableResult
     public func mergeFleetsInLocation(fleetId: Int) -> Bool {
-        guard let s = session, let player = s.playerCountry else { return false }
-        let fleets = s.world.navy.fleets
-        guard fleetId >= 0 && fleetId < fleets.count && fleets.alive[fleetId],
-              fleets.owner[fleetId] == player,
-              fleets.battle[fleetId] == nil else { return false }
-        let merged = s.mergeFleets(into: FleetID(fleetId)) > 0
-        if merged {
-            s.selectedFleet = FleetID(fleetId)
-        }
-        return merged
+        guard let s = session else { return false }
+        let r = act(.mergeFleets(fleet: fleetId))
+        if r.ok { s.selectedFleet = FleetID(fleetId) }
+        return r.ok
     }
 
     @discardableResult
     public func splitFleet(fleetId: Int) -> Int {
-        guard let s = session, let player = s.playerCountry else { return -1 }
-        let fleets = s.world.navy.fleets
-        guard fleetId >= 0 && fleetId < fleets.count && fleets.alive[fleetId],
-              fleets.owner[fleetId] == player,
-              fleets.battle[fleetId] == nil else { return -1 }
-        return s.split(fleet: FleetID(fleetId))?.index ?? -1
+        let r = act(.splitFleet(fleet: fleetId))
+        guard r.ok else { return -1 }
+        return r.pending ? fleetId : r.value
     }
 
     @discardableResult
     public func orderFleetMoveToSea(fleetId: Int, seaZoneIndex: Int) -> Bool {
-        guard let s = session,
-              seaZoneIndex >= 0 && seaZoneIndex < s.world.seaZones.count else { return false }
-        return s.orderMoveFleet(FleetID(fleetId), toSea: SeaZoneID(seaZoneIndex))
+        act(.moveFleet(fleet: fleetId, sea: seaZoneIndex)).ok
     }
 
     @discardableResult
     public func orderFleetDock(fleetId: Int, portProvinceIndex: Int) -> Bool {
-        guard let s = session,
-              portProvinceIndex >= 0 && portProvinceIndex < s.world.provinces.count else { return false }
-        return s.orderDockFleet(FleetID(fleetId), inPort: ProvinceID(portProvinceIndex))
+        act(.dockFleet(fleet: fleetId, port: portProvinceIndex)).ok
     }
 
     @discardableResult
@@ -627,22 +598,22 @@ extension GezGodotController {
         guard fleetId >= 0 && fleetId < s.world.navy.fleets.count && s.world.navy.fleets.alive[fleetId] else {
             return false
         }
-        let fid = FleetID(fleetId)
+        // Work out on this screen what the click means, then send a plain order.
         if let prov = s.idMap.province(x: mapX, y: mapY), s.world.hasSeaAccess(prov) {
             if NavySystem.canDock(s.world, player, in: prov) {
-                return s.orderDockFleet(fid, inPort: prov)
+                return act(.dockFleet(fleet: fleetId, port: prov.index)).ok
             }
             if !s.world.navy.fleets.embarkedArmies[fleetId].isEmpty,
                let ctrl = s.world.provinces.controller(of: prov),
                s.world.diplomacy.isAtWar(player, ctrl) {
-                return s.orderTransportAndLand(fleet: fid, to: prov)
+                return act(.transportAndLand(fleet: fleetId, province: prov.index)).ok
             }
             if let sz = s.world.provinceSeas[prov.index].first {
-                return s.orderBlockadeFleet(fid, inSea: sz)
+                return act(.blockadeFleet(fleet: fleetId, sea: sz.index)).ok
             }
         }
         if let sea = s.seaMap.seaZone(x: mapX, y: mapY) {
-            return s.orderMoveFleet(fid, toSea: sea)
+            return act(.moveFleet(fleet: fleetId, sea: sea.index)).ok
         }
         return false
     }
@@ -679,20 +650,18 @@ extension GezGodotController {
             }
         }
         guard let targetSea = bestSea else { return false }
-        return s.orderBlockadeFleet(fid, inSea: targetSea)
+        _ = fid
+        return act(.blockadeFleet(fleet: fleetId, sea: targetSea.index)).ok
     }
 
     @discardableResult
     public func embarkArmyOnFleet(armyId: Int, fleetId: Int) -> Bool {
-        guard let s = session else { return false }
-        return s.embarkArmy(ArmyID(Int32(armyId)), onto: FleetID(fleetId))
+        act(.embarkArmy(army: armyId, fleet: fleetId)).ok
     }
 
     @discardableResult
     public func disembarkArmyFromFleet(armyId: Int, provinceIndex: Int) -> Bool {
-        guard let s = session else { return false }
-        let dest: ProvinceID? = provinceIndex >= 0 ? ProvinceID(provinceIndex) : nil
-        return s.disembarkArmy(ArmyID(Int32(armyId)), to: dest)
+        act(.disembarkArmy(army: armyId, province: provinceIndex)).ok
     }
 
     // MARK: - Helpers for Province Panel Dockyard & War Breakdown

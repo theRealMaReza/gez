@@ -132,8 +132,7 @@ extension GezGodotController {
 
     /// Enacts the next Reichstag reform if the player is Emperor and has enough Imperial Authority.
     public func enactNextHREReform() -> Bool {
-        guard let session, let player = session.playerCountry else { return false }
-        return HRESystem.enactNextReform(&session.simulation.world, by: player, date: session.date)
+        act(.enactHREReform).ok
     }
 
     // MARK: - Formables ("Crowns to claim")
@@ -301,9 +300,7 @@ extension GezGodotController {
 
     /// Proclaims the given formable nation for the player if all requirements are met.
     public func proclaimFormable(id: String) -> Bool {
-        guard let session, let player = session.playerCountry else { return false }
-        let refusal = FormableSystem.form(&session.simulation.world, player, id, date: session.date)
-        return refusal == nil
+        act(.proclaimFormable(id: id)).ok
     }
 
     // MARK: - Japanese Shogunate ("The Bakufu")

@@ -117,23 +117,13 @@ extension GezGodotController {
     }
 
     public func setQuarantine(provinceIndex: Int, on: Bool) -> [String: Any] {
-        guard let s = session, provinceIndex >= 0, provinceIndex < s.world.provinces.count else {
-            return ["ok": false, "reason": "Invalid province."]
-        }
-        if let refusal = s.setQuarantine(in: ProvinceID(provinceIndex), on: on) {
-            return ["ok": false, "reason": refusal.reason]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.setQuarantine(province: provinceIndex, on: on))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     public func setCordon(provinceIndex: Int, on: Bool) -> [String: Any] {
-        guard let s = session, provinceIndex >= 0, provinceIndex < s.world.provinces.count else {
-            return ["ok": false, "reason": "Invalid province."]
-        }
-        if let refusal = s.setCordon(in: ProvinceID(provinceIndex), on: on) {
-            return ["ok": false, "reason": refusal.reason]
-        }
-        return ["ok": true, "reason": ""]
+        let r = act(.setCordon(province: provinceIndex, on: on))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     // MARK: - Rebels window
@@ -235,21 +225,18 @@ extension GezGodotController {
     }
 
     public func concedeToRebels(factionId: Int) -> [String: Any] {
-        guard let s = session else { return ["ok": false, "reason": "No game."] }
-        if let refusal = s.concedeToRebels(faction: factionId) { return ["ok": false, "reason": refusal.reason] }
-        return ["ok": true, "reason": ""]
+        let r = act(.concedeToRebels(faction: factionId))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     public func sendTroopsAgainstRebels(factionId: Int) -> [String: Any] {
-        guard let s = session else { return ["ok": false, "reason": "No game."] }
-        if let refusal = s.sendTroopsAgainstRebels(faction: factionId) { return ["ok": false, "reason": refusal.reason] }
-        return ["ok": true, "reason": ""]
+        let r = act(.sendTroopsAgainstRebels(faction: factionId))
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     public func lowerPeasantTaxes() -> [String: Any] {
-        guard let s = session else { return ["ok": false, "reason": "No game."] }
-        if let refusal = s.lowerPeasantTaxes() { return ["ok": false, "reason": refusal.reason] }
-        return ["ok": true, "reason": ""]
+        let r = act(.lowerPeasantTaxes)
+        return ["ok": r.ok, "reason": r.reason]
     }
 
     // MARK: - Map overlay (Plague and Unrest map modes)
