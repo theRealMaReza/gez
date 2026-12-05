@@ -23,6 +23,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Ahom_Kingdom.webp"
  },
+ "AIN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/AIN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "AJU": {
   "author": "Sultanatemaker",
   "file": "File:Ajuran Empire flag.png",
@@ -38,6 +46,14 @@
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:%D8%B1%D8%A7%D9%8A%D8%A9_%D8%A7%D9%88%D8%B2%D9%88%D9%86_%D8%AD%D8%B3%D9%86.svg"
+ },
+ "ALA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/ALA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "ALB": {
   "author": "Vectorized by Kj1595",
@@ -71,6 +87,22 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Jaipur_(c._1699-1818).svg"
  },
+ "AMD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/AMD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "AND": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/AND.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "ANG": {
   "author": "",
   "file": "File:Royal Arms of England (1399-1603).svg",
@@ -95,6 +127,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:COA_family_de_Burggrafen_von_N%C3%BCrnberg_(Haus_Hohenzollern).svg"
  },
+ "ANT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/ANT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "ARA": {
   "author": "Heralder",
   "file": "File:Royal arms of Aragon (Crowned).svg",
@@ -110,6 +150,14 @@
   "licenseUrl": "",
   "note": "Rakhine regional emblem, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Rakhine.svg"
+ },
+ "ASH": {
+  "author": "Ash Crow",
+  "file": "File:Ashikaga mon.svg",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "note": "Ashikaga crest",
+  "page": "https://commons.wikimedia.org/wiki/File:Ashikaga_mon.svg"
  },
  "ASR": {
   "author": "Abo Yemen",
@@ -174,6 +222,14 @@
   "licenseUrl": "",
   "note": "Qutb Shahi flag, a successor state (modern guess)",
   "page": "https://commons.wikimedia.org/wiki/File:Qutbshahi_Flag.svg"
+ },
+ "BAL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BAL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "BAM": {
   "author": "David Liuzzo",
@@ -263,9 +319,25 @@
   "note": "Invented: no historical symbol is known",
   "page": ""
  },
+ "BIT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BIT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "BLC": {
   "author": "Designed for Gez",
   "file": "data/heraldry/designed/BLC.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "BLI": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BLI.svg",
   "license": "CC0",
   "licenseUrl": "",
   "note": "Invented: no historical symbol is known",
@@ -287,6 +359,14 @@
   "note": "Brunei royal banner, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Brunei_1906-1959.svg"
  },
+ "BNY": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BNY.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "BOH": {
   "author": "Redraw: SamhaninHistorical original works: Hugo Gerhard Ströhl",
   "file": "File:Coat of arms of the Kingdom of Bohemia.svg",
@@ -294,6 +374,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Kingdom_of_Bohemia.svg"
+ },
+ "BON": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BON.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "BOS": {
   "author": "Samhanin",
@@ -303,6 +391,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Kingdom_of_Bosnia.svg"
  },
+ "BOZ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BOZ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "BRA": {
   "author": "Glasshouse",
   "file": "File:Arms of Brandenburg.svg",
@@ -310,6 +406,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Brandenburg.svg"
+ },
+ "BRD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BRD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "BRE": {
   "author": "CityBreakingDown",
@@ -343,6 +447,30 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Bastar_State.svg"
  },
+ "BTS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BTS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "BTW": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BTW.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "BUL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BUL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "BUN": {
   "author": "Flag drawn by Greatswrd",
   "file": "File:Bundi State Royal Flag.svg",
@@ -359,6 +487,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Philippe_le_Bon.svg"
  },
+ "BYA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/BYA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "CAS": {
   "author": "Heralder",
   "file": "File:Arms of the Crown of Castile (15th Century).svg",
@@ -366,6 +502,22 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_Crown_of_Castile_(15th_Century).svg"
+ },
+ "CDW": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CDW.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "CEB": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CEB.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "CEL": {
   "author": "Gryffindor",
@@ -383,6 +535,14 @@
   "note": "Malatesta family arms",
   "page": "https://commons.wikimedia.org/wiki/File:Stemma_della_famiglia_Malatesta_di_Rimini.svg"
  },
+ "CHA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CHA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "CHB": {
   "author": "The original uploader was Nataraja at French Wikipedia.",
   "file": "File:Drapeau Chamba.png",
@@ -390,6 +550,38 @@
   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Drapeau_Chamba.png"
+ },
+ "CHD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CHD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "CHL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CHL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "CHP": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CHP.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "CHU": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/CHU.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "CIL": {
   "author": "SVG-conversion: User:Dbc334",
@@ -503,6 +695,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:National_coat_of_arms_of_Denmark.svg"
  },
+ "DAW": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DAW.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "DEL": {
   "author": "LG02, पाटलिपुत्र (talk) for the grey and black version.",
   "file": "File:Delhi Sultanate Flag.svg",
@@ -519,6 +719,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Blason_famille_ie_Fitzgerald_de_Desmond.svg"
  },
+ "DFR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DFR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "DGP": {
   "author": "GaelVector",
   "file": "File:Flag of Dungarp St.svg",
@@ -526,6 +734,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Dungarp_St.svg"
+ },
+ "DGR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DGR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "DIT": {
   "author": "Willy „Horsa“ Lippert, Brunsbüttel",
@@ -567,6 +783,30 @@
   "note": "Historical Derge banner (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_General_Derge_Se_(Tibet).svg"
  },
+ "DTE": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DTE.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "DTI": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DTI.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "DUG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/DUG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "DUL": {
   "author": "Shiedist",
   "file": "File:Flag of Dulkadir Beylik.png",
@@ -607,6 +847,14 @@
   "note": "reconstruction, 1270-1897",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Ethiopia_(1270%E2%80%931897).png"
  },
+ "EVK": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/EVK.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "FER": {
   "author": "MostEpic",
   "file": "File:Arms of the house of Este (6).svg",
@@ -614,6 +862,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_house_of_Este_(6).svg"
+ },
+ "FEZ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/FEZ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "FFM": {
   "author": "Wappen in der Darstellung nach Stadler; Vektorisierung: N3MO",
@@ -727,6 +983,30 @@
   "note": "Kingdom of Georgia Bagrationi coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Greater_coat_of_arms_of_Georgia.svg"
  },
+ "GIL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GIL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "GNT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GNT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "GON": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GON.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "GOR": {
   "author": "MostEpic",
   "file": "File:Arms of the house of Gorizia.svg",
@@ -759,6 +1039,30 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:CHE_Graub%C3%BCnden_COA.svg"
  },
+ "GRJ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GRJ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "GUA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GUA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "GUG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GUG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "GUJ": {
   "author": "User:Hosmich",
   "file": "File:Flag of the Gujarat Sultanate.svg",
@@ -767,6 +1071,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Gujarat_Sultanate.svg"
  },
+ "GWA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/GWA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "HAB": {
   "author": "Tom Lemmens &amp; Heralder",
   "file": "File:Arms of Frederick III, Holy Roman Emperor.svg",
@@ -774,6 +1086,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "Frederick III as emperor",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Frederick_III,_Holy_Roman_Emperor.svg"
+ },
+ "HAD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/HAD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "HAK": {
   "author": "Designed for Gez",
@@ -823,6 +1143,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hesse.svg"
  },
+ "HIN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/HIN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "HLD": {
   "author": "Sir Iain",
   "file": "File:Coat of Arms of the Bishopric of Hildesheim.svg",
@@ -871,6 +1199,38 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_in_the_name_of_Timurid_ruler_Muhammad_Juki,_Shahnama,_probably_Herat,_c._1440_(Royal_Asiatic_Society_of_Great_Britain_and_Ireland,_no._239),_folio_296a_(reconstructed).jpg"
  },
+ "HSE": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/HSE.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "HSI": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/HSI.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "HSK": {
+  "author": "Barfodt",
+  "file": "File:Flag of the Hosokawa Lords of Kumamoto in Higo Province (A).svg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "note": "Hosokawa crest",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Hosokawa_Lords_of_Kumamoto_in_Higo_Province_(A).svg"
+ },
+ "HTK": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/HTK.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "HUN": {
   "author": "Madboy74",
   "file": "File:Coa Hungary Country History (15th century).svg",
@@ -895,6 +1255,14 @@
   "note": "Invented: no historical symbol is known",
   "page": ""
  },
+ "IFT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/IFT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "ILY": {
   "author": "DIREKTOR, derived from MaxxL's work.",
   "file": "File:Coat of arms of Illyria.svg",
@@ -902,6 +1270,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "Kingdom of Illyria crescent and star arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Illyria.svg"
+ },
+ "IMG": {
+  "author": "Mukai",
+  "file": "File:Japanese crest Imagawa Akadori.svg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "note": "Imagawa crest",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_crest_Imagawa_Akadori.svg"
  },
  "ITA": {
   "author": "F l a n k e r and Miguillen (Manto grande de España.svg)",
@@ -914,6 +1290,14 @@
  "JAA": {
   "author": "Designed for Gez",
   "file": "data/heraldry/designed/JAA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "JAB": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JAB.svg",
   "license": "CC0",
   "licenseUrl": "",
   "note": "Invented: no historical symbol is known",
@@ -935,6 +1319,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coa_Czech_Family_Jiskra.svg"
  },
+ "JLR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JLR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "JMU": {
   "author": "Zuse",
   "file": "File:Flag of the Maharaja of Jammu and Kashmir (1846-1936).svg",
@@ -942,6 +1334,38 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Maharaja_of_Jammu_and_Kashmir_(1846-1936).svg"
+ },
+ "JNP": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JNP.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "JNT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JNT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "JOL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JOL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "JOS": {
+  "author": "",
+  "file": "File:Flag of the king of Joseon.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "the Joseon king's banner",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_king_of_Joseon.svg"
  },
  "JSL": {
   "author": "Harshvardhan Singh Rawlot ‍(हर्षवर्धन सिंह रावलोत)",
@@ -959,6 +1383,22 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_J%C3%BClich-Guelders.svg"
  },
+ "JUM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JUM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "JUN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/JUN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "JZH": {
   "author": "Sodacan",
   "file": "File:Plain Yellow Banner.svg",
@@ -966,6 +1406,38 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "Manchu Plain Yellow Banner, 1601+ (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Plain_Yellow_Banner.svg"
+ },
+ "KAC": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAC.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KAF": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAF.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KAL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KAM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KAN": {
   "author": "Germenfer",
@@ -975,6 +1447,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Princely_State_of_Kangra.svg"
  },
+ "KAO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "KAR": {
   "author": "Jecowa",
   "file": "File:Karamanid Dynasty flag.svg",
@@ -982,6 +1462,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Karamanid_Dynasty_flag.svg"
+ },
+ "KAS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KAS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KAZ": {
   "author": "HetmanTheResearcher",
@@ -1007,6 +1495,14 @@
   "note": "Kanem-Bornu banner (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Bornu_Empire.svg"
  },
+ "KDL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KDL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "KED": {
   "author": "Bukhrin at English Wikipedia",
   "file": "File:Flag of Kedah.svg",
@@ -1014,6 +1510,14 @@
   "licenseUrl": "",
   "note": "Kedah regional banner, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Kedah.svg"
+ },
+ "KHA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KHA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KHK": {
   "author": "Designed for Gez",
@@ -1030,6 +1534,14 @@
   "licenseUrl": "",
   "note": "Angkor Wat banner, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Cambodia_(1863%E2%80%931948).svg"
+ },
+ "KHO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KHO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KHS": {
   "author": "Designed for Gez",
@@ -1071,6 +1583,22 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Duchy_of_Cleves.svg"
  },
+ "KLT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KLT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KMK": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KMK.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "KNI": {
   "author": "Constantine Plakidas",
   "file": "File:Coat of arms of the Knights Hospitaller.svg",
@@ -1079,6 +1607,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Knights_Hospitaller.svg"
  },
+ "KNO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KNO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "KNZ": {
   "author": "Sir Iain",
   "file": "File:Coat of Arms of the Bishopric of Konstanz.svg",
@@ -1086,6 +1622,22 @@
   "licenseUrl": "",
   "note": "Prince-Bishopric of Konstanz coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Bishopric_of_Konstanz.svg"
+ },
+ "KOD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KOD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KOM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KOM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KON": {
   "author": "Oren neu dag",
@@ -1111,6 +1663,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Karauli.png"
  },
+ "KSH": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KSH.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "KTH": {
   "author": "Kathiri_flag.gif: Jaume Ollé\nderivative work: Malyszkz (talk)",
   "file": "File:Kathiri flag.svg",
@@ -1118,6 +1678,22 @@
   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "note": "later Kathiri flag",
   "page": "https://commons.wikimedia.org/wiki/File:Kathiri_flag.svg"
+ },
+ "KTS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KTS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "KUL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/KUL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "KUM": {
   "author": "Germenfer",
@@ -1151,6 +1727,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Banner_of_Bavaria-Landshut.svg"
  },
+ "LAR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LAR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "LAU": {
   "author": "Sachsen-Lauenburg.PNG: Kooij\nCOA_family_de_Sachsen-Lauenburg.svg: Christer Sundin\nWappen_Schild_Blank.svg: UnreifeKirsche\nderivative work: OwenBlacker",
   "file": "File:Wappen Grafschaft Sachsen-Lauenburg.svg",
@@ -1158,6 +1742,14 @@
   "licenseUrl": "",
   "note": "Duchy of Saxe-Lauenburg coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Wappen_Grafschaft_Sachsen-Lauenburg.svg"
+ },
+ "LBA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LBA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "LDK": {
   "author": "Government of India",
@@ -1175,6 +1767,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Kavanagh_Coat_of_arms.svg"
  },
+ "LES": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LES.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "LIE": {
   "author": "David Liuzzo",
   "file": "File:Wappen Bistum Lüttich.png",
@@ -1182,6 +1782,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Wappen_Bistum_L%C3%BCttich.png"
+ },
+ "LIJ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LIJ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "LIT": {
   "author": "Samhanin",
@@ -1191,6 +1799,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Grand_Duchy_of_Lithuania.svg"
  },
+ "LMJ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LMJ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "LNA": {
   "author": "Xiengyod &amp; Sodacan \n\n\niThe source code of this  SVG is valid.\n  This  vector image was created with Inkscape .",
   "file": "File:Flag of Siam (1855).svg",
@@ -1198,6 +1814,22 @@
   "licenseUrl": "",
   "note": "White elephant banner, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Siam_(1855).svg"
+ },
+ "LND": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LND.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "LOA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LOA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "LOI": {
   "author": "Sodacan",
@@ -1230,6 +1862,22 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_Republic_of_Lucca.svg"
+ },
+ "LUR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/LUR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "LVO": {
+  "author": "Sebastian Walderich",
+  "file": "File:Baltic coat of arms.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "the Livonian Order's black cross",
+  "page": "https://commons.wikimedia.org/wiki/File:Baltic_coat_of_arms.svg"
  },
  "LXA": {
   "author": "Thommy",
@@ -1311,6 +1959,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Chor%C4%85giew_ksi%C4%99cia_mazowieckiego_Siemowita.svg"
  },
+ "MBA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MBA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "MER": {
   "author": "Samhanin",
   "file": "File:Flag of the Merina Kingdom.svg",
@@ -1351,6 +2007,22 @@
   "note": "Chagatai flag, Catalan Atlas 1375",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Chagatai_Khanate.svg"
  },
+ "MGN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MGN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "MIT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MIT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "MKL": {
   "author": "OwenBlacker\nderivative work: Намѣсникъ",
   "file": "File:Wappen Mecklenburg 2.svg",
@@ -1359,6 +2031,22 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Wappen_Mecklenburg_2.svg"
  },
+ "MKS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MKS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "MLB": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MLB.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "MLC": {
   "author": "User Mysid on en.wikipedia",
   "file": "File:Flag of Malacca.svg",
@@ -1366,6 +2054,14 @@
   "licenseUrl": "",
   "note": "Malacca regional banner, later era (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Malacca.svg"
+ },
+ "MLD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MLD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "MLO": {
   "author": "F l a n k e r",
@@ -1382,6 +2078,14 @@
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Sultanate_of_Malwa.png"
+ },
+ "MNG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MNG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "MNH": {
   "author": "Vexicologos",
@@ -1407,6 +2111,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Byzantine_imperial_flag,_14th_century.svg"
  },
+ "MOG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MOG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "MOL": {
   "author": "Shtephan",
   "file": "File:Coat of arms of Moldavia.svg",
@@ -1431,6 +2143,30 @@
   "note": "seal of Vasily II",
   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%87%D0%B0%D1%82%D1%8C_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%8F_II_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%D0%B0_%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE.svg"
  },
+ "MRD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MRD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "MSH": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MSH.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "MTP": {
+  "author": "Motiv888",
+  "file": "File:Coat of Arms of Kingdom of Monomatapa (Mutapa).png",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "note": "Mutapa as drawn by the Portuguese",
+  "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Kingdom_of_Monomatapa_(Mutapa).png"
+ },
  "MTZ": {
   "author": "Oie blanche",
   "file": "File:Grandes Armes de Metz.svg",
@@ -1447,6 +2183,14 @@
   "note": "Mughal Empire imperial standard",
   "page": "https://commons.wikimedia.org/wiki/File:Alam_of_the_Mughal_Empire.svg"
  },
+ "MUL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MUL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "MUN": {
   "author": "David Liuzzo",
   "file": "File:Wappen Bistum Münster.png",
@@ -1462,6 +2206,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Bourke_of_Mayo.svg"
+ },
+ "MZD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/MZD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "NAP": {
   "author": "FDRMRZUSA; see sourced file(s) for related original author(s)",
@@ -1495,6 +2247,46 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Crispi_Coat_of_Arms.svg"
  },
+ "NDG": {
+  "author": "Samhanin",
+  "file": "File:Flag of the Kingdom of Ndongo according to Giovanni Cavazzi da Montecuccolo.svg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "note": "Ndongo after Cavazzi",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kingdom_of_Ndongo_according_to_Giovanni_Cavazzi_da_Montecuccolo.svg"
+ },
+ "NEP": {
+  "author": "Drawn by Pumbaa80, Achim1999",
+  "file": "File:Flag of Nepal.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "the Malla-era double pennant",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Nepal.svg"
+ },
+ "NGR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/NGR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "NGU": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/NGU.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "NJD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/NJD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "NOG": {
   "author": "Андрей Перцев",
   "file": "File:Tamga Mengu-Timur.svg",
@@ -1518,6 +2310,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Veliky_Novgorod.svg"
+ },
+ "NUP": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/NUP.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "NUR": {
   "author": "",
@@ -1567,6 +2367,14 @@
   "note": "Dzungar banner, 1600s-1700s (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Banner_of_the_Dzungar_Khanate.png"
  },
+ "OKA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/OKA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "OLD": {
   "author": "",
   "file": "File:Arms of the County of Oldenburg.svg",
@@ -1599,6 +2407,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Butler_arms.svg"
  },
+ "ORO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/ORO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "OSN": {
   "author": "Stadt Osnabrück",
   "file": "File:Osnabrück Wappen.svg",
@@ -1606,6 +2422,30 @@
   "licenseUrl": "",
   "note": "Osnabrück wheel coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCck_Wappen.svg"
+ },
+ "OTM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/OTM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "OUC": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/OUC.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "OYO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/OYO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "PAD": {
   "author": "Myriam Thyes",
@@ -1631,6 +2471,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_Papacy_SE.svg"
  },
+ "PAT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PAT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "PEG": {
   "author": "Historic flag of Burma-Myanmar.svg: The original uploader was Renetus at English Wikipedia.\nderivative work: User:Zscout370 (Return fire)",
   "file": "File:Golden Hintar flag of Burma.svg",
@@ -1638,6 +2486,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "Mon golden Hintha bird banner (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Golden_Hintar_flag_of_Burma.svg"
+ },
+ "PEL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PEL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "PGR": {
   "author": "RahmatdenasMuffin Wizard This W3C-unspecified vector image was created with Inkscape .",
@@ -1662,6 +2518,22 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "House of Appiani (Piombino) coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_house_of_Appiano.svg"
+ },
+ "PLB": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PLB.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "PLP": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PLP.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "POL": {
   "author": "Zygmunt Kamiński / Andrzej Heidrich",
@@ -1711,6 +2583,14 @@
   "note": "Kingdom of Prussia eagle coat of arms",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Prussia.svg"
  },
+ "PSA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PSA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "PSH": {
   "author": "Swiãtopôłk",
   "file": "File:1839 Pashtun banner captured at Ghazni.png",
@@ -1742,6 +2622,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:COA_Pomerania_Stettin_blue.svg"
+ },
+ "PTE": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/PTE.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "QAR": {
   "author": "Törə Bəy Türkman",
@@ -1775,6 +2663,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Rasulid_Dynasty.png"
  },
+ "RAT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/RAT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "RIG": {
   "author": "The City of Riga",
   "file": "File:Two crossed black keys - Coat of Arms of Riga.svg",
@@ -1790,6 +2686,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_Sigismondo_Pandolfo_Malatesta,_lord_of_Rimini.svg"
+ },
+ "RIN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/RIN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "RJP": {
   "author": "Bossk-Office",
@@ -1815,6 +2719,14 @@
   "note": "Restored Roman Empire SPQR standard",
   "page": "https://commons.wikimedia.org/wiki/File:Vexilloid_of_the_Roman_Empire.svg"
  },
+ "ROS": {
+  "author": "vector-cliparts.net",
+  "file": "File:Coats of Arms of Rostov.svg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "note": "Rostov's deer",
+  "page": "https://commons.wikimedia.org/wiki/File:Coats_of_Arms_of_Rostov.svg"
+ },
  "RUT": {
   "author": "Alex Khristov\nDesign: Vasyl Krychevsky (1873–1952)",
   "file": "File:Coat of arms of Ukraine.svg",
@@ -1823,6 +2735,14 @@
   "note": "Ruthenia / Grand Duchy of Rus trident arms",
   "page": "https://commons.wikimedia.org/wiki/File:Lesser_Coat_of_Arms_of_Ukraine.svg"
  },
+ "RWA": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/RWA.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "RYA": {
   "author": "Лобачев Владимир",
   "file": "File:Symbol Duchy of Ryazan.svg",
@@ -1830,6 +2750,22 @@
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Symbol_Duchy_of_Ryazan.svg"
+ },
+ "RYU": {
+  "author": "Samhanin",
+  "file": "File:Merchant flag of the Ryukyu Kingdom.svg",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "note": "Ryukyu (later merchant flag)",
+  "page": "https://commons.wikimedia.org/wiki/File:Merchant_flag_of_the_Ryukyu_Kingdom.svg"
+ },
+ "SAK": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SAK.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "SAL": {
   "author": "David Liuzzo",
@@ -1895,6 +2831,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coa_Abbey_Saint_Gall.svg"
  },
+ "SHB": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SHB.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "SHI": {
   "author": "Cavidaga",
   "file": "File:Shirvan gerb.png",
@@ -1903,6 +2847,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Shirvan_gerb.png"
  },
+ "SHL": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SHL.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "SHM": {
   "author": "Guilherme Paula",
   "file": "File:Flag of the Emirate of Ha'il.svg",
@@ -1910,6 +2862,22 @@
   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "note": "later emirate flag (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Emirate_of_Ha%27il.svg"
+ },
+ "SHN": {
+  "author": "Yricordel",
+  "file": "File:Mon Clan Shôni.svg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "note": "Shōni crest",
+  "page": "https://commons.wikimedia.org/wiki/File:Mon_Clan_Sh%C3%B4ni.svg"
+ },
+ "SHX": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SHX.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "SIB": {
   "author": "Sebirkhan",
@@ -1926,6 +2894,22 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Stemma_Repubblica_di_Siena.svg"
+ },
+ "SIS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SIS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "SKD": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SKD.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "SLE": {
   "author": "Ipankonin",
@@ -1951,6 +2935,46 @@
   "note": "modern, 1986 (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Sami_flag.svg"
  },
+ "SMZ": {
+  "author": "Barfodt",
+  "file": "File:Flag of the Shimazu Lords of Kagoshima in Satsuma Province (A).svg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "note": "Shimazu cross in a ring",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Shimazu_Lords_of_Kagoshima_in_Satsuma_Province_(A).svg"
+ },
+ "SND": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SND.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "SOM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SOM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "SON": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SON.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "SOT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SOT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "SRH": {
   "author": "Robert Alfers",
   "file": "File:Flag of Sirohi.svg",
@@ -1974,6 +2998,22 @@
   "licenseUrl": "",
   "note": "Sultanate of Sulu banner (owner's pick)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Sulu.svg"
+ },
+ "SUN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SUN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "SUS": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/SUS.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "SWE": {
   "author": "Sodacan",
@@ -2015,6 +3055,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Insignia_Germany_Order_Teutonic.svg"
  },
+ "TGT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/TGT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "THE": {
   "author": "Samhanin",
   "file": "File:Coat of arms of Gothia.svg",
@@ -2047,6 +3095,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Banner_of_Timur_Khan.svg"
  },
+ "TIO": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/TIO.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "TIR": {
   "author": "Sodacan",
   "file": "File:Arms of the County of Tyrol.svg",
@@ -2054,6 +3110,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Arms_of_the_County_of_Tyrol.svg"
+ },
+ "TKD": {
+  "author": "Ash Crow",
+  "file": "File:Takeda mon.svg",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "note": "Takeda diamonds",
+  "page": "https://commons.wikimedia.org/wiki/File:Takeda_mon.svg"
  },
  "TKM": {
   "author": "Ruzgar",
@@ -2079,6 +3143,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:O%27Brien_Arms.svg"
  },
+ "TND": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/TND.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "TOC": {
   "author": "Constantine Plakidas",
   "file": "File:Coat of arms of Carlo I Tocco in Arta.svg",
@@ -2102,6 +3174,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Banner_of_the_Empire_of_Trebizond.svg"
+ },
+ "TRG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/TRG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "TRI": {
   "author": "David Liuzzo",
@@ -2167,6 +3247,14 @@
   "note": "seal of Aodh Reamhar O'Neill, 14th c.",
   "page": "https://commons.wikimedia.org/wiki/File:O%27Neill_Red_Hand.svg"
  },
+ "UES": {
+  "author": "Barfodt",
+  "file": "File:Flag of the Uesugi Lords of Yonezawa in Dewa Province (C).svg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "note": "Uesugi crest",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Uesugi_Lords_of_Yonezawa_in_Dewa_Province_(C).svg"
+ },
  "ULM": {
   "author": "",
   "file": "File:DEU Ulm COA.svg",
@@ -2182,6 +3270,14 @@
   "licenseUrl": "",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_House_of_Montefeltro.svg"
+ },
+ "URI": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/URI.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "UTR": {
   "author": "David Liuzzo",
@@ -2223,6 +3319,14 @@
   "note": "modern reconstruction (boar emblem)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Vijaynagara.svg"
  },
+ "VLM": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/VLM.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "VNK": {
   "author": "Mysid",
   "file": "File:Flag of Ingushetia.svg",
@@ -2238,6 +3342,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Vyatka_Governorate_1856.svg"
+ },
+ "WAG": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/WAG.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "WAL": {
   "author": "Alex:D",
@@ -2263,6 +3375,14 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:CoA_W%C3%BCrzburg_Diocese.svg"
  },
+ "WJR": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/WJR.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "WUR": {
   "author": "",
   "file": "File:Armoiries Wurtemberg.svg",
@@ -2270,6 +3390,14 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Armoiries_Wurtemberg.svg"
+ },
+ "YAK": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/YAK.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "YAM": {
   "author": "Reiser115",
@@ -2287,6 +3415,22 @@
   "note": "",
   "page": "https://commons.wikimedia.org/wiki/File:Coa_yaroslavl.svg"
  },
+ "YAT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/YAT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
+ "YMN": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/YMN.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
+ },
  "ZAY": {
   "author": "Urmas (SVG file)",
   "file": "File:Flag of the Mutawakkilite Kingdom of Yemen.svg",
@@ -2294,6 +3438,14 @@
   "licenseUrl": "",
   "note": "Mutawakkilite flag (later Zaydi imamate)",
   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Mutawakkilite_Kingdom_of_Yemen.svg"
+ },
+ "ZAZ": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/ZAZ.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  },
  "ZET": {
   "author": "Медун 1876",
@@ -2310,5 +3462,13 @@
   "licenseUrl": "",
   "note": "Empire of Great Zimbabwe emblem",
   "page": "https://commons.wikimedia.org/wiki/File:Zimbabwe_Bird.svg"
+ },
+ "ZNT": {
+  "author": "Designed for Gez",
+  "file": "data/heraldry/designed/ZNT.svg",
+  "license": "CC0",
+  "licenseUrl": "",
+  "note": "Invented: no historical symbol is known",
+  "page": ""
  }
 }
