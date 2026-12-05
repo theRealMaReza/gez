@@ -476,6 +476,14 @@ private**, the owner adds a secret `GAME_TOKEN` to the website repo
 (fine-grained, Actions: Read on this repo only; never in chat).
 Builds are unsigned: Mac needs right-click > Open, Windows shows
 SmartScreen (More info > Run anyway) until the Microsoft Store.
+**Release notes and downloads (owner, 5 Dec 2026):** Claude writes the
+notes for every build itself: a short plain-language list of what was
+added or changed since the last build, from the pull requests merged
+since the previous release tag. Show them to the owner, then pass them
+as the Release workflow's `notes` (no double quotes; they get stripped).
+With each release, also tell the owner the download counts so far:
+`gh api repos/theRealMaReza/theRealMaReza.github.io/releases --jq '.[] | [.tag_name, (.assets[] | "\(.name)=\(.download_count)")]'`
+(counts are per file and include the owner's own downloads).
 **Before each release, raise `GameVersion.current`** in
 `Packages/GezCore/Sources/GezCore/Core/SaveGame.swift` to the release's
 name (for example "0.4"), then the next "-dev" right after. **Tags:** the cloud session can't push tags to the game repo (proxy 403, Dec 2026); the website Release makes its own tag, and the game tag is pushed from the Mac. Saves from any
