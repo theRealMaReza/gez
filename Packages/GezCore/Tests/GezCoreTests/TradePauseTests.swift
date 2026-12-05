@@ -63,9 +63,14 @@ final class TradePauseTests: XCTestCase {
         let (profit, _) = TradeSystem.settle(&world, delivered: [0], sold: sold)
         XCTAssertEqual(profit.reduce(0, +), 0)
         XCTAssertTrue(world.economy.routes[0].paused, "still losing at these prices")
-        // Prices turn: it resumes by itself.
+        // Prices turn, but nobody buys there: it stays paused.
         world.economy.markets.price[s] = 1
         world.economy.markets.price[d] = 50
+        var noBuyers = sold
+        noBuyers[d] = 0
+        _ = TradeSystem.settle(&world, delivered: [0], sold: noBuyers)
+        XCTAssertTrue(world.economy.routes[0].paused, "a good that does not sell is no reason to restart")
+        // Prices turn and the goods sell: it resumes by itself.
         _ = TradeSystem.settle(&world, delivered: [0], sold: sold)
         XCTAssertFalse(world.economy.routes[0].paused)
     }

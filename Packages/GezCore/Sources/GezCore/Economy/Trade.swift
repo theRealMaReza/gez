@@ -347,10 +347,13 @@ public enum TradeSystem {
                 // Resume once the trip would pay again at today's prices.
                 r.moved = 0
                 r.profit = 0
+                // Count only what actually sells at the destination, or a
+                // route that loses for lack of buyers would restart and lose again.
                 if let est = world.routeEstimate(owner: r.owner, good: r.good, from: r.from, to: r.to,
-                                                 volume: r.volume, knownPath: r.path.count > 1 ? r.path : nil),
-                   est.profit > 0 {
-                    r.paused = false
+                                                 volume: r.volume, knownPath: r.path.count > 1 ? r.path : nil) {
+                    let di = r.to.index * G + r.good.index
+                    let unsold = price[di] * (1 + TradeModel.merchantShare) * (1 - min(1, max(0, sold[di])))
+                    if est.profit / max(r.volume, 1e-9) - unsold > 0 { r.paused = false }
                 }
                 world.economy.routes[k] = r
                 continue
