@@ -3082,6 +3082,13 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 		prov_show_build = false
 		prov_show_shipbuild = false
 		_refresh_province_panel()
+		# Owner, 5 Dec 2026: clicking another country's land brings up all
+		# its diplomacy (alliances, claims, war…), like EU4.
+		var pd_v: Variant = _call_bridge("getSelectedProvinceDetails", [false], {})
+		var pd: Dictionary = pd_v if pd_v is Dictionary else {}
+		var owner_idx := int(pd.get("ownerIndex", -1))
+		if bool(pd.get("isForeignOwner", false)) and owner_idx >= 0:
+			_open_diplomacy_with(owner_idx)
 	elif sel_sea > 0:
 		_refresh_sea_panel()
 	else:
