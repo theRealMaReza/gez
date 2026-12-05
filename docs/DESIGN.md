@@ -1710,3 +1710,22 @@ paintings in it are rough stand-ins drawn in code).
   menu (host online, join by code, games on this network); the lobby on the
   map like the nation picker; a Players window in game (who is connected,
   what everyone waits for, chat).
+
+## Alerts and work in progress (owner, 5 Dec 2026, after playing v0.3)
+- **Work in progress shows in the outliner** (mock-up A,
+  `docs/mockups/alerts_progress_A.jpg`): sieges, building work and
+  diplomats each have a bar and the time left; a Diplomats section says
+  "n of m busy". Clicking a row jumps there. Recruiting is instant, so it
+  has no section.
+- **New alerts** (owner's picks: idle helpers, things you can do,
+  warnings; not "finished work"):
+  - green: a diplomat is free; you can build (nothing under way and money
+    for a building; points at your most developed province where one
+    fits); a mission is ready; a crown is ready;
+  - amber: idle armies or fleets (only while at war: standing still, not
+    besieging, fighting or retreating); manpower under 25%; a fabricated
+    claim ending within a year;
+  - red: a war declared on you (30 days); armies starving (more men in a
+    province than it can feed).
+  The slower checks (build, mission, crown, claims) are worked out once a
+  day or when money, building work, missions or crowns change.

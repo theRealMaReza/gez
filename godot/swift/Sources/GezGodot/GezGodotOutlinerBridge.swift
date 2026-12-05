@@ -88,14 +88,15 @@ extension GezGodotController {
             let against = w.provinces.owner[siege.province.index] == player
             guard ours || against else { continue }
             let (x, y) = point(siege.province)
-            var status = "Progress \(siege.progress)"
-            if siege.breached { status += " · walls breached" }
+            // Owner's pick A (5 Dec 2026): a bar and the time to the next roll.
+            var status = siege.breached ? "Walls breached" : "Next roll in \(max(0, siege.phaseDaysRemaining)) d"
             if against { status = "Besieged by \(w.countries.name[siege.besieger.index]) · " + status }
             siegeRows.append([
                 "provinceIndex": siege.province.index,
                 "name": w.provinces.name[siege.province.index],
                 "ours": ours,
                 "status": status,
+                "progress": min(1.0, max(0.0, Double(siege.progress) / Double(SiegeSystem.surrenderThreshold))),
                 "x": x,
                 "y": y
             ])
@@ -109,8 +110,9 @@ extension GezGodotController {
             buildRows.append([
                 "provinceIndex": con.province.index,
                 "name": Self.buildingName(con.type, in: con.province, world: w),
-                "status": "\(w.provinces.name[con.province.index]) · \(con.monthsLeft) mo",
+                "status": "\(w.provinces.name[con.province.index]) · \(con.monthsLeft) mo left",
                 "percent": Int((con.progress * 100).rounded()),
+                "progress": con.progress,
                 "x": x,
                 "y": y
             ])
@@ -121,15 +123,60 @@ extension GezGodotController {
             buildRows.append([
                 "provinceIndex": job.province.index,
                 "name": w.navy.shipType(job.shipType).name,
-                "status": "\(w.provinces.name[job.province.index]) · \(job.monthsLeft) mo",
+                "status": "\(w.provinces.name[job.province.index]) · \(job.monthsLeft) mo left",
                 "percent": Int((done * 100).rounded()),
+                "progress": done,
                 "x": x,
                 "y": y
             ])
         }
 
+        // Diplomats (owner's pick A, 5 Dec 2026): what each is doing and how far along.
+        var diplomatRows: [[String: Any]] = []
+        for m in w.diplomacy.diplomatMissions where m.sender == player {
+            let target = w.countries.name[m.task.targetCountry.index]
+            let name: String
+            switch m.task {
+            case .fabricateClaim(let prov, _): name = "Claim on \(w.provinces.name[prov.index])"
+            case .improveRelations: name = "Relations with \(target)"
+            }
+            let days = max(0, m.arrivalDate.ordinal - s.date.ordinal)
+            var progress = -1.0
+            let status: String
+            switch m.phase {
+            case .travelingOut:
+                status = "Travelling to \(target) · \(days) d"
+            case .returning:
+                status = "Coming home · \(days) d"
+            case .working:
+                switch m.task {
+                case .fabricateClaim:
+                    progress = m.progress
+                    let left = max(0, m.workDaysRequired - m.workDaysElapsed)
+                    status = left >= 60 ? "About \((left + 15) / 30) mo left" : "\(left) d left"
+                case .improveRelations:
+                    progress = Double(m.improvedAmount) / Double(DiplomatRules.maxImproveRelationsPerMission)
+                    status = "+\(m.improvedAmount) opinion so far"
+                }
+            }
+            let (x, y) = m.task.targetProvince.map(point) ?? (0, 0)
+            var row: [String: Any] = [
+                "provinceIndex": m.task.targetProvince?.index ?? -1,
+                "countryIndex": m.task.targetCountry.index,
+                "name": name,
+                "status": status,
+                "x": x,
+                "y": y
+            ]
+            if progress >= 0 { row["progress"] = progress }
+            diplomatRows.append(row)
+        }
+
         return [
             "valid": true,
+            "diplomats": diplomatRows,
+            "diplomatsBusy": w.diplomacy.busyDiplomats(for: player),
+            "diplomatsTotal": w.diplomacy.diplomatCapacity(for: player, in: w),
             "armies": armyRows,
             "fleets": fleetRows,
             "sieges": siegeRows,

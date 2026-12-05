@@ -3391,6 +3391,26 @@ func _on_alert_pressed(alert: Dictionary) -> void:
 			_close_top_left_windows("budget")
 			if budget_ui != null:
 				budget_ui.call("open_window")
+		# Owner's picks (5 Dec 2026)
+		"warDeclared":
+			_open_wars_and_peace(war_id)
+		"armyStarving", "idleArmy", "claimExpiring", "canBuild":
+			if p_idx >= 0:
+				_focus_and_select_province(p_idx)
+			if kind == "idleArmy" and p_idx < 0:
+				_toggle_armies_window()
+		"idleFleet":
+			_toggle_fleets_window()
+		"lowManpower":
+			_toggle_armies_window()
+		"diplomatFree":
+			_open_diplomacy_with(-1)
+		"missionReady":
+			if missions_ui == null or not missions_ui.visible:
+				_toggle_missions_window()
+		"crownReady":
+			if formables_ui != null and not bool(formables_ui.call("is_open")):
+				_toggle_formables_window()
 
 func _focus_and_select_province(prov_idx: int) -> void:
 	if prov_idx < 0:

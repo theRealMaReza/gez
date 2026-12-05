@@ -145,6 +145,11 @@ public final class GameSession {
     /// the screens' own calls).
     func bumpRevision() { revision &+= 1 }
 
+    /// The slower alerts (can build, crown or mission ready, claims running
+    /// out) are worked out once a day, or again when money, building work,
+    /// missions or crowns change. See GameSession+Alerts.swift.
+    var slowAlertCache: (key: String, alerts: [GameAlertInfo])? = nil
+
     // MARK: - Time & Game Loop
 
     public func togglePause() {
@@ -1323,6 +1328,10 @@ public final class GameSession {
                 province: recentSpawn.province
             ))
         }
+
+        // 13. Owner's picks (5 Dec 2026): idle helpers, things you can do,
+        // warnings (GameSession+Alerts.swift).
+        out.append(contentsOf: helperAndWarningAlerts(for: player))
 
         if let pendingEv = w.events.pendingEvent(for: player) {
             out.insert(GameAlertInfo(
