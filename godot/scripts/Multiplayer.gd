@@ -487,6 +487,7 @@ func _leave() -> void:
 	local_net.call("stop")
 	lobby_panel.visible = false
 	lobby_tab.visible = false
+	leave_window.visible = false
 	chat_window.visible = false
 	players_window.visible = false
 	_in_game = false
