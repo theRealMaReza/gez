@@ -327,6 +327,7 @@ struct GezGodotTests {
     func mapArmiesSelectionAndActions() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         #expect(controller.topBarArmiesText.hasPrefix("Armies "))
 
         let mapArmies = controller.mapArmiesData()
@@ -398,6 +399,7 @@ struct GezGodotTests {
     func recruitmentAndSiegeAssault() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
 
         let win = controller.armiesWindowDetails()
         #expect(win["valid"] as? Bool == true)
@@ -1256,6 +1258,7 @@ struct GezGodotTests {
     func testNavalBridgeFunctions() {
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "VEN"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         guard let s = controller.session,
               let ven = s.world.countries.id(forTag: "VEN"),
               let tur = s.world.countries.id(forTag: "TUR"),
@@ -1780,6 +1783,7 @@ struct GezGodotTests {
 
         let controller = GezGodotController()
         #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+        controller.session?.simulation.world.fogOfWar = false  // checks units, not fog of war
         let metrics = controller.townIconMetrics()
         let data = controller.townModelData()
         #expect(!data.isEmpty)

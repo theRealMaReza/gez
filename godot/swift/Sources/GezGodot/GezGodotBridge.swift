@@ -668,6 +668,12 @@ public final class GezGodotController {
 
     public var fogOfWarOn: Bool { session?.world.fogOfWar ?? false }
 
+    /// CI screenshots only: turn fog off so shots of battles and enemy
+    /// armies still show them. Not reachable from any screen.
+    public func setFogOfWarForSnapshots(_ on: Bool) {
+        session?.simulation.world.fogOfWar = on
+    }
+
     /// Province details; in fog, what the player cannot know is withheld
     /// (garrison, buildings, building work, troops raised there, fleets in port).
     public func selectedProvinceDetails(peopleShowState: Bool = false) -> [String: Any] {
@@ -5440,6 +5446,11 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func isFogOfWarOn() -> Bool {
         controller.fogOfWarOn
+    }
+
+    @Callable
+    public func setFogOfWarForSnapshots(on: Bool) {
+        controller.setFogOfWarForSnapshots(on)
     }
 
     @Callable

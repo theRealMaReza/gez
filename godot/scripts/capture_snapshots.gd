@@ -79,6 +79,15 @@ func _run_captures() -> void:
 	# Ensure paused at start date.
 	bridge.call("setSpeed", 0)
 
+	# Owner, 5 Dec 2026: fog of war (on by default) dims land the Ottomans
+	# cannot see. One shot with it, then off so the other shots still show
+	# battles and enemy armies.
+	root_node.call("_refresh_fog_if_changed")
+	await _save_shot("godot_fog_of_war.png")
+	bridge.call("setFogOfWarForSnapshots", false)
+	root_node.call("_refresh_styles_and_country_labels")
+	root_node.call("_refresh_armies", true)
+
 	# Focus Konstantiniyye (~41N, 29E), open its province panel and market panel for main screen shot.
 	var focus_pt: Vector2 = bridge.call("getFocusPoint", 41.01, 28.95)
 	var sel_id: int = int(bridge.call("selectAt", int(round(focus_pt.x)), int(round(focus_pt.y))))
