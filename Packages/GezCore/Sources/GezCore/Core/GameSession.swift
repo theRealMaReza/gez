@@ -69,6 +69,12 @@ public final class GameSession {
     public private(set) var lastTacticalBattleResult: TacticalBattleResult?
     private var pendingAudioEvents: [String] = []
     private var lockstepTicking = false
+    /// Phase 19: the hand-fought battle every computer keeps a copy of.
+    var multiplayerBattle: MultiplayerBattle?
+    var lastSentBattleTick = 0
+    /// While another player's order runs, `playerCountry` is theirs; this
+    /// keeps who sits at this computer.
+    var localPlayerDuringOrder: CountryID?
     /// Phase 19: set while a multiplayer game runs (lockstep orders and clock).
     public internal(set) var multiplayer: MultiplayerSession?
 
@@ -1526,6 +1532,13 @@ public final class GameSession {
     @discardableResult
     public func chooseLeadPendingBattleInPerson() -> Bool {
         guard let prompt = pendingBattlePrompt else { return false }
+        if multiplayer != nil {
+            // Multiplayer: field battles only (storm assaults are auto-resolved),
+            // and only if the host allows hand-fought battles.
+            guard case .field(let bid) = prompt.kind, multiplayer?.setup.battleMode != .autoResolve else { return false }
+            pendingBattlePrompt = nil
+            return perform(.leadBattle(battle: bid)).ok
+        }
         let battleSeed = UInt64(max(1, simulation.ticksRun))
             ^ UInt64(prompt.province.index + 1) &* 0x517CC1B727220A95
             ^ BattlefieldGenerator.stableHash64(prompt.id)
@@ -1579,21 +1592,14 @@ public final class GameSession {
     /// Moves a player unit inside its deployment zone during Deployment phase.
     @discardableResult
     public func deployMoveBattleUnit(unitIndex: Int, x: Double, y: Double, facing: Double? = nil) -> Bool {
-        guard var battle = tacticalBattle else { return false }
-        let ok = battle.deployMoveUnit(unitIndex: unitIndex, x: x, y: y, facing: facing)
-        tacticalBattle = battle
-        if ok { revision &+= 1 }
-        return ok
+        // Phase 19: the facing is always recorded, so replays need no default.
+        tacticalAction(.deploy(unit: unitIndex, x: x, y: y, facing: facing ?? .nan))
     }
 
     /// Ends the deployment phase and starts the real-time tactical battle.
     @discardableResult
     public func startTacticalBattle() -> Bool {
-        guard var battle = tacticalBattle else { return false }
-        let ok = battle.startBattle()
-        tacticalBattle = battle
-        if ok { revision &+= 1 }
-        return ok
+        tacticalAction(.start)
     }
 
     /// Sets speed (`0` paused, `1` 0.5x, `2` 1x, `3` 2x) for the active tactical battle.
@@ -1609,109 +1615,142 @@ public final class GameSession {
     /// Advances the active tactical battle by real-time `deltaSeconds`. Returns ticks stepped.
     @discardableResult
     public func tickTacticalBattle(deltaSeconds: Double) -> Int {
+        // Multiplayer: only the player fighting moves their battle on; the
+        // others' copies follow the recorded actions (watch mode).
+        if multiplayer != nil && !isLocalFighter { return 0 }
         guard var battle = tacticalBattle else { return 0 }
         let ticks = battle.tick(deltaSeconds: deltaSeconds)
         tacticalBattle = battle
+        if ticks > 0, let mp = multiplayer, mp.setup.battleMode == .watch,
+           let id = simulation.activeTacticalBattleID, battle.tickCount - lastSentBattleTick >= 5 {
+            lastSentBattleTick = battle.tickCount
+            perform(.battleAction(battle: id, tick: battle.tickCount, action: .wait))
+        }
         return ticks
     }
 
     // MARK: - Tactical Orders (Part B)
 
-    private func playerControlledIndices(from requested: [Int], in battle: BattleEngine) -> [Int] {
-        guard let pSide = battle.playerSide else { return requested }
-        return requested.filter { idx in
-            idx >= 0 && idx < battle.units.count && battle.units.side[idx] == pSide
+    /// Every hand-battle action goes through here: applied to this
+    /// computer's battle, and in multiplayer also sent to everyone so their
+    /// copy of the battle replays it at the same battle tick.
+    private func tacticalAction(_ action: BattleAction) -> Bool {
+        if multiplayer != nil && !isLocalFighter { return false }
+        guard var battle = tacticalBattle else { return false }
+        let ok = Self.applyBattleAction(action, to: &battle)
+        tacticalBattle = battle
+        guard ok else { return false }
+        switch action {
+        case .deploy, .start: revision &+= 1
+        default: break
         }
+        if multiplayer != nil, let id = simulation.activeTacticalBattleID {
+            perform(.battleAction(battle: id, tick: battle.tickCount, action: action))
+        }
+        return true
+    }
+
+    /// One hand-battle action on one copy of a battle (the player's own, or
+    /// another computer's replay). Only the player's side's units obey.
+    static func applyBattleAction(_ action: BattleAction, to battle: inout BattleEngine) -> Bool {
+        func owned(_ requested: [Int]) -> [Int] {
+            guard let pSide = battle.playerSide else { return requested }
+            return requested.filter { $0 >= 0 && $0 < battle.units.count && battle.units.side[$0] == pSide }
+        }
+        switch action {
+        case let .deploy(unit, x, y, facing):
+            return battle.deployMoveUnit(unitIndex: unit, x: x, y: y, facing: facing.isNaN ? nil : facing)
+        case .start:
+            return battle.startBattle()
+        case .wait:
+            return true
+        case let .move(units, x, y):
+            let o = owned(units)
+            guard battle.phase == .active, !o.isEmpty else { return false }
+            battle.issueMoveOrder(unitIndices: o, x: x, y: y)
+        case let .path(units, points):
+            let o = owned(units)
+            guard battle.phase == .active, !points.isEmpty, !o.isEmpty else { return false }
+            battle.issuePathOrder(unitIndices: o, points: points)
+        case let .frontline(units, start, end):
+            let o = owned(units)
+            guard battle.phase == .active, !o.isEmpty else { return false }
+            battle.issueFrontlineOrder(unitIndices: o, start: start, end: end)
+        case let .attack(units, target):
+            let o = owned(units)
+            guard battle.phase == .active, !o.isEmpty else { return false }
+            battle.issueAttackOrder(unitIndices: o, targetUnitIndex: target)
+        case let .formation(units, key):
+            let o = owned(units)
+            guard battle.phase != .ended, let f = BattleFormation(rawValue: key), !o.isEmpty else { return false }
+            battle.issueFormationOrder(unitIndices: o, formation: f)
+        case let .stance(units, key):
+            let o = owned(units)
+            guard battle.phase == .active, let st = BattleStance(rawValue: key), !o.isEmpty else { return false }
+            battle.issueStanceOrder(unitIndices: o, stance: st)
+        case let .retreat(units):
+            let o = owned(units)
+            guard battle.phase == .active, !o.isEmpty else { return false }
+            battle.issueRetreatOrder(unitIndices: o)
+        case let .siegeEquipment(units, key):
+            let o = owned(units)
+            guard battle.phase != .ended, battle.isAssault, let eq = SiegeEquipmentKind(rawValue: key), !o.isEmpty else { return false }
+            battle.issueSiegeEquipmentOrder(unitIndices: o, equipment: eq)
+        case let .attackStructure(units, structure):
+            let o = owned(units)
+            guard battle.phase == .active, battle.isAssault, !o.isEmpty else { return false }
+            battle.issueAttackStructureOrder(unitIndices: o, structureID: structure)
+        }
+        return true
+    }
+
+    func setLastTacticalBattleResult(_ r: TacticalBattleResult?) {
+        lastTacticalBattleResult = r
     }
 
     @discardableResult
     public func orderBattleMove(unitIndices: [Int], x: Double, y: Double) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueMoveOrder(unitIndices: owned, x: x, y: y)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.move(units: unitIndices, x: x, y: y))
     }
 
     @discardableResult
     public func orderBattlePath(unitIndices: [Int], points: [TacticalPoint]) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active, !points.isEmpty else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issuePathOrder(unitIndices: owned, points: points)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.path(units: unitIndices, points: points))
     }
 
     @discardableResult
     public func orderBattleFrontline(unitIndices: [Int], start: TacticalPoint, end: TacticalPoint) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueFrontlineOrder(unitIndices: owned, start: start, end: end)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.frontline(units: unitIndices, start: start, end: end))
     }
 
     @discardableResult
     public func orderBattleAttack(unitIndices: [Int], targetUnitIndex: Int) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueAttackOrder(unitIndices: owned, targetUnitIndex: targetUnitIndex)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.attack(units: unitIndices, target: targetUnitIndex))
     }
 
     @discardableResult
     public func orderBattleFormation(unitIndices: [Int], formation: BattleFormation) -> Bool {
-        guard var battle = tacticalBattle, battle.phase != .ended else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueFormationOrder(unitIndices: owned, formation: formation)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.formation(units: unitIndices, key: formation.rawValue))
     }
 
     @discardableResult
     public func orderBattleStance(unitIndices: [Int], stance: BattleStance) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueStanceOrder(unitIndices: owned, stance: stance)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.stance(units: unitIndices, key: stance.rawValue))
     }
 
     @discardableResult
     public func orderBattleRetreat(unitIndices: [Int]) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueRetreatOrder(unitIndices: owned)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.retreat(units: unitIndices))
     }
 
     @discardableResult
     public func orderBattleSiegeEquipment(unitIndices: [Int], equipment: SiegeEquipmentKind) -> Bool {
-        guard var battle = tacticalBattle, battle.phase != .ended, battle.isAssault else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueSiegeEquipmentOrder(unitIndices: owned, equipment: equipment)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.siegeEquipment(units: unitIndices, key: equipment.rawValue))
     }
 
     @discardableResult
     public func orderBattleAttackStructure(unitIndices: [Int], structureID: Int) -> Bool {
-        guard var battle = tacticalBattle, battle.phase == .active, battle.isAssault else { return false }
-        let owned = playerControlledIndices(from: unitIndices, in: battle)
-        guard !owned.isEmpty else { return false }
-        battle.issueAttackStructureOrder(unitIndices: owned, structureID: structureID)
-        tacticalBattle = battle
-        return true
+        tacticalAction(.attackStructure(units: unitIndices, structure: structureID))
     }
 
     // MARK: - Phase 9 Part D: Campaign Write-Back
@@ -1724,6 +1763,12 @@ public final class GameSession {
     @discardableResult
     public func finishTacticalBattle() -> TacticalBattleResult? {
         guard let battle = tacticalBattle, battle.phase == .ended else { return nil }
+        if multiplayer != nil {
+            // Everyone writes the battle back on the same step, from their copy.
+            guard isLocalFighter, let id = simulation.activeTacticalBattleID else { return nil }
+            perform(.finishBattle(battle: id, tick: battle.tickCount))
+            return BattleWriteBack.previewResult(engine: battle)
+        }
         let res = BattleWriteBack.apply(
             engine: battle,
             to: &simulation.world,

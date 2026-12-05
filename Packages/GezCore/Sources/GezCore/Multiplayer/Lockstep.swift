@@ -89,6 +89,8 @@ public struct IssuedOrder: Codable, Equatable, Sendable {
 public enum SystemOrder: Codable, Equatable, Sendable {
     /// A player left; their country goes back to the AI.
     case playerLeft(slot: Int)
+    /// The host's time limit for a battle ran out (part 7).
+    case battleTimeout(battle: String)
 }
 
 /// One lockstep step: orders, then (if `advance`) one game day.
@@ -187,6 +189,8 @@ public final class MultiplayerSession {
     private var acked: [Int: Int] = [:]          // slot -> last step run
     private var ownSums: [Int: WorldChecksum] = [:]
     private var pauseRequests: Set<Int> = []
+    private var battleClock: (id: String, start: Date, fight: Bool)?
+    private var timedOut: Set<String> = []
     // Peer only
     private var inbox: [Step] = []
 
@@ -369,7 +373,13 @@ public final class MultiplayerSession {
             let names = pauseRequests.sorted().compactMap { $0 < setup.players.count ? setup.players[$0].name : nil }
             return "Paused by \(names.joined(separator: ", "))"
         }
-        if let s = session, let reason = s.multiplayerBattleHold() { return reason }
+        if let s = session, let reason = s.multiplayerBattleHold() {
+            if let clock = battleClock, setup.battleMode == .pause || s.multiplayerBattle == nil {
+                let left = max(0, setup.battleTimeLimit - Int(Date().timeIntervalSince(clock.start)))
+                return reason + " (\(left / 60):\(String(format: "%02d", left % 60)) left)"
+            }
+            return reason
+        }
         let slowest = setup.players.indices.dropFirst()
             .filter { setup.players[$0].connected }
             .min { (acked[$0] ?? -1) < (acked[$1] ?? -1) }
@@ -380,6 +390,7 @@ public final class MultiplayerSession {
     }
 
     private func hostFrame(days: Int) -> Int {
+        checkBattleClock()
         var ran = 0
         let hold = hostHold
         let runDays = hold.isEmpty ? days : 0
@@ -394,6 +405,27 @@ public final class MultiplayerSession {
             if !hostHold.isEmpty { break }
         }
         return ran
+    }
+
+    /// The host's time limit: for the choice (pause and watch modes) and for
+    /// the fight itself (pause mode). When it runs out, a system order makes
+    /// every computer resolve the battle the same way.
+    private func checkBattleClock() {
+        guard let s = session, setup.battleMode != .autoResolve, let bid = s.multiplayerBattleWaiting else {
+            battleClock = nil
+            return
+        }
+        let fighting = s.multiplayerBattle != nil
+        // A new battle, or the choice became a fight: the clock starts again.
+        if battleClock?.id != bid || battleClock?.fight != fighting {
+            battleClock = (bid, Date(), fighting)
+        }
+        guard setup.battleMode == .pause || !fighting, let clock = battleClock else { return }
+        let key = bid + (fighting ? "#fight" : "#choice")
+        if Date().timeIntervalSince(clock.start) >= Double(setup.battleTimeLimit), !timedOut.contains(key) {
+            timedOut.insert(key)
+            pendingSystem.append(.battleTimeout(battle: bid))
+        }
     }
 
     private func emit(advance: Bool) {
@@ -465,6 +497,10 @@ public final class MultiplayerSession {
                 guard slot >= 0 && slot < players.count,
                       let c = s.world.countries.id(forTag: players[slot].tag) else { continue }
                 s.simulation.world.humanCountries.remove(c)
+            case .battleTimeout(let bid):
+                if let who = s.humanIn(battle: bid) {
+                    _ = s.executeBattleOrder(.battleTimeout(battle: bid), by: who)
+                }
             }
         }
         var out: [(slot: Int, order: PlayerOrder, result: OrderResult)] = []
