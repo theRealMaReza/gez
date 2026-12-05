@@ -1065,3 +1065,15 @@ func refresh_sea() -> void:
 		sea_neighbors_label.text = nb_str
 	sea_coast_title_label.text = "Coast (%d provinces)" % int(d.get("coastCount", 0))
 	sea_coast_label.text = str(d.get("coastText", ""))
+
+## The strip stops short of the market window when that is open (it sits at
+## the bottom right), and of the zoom buttons otherwise.
+func _process(_delta: float) -> void:
+	if province_panel == null or not province_panel.visible or main == null:
+		return
+	var want := -92.0
+	var mp: Variant = main.get("market_panel")
+	if mp is Control and (mp as Control).visible:
+		want = (mp as Control).offset_left - 12.0
+	if not is_equal_approx(province_panel.offset_right, want):
+		province_panel.offset_right = want
