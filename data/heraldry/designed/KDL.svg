@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 144 108" width="288" height="216">
+<defs><clipPath id="c"><path d="M0,0 H140 V100 H0 Z"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="140" height="104" fill="#8f7544"/><circle cx="70" cy="54" r="26.0" fill="none" stroke="#d9a93b" stroke-width="4.2"/><circle cx="70" cy="54" r="5.2" fill="#d9a93b"/><line x1="70" y1="54" x2="96.0" y2="54.0" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="88.4" y2="72.4" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="70.0" y2="80.0" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="51.6" y2="72.4" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="44.0" y2="54.0" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="51.6" y2="35.6" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="70.0" y2="28.0" stroke="#d9a93b" stroke-width="2.6"/><line x1="70" y1="54" x2="88.4" y2="35.6" stroke="#d9a93b" stroke-width="2.6"/></g>
+<path d="M0,0 H140 V100 H0 Z" fill="none" stroke="#2a2018" stroke-width="2.5"/>
+</svg>

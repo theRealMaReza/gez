@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 144 108" width="288" height="216">
+<defs><clipPath id="c"><path d="M0,0 H140 V100 H0 Z"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="140" height="104" fill="#957740"/><g transform="rotate(-20 48 50)"><circle cx="48" cy="50" r="24" fill="#2a2018"/><circle cx="57.1" cy="50" r="19.7" fill="#957740"/></g><polygon points="78.0,40.0 80.5,46.6 87.5,46.9 82.0,51.3 83.9,58.1 78.0,54.2 72.1,58.1 74.0,51.3 68.5,46.9 75.5,46.6" fill="#2a2018"/></g>
+<path d="M0,0 H140 V100 H0 Z" fill="none" stroke="#2a2018" stroke-width="2.5"/>
+</svg>

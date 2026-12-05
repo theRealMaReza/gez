@@ -340,3 +340,19 @@ BHA | File:Flag of Vijayanagara Empire.svg | Empire of Bharat banner
 WSA | File:Flag of the Songhai Empire.svg | Western Sudan imperial banner
 ZIM | File:Zimbabwe Bird.svg | Empire of Great Zimbabwe emblem
 SWA | File:Flag of the Kilwa Sultanate.svg | Swahili Thalassocracy banner
+# Owner, 5 Dec 2026: the countries still without a shield. Historical where Commons has one:
+LVO | File:Baltic coat of arms.svg | the Livonian Order's black cross
+ROS | File:Coats of Arms of Rostov.svg | Rostov's deer
+NEP | File:Flag of Nepal.svg | the Malla-era double pennant
+JOS | File:Flag of the king of Joseon.svg | the Joseon king's banner
+ASH | File:Ashikaga mon.svg | Ashikaga crest
+HSK | File:Flag of the Hosokawa Lords of Kumamoto in Higo Province (A).svg | Hosokawa crest
+SMZ | File:Flag of the Shimazu Lords of Kagoshima in Satsuma Province (A).svg | Shimazu cross in a ring
+SHN | File:Mon Clan Shôni.svg | Shōni crest
+UES | File:Flag of the Uesugi Lords of Yonezawa in Dewa Province (C).svg | Uesugi crest
+TKD | File:Takeda mon.svg | Takeda diamonds
+IMG | File:Japanese crest Imagawa Akadori.svg | Imagawa crest
+RYU | File:Merchant flag of the Ryukyu Kingdom.svg | Ryukyu (later merchant flag)
+NDG | File:Flag of the Kingdom of Ndongo according to Giovanni Cavazzi da Montecuccolo.svg | Ndongo after Cavazzi
+MTP | File:Coat of Arms of Kingdom of Monomatapa (Mutapa).png | Mutapa as drawn by the Portuguese
+# The rest are designed by tools/heraldry/design_arms.py (data/heraldry/designed/).
