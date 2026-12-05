@@ -11,6 +11,9 @@ final class HelperAlertsTests: XCTestCase {
 
     func testPeacefulStartShowsFreeDiplomatButNoWarAlerts() throws {
         let s = try GameSession(tag: "TUR", seed: 1453)
+        let tur = try XCTUnwrap(s.playerCountry)
+        // The Ottomans start 1453 at war; make them peaceful for this test.
+        s.simulation.world.diplomacy.wars.removeAll { $0.attackers.contains(tur) || $0.defenders.contains(tur) }
         let k = kinds(s)
         XCTAssertTrue(k.contains(.diplomatFree), "two diplomats, none sent yet")
         XCTAssertFalse(k.contains(.idleArmy), "armies standing still in peace are not idle")
@@ -76,6 +79,7 @@ final class HelperAlertsTests: XCTestCase {
     func testWarBringsIdleArmiesAndDeclaredWarAlerts() throws {
         let s = try GameSession(tag: "TUR", seed: 1453)
         let tur = try XCTUnwrap(s.playerCountry)
+        s.simulation.world.diplomacy.wars.removeAll { $0.attackers.contains(tur) || $0.defenders.contains(tur) }
         let candar = try XCTUnwrap(s.world.countries.id(forTag: "CND"))
         s.improveRelations(with: candar)
         let cb = try XCTUnwrap(s.world.diplomacy.availableCasusBelli(attacker: tur, defender: candar, in: s.world).first)
