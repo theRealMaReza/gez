@@ -53,6 +53,9 @@ var chat_window: PanelContainer
 var chat_box: VBoxContainer
 var chat_field: LineEdit
 var players_window: PanelContainer
+var lobby_tab: Button            # shown while the lobby is tucked away
+var leave_window: PanelContainer # "Leave the game?"
+var _seen_chat := ""             # chat already seen in the Players window
 var pw_players: VBoxContainer
 var pw_waiting: Label
 var pw_desync: Label
@@ -74,6 +77,10 @@ func setup(host: Control) -> void:
 	_build_lobby()
 	_build_chat_window()
 	_build_players_window()
+	_build_leave_window()
+	lobby_tab = _button(self, "Lobby", _show_lobby, 0, 17)
+	lobby_tab.visible = false
+	lobby_tab.tooltip_text = "Open the game lobby again."
 
 func _bridge(method: String, args: Array = [], fallback: Variant = null) -> Variant:
 	return main.call("_call_bridge", method, args, fallback)
@@ -279,7 +286,7 @@ func _refresh_nearby() -> void:
 # ---------- Lobby on the map (pick B) ----------
 
 func _build_lobby() -> void:
-	var w := _window("Game Lobby", 500, true, _leave)
+	var w := _window("Game Lobby", 500, true, _tuck_lobby)
 	lobby_panel = w[0]
 	var col: VBoxContainer = w[1]
 	var r := _row(col, 10)
@@ -332,7 +339,7 @@ func _build_lobby() -> void:
 	gr.add_child(game_option)
 	lobby_status = _label(col, "", 16, GezTheme.INK_SOFT, true)
 	var bottom := _row(col, 10)
-	_button(bottom, "Leave", _leave, 120, 17)
+	_button(bottom, "Leave", _ask_leave, 120, 17)
 	var s := Control.new()
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(s)
@@ -366,7 +373,9 @@ func _enter_lobby() -> void:
 		_ai_keys.append(str(o.get("key", "")))
 	lobby_panel.visible = true
 	lobby_panel.position = Vector2(84, 66)
+	lobby_tab.visible = false
 	chat_window.visible = true
+	_place_chat_window.call_deferred()
 	_last_lobby_sig = ""
 	_refresh_lobby()
 
@@ -421,13 +430,62 @@ func _on_game_choice(i: int) -> void:
 		return
 	_bridge("mpLobbyCommand", ["continue", "", _game_indices[i - 1]])
 
+## The lobby's X tucks it away (to look at the map); a small "Lobby"
+## button brings it back. Only Leave leaves, and it asks first.
+func _tuck_lobby() -> void:
+	lobby_panel.visible = false
+	lobby_tab.text = "Lobby  " + code_label.text if not code_label.text.is_empty() else "Lobby"
+	lobby_tab.position = Vector2(84, 66)
+	lobby_tab.visible = true
+
+func _show_lobby() -> void:
+	lobby_tab.visible = false
+	lobby_panel.visible = true
+	lobby_panel.move_to_front()
+	_place_chat_window.call_deferred()
+
+## The lobby chat sits beside the lobby, at the bottom, so it never covers
+## the join code.
+func _place_chat_window() -> void:
+	if chat_window == null or not chat_window.visible:
+		return
+	var x := lobby_panel.position.x + lobby_panel.size.x + 12.0
+	if x + chat_window.size.x > size.x - 8.0:
+		x = size.x - chat_window.size.x - 8.0
+	chat_window.position = Vector2(x, size.y - chat_window.size.y - 16.0)
+
+func _build_leave_window() -> void:
+	var w := _window("Leave the game?", 380, false)
+	leave_window = w[0]
+	var col: VBoxContainer = w[1]
+	_label(col, "You will go back to the main menu. The others can carry on without you; your country is run by the computer until you rejoin.", 16, GezTheme.INK, true).custom_minimum_size = Vector2(340, 0)
+	var r := _row(col, 12)
+	_button(r, "Stay", func() -> void: leave_window.visible = false, 150, 17)
+	_button(r, "Leave", func() -> void:
+		leave_window.visible = false
+		_leave(), 150, 17)
+
+## Chat is kept to its last 50 lines, so a count alone stops changing;
+## the count plus the newest line changes whenever someone writes.
+func _chat_sig(d: Dictionary) -> String:
+	var msgs: Array = d.get("messages", [])
+	return "" if msgs.is_empty() else str(msgs.size()) + "|" + str(msgs.back())
+
+func _ask_leave() -> void:
+	leave_window.visible = true
+	leave_window.move_to_front()
+	leave_window.reset_size()
+	leave_window.position = ((size - leave_window.size) * 0.5).floor()
+
 func _leave() -> void:
 	_bridge("mpLeave")
 	local_net.call("stop")
 	lobby_panel.visible = false
+	lobby_tab.visible = false
 	chat_window.visible = false
 	players_window.visible = false
 	_in_game = false
+	_seen_chat = ""
 	_chat_lines.clear()
 	main.call("set_side_visible", "globe", false)
 	if main.title_screens != null:
@@ -548,17 +606,24 @@ func toggle_players_window() -> void:
 		_last_status_sig = ""
 		_refresh_game()
 
+## Bottom-left of the map, clear of the outliner (which grows with your
+## armies and used to cover this window's title and close button).
 func _place_players_window() -> void:
-	players_window.position = Vector2(size.x - players_window.size.x - 8.0, 392.0)
+	players_window.reset_size()
+	players_window.position = Vector2(84.0, size.y - players_window.size.y - 16.0)
+	players_window.move_to_front()
 
 func _on_game_started() -> void:
 	_in_game = true
 	lobby_panel.visible = false
+	lobby_tab.visible = false
+	leave_window.visible = false
 	chat_window.visible = false
 	main.call("set_side_visible", "globe", true)
 	main.call("_after_world_replaced")
-	players_window.visible = true
-	_place_players_window()
+	# Closed at the start: the globe medallion opens it and shows "!" when
+	# someone writes, someone is waiting, or the games drift apart.
+	players_window.visible = false
 	_last_status_sig = ""
 
 func _refresh_game() -> void:
@@ -576,6 +641,7 @@ func _refresh_game() -> void:
 	for p in d.get("players", []):
 		if not bool(p.get("connected", true)):
 			count_bad += 1
+	_seen_chat = _chat_sig(d)
 	main.call("set_side_badge", "globe", "" if waiting.is_empty() and desync.is_empty() else "!")
 	var sig := JSON.stringify([d.get("players", []), waiting, desync])
 	if sig == _last_status_sig:
@@ -616,12 +682,15 @@ func _process(delta: float) -> void:
 		_refresh_nearby()
 	if lobby_panel.visible:
 		_refresh_lobby()
+		_place_chat_window()
 	if _in_game:
 		if players_window.visible:
 			_refresh_game()
+			_place_players_window()
 		else:
 			var d: Dictionary = _bridge("mpGameStatus", [], {})
-			main.call("set_side_badge", "globe", "" if str(d.get("waitingFor", "")).is_empty() and str(d.get("desync", "")).is_empty() else "!")
+			var news := _chat_sig(d) != _seen_chat
+			main.call("set_side_badge", "globe", "" if not news and str(d.get("waitingFor", "")).is_empty() and str(d.get("desync", "")).is_empty() else "!")
 		_follow_watched_battle()
 
 ## Watch mode: another player's battle opens here too, and closes when it ends.
