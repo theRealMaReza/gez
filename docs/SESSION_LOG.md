@@ -433,3 +433,34 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   can stay the only output for a long time even while the run is going.
 - Double quotes in the release notes are lost (the workflow puts the
   notes inside a shell `"..."`); avoid them or fix the workflow.
+
+## Session 24b (5 Dec 2026): v0.5 changes after the owner played Skanderbeg (Claude)
+- The owner asked for questions before starting; all asked at once in
+  three short sets (multiple choice), then one mock-up question. Answers
+  saved at once to the Project (`claude/V05_DECISIONS.md`).
+- Four separate worktrees (`git worktree add`) let four PRs be written
+  while CI ran; merge order mattered only where two changed the save
+  format (fog first, then rebase trade and keep both sides).
+- Province strip: wrapping labels report a huge minimum height before
+  layout, so measuring rows with `get_combined_minimum_size()` sent them
+  behind More... too early. Measure wrapped text with
+  `font.get_multiline_string_size(text, ..., width, size)` while still in
+  the tree. Size columns from the strip's wanted width, not last frame's.
+- A Control anchored bottom-left grows downward by default; set
+  `grow_vertical = GROW_DIRECTION_BEGIN` for a window that should sit
+  above the strip.
+- PR screenshots only publish (to `ci-snapshots-preview`) on a by-hand
+  `only=all` run of the branch; `ci-snapshots` can show the map job's
+  commit message while its `godot/` shots are still from the previous
+  run, so check the Godot job finished before judging a shot.
+- Fog on by default broke a bridge test that counted every army; tests
+  about units turn fog off after setup (`session?.simulation.world.fogOfWar
+  = false`); the screenshot script takes one fog shot, then
+  `setFogOfWarForSnapshots(false)`.
+- Venice starts with all its trade capacity used: tests of suggestions
+  free some first.
+- Cancelling a CI run was refused by the session's safety check; wait
+  for the queue instead.
+- Local Godot: `--import` once (≈15 min), then `--check-only --script`
+  catches parse errors; a second worktree is not imported, so copy a
+  script into the imported tree under a temporary name to check it.

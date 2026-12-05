@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 5 December 2026 (**Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
+Last updated: 5 December 2026 (**v0.5 work ✅**: province tabs #193, war preview with allies #194, fog of war #195, suggested trade #196; before that **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
 released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
 and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
 Releases with EOS online play and wax-seal icon, replacing Kayser; includes
@@ -299,6 +299,20 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   before the slow debug test job finished (owner's call). **To do:** push
   the tag `v0.4-skanderbeg` (commit `2eeb4d55`) from the Mac; the cloud
   session can't push tags.
+
+- **After the owner played Skanderbeg (5 Dec 2026, Claude):** province
+  window with **four tabs that fit the strip, key numbers on the left**
+  (owner's pick A; build/shipyard/recruit in a small window above, extra
+  rows behind More...) and **zoom decides what a click opens** (close up:
+  province only; zoomed out: that country's Diplomacy, your Realm for your
+  own land) (#193); **declare-war preview** of everyone likely to fight on
+  both sides with a check or x, **tick boxes to call your allies** (#194);
+  **fog of war** (own land and neighbours, allies' and subjects' sight,
+  around your armies and fleets; armies hidden and land dimmed in fog; New
+  Game on/off, on by default; save format 6) (#195); **suggested trade**
+  (best routes to open, a slider for the share the game runs each month,
+  Profit/Shortages, Stop) (#196). Decisions: DESIGN "After playing v0.4";
+  Project `claude/V05_DECISIONS.md`.
 
 ## Next
 1. Owner, when convenient: download and play-test **Skanderbeg (`v0.4-skanderbeg`)**
