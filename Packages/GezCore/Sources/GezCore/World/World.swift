@@ -451,6 +451,8 @@ public struct World: Sendable {
     /// Fog of war on or off for human players (owner, 5 Dec 2026; chosen in
     /// New Game, saved). Display only; see `FogOfWar`.
     public var fogOfWar: Bool = true
+    /// Game-managed trade share and aim per country (owner, 5 Dec 2026).
+    public var tradeAuto = TradeAutomationState()
     /// Historical AI goal lists loaded from `ai_goals1453.json` (fixed data, not saved).
     public var aiRules = AIGoalRules()
     /// Chronicle events, regnal chapters, yearly stats, and map timelapse (Phase 18).

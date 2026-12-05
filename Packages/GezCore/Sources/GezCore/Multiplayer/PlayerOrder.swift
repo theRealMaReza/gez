@@ -49,6 +49,8 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     case setDebasing(on: Bool)
     case createTradeRoute(good: Int, from: Int, to: Int, volume: Double)
     case cancelTradeRoute(route: Int, good: Int, from: Int, to: Int)
+    /// Share (0–100) of trade capacity the game manages; mode 0 profit, 1 shortages.
+    case setTradeAutomation(percent: Int, mode: Int)
     case setTollPolicy(key: String)
     case toggleEmbargo(country: Int)
 

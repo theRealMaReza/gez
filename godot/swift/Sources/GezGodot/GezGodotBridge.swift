@@ -2365,6 +2365,7 @@ public final class GezGodotController {
                     "isBlocked": isBlocked,
                     "isLosing": isLosing || r.paused,
                     "paused": r.paused,
+                    "managed": r.managed,
                     "monthsLosing": r.monthsLosing,
                     "pathText": pathText,
                     "detailsText": detailsText
@@ -2476,6 +2477,10 @@ public final class GezGodotController {
                 w.countries.lastTolls[player.index]
             ),
             "routes": playerRoutes,
+            "autoPercent": w.tradeAuto.percent(player),
+            "autoModeKey": w.tradeAuto.mode(player).rawValue,
+            "autoUsedText": String(format: "%.0f", TradeAdvisor.managedCapacityUsed(w, player)),
+            "suggestedRoutes": suggestedTradeRows(),
             "goodCategories": categories,
             "goods": goodsList,
             "markets": marketsList,
@@ -2570,6 +2575,52 @@ public final class GezGodotController {
     ) -> [String: Any] {
         let r = act(.createTradeRoute(good: goodIndex, from: fromMarketIndex, to: toMarketIndex, volume: volume))
         return ["created": r.ok, "refusalReason": r.reason]
+    }
+
+    // MARK: Suggested trade (owner, 5 Dec 2026)
+
+    private var suggestCacheKey: Int = Int.min
+    private var suggestCache: [[String: Any]] = []
+
+    /// The best routes the player could open now (for the current aim),
+    /// cached per game day and session revision.
+    func suggestedTradeRows() -> [[String: Any]] {
+        guard let s = session, let player = s.playerCountry else { return [] }
+        let w = s.world
+        var h = Hasher()
+        h.combine(s.date.ordinal)
+        h.combine(s.revision)
+        h.combine(player.index)
+        let key = h.finalize()
+        if key == suggestCacheKey { return suggestCache }
+        let eco = w.economy
+        let mode = w.tradeAuto.mode(player)
+        suggestCache = TradeAdvisor.suggestions(w, for: player, mode: mode, limit: 8).map { t in
+            let rgb = eco.goods.color[t.good.index]
+            let gName = eco.goods.name[t.good.index]
+            var why = String(format: "%+.0f a year · uses %.0f capacity", t.profit, t.capacity)
+            if mode == .shortages { why += String(format: " · %@ lacks %.0f a year", eco.markets.name[t.to.index], t.shortage) }
+            return [
+                "goodIndex": t.good.index,
+                "fromMarketIndex": t.from.index,
+                "toMarketIndex": t.to.index,
+                "volume": t.volume,
+                "titleText": "\(gName): \(eco.markets.name[t.from.index]) → \(eco.markets.name[t.to.index])",
+                "detailsText": why,
+                "pathText": "Via " + t.path.map { eco.markets.name[$0.index] }.joined(separator: " → "),
+                "profitYearly": t.profit,
+                "colorR": Int(rgb.r), "colorG": Int(rgb.g), "colorB": Int(rgb.b)
+            ]
+        }
+        suggestCacheKey = key
+        return suggestCache
+    }
+
+    /// Share (0–100) of trade capacity the game manages; mode 0 profit,
+    /// 1 shortages. 0 stops it and hands its routes to the player.
+    @discardableResult
+    public func setTradeAutomation(percent: Int, modeKey: Int) -> Bool {
+        act(.setTradeAutomation(percent: max(0, min(100, percent)), mode: modeKey)).ok
     }
 
     @discardableResult
@@ -5877,6 +5928,11 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func cancelTradeRoute(routeIndex: Int) -> Bool {
         controller.cancelTradeRoute(routeIndex: routeIndex)
+    }
+
+    @Callable
+    public func setTradeAutomation(percent: Int, modeKey: Int) -> Bool {
+        controller.setTradeAutomation(percent: percent, modeKey: modeKey)
     }
 
     @Callable

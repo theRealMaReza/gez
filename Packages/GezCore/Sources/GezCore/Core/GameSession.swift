@@ -761,6 +761,14 @@ public final class GameSession {
         return r
     }
 
+    /// Owner, 5 Dec 2026: the share of trade capacity the game manages for
+    /// the player (0 stops it) and what it aims for.
+    public func setTradeAutomation(percent: Int, mode: TradeAutoMode) {
+        guard let p = playerCountry else { return }
+        TradeAdvisor.setAutomation(&simulation.world, p, percent: percent, mode: mode)
+        revision &+= 1
+    }
+
     public func cancelRoute(_ index: Int) {
         TradeSystem.cancel(&simulation.world, route: index)
         revision &+= 1

@@ -199,6 +199,10 @@ public enum OrderExecutor {
             guard r.owner == p, r.good.index == good, r.from.index == from, r.to.index == to else { return invalid }
             s.cancelRoute(route)
             return .done
+        case let .setTradeAutomation(percent, mode):
+            guard percent >= 0 && percent <= 100, let m = TradeAutoMode(rawValue: mode) else { return invalid }
+            s.setTradeAutomation(percent: percent, mode: m)
+            return .done
         case let .setTollPolicy(key):
             guard let policy = TollPolicy(rawValue: key) else { return invalid }
             s.setTollPolicy(policy)
