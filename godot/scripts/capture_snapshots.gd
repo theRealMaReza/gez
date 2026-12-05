@@ -111,6 +111,12 @@ func _run_captures() -> void:
 	if outl != null:
 		outl.call("refresh", true)
 		await _save_shot("godot_outliner.png")
+	# Owner's pick B (5 Dec 2026): the menu tabs, Economy open.
+	if root_node.has_method("_toggle_menu"):
+		root_node.call("_toggle_menu", 1)
+		await _settle(3)
+		await _save_shot("godot_menu_tabs.png")
+		root_node.call("_close_menu")
 
 	# Each top-left window.
 	var windows := [

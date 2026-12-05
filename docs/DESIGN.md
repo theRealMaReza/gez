@@ -1729,3 +1729,27 @@ paintings in it are rough stand-ins drawn in code).
     province than it can feed).
   The slower checks (build, mission, crown, claims) are worked out once a
   day or when money, building work, missions or crowns change.
+
+## The dark look and the UI rework (owner, 5 Dec 2026, after playing v0.3)
+The owner's complaints: hard to find things, and the look. Picks:
+- **Darker, like EU4/EU5**: cream text on near-black panels with gold
+  edges; gold headings (was deep red on parchment). One theme
+  (`GezTheme.gd`) gives every screen the look.
+- **Main screen: five named tabs under the top bar** (Realm, Economy,
+  Military, Diplomacy, Records); each drops down its screens with a
+  one-line description (`docs/mockups/dark_main_B.jpg`). The medallion
+  column is gone (kept hidden as the record of badges and glows). Map
+  modes stay icons only.
+- **Province window: a wide strip along the bottom**, EU4-style: facts on
+  the left, building tiles with levels and progress in the middle, Build /
+  Recruit / Ships on the right (`dark_province_B.jpg`).
+- **Diplomacy: clicking another country's land brings up all its
+  diplomacy, like EU4**: opinion, relations, and every action named
+  (improve relations, fabricate a claim on that province, alliance,
+  marriage, embargo, war); the full Diplomacy window (country list,
+  Diplomats & Claims, Wars & Peace tabs) stays for lists
+  (`dark_diplomacy_A.jpg`, `dark_diplomacy_card_B.jpg`).
+- **Economy: one window with tabs** Budget / Trade Routes / Markets /
+  Loans; routes show running or paused, how much gets through, and profit
+  (`dark_economy_B.jpg`).
+- No "Play as …" button during a game.

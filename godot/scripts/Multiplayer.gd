@@ -372,7 +372,7 @@ func _enter_lobby() -> void:
 		ai_option.add_item(str(o.get("title", "")))
 		_ai_keys.append(str(o.get("key", "")))
 	lobby_panel.visible = true
-	lobby_panel.position = Vector2(84, 66)
+	lobby_panel.position = Vector2(12, 100)
 	lobby_tab.visible = false
 	chat_window.visible = true
 	_place_chat_window.call_deferred()
@@ -435,7 +435,7 @@ func _on_game_choice(i: int) -> void:
 func _tuck_lobby() -> void:
 	lobby_panel.visible = false
 	lobby_tab.text = "Lobby  " + code_label.text if not code_label.text.is_empty() else "Lobby"
-	lobby_tab.position = Vector2(84, 66)
+	lobby_tab.position = Vector2(12, 100)
 	lobby_tab.visible = true
 
 func _show_lobby() -> void:
@@ -616,7 +616,7 @@ func toggle_players_window() -> void:
 ## armies and used to cover this window's title and close button).
 func _place_players_window() -> void:
 	players_window.reset_size()
-	players_window.position = Vector2(84.0, size.y - players_window.size.y - 16.0)
+	players_window.position = Vector2(12.0, size.y - players_window.size.y - 16.0)
 	players_window.move_to_front()
 
 func _on_game_started() -> void:

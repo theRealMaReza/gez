@@ -12,16 +12,24 @@ extends RefCounted
 
 const UI := "res://assets/ui/"
 
-# Ink on parchment
-const INK := Color(0.20, 0.12, 0.06)
-const INK_SOFT := Color(0.42, 0.30, 0.17)
-const ACCENT := Color(0.52, 0.11, 0.07)      # deep red: names, headings
-const GOOD := Color(0.13, 0.40, 0.12)
-const BAD := Color(0.62, 0.13, 0.09)
-# Light text on leather (top bar, side column, banners)
+# The dark look (owner, 5 Dec 2026: "darker, like EU4/EU5"): cream text on
+# near-black panels with gold edges. The names stay as in the parchment
+# days so every screen follows: INK is the main text colour, ACCENT the
+# names-and-headings colour (now gold instead of deep red).
+const INK := Color(0.93, 0.88, 0.76)
+const INK_SOFT := Color(0.70, 0.64, 0.52)
+const ACCENT := Color(0.88, 0.70, 0.36)      # gold: names, headings
+const GOOD := Color(0.52, 0.84, 0.44)
+const BAD := Color(0.96, 0.46, 0.36)
 const CREAM := Color(0.97, 0.91, 0.75)
 const GOLD_TEXT := Color(0.95, 0.80, 0.48)
-const ON_GOLD := Color(0.24, 0.13, 0.04)     # text on gold buttons
+const ON_GOLD := Color(0.95, 0.89, 0.74)     # text on buttons
+# Panels
+const PANEL := Color(0.085, 0.075, 0.065, 0.97)
+const PANEL_2 := Color(0.14, 0.12, 0.10, 0.98)   # cards, fields, inactive tabs
+const EDGE := Color(0.78, 0.62, 0.30)            # gold edge
+const EDGE_DIM := Color(0.46, 0.36, 0.19)
+const PRESSED := Color(0.36, 0.23, 0.10)         # chosen tab or button
 
 const WINDOW_MARGIN := 26    # border of window.png (gold + leather + bead)
 
@@ -64,37 +72,56 @@ static func nine(file: String, m: int, content_lr: float, content_tb: float, cen
 		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	return sb
 
-static func window_style() -> StyleBoxTexture:
-	return nine("window.png", WINDOW_MARGIN, 32.0, 30.0)
+## A dark panel with a gold edge and a soft shadow.
+static func dark_box(bg := PANEL, edge := EDGE, bw := 2, lr := 14.0, tb := 12.0, shadow := 8) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = edge
+	s.set_border_width_all(bw)
+	s.set_corner_radius_all(3)
+	s.content_margin_left = lr
+	s.content_margin_right = lr
+	s.content_margin_top = tb
+	s.content_margin_bottom = tb
+	s.shadow_color = Color(0, 0, 0, 0.5)
+	s.shadow_size = shadow
+	s.anti_aliasing = true
+	return s
 
-static func card_style() -> StyleBoxTexture:
-	return nine("card.png", 3, 10.0, 8.0)
+static func window_style() -> StyleBoxFlat:
+	return dark_box(PANEL, EDGE, 2, 16.0, 14.0, 10)
 
-static func tooltip_style() -> StyleBoxTexture:
-	return nine("tooltip.png", 6, 12.0, 10.0)
+static func card_style() -> StyleBoxFlat:
+	return dark_box(PANEL_2, EDGE_DIM, 1, 10.0, 8.0, 0)
 
-static func banner_style() -> StyleBoxTexture:
-	var sb := nine("banner.png", 0, 34.0, 4.0, true, false)
-	sb.texture_margin_left = 30
-	sb.texture_margin_right = 30
-	sb.texture_margin_top = 8
-	sb.texture_margin_bottom = 8
-	return sb
+static func tooltip_style() -> StyleBoxFlat:
+	return dark_box(Color(0.06, 0.05, 0.045, 0.98), EDGE, 1, 12.0, 10.0, 6)
 
-static func topbar_style() -> StyleBoxTexture:
-	var sb := nine("topbar.png", 0, 14.0, 4.0)
-	sb.texture_margin_top = 6
-	sb.texture_margin_bottom = 12
-	sb.content_margin_bottom = 12.0
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	return sb
+## Window titles: gold capitals over a thin gold rule (was a red cloth banner).
+static func banner_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0, 0, 0, 0)
+	s.border_color = EDGE_DIM
+	s.border_width_bottom = 1
+	s.content_margin_left = 2.0
+	s.content_margin_right = 2.0
+	s.content_margin_top = 2.0
+	s.content_margin_bottom = 5.0
+	return s
 
-static func sidebar_style() -> StyleBoxTexture:
-	var sb := nine("sidebar.png", 0, 6.0, 10.0)
-	sb.texture_margin_right = 14
-	sb.content_margin_right = 18.0
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	return sb
+static func topbar_style() -> StyleBoxFlat:
+	var s := dark_box(Color(0.06, 0.055, 0.05, 0.98), EDGE, 0, 14.0, 4.0, 6)
+	s.border_width_bottom = 2
+	s.corner_radius_top_left = 0
+	s.corner_radius_top_right = 0
+	s.corner_radius_bottom_left = 0
+	s.corner_radius_bottom_right = 0
+	return s
+
+static func sidebar_style() -> StyleBoxFlat:
+	var s := dark_box(PANEL, EDGE, 0, 6.0, 10.0, 0)
+	s.border_width_right = 2
+	return s
 
 static func _flat(bg: Color, border := Color(0, 0, 0, 0), bw := 0, radius := 3, pad := 4.0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -124,7 +151,7 @@ static func build() -> Theme:
 	t.set_type_variation("Card", "PanelContainer")
 	t.set_stylebox("panel", "Card", card_style())
 	t.set_type_variation("Warning", "PanelContainer")
-	var warn_sb := _flat(Color(0.38, 0.08, 0.06, 0.96), Color(0.78, 0.60, 0.26), 1, 3, 6.0)
+	var warn_sb := _flat(Color(0.34, 0.08, 0.06, 0.96), EDGE, 1, 3, 6.0)
 	t.set_stylebox("panel", "Warning", warn_sb)
 	t.set_stylebox("normal", "Warning", warn_sb)
 	t.set_color("font_color", "Warning", GOLD_TEXT)
@@ -139,10 +166,10 @@ static func build() -> Theme:
 	t.set_stylebox("panel", "TooltipPanel", tooltip_style())
 	t.set_stylebox("panel", "PopupPanel", tooltip_style())
 	t.set_stylebox("panel", "PopupMenu", tooltip_style())
-	t.set_stylebox("hover", "PopupMenu", _flat(Color(0.55, 0.12, 0.08, 0.22), Color(0, 0, 0, 0), 0, 2, 2.0))
+	t.set_stylebox("hover", "PopupMenu", _flat(Color(0.78, 0.62, 0.30, 0.22), Color(0, 0, 0, 0), 0, 2, 2.0))
 	t.set_color("font_color", "PopupMenu", INK)
 	t.set_color("font_hover_color", "PopupMenu", ACCENT)
-	t.set_color("font_disabled_color", "PopupMenu", Color(0.45, 0.40, 0.34))
+	t.set_color("font_disabled_color", "PopupMenu", Color(0.50, 0.47, 0.42))
 	t.set_color("font_separator_color", "PopupMenu", INK_SOFT)
 	t.set_color("font_color", "TooltipLabel", INK)
 	t.set_font("font", "TooltipLabel", body)
@@ -157,8 +184,8 @@ static func build() -> Theme:
 	t.set_type_variation("Title", "Label")
 	t.set_font("font", "Title", title)
 	t.set_font_size("font_size", "Title", 19)
-	t.set_color("font_color", "Title", CREAM)
-	t.set_color("font_shadow_color", "Title", Color(0.15, 0.02, 0.0, 0.7))
+	t.set_color("font_color", "Title", ACCENT)
+	t.set_color("font_shadow_color", "Title", Color(0, 0, 0, 0.7))
 	t.set_constant("shadow_offset_x", "Title", 1)
 	t.set_constant("shadow_offset_y", "Title", 1)
 	t.set_stylebox("normal", "Title", banner_style())
@@ -186,10 +213,10 @@ static func build() -> Theme:
 	t.set_font("italics_font", "RichTextLabel", italic_font())
 
 	# --- buttons: bevelled gold
-	var bn := nine("button_normal.png", 8, 12.0, 3.0, true, false)
-	var bh := nine("button_hover.png", 8, 12.0, 3.0, true, false)
-	var bp := nine("button_pressed.png", 8, 12.0, 3.0, true, false)
-	var bd := nine("button_disabled.png", 8, 12.0, 3.0, true, false)
+	var bn := dark_box(PANEL_2, EDGE, 1, 12.0, 4.0, 0)
+	var bh := dark_box(Color(0.24, 0.18, 0.11), Color(0.95, 0.78, 0.42), 1, 12.0, 4.0, 0)
+	var bp := dark_box(PRESSED, Color(0.95, 0.78, 0.42), 1, 12.0, 4.0, 0)
+	var bd := dark_box(Color(0.12, 0.11, 0.10, 0.9), Color(0.30, 0.27, 0.22), 1, 12.0, 4.0, 0)
 	for typ in ["Button", "OptionButton", "MenuButton"]:
 		t.set_stylebox("normal", typ, bn)
 		t.set_stylebox("hover", typ, bh)
@@ -200,25 +227,25 @@ static func build() -> Theme:
 		t.set_font("font", typ, bold)
 		t.set_font_size("font_size", typ, 16)
 		t.set_color("font_color", typ, ON_GOLD)
-		t.set_color("font_hover_color", typ, Color(0.10, 0.05, 0.0))
+		t.set_color("font_hover_color", typ, Color(1, 0.94, 0.80))
 		t.set_color("font_pressed_color", typ, ACCENT)
 		t.set_color("font_hover_pressed_color", typ, ACCENT)
 		t.set_color("font_focus_color", typ, ON_GOLD)
 		# light parchment on the grey plate: readable, still clearly unavailable
 		# (screen check before "Kayser", owner's pick 2 Dec 2026)
-		t.set_color("font_disabled_color", typ, Color(0.88, 0.85, 0.78))
+		t.set_color("font_disabled_color", typ, Color(0.50, 0.47, 0.42))
 		t.set_color("icon_normal_color", typ, Color(1, 1, 1))
 	# Leather tabs (toggles, tab rows)
 	t.set_type_variation("Tab", "Button")
-	t.set_stylebox("normal", "Tab", nine("tab_normal.png", 6, 10.0, 3.0, true, false))
-	t.set_stylebox("hover", "Tab", nine("tab_hover.png", 6, 10.0, 3.0, true, false))
-	t.set_stylebox("pressed", "Tab", nine("tab_pressed.png", 6, 10.0, 3.0, true, false))
-	t.set_stylebox("hover_pressed", "Tab", nine("tab_pressed.png", 6, 10.0, 3.0, true, false))
-	t.set_stylebox("disabled", "Tab", nine("tab_disabled.png", 6, 10.0, 3.0, true, false))
-	t.set_color("font_color", "Tab", CREAM)
+	t.set_stylebox("normal", "Tab", dark_box(PANEL_2, EDGE_DIM, 1, 10.0, 3.0, 0))
+	t.set_stylebox("hover", "Tab", dark_box(Color(0.22, 0.17, 0.11), EDGE, 1, 10.0, 3.0, 0))
+	t.set_stylebox("pressed", "Tab", dark_box(PRESSED, EDGE, 1, 10.0, 3.0, 0))
+	t.set_stylebox("hover_pressed", "Tab", dark_box(PRESSED, EDGE, 1, 10.0, 3.0, 0))
+	t.set_stylebox("disabled", "Tab", dark_box(Color(0.10, 0.09, 0.08), Color(0.28, 0.25, 0.20), 1, 10.0, 3.0, 0))
+	t.set_color("font_color", "Tab", INK_SOFT)
 	t.set_color("font_hover_color", "Tab", Color(1, 0.95, 0.82))
-	t.set_color("font_pressed_color", "Tab", Color(1, 0.92, 0.70))
-	t.set_color("font_hover_pressed_color", "Tab", Color(1, 0.92, 0.70))
+	t.set_color("font_pressed_color", "Tab", ACCENT)
+	t.set_color("font_hover_pressed_color", "Tab", ACCENT)
 	t.set_color("font_disabled_color", "Tab", Color(0.7, 0.66, 0.6))
 	# A bar button: no plate, cream text (top bar, side column)
 	t.set_type_variation("BarButton", "Button")
@@ -248,14 +275,14 @@ static func build() -> Theme:
 		t.set_color("font_pressed_color", typ, INK)
 		t.set_color("font_hover_pressed_color", typ, ACCENT)
 		t.set_color("font_focus_color", typ, INK)
-		t.set_color("font_disabled_color", typ, Color(0.45, 0.40, 0.34))
-	var field := _flat(Color(0.99, 0.96, 0.88, 0.95), Color(0.55, 0.40, 0.20), 1, 3, 4.0)
+		t.set_color("font_disabled_color", typ, Color(0.50, 0.47, 0.42))
+	var field := _flat(Color(0.05, 0.045, 0.04, 0.95), EDGE_DIM, 1, 3, 4.0)
 	for typ in ["LineEdit", "TextEdit", "SpinBox"]:
 		t.set_stylebox("normal", typ, field)
-		t.set_stylebox("focus", typ, _flat(Color(1, 0.98, 0.92, 1), ACCENT, 1, 3, 4.0))
+		t.set_stylebox("focus", typ, _flat(Color(0.07, 0.06, 0.05, 1), ACCENT, 1, 3, 4.0))
 		t.set_stylebox("read_only", typ, field)
 		t.set_color("font_color", typ, INK)
-		t.set_color("font_placeholder_color", typ, Color(0.45, 0.36, 0.26, 0.7))
+		t.set_color("font_placeholder_color", typ, Color(0.62, 0.57, 0.47, 0.75))
 		t.set_color("caret_color", typ, INK)
 		t.set_color("selection_color", typ, Color(0.75, 0.55, 0.25, 0.45))
 	var track := _flat(Color(0.22, 0.13, 0.08, 0.85), Color(0.55, 0.40, 0.20), 1, 4, 2.0)
@@ -269,11 +296,11 @@ static func build() -> Theme:
 		t.set_stylebox("grabber", typ, _flat(Color(0.70, 0.52, 0.24, 0.9), Color(0.45, 0.30, 0.12), 1, 5, 2.0))
 		t.set_stylebox("grabber_highlight", typ, _flat(Color(0.82, 0.64, 0.30, 1.0), Color(0.45, 0.30, 0.12), 1, 5, 2.0))
 		t.set_stylebox("grabber_pressed", typ, _flat(Color(0.55, 0.14, 0.09, 1.0), Color(0.45, 0.30, 0.12), 1, 5, 2.0))
-	var bar_bg := _flat(Color(0.30, 0.19, 0.11, 0.35), Color(0.55, 0.40, 0.20), 1, 3, 0.0)
+	var bar_bg := _flat(Color(0.22, 0.19, 0.15, 0.9), EDGE_DIM, 1, 3, 0.0)
 	t.set_stylebox("background", "ProgressBar", bar_bg)
-	t.set_stylebox("fill", "ProgressBar", _flat(Color(0.62, 0.20, 0.10), Color(0, 0, 0, 0), 0, 3, 0.0))
+	t.set_stylebox("fill", "ProgressBar", _flat(EDGE, Color(0, 0, 0, 0), 0, 3, 0.0))
 	t.set_color("font_color", "ProgressBar", INK)
-	t.set_color("font_outline_color", "ProgressBar", Color(1, 0.96, 0.86, 0.8))
+	t.set_color("font_outline_color", "ProgressBar", Color(0, 0, 0, 0.8))
 	t.set_constant("outline_size", "ProgressBar", 2)
 
 	# --- separators: thin gold-brown lines
@@ -289,12 +316,12 @@ static func build() -> Theme:
 
 	# --- tabs (TabContainer / TabBar)
 	for typ in ["TabContainer", "TabBar"]:
-		t.set_stylebox("tab_selected", typ, nine("tab_pressed.png", 6, 10.0, 3.0, true, false))
-		t.set_stylebox("tab_unselected", typ, nine("tab_normal.png", 6, 10.0, 3.0, true, false))
-		t.set_stylebox("tab_hovered", typ, nine("tab_hover.png", 6, 10.0, 3.0, true, false))
-		t.set_stylebox("tab_disabled", typ, nine("tab_disabled.png", 6, 10.0, 3.0, true, false))
-		t.set_color("font_selected_color", typ, Color(1, 0.92, 0.70))
-		t.set_color("font_unselected_color", typ, CREAM)
+		t.set_stylebox("tab_selected", typ, dark_box(PRESSED, EDGE, 1, 10.0, 3.0, 0))
+		t.set_stylebox("tab_unselected", typ, dark_box(PANEL_2, EDGE_DIM, 1, 10.0, 3.0, 0))
+		t.set_stylebox("tab_hovered", typ, dark_box(Color(0.22, 0.17, 0.11), EDGE, 1, 10.0, 3.0, 0))
+		t.set_stylebox("tab_disabled", typ, dark_box(Color(0.10, 0.09, 0.08), Color(0.28, 0.25, 0.20), 1, 10.0, 3.0, 0))
+		t.set_color("font_selected_color", typ, ACCENT)
+		t.set_color("font_unselected_color", typ, INK_SOFT)
 		t.set_color("font_hovered_color", typ, Color(1, 0.95, 0.82))
 	t.set_stylebox("panel", "TabContainer", card_style())
 
@@ -303,6 +330,6 @@ static func build() -> Theme:
 		t.set_stylebox("panel", typ, card_style())
 		t.set_color("font_color", typ, INK)
 		t.set_color("font_selected_color", typ, ACCENT)
-		t.set_stylebox("selected", typ, _flat(Color(0.55, 0.12, 0.08, 0.18)))
-		t.set_stylebox("selected_focus", typ, _flat(Color(0.55, 0.12, 0.08, 0.25)))
+		t.set_stylebox("selected", typ, _flat(Color(0.78, 0.62, 0.30, 0.18)))
+		t.set_stylebox("selected_focus", typ, _flat(Color(0.78, 0.62, 0.30, 0.26)))
 	return t

@@ -10,7 +10,7 @@ extends Control
 var main = null   # Main.gd
 
 const WIDTH := 270.0
-const TOP := 58.0          # under the top bar
+const TOP := 96.0          # under the top bar and the menu tabs
 const RIGHT := 12.0
 const POLL_SECONDS := 0.5
 const SECTIONS := [
