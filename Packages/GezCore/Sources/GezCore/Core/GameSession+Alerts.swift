@@ -42,8 +42,9 @@ extension GameSession {
         }
 
         // Manpower running low.
-        let maxMP = w.military.maxManpower[safe: player.index] ?? 0
-        let mp = w.military.manpower[safe: player.index] ?? 0
+        let i = player.index
+        let maxMP: Double = i < w.military.maxManpower.count ? w.military.maxManpower[i] : 0
+        let mp: Double = i < w.military.manpower.count ? w.military.manpower[i] : 0
         if maxMP > 0, mp < maxMP * Self.lowManpowerShare {
             out.append(GameAlertInfo(id: "low-manpower", kind: .lowManpower,
                                      label: "Low Manpower (\(Int((mp / maxMP * 100).rounded()))%)"))
