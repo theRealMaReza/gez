@@ -158,6 +158,14 @@ func _run_captures() -> void:
 		for _i in range(6):
 			await _settle(2)
 		await _save_shot("godot_mp_lobby.png")
+		mp_screen.call("_tuck_lobby")
+		await _settle(2)
+		await _save_shot("godot_mp_lobby_tucked.png")
+		mp_screen.call("_show_lobby")
+		mp_screen.call("_ask_leave")
+		for _i in range(3):
+			await _settle(2)
+		await _save_shot("godot_mp_leave.png")
 		mp_screen.call("_leave")
 		ts.call("hide_screens")
 
