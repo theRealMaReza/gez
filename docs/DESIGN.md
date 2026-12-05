@@ -1766,3 +1766,62 @@ Fixes ("repair + merchant's cut"):
   route paused"); a paused route moves nothing and resumes by itself when
   the trip pays again. Computer routes still cancel after 6 losing months.
 - **No new computer routes on full links.**
+
+## After playing v0.4 "Skanderbeg" (owner, 5 Dec 2026)
+Asked as multiple-choice questions, all at once; decisions also in the
+Project's `claude/V05_DECISIONS.md`.
+
+### Province window: tabs that fit (owner's pick A)
+- The bottom strip **never scrolls**. Left: name, owner and the key
+  numbers (development, population, unrest, supply, fortress, worth).
+  Right: four tabs **Overview** (holder, claim, land, rivers, holy sites,
+  institutions, buildings as small cards, Build...), **Economy** (market,
+  goods made, worth, needs met), **People** (cultures and faiths, top 5 / 4
+  with the rest on hover, classes, conversion, assimilation, health and
+  harvest, unrest), **Military** (soldiers from here, levies and
+  recruiting, fortress and siege, port and ships).
+- The build menu, shipyard and recruit list open in a small window just
+  above the strip; anything else that does not fit goes behind
+  **More...** (`docs/mockups/province_tabs_A.jpg`; CI shots
+  `godot_province_{overview,economy,people,military}.png`).
+- **Clicks by zoom:** close up, a click opens only the province. Zoomed
+  out (once the big country names show, `MapScale.look(zoom) < 1.1`), a
+  click opens that country's Diplomacy, or your Realm (Government) window
+  for your own land.
+
+### Declaring war: who fights, and calling allies
+- The declare-war part of Diplomacy shows **Your side** and **Their
+  side**: subjects, coalitions, the Emperor, the Son of Heaven, the
+  Shogun's loyal shugo (all join at once), the target's allies (it calls
+  them at once) and your allies. Each has a drawn **check** (will join) or
+  **x** (won't), soldiers, and the reasons on hover.
+- **Your allies have tick boxes**; ticked allies are called as you
+  declare. A refusal still **breaks the alliance** (trust −25, as before).
+- The joining rules live in one place, `World.warBelligerents`, used by
+  `declareWar` and `World.previewWar`, so the preview always matches.
+
+### Fog of war
+- You see your own provinces and those next to them, what your **allies,
+  subjects and overlord** see the same way, and the land and sea around
+  your and their **armies and fleets**.
+- In fog: armies and fleets hidden; garrison, buildings, building work and
+  troop numbers withheld; land slightly dimmed (style texture row 3).
+  Map, owners and borders stay visible.
+- **Computer players see everything**; fog is display only and never
+  changes the game. Per human player in multiplayer.
+- **Fog of war** check box in New Game, on by default; saved with the game
+  (`World.fogOfWar`, save format 6).
+
+### Suggested trade
+- **Suggested trade** list (best 8 routes you could open now, with yearly
+  profit and capacity; one click to open).
+- **Game runs X%** slider: each month the game keeps that share of your
+  trade capacity filled (at most 3 new routes a month), drops its own
+  routes that pause or lose money 2 months running, and trims them if the
+  share is lowered. Your own routes are never touched.
+- **Aim for Profit** (most earned per capacity after the merchant's cut,
+  transport and tolls; imports and exports from your markets) or
+  **Shortages** (goods your own markets lack, never at a loss).
+- **Stop** (share 0): the game's routes stay and become yours.
+- Computer countries never use it (share 0), so AI-only games are
+  unchanged.
