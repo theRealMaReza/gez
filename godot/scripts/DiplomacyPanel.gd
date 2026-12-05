@@ -13,6 +13,25 @@ var country_indices: Array[int] = []
 var selected_target_index: int = -1
 var selected_cb_index: int = 0
 var confirm_break_truce: bool = false
+# Owner, 5 Dec 2026: allies ticked to be called when you declare war, per target.
+var called_allies: Dictionary = {}   # country index -> true
+var _called_for_target: int = -1
+
+## A small check (green) or x (red) drawn in code, next to each country in
+## the war preview: will it join or not.
+class JoinMark extends Control:
+	var yes := true
+	func _init(will_join: bool) -> void:
+		yes = will_join
+		custom_minimum_size = Vector2(16.0, 16.0)
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _draw() -> void:
+		var s := size
+		if yes:
+			draw_polyline(PackedVector2Array([Vector2(s.x * 0.15, s.y * 0.55), Vector2(s.x * 0.42, s.y * 0.80), Vector2(s.x * 0.88, s.y * 0.22)]), Color(0.45, 0.86, 0.42), 2.5, true)
+		else:
+			draw_line(Vector2(s.x * 0.2, s.y * 0.2), Vector2(s.x * 0.8, s.y * 0.8), Color(0.95, 0.38, 0.34), 2.5, true)
+			draw_line(Vector2(s.x * 0.8, s.y * 0.2), Vector2(s.x * 0.2, s.y * 0.8), Color(0.95, 0.38, 0.34), 2.5, true)
 var feedback_label: Label
 var search_query: String = ""
 var _last_countries_sig: String = ""
@@ -446,24 +465,111 @@ func _build_war_declaration_section(target: Dictionary, target_index: int) -> vo
 		)
 		target_box.add_child(cb_chk)
 
+	if v_status != "invalid" and not cbs.is_empty():
+		_build_war_preview(target_index)
+
 	var decl_btn := Button.new()
 	decl_btn.text = "Declare War"
 	decl_btn.disabled = (v_status != "valid") or cbs.is_empty()
 	decl_btn.modulate = Color(1.0, 0.65, 0.60) if not decl_btn.disabled else Color(0.6, 0.6, 0.6)
 	decl_btn.pressed.connect(func() -> void:
-		var res_var: Variant = main.call("_call_bridge", "declareWar", [target_index, selected_cb_index, confirm_break_truce], {})
+		var ally_ids: PackedStringArray = PackedStringArray()
+		if _called_for_target == target_index:
+			for k in called_allies.keys():
+				if bool(called_allies[k]):
+					ally_ids.append(str(k))
+		var res_var: Variant = main.call("_call_bridge", "declareWar", [target_index, selected_cb_index, confirm_break_truce, ",".join(ally_ids)], {})
 		var res: Dictionary = res_var if res_var is Dictionary else {}
 		if bool(res.get("ok", false)):
 			confirm_break_truce = false
-			if feedback_label != null:
-				feedback_label.visible = false
+			called_allies.clear()
+			_called_for_target = -1
+			var allies_msg: String = str(res.get("alliesMessage", ""))
 			main.call("_after_diplomacy_action", true)
+			if feedback_label != null:
+				feedback_label.text = allies_msg
+				feedback_label.visible = not allies_msg.is_empty()
 		else:
 			if feedback_label != null:
 				feedback_label.text = str(res.get("error", "War declaration failed."))
 				feedback_label.visible = true
 	)
 	target_box.add_child(decl_btn)
+
+## Owner, 5 Dec 2026: who is likely to fight on each side, before you
+## declare. Your allies have tick boxes (a check: likely to answer; an x:
+## will refuse, and refusing breaks the alliance). Reasons on hover.
+func _build_war_preview(target_index: int) -> void:
+	var pv_v: Variant = main.call("_call_bridge", "getWarDeclarationPreview", [target_index, selected_cb_index], {})
+	var pv: Dictionary = pv_v if pv_v is Dictionary else {}
+	if not bool(pv.get("ok", false)):
+		return
+	if _called_for_target != target_index:
+		called_allies.clear()
+		_called_for_target = target_index
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	target_box.add_child(cols)
+	var sides := [
+		["Your side", str(pv.get("attackerName", "")), int(pv.get("attackerSoldiers", 0)), pv.get("attackers", [])],
+		["Their side", str(pv.get("defenderName", "")), int(pv.get("defenderSoldiers", 0)), pv.get("defenders", [])],
+	]
+	for side in sides:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 3)
+		cols.add_child(col)
+		var head := main.call("_make_label", side[0], Color(0.95, 0.85, 0.56), 13) as Label
+		head.theme_type_variation = "Heading"
+		col.add_child(head)
+		col.add_child(main.call("_make_label", "%s · %s men" % [side[1], _men(int(side[2]))], Color(0.90, 0.87, 0.80), 12))
+		var rows_v: Variant = side[3]
+		var rows: Array = rows_v if rows_v is Array else []
+		if rows.is_empty():
+			col.add_child(main.call("_make_label", "No one else", Color(0.70, 0.66, 0.58), 12))
+		for r_v in rows:
+			if r_v is Dictionary:
+				col.add_child(_war_preview_row(r_v as Dictionary))
+
+func _war_preview_row(r: Dictionary) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var kind: String = str(r.get("kind", ""))
+	var will: bool = bool(r.get("willJoin", false))
+	var c_idx: int = int(r.get("countryIndex", -1))
+	if kind == "attackerAlly":
+		var chk := CheckBox.new()
+		chk.button_pressed = bool(called_allies.get(c_idx, false))
+		chk.tooltip_text = "Call to arms when you declare. If they refuse, the alliance breaks."
+		chk.toggled.connect(func(on: bool) -> void:
+			called_allies[c_idx] = on
+		)
+		row.add_child(chk)
+	row.add_child(JoinMark.new(will))
+	var arms := TextureRect.new()
+	arms.custom_minimum_size = Vector2(20.0, 16.0)
+	arms.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arms.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arms.texture = main.call("_get_country_arms_texture", str(r.get("tag", "")), int(r.get("colorR", 196)), int(r.get("colorG", 182)), int(r.get("colorB", 150)))
+	row.add_child(arms)
+	var lbl := main.call("_make_label", "%s · %s men" % [str(r.get("name", "")), _men(int(r.get("soldiers", 0)))], Color(0.92, 0.89, 0.82) if will else Color(0.70, 0.66, 0.60), 12) as Label
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.clip_text = true
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(lbl)
+	var verdict := "Joins automatically" if kind == "automatic" else ("Likely to join" if will else "Won't join")
+	var tip := "%s\n%s" % [str(r.get("reason", "")), verdict]
+	var factors: String = str(r.get("reasonsText", ""))
+	if not factors.is_empty():
+		tip += "\n\n" + factors
+	row.tooltip_text = tip
+	lbl.tooltip_text = tip
+	return row
+
+func _men(n: int) -> String:
+	if n >= 1000:
+		return "%.1fk" % (float(n) / 1000.0)
+	return str(n)
 
 func _make_stat_box(title: String, val_text: String, val_color: Color) -> PanelContainer:
 	var box := PanelContainer.new()

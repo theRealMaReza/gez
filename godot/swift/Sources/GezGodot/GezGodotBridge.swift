@@ -4016,9 +4016,63 @@ public final class GezGodotController {
     }
 
     @discardableResult
-    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool = false) -> [String: Any] {
-        let r = act(.declareWar(target: targetCountryIndex, casusBelli: cbIndex, breakTruce: breakTruce))
-        return ["ok": r.ok, "error": r.reason, "warID": r.text]
+    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool = false, callAllies: [Int] = []) -> [String: Any] {
+        let r = act(.declareWar(target: targetCountryIndex, casusBelli: cbIndex, breakTruce: breakTruce, callAllies: callAllies))
+        var out: [String: Any] = ["ok": r.ok, "error": r.reason, "warID": r.text]
+        // Owner, 5 Dec 2026: say which called allies joined and which refused.
+        if r.ok, !callAllies.isEmpty, let s = session,
+           let war = s.world.diplomacy.wars.first(where: { $0.id == r.text }) {
+            let w = s.world
+            var joined: [String] = []
+            var refused: [String] = []
+            for i in callAllies where i >= 0 && i < w.countries.count {
+                if war.isParticipant(CountryID(i)) { joined.append(w.countries.name[i]) } else { refused.append(w.countries.name[i]) }
+            }
+            var parts: [String] = []
+            if !joined.isEmpty { parts.append("Joined you: " + joined.joined(separator: ", ") + ".") }
+            if !refused.isEmpty { parts.append("Refused (alliance broken): " + refused.joined(separator: ", ") + ".") }
+            out["alliesMessage"] = parts.joined(separator: " ")
+        }
+        return out
+    }
+
+    /// Owner, 5 Dec 2026: everyone likely to fight on each side if the player
+    /// declares on `targetCountryIndex` with casus belli `cbIndex` (the same
+    /// list order as `casusBelli` in the diplomacy details).
+    public func warDeclarationPreview(targetCountryIndex: Int, cbIndex: Int) -> [String: Any] {
+        guard let s = session, let player = s.playerCountry else { return ["ok": false] }
+        let w = s.world
+        guard targetCountryIndex >= 0, targetCountryIndex < w.countries.count, targetCountryIndex != player.index else {
+            return ["ok": false]
+        }
+        let target = CountryID(targetCountryIndex)
+        let cbs = w.diplomacy.availableCasusBelli(attacker: player, defender: target, in: w)
+        let cbType: CasusBelli = (cbIndex >= 0 && cbIndex < cbs.count) ? cbs[cbIndex].type : .noCB
+        func row(_ e: WarJoinPreview) -> [String: Any] {
+            let rgb = Self.countryRGB(w, e.country)
+            return [
+                "countryIndex": e.country.index,
+                "name": w.countries.name[e.country.index],
+                "tag": w.countries.tag[e.country.index],
+                "colorR": Int(rgb.r), "colorG": Int(rgb.g), "colorB": Int(rgb.b),
+                "kind": e.kind.rawValue,
+                "willJoin": e.willJoin,
+                "reason": e.reason,
+                "reasonsText": e.factors.joined(separator: "\n"),
+                "score": e.score,
+                "soldiers": w.totalSoldiers(of: e.country)
+            ]
+        }
+        let all = w.previewWar(attacker: player, defender: target, casusBelli: cbType)
+        return [
+            "ok": true,
+            "attackerName": w.countries.name[player.index],
+            "defenderName": w.countries.name[target.index],
+            "attackerSoldiers": w.totalSoldiers(of: player),
+            "defenderSoldiers": w.totalSoldiers(of: target),
+            "attackers": all.filter { $0.side == .attacker }.map(row),
+            "defenders": all.filter { $0.side == .defender }.map(row)
+        ]
     }
 
     public func warsDetails(includeAIWars: Bool = false) -> [String: Any] {
@@ -6055,8 +6109,16 @@ public final class GezGodotBridge: RefCounted {
     }
 
     @Callable
-    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool) -> VariantDictionary {
-        Self.toVariantDictionary(controller.declareWar(targetCountryIndex: targetCountryIndex, cbIndex: cbIndex, breakTruce: breakTruce))
+    public func declareWar(targetCountryIndex: Int, cbIndex: Int, breakTruce: Bool, callAlliesCSV: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.declareWar(
+            targetCountryIndex: targetCountryIndex, cbIndex: cbIndex, breakTruce: breakTruce,
+            callAllies: Self.parseIntCSV(callAlliesCSV)
+        ))
+    }
+
+    @Callable
+    public func getWarDeclarationPreview(targetCountryIndex: Int, cbIndex: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.warDeclarationPreview(targetCountryIndex: targetCountryIndex, cbIndex: cbIndex))
     }
 
     @Callable

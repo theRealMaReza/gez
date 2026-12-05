@@ -355,7 +355,7 @@ func _run_captures() -> void:
 				bridge.call("selectProvinceByIndex", 571)
 				var tve_info: Dictionary = bridge.call("getSelectedProvinceDetails", false)
 				var tve_cid := int(tve_info.get("ownerIndex", -1))
-				bridge.call("declareWar", tve_cid, 0, true)
+				bridge.call("declareWar", tve_cid, 0, true, "")
 				var mos_armies: Array = bridge.call("getArmiesWindowDetails").get("armies", [])
 				var mos_aid := -1
 				if not mos_armies.is_empty() and mos_armies[0] is Dictionary:
@@ -460,7 +460,7 @@ func _run_captures() -> void:
 		var tur_info: Dictionary = bridge.call("getSelectedProvinceDetails", false)
 		var tur_cid: int = int(tur_info.get("ownerIndex", -1))
 		if tur_cid >= 0:
-			bridge.call("declareWar", tur_cid, 0, true)
+			bridge.call("declareWar", tur_cid, 0, true, "")
 	if ven_fid >= 0:
 		var aeg_fp: Vector2 = bridge.call("getFocusPoint", 40.0, 25.4)
 		bridge.call("orderFleetMoveAt", ven_fid, int(round(aeg_fp.x)), int(round(aeg_fp.y)))
