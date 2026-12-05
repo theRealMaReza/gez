@@ -6,8 +6,13 @@ import XCTest
 final class TradeAdvisorTests: XCTestCase {
 
     func testProfitSuggestionsAreProfitableNewAndRanked() throws {
-        let w = Scenario1453.makeWorld()
+        var w = Scenario1453.makeWorld()
         let ven = try XCTUnwrap(w.countries.id(forTag: "VEN"))
+        // Venice starts with all its capacity in use: keep one route (so the
+        // "already running" check is tested) and free the rest.
+        let keep = try XCTUnwrap(w.economy.routes.firstIndex { $0.owner == ven })
+        let kept = w.economy.routes[keep]
+        w.economy.routes.removeAll { $0.owner == ven && $0 != kept }
         let free = w.tradeCapacity(ven) - w.tradeCapacityUsed(ven)
         let sugs = TradeAdvisor.suggestions(w, for: ven, mode: .profit, limit: 8)
         XCTAssertFalse(sugs.isEmpty, "Venice should have something worth trading")
@@ -25,8 +30,9 @@ final class TradeAdvisorTests: XCTestCase {
     }
 
     func testShortageSuggestionsFeedOwnMarketsWithoutLoss() throws {
-        let w = Scenario1453.makeWorld()
+        var w = Scenario1453.makeWorld()
         let ven = try XCTUnwrap(w.countries.id(forTag: "VEN"))
+        w.economy.routes.removeAll { $0.owner == ven }
         let homes = Set(TradeAdvisor.homeMarkets(w, ven))
         for s in TradeAdvisor.suggestions(w, for: ven, mode: .shortages, limit: 8) {
             XCTAssertTrue(homes.contains(s.to))
@@ -64,6 +70,15 @@ final class TradeAdvisorTests: XCTestCase {
         let afterStop = sim.world.economy.routes
         TradeAdvisor.runMonthly(&sim.world)
         XCTAssertEqual(sim.world.economy.routes, afterStop, "Nothing happens once stopped")
+    }
+
+    /// With all capacity in use there is nothing to suggest (the window says so).
+    func testNoSuggestionsWithoutFreeCapacity() throws {
+        let w = Scenario1453.makeWorld()
+        let ven = try XCTUnwrap(w.countries.id(forTag: "VEN"))
+        if w.tradeCapacity(ven) - w.tradeCapacityUsed(ven) < 1 {
+            XCTAssertTrue(TradeAdvisor.suggestions(w, for: ven, mode: .profit).isEmpty)
+        }
     }
 
     func testComputerCountriesUnaffected() {
