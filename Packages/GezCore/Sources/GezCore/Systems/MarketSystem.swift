@@ -54,8 +54,11 @@ public enum MarketModel {
         let r = Double.pi / 180
         let la1 = a.latitude * r, la2 = b.latitude * r
         let dLa = la2 - la1, dLo = (b.longitude - a.longitude) * r
-        let h = sin(dLa / 2) * sin(dLa / 2) + cos(la1) * cos(la2) * sin(dLo / 2) * sin(dLo / 2)
-        return 12742 * asin(min(1, h.squareRoot()))
+        // DetMath, not the platform's sin/cos/asin: trade distances must
+        // match to the last bit on Mac, Windows and Linux (multiplayer).
+        let sLa = DetMath.sin(dLa / 2), sLo = DetMath.sin(dLo / 2)
+        let h = sLa * sLa + DetMath.cos(la1) * DetMath.cos(la2) * sLo * sLo
+        return 12742 * DetMath.asin(min(1, h.squareRoot()))
     }
 }
 
