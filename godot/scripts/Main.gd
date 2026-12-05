@@ -3401,6 +3401,9 @@ func _on_alert_pressed(alert: Dictionary) -> void:
 				_toggle_armies_window()
 		"idleFleet":
 			_toggle_fleets_window()
+		"tradePaused":
+			if not _window_open(trade_ui, "trade_panel"):
+				_toggle_trade_window()
 		"lowManpower":
 			_toggle_armies_window()
 		"diplomatFree":
