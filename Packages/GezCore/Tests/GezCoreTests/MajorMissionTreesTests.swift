@@ -140,7 +140,7 @@ struct MajorMissionTreesTests {
 
         let url = try SaveStorage.save(sim, name: "mission_test", playerTag: "TUR", in: tempDir)
         let (restored, meta) = try SaveStorage.load(from: url)
-        #expect(meta.formatVersion == 5)
+        #expect(meta.formatVersion == SaveSnapshot.currentFormatVersion)
         #expect(restored.world.missions.completionDate(of: "ott_kayser_i_rum", for: tur) == date)
         #expect(restored.world.missions.chosenFork(group: "ott_imperial_title", for: tur) == "ott_kayser_i_rum")
         #expect(restored.world.missions.extraDiplomats(for: tur) == 1)

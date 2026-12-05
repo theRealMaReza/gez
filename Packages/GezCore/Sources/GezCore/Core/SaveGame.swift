@@ -150,7 +150,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 5
+    public static let currentFormatVersion = 6
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -325,6 +325,8 @@ public struct SaveSnapshot: Sendable, Codable {
     public var rulings: RulingState?
     /// Mission tree progress and chosen forks (Phase 21).
     public var missions: MissionsState
+    /// Fog of war on or off (v0.5, format 6).
+    public var fogOfWar: Bool
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -495,6 +497,7 @@ public struct SaveSnapshot: Sendable, Codable {
         self.history = w.history
         self.rulings = w.rulings
         self.missions = w.missions
+        self.fogOfWar = w.fogOfWar
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -694,6 +697,7 @@ public struct SaveSnapshot: Sendable, Codable {
             w.events = events
             w.events.resize(countries: w.countries.count)
         }
+        w.fogOfWar = fogOfWar
         if let ai {
             w.ai = ai
             w.ai.resize(countries: w.countries.count)

@@ -380,6 +380,12 @@ void fragment() {
 				}
 			}
 
+			// Owner, 5 Dec 2026: fog of war. Land the player cannot see is
+			// slightly dimmed (style row 3, red = in fog).
+			if (texelFetch(style_tex, ivec2(id, 3), 0).r > 0.5) {
+				color = mix(color, vec3(luminance(color)), 0.35) * 0.74;
+			}
+
 			float country_edge = 0.0;   // band strength (1 on the line itself)
 			float country_line = 0.0;   // anti-aliased line coverage
 			float state_edge = 0.0;
