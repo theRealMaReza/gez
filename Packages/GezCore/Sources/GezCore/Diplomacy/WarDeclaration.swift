@@ -475,6 +475,84 @@ extension Diplomacy {
 
 extension World {
 
+    /// Who goes to war with each side the moment `attacker` declares on
+    /// `defender`, before any ally is called: subjects, coalitions, the
+    /// Emperor and the Son of Heaven (and the Shogun's loyal shugo). `why`
+    /// gives each joiner's reason. Used by `declareWar` and the war preview,
+    /// so the preview always matches what really happens.
+    public func warBelligerents(
+        attacker: CountryID,
+        defender: CountryID,
+        casusBelli: CasusBelli
+    ) -> (attackers: [CountryID], defenders: [CountryID], why: [CountryID: String]) {
+        var attackers = [attacker]
+        var defenders = [defender]
+        var why: [CountryID: String] = [:]
+
+        for s in countries.subjects(of: attacker) {
+            if !attackers.contains(s) && s != defender { attackers.append(s); why[s] = "Subject of \(countries.name[attacker.index])" }
+        }
+        if ShogunateSystem.canDeclareSengokuWar(attacker: attacker, defender: defender, in: self),
+           RulingEngine.leader(self, ShogunateSystem.key) == defender {
+            // During Sengoku, only loyal shugo (or a non-hostile Kanrei) rally to defend Kyoto.
+            for s in ShogunateSystem.shogunDefenders(in: self, attacker: attacker, shogun: defender) {
+                if !defenders.contains(s) && !attackers.contains(s) { defenders.append(s); why[s] = "Loyal to the Shogun" }
+            }
+        } else {
+            for s in countries.subjects(of: defender) {
+                if !defenders.contains(s) && !attackers.contains(s) { defenders.append(s); why[s] = "Subject of \(countries.name[defender.index])" }
+            }
+        }
+
+        // Coalition call-ins: offensive punitive coalition against defender
+        if casusBelli == .coalition, let coalMembers = diplomacy.coalitions[defender] {
+            for m in coalMembers.sorted(by: { $0.index < $1.index }) where !attackers.contains(m) && m != attacker && m != defender {
+                attackers.append(m)
+                why[m] = "Coalition against \(countries.name[defender.index])"
+                for s in countries.subjects(of: m) where !attackers.contains(s) {
+                    attackers.append(s)
+                    why[s] = "Subject of \(countries.name[m.index])"
+                }
+            }
+        }
+        // Defensive coalition: if attacker targets any member of a coalition formed against attacker
+        if let coalAgainstAttacker = diplomacy.coalitions[attacker], coalAgainstAttacker.contains(defender) {
+            for m in coalAgainstAttacker.sorted(by: { $0.index < $1.index }) where !defenders.contains(m) && m != attacker {
+                defenders.append(m)
+                why[m] = "Coalition against \(countries.name[attacker.index])"
+                for s in countries.subjects(of: m) where !defenders.contains(s) {
+                    defenders.append(s)
+                    why[s] = "Subject of \(countries.name[m.index])"
+                }
+            }
+        }
+
+        // HRE Imperial shield: Emperor defends members against outsiders and Free Cities against everyone.
+        if let emperor = HRESystem.imperialDefender(in: self, attacker: attacker, defender: defender),
+           !defenders.contains(emperor) && !attackers.contains(emperor) {
+            defenders.append(emperor)
+            why[emperor] = "Emperor defends the Empire"
+            for s in countries.subjects(of: emperor) where !defenders.contains(s) && !attackers.contains(s) {
+                defenders.append(s)
+                why[s] = "Subject of \(countries.name[emperor.index])"
+            }
+        }
+
+        // Mandate of Heaven tributary shield: Son of Heaven defends loyal tributaries against outsiders.
+        if let sonOfHeaven = MandateSystem.celestialDefender(in: self, attacker: attacker, defender: defender),
+           !defenders.contains(sonOfHeaven) && !attackers.contains(sonOfHeaven) {
+            defenders.append(sonOfHeaven)
+            why[sonOfHeaven] = "Son of Heaven defends a tributary"
+            for s in countries.subjects(of: sonOfHeaven)
+                where countries.subjectType[s.index] != .tributary
+                    && !defenders.contains(s) && !attackers.contains(s) {
+                defenders.append(s)
+                why[s] = "Subject of \(countries.name[sonOfHeaven.index])"
+            }
+        }
+        return (attackers, defenders, why)
+    }
+
     /// Declares war between `attacker` and `defender`.
     /// Handles stability, aggressive expansion, breaking conflicting treaties, and calling in subjects.
     public mutating func declareWar(
@@ -519,63 +597,11 @@ extension World {
         diplomacy.removeTreaty(.militaryAccess, between: attacker, and: defender)
         diplomacy.removeTreaty(.militaryAccess, between: defender, and: attacker)
 
-        // 4. Belligerents: Attacker + subjects vs Defender + subjects
-        var attackers = [attacker]
-        var defenders = [defender]
-
-        for s in countries.subjects(of: attacker) {
-            if !attackers.contains(s) && s != defender { attackers.append(s) }
-        }
-        if ShogunateSystem.canDeclareSengokuWar(attacker: attacker, defender: defender, in: self),
-           RulingEngine.leader(self, ShogunateSystem.key) == defender {
-            // During Sengoku, only loyal shugo (or a non-hostile Kanrei) rally to defend Kyoto.
-            for s in ShogunateSystem.shogunDefenders(in: self, attacker: attacker, shogun: defender) {
-                if !defenders.contains(s) && !attackers.contains(s) { defenders.append(s) }
-            }
-        } else {
-            for s in countries.subjects(of: defender) {
-                if !defenders.contains(s) && !attackers.contains(s) { defenders.append(s) }
-            }
-        }
-
-        // Coalition call-ins: offensive punitive coalition against defender
-        if casusBelli == .coalition, let coalMembers = diplomacy.coalitions[defender] {
-            for m in coalMembers.sorted(by: { $0.index < $1.index }) where !attackers.contains(m) && m != attacker && m != defender {
-                attackers.append(m)
-                for s in countries.subjects(of: m) where !attackers.contains(s) {
-                    attackers.append(s)
-                }
-            }
-        }
-        // Defensive coalition: if attacker targets any member of a coalition formed against attacker
-        if let coalAgainstAttacker = diplomacy.coalitions[attacker], coalAgainstAttacker.contains(defender) {
-            for m in coalAgainstAttacker.sorted(by: { $0.index < $1.index }) where !defenders.contains(m) && m != attacker {
-                defenders.append(m)
-                for s in countries.subjects(of: m) where !defenders.contains(s) {
-                    defenders.append(s)
-                }
-            }
-        }
-
-        // HRE Imperial shield: Emperor defends members against outsiders and Free Cities against everyone.
-        if let emperor = HRESystem.imperialDefender(in: self, attacker: attacker, defender: defender),
-           !defenders.contains(emperor) && !attackers.contains(emperor) {
-            defenders.append(emperor)
-            for s in countries.subjects(of: emperor) where !defenders.contains(s) && !attackers.contains(s) {
-                defenders.append(s)
-            }
-        }
-
-        // Mandate of Heaven tributary shield: Son of Heaven defends loyal tributaries against outsiders.
-        if let sonOfHeaven = MandateSystem.celestialDefender(in: self, attacker: attacker, defender: defender),
-           !defenders.contains(sonOfHeaven) && !attackers.contains(sonOfHeaven) {
-            defenders.append(sonOfHeaven)
-            for s in countries.subjects(of: sonOfHeaven)
-                where countries.subjectType[s.index] != .tributary
-                    && !defenders.contains(s) && !attackers.contains(s) {
-                defenders.append(s)
-            }
-        }
+        // 4. Belligerents: Attacker + subjects vs Defender + subjects, coalitions,
+        // the Emperor and the Son of Heaven (shared with the war preview).
+        let sides = warBelligerents(attacker: attacker, defender: defender, casusBelli: casusBelli)
+        let attackers = sides.attackers
+        let defenders = sides.defenders
 
         // 5. Hostility relations: -100 opinion and low trust between enemy sides
         for a in attackers {

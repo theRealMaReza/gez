@@ -95,7 +95,8 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     case improveRelations(country: Int)
     case fabricateClaim(province: Int)
     case recallDiplomat(mission: Int)
-    case declareWar(target: Int, casusBelli: Int, breakTruce: Bool)
+    /// callAllies: the player's allies to call to arms at once (country indices).
+    case declareWar(target: Int, casusBelli: Int, breakTruce: Bool, callAllies: [Int])
     case callAllyToWar(ally: Int, war: String)
     case proposePeace(war: String, provinces: [Int], indemnity: Double, reparations: Bool,
                       subjectMode: Int, release: [Int], annul: [Int])

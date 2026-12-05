@@ -860,7 +860,10 @@ public final class GameSession {
     }
 
     @discardableResult
-    public func declareWar(on target: CountryID, cb: CasusBelliInstance, breakTruce: Bool = false) -> Result<War, WarDeclarationError> {
+    /// `callAllies`: the player's allies to call to arms right after the
+    /// declaration (owner, 5 Dec 2026: ticked in the declare-war window).
+    /// Each answers by the usual rules; one who refuses breaks the alliance.
+    public func declareWar(on target: CountryID, cb: CasusBelliInstance, breakTruce: Bool = false, callAllies: [CountryID] = []) -> Result<War, WarDeclarationError> {
         guard let p = playerCountry else { return .failure(.invalid(reason: "No player country")) }
         let res = simulation.world.declareWar(
             attacker: p,
@@ -876,6 +879,9 @@ public final class GameSession {
                     || simulation.world.diplomacy.hasTreaty(.guarantee, between: other, and: target) {
                     _ = simulation.world.callToArms(caller: target, ally: other, warID: war.id)
                 }
+            }
+            for ally in Set(callAllies).sorted(by: { $0.index < $1.index }) where ally != p && ally != target {
+                _ = simulation.world.callToArms(caller: p, ally: ally, warID: war.id)
             }
             if let latest = simulation.world.diplomacy.wars.first(where: { $0.id == war.id }) {
                 for def in latest.defenders where !simulation.world.humanCountries.contains(def) {
