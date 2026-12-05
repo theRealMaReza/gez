@@ -1,13 +1,147 @@
 # TAG | Name | articles | searches | files
-KIR | Kirat | Limbuwan | Kirat flag ; Limbu flag ; Kirati flag
-KBD | Kabarda | | Kabardian banner ; Kabarda flag 17th century | File:Байрак–знамя–Уорка 1-й ст. Кожохова.png ; File:Kabardia Banner.png ; File:Flag of Kabardia.svg ; File:Kabardian Flag.svg
-YAM | Yam | | | File:علم قبيلة يام في فترة حكم إمارة آل يزيد.jpg
-SHM | Shammar | | | File:Flag of the Emirate of Ha'il.svg
-ASR | Asir | | | File:Flag of the Emirate of Asir.svg
-CYR | Cyrenaica | | | File:Flag of Cyrenaica.svg
-PSH | Pashtun | | | File:1839 Pashtun banner captured at Ghazni.png
-OIR | Oirats | | | File:Banner of the Dzungar Khanate.png
-JAT | Jats | | | File:Flag of Bharatpur.svg
-SMI | Sami | | | File:Sami flag.svg
-ALN | Alania | | | File:Flag of North Ossetia.svg
-VNK | Vainakh | | | File:Flag of Chechen Republic since 2004.svg ; File:Flag of Ingushetia.svg
+# Countries with no shield yet (owner, 5 Dec 2026: historical where found, our own design otherwise).
+LVO | Livonian Order | Livonian Order ; Coat of arms of Livonian Order | Livonian Order coat of arms 15th century
+OKA | Upper Oka Princes | Upper Oka Princes | Upper Oka Princes flag ; Upper Oka Princes coat of arms
+ROS | Rostov | Rostov | Rostov flag ; Rostov coat of arms
+KAS | Kasimov | Qasim Khanate ; Flag of Kasimov | Qasim Khanate flag banner
+LES | Lesbos | Gattilusio Lesbos ; Coat of arms of Lesbos | Gattilusio Lesbos coat of arms 15th century
+ALA | Alaiye | Alaiye | Alaiye flag ; Alaiye coat of arms
+BIT | Bitlis | Bitlis Rojki ; Flag of Bitlis | Bitlis Rojki flag banner
+JAB | Jabrids | Jabrid ; Flag of Jabrids | Jabrid flag banner
+GIL | Gilan | Gilan ; Flag of Gilan | Gilan flag banner
+MZD | Mazandaran | Marashi ; Flag of Mazandaran | Marashi flag banner
+LUR | Luristan | Luristan ; Flag of Luristan | Luristan flag banner
+MSH | Mushasha | Musha'sha ; Flag of Mushasha | Musha'sha flag banner
+LAR | Lar | Lar ; Flag of Lar | Lar flag banner
+SIS | Sistan | Sistan Mihrabanid ; Flag of Sistan | Sistan Mihrabanid flag banner
+KAF | Kaffa | Kingdom of Kaffa ; Flag of Kaffa | Kingdom of Kaffa flag banner
+PTE | Pate | Pate Sultanate ; Flag of Pate | Pate Sultanate flag banner
+MUL | Multan | Langah Sultanate ; Flag of Multan | Langah Sultanate flag banner
+SND | Sindh | Samma dynasty ; Flag of Sindh | Samma dynasty flag banner
+KSH | Kashmir | Kashmir Sultanate Shah Mir ; Flag of Kashmir | Kashmir Sultanate Shah Mir flag banner
+SKD | Baltistan | Baltistan ; Flag of Baltistan | Baltistan flag banner
+JNP | Jaunpur | Jaunpur Sultanate ; Flag of Jaunpur | Jaunpur Sultanate flag banner
+MIT | Mithila | Oiniwar Mithila ; Flag of Mithila | Oiniwar Mithila flag banner
+NEP | Nepal | Malla Nepal ; Flag of Nepal | Malla Nepal flag banner
+GWA | Gwalior | Tomara Gwalior ; Flag of Gwalior | Tomara Gwalior flag banner
+NGR | Nagaur | Nagaur ; Flag of Nagaur | Nagaur flag banner
+CHP | Champaner | Champaner ; Flag of Champaner | Champaner flag banner
+JUN | Junagadh | Chudasama Junagadh ; Flag of Junagadh | Chudasama Junagadh flag banner
+KHA | Khandesh | Khandesh Faruqi ; Flag of Khandesh | Khandesh Faruqi flag banner
+GON | Garha | Garha Gond ; Flag of Garha | Garha Gond flag banner
+CHD | Chanda | Chanda Gond ; Flag of Chanda | Chanda Gond flag banner
+RAT | Ratanpur | Kalachuri Ratanpur ; Flag of Ratanpur | Kalachuri Ratanpur flag banner
+KAM | Kamata | Kamata Kingdom ; Flag of Kamata | Kamata Kingdom flag banner
+KAC | Kachari | Dimasa Kachari ; Flag of Kachari | Dimasa Kachari flag banner
+KLT | Kolathunadu | Kolathunadu ; Flag of Kolathunadu | Kolathunadu flag banner
+NJD | Najdi Tribes | Najd ; Flag of Najdi Tribes | Najd flag banner
+FEZ | Fezzan | Fezzan ; Flag of Fezzan | Fezzan flag banner
+SUS | Sous Confederation | Sous Berber ; Flag of Sous Confederation | Sous Berber flag banner
+ZNT | Zenata Tribes | Zenata ; Flag of Zenata Tribes | Zenata flag banner
+SOM | Somali Clans | Somali ; Flag of Somali Clans | Somali flag banner
+MRD | Mordvins | Mordvins ; Flag of Mordvins | Mordvins flag banner
+KOM | Komi | Komi ; Flag of Komi | Komi flag banner
+GUA | Guanche Tribes | Guanche ; Flag of Guanche Tribes | Guanche flag banner
+HIN | Hintata Emirate | Hintata ; Flag of Hintata Emirate | Hintata flag banner
+TGT | Touggourt | Touggourt ; Flag of Touggourt | Touggourt flag banner
+JUM | Jumla | Jumla Khasa ; Flag of Jumla | Jumla Khasa flag banner
+HAD | Hadiya | Hadiya Sultanate ; Flag of Hadiya | Hadiya Sultanate flag banner
+BLI | Bali | Bale Ethiopia ; Flag of Bali | Bale Ethiopia flag banner
+DAW | Dawaro | Dawaro ; Flag of Dawaro | Dawaro flag banner
+IFT | Ifat | Ifat Sultanate ; Flag of Ifat | Ifat Sultanate flag banner
+KUL | Kullu | Kullu ; Flag of Kullu | Kullu flag banner
+DTI | Doti | Doti ; Flag of Doti | Doti flag banner
+PLP | Palpa | Palpa ; Flag of Palpa | Palpa flag banner
+LMJ | Lamjung | Lamjung ; Flag of Lamjung | Lamjung flag banner
+JLR | Jalore | Jalore ; Flag of Jalore | Jalore flag banner
+DGR | Deogarh | Deogarh Gond ; Flag of Deogarh | Deogarh Gond flag banner
+MLB | Mallabhum | Mallabhum ; Flag of Mallabhum | Mallabhum flag banner
+CDW | Chandradwip | Chandradwip ; Flag of Chandradwip | Chandradwip flag banner
+CHU | Chutia | Chutia Kingdom ; Flag of Chutia | Chutia Kingdom flag banner
+JNT | Jaintia | Jaintia Kingdom ; Flag of Jaintia | Jaintia Kingdom flag banner
+MNG | Ming China | Ming China | Ming China flag ; Ming China coat of arms
+BOZ | Bozhou | Bozhou | Bozhou flag ; Bozhou coat of arms
+SHX | Shuixi | Shuixi | Shuixi flag ; Shuixi coat of arms
+LIJ | Lijiang | Lijiang | Lijiang flag ; Lijiang coat of arms
+CHL | Cheli | Cheli | Cheli flag ; Cheli coat of arms
+JOS | Joseon | Joseon | Joseon flag ; Joseon coat of arms
+ASH | Ashikaga Shogunate | Ashikaga Shogunate | Ashikaga Shogunate flag ; Ashikaga Shogunate coat of arms
+HSK | Hosokawa | Hosokawa | Hosokawa flag ; Hosokawa coat of arms
+YMN | Yamana | Yamana | Yamana flag ; Yamana coat of arms
+HTK | Hatakeyama | Hatakeyama | Hatakeyama flag ; Hatakeyama coat of arms
+SHB | Shiba | Shiba | Shiba flag ; Shiba coat of arms
+OUC | Ouchi | Ouchi | Ouchi flag ; Ouchi coat of arms
+SMZ | Shimazu | Shimazu | Shimazu flag ; Shimazu coat of arms
+OTM | Otomo | Otomo | Otomo flag ; Otomo coat of arms
+SHN | Shoni | Shoni | Shoni flag ; Shoni coat of arms
+KNO | Kono | Kono | Kono flag ; Kono coat of arms
+KMK | Kamakura Kubo | Kamakura Kubo | Kamakura Kubo flag ; Kamakura Kubo coat of arms
+UES | Uesugi | Uesugi | Uesugi flag ; Uesugi coat of arms
+TKD | Takeda | Takeda | Takeda flag ; Takeda coat of arms
+IMG | Imagawa | Imagawa | Imagawa flag ; Imagawa coat of arms
+DTE | Date | Date | Date flag ; Date coat of arms
+AND | Ando | Ando | Ando flag ; Ando coat of arms
+RYU | Ryukyu | Ryukyu | Ryukyu flag ; Ryukyu coat of arms
+AIN | Ainu | Ainu | Ainu flag ; Ainu coat of arms
+DUG | Kashgar | Kashgar | Kashgar flag ; Kashgar coat of arms
+KDL | Kara Del | Kara Del | Kara Del flag ; Kara Del coat of arms
+RIN | Rinpungpa | Rinpungpa | Rinpungpa flag ; Rinpungpa coat of arms
+GUG | Guge | Guge | Guge flag ; Guge coat of arms
+GNT | Gungthang | Gungthang | Gungthang flag ; Gungthang coat of arms
+AMD | Amdo | Amdo | Amdo flag ; Amdo coat of arms
+URI | Uriankhai | Uriankhai | Uriankhai flag ; Uriankhai coat of arms
+WJR | Wild Jurchens | Wild Jurchens | Wild Jurchens flag ; Wild Jurchens coat of arms
+MOG | Mong Mao | Mong Mao | Mong Mao flag ; Mong Mao coat of arms
+HSE | Hsenwi | Hsenwi | Hsenwi flag ; Hsenwi coat of arms
+HSI | Hsipaw | Hsipaw | Hsipaw flag ; Hsipaw coat of arms
+KAL | Kale | Kale | Kale flag ; Kale coat of arms
+CHA | Champa | Champa | Champa flag ; Champa coat of arms
+PAT | Pattani | Pattani | Pattani flag ; Pattani coat of arms
+PSA | Samudera Pasai | Samudera Pasai | Samudera Pasai flag ; Samudera Pasai coat of arms
+PLB | Palembang | Palembang | Palembang flag ; Palembang coat of arms
+SUN | Sunda | Sunda | Sunda flag ; Sunda coat of arms
+BAL | Bali | Bali | Bali flag ; Bali coat of arms
+TND | Tondo | Tondo | Tondo flag ; Tondo coat of arms
+CEB | Cebu | Cebu | Cebu flag ; Cebu coat of arms
+MGN | Maguindanao | Maguindanao | Maguindanao flag ; Maguindanao coat of arms
+MKS | Gowa | Gowa | Gowa flag ; Gowa coat of arms
+TRG | Timbuktu | Timbuktu | Timbuktu flag ; Timbuktu coat of arms
+SON | Songhai | Songhai | Songhai flag ; Songhai coat of arms
+JOL | Jolof | Jolof | Jolof flag ; Jolof coat of arms
+WAG | Wagadugu | Wagadugu | Wagadugu flag ; Wagadugu coat of arms
+YAT | Yatenga | Yatenga | Yatenga flag ; Yatenga coat of arms
+KAO | Kano | Kano | Kano flag ; Kano coat of arms
+KTS | Katsina | Katsina | Katsina flag ; Katsina coat of arms
+ZAZ | Zazzau | Zazzau | Zazzau flag ; Zazzau coat of arms
+BUL | Bulala | Bulala | Bulala flag ; Bulala coat of arms
+DFR | Darfur | Darfur | Darfur flag ; Darfur coat of arms
+OYO | Oyo | Oyo | Oyo flag ; Oyo coat of arms
+NUP | Nupe | Nupe | Nupe flag ; Nupe coat of arms
+BON | Bono Manso | Bono Manso | Bono Manso flag ; Bono Manso coat of arms
+MBA | Mombasa | Mombasa | Mombasa flag ; Mombasa coat of arms
+MLD | Malindi | Malindi | Malindi flag ; Malindi coat of arms
+BNY | Bunyoro-Kitara | Bunyoro-Kitara | Bunyoro-Kitara flag ; Bunyoro-Kitara coat of arms
+RWA | Rwanda | Rwanda | Rwanda flag ; Rwanda coat of arms
+BRD | Burundi | Burundi | Burundi flag ; Burundi coat of arms
+ORO | Borana | Borana | Borana flag ; Borana coat of arms
+SHL | Shilluk | Shilluk | Shilluk flag ; Shilluk coat of arms
+LOA | Loango | Loango | Loango flag ; Loango coat of arms
+NDG | Ndongo | Ndongo | Ndongo flag ; Ndongo coat of arms
+TIO | Tio | Tio | Tio flag ; Tio coat of arms
+LBA | Luba | Luba | Luba flag ; Luba coat of arms
+LND | Lunda | Lunda | Lunda flag ; Lunda coat of arms
+MTP | Mutapa | Mutapa | Mutapa flag ; Mutapa coat of arms
+BTW | Butua | Butua | Butua flag ; Butua coat of arms
+SOT | Sotho-Tswana | Sotho-Tswana | Sotho-Tswana flag ; Sotho-Tswana coat of arms
+NGU | Nguni | Nguni | Nguni flag ; Nguni coat of arms
+KHO | Khoikhoi | Khoikhoi | Khoikhoi flag ; Khoikhoi coat of arms
+SAK | Sakalava | Sakalava | Sakalava flag ; Sakalava coat of arms
+ANT | Antemoro | Antemoro | Antemoro flag ; Antemoro coat of arms
+BTS | Betsimisaraka | Betsimisaraka | Betsimisaraka flag ; Betsimisaraka coat of arms
+PEL | Pelym | Pelym | Pelym flag ; Pelym coat of arms
+KOD | Kod | Kod | Kod flag ; Kod coat of arms
+BYA | Buryats | Buryats | Buryats flag ; Buryats coat of arms
+EVK | Evenks | Evenks | Evenks flag ; Evenks coat of arms
+YAK | Yakuts | Yakuts | Yakuts flag ; Yakuts coat of arms
+VLM | Velamas | Velamas | Velamas flag ; Velamas coat of arms
+GRJ | Garhjat | Garhjat | Garhjat flag ; Garhjat coat of arms
