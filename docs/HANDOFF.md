@@ -6,7 +6,7 @@ judgment calls) and `CLAUDE.md` (rules). Lessons from past sessions and reviews 
 `docs/SESSION_LOG.md` (read only the part a task needs). This file says where the project
 stands, how to work on it, and what to do next.
 
-Last updated: **Play-test build "Fatih" (`v0.3-fatih`) released (4 December 2026).** Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), **Phase 20.9 ✅** (Languages & Culture Groups, Diplomats & Fabricated Claims, Occupation Stripes & Culture/Faith Names, Soldiers Are Real People, Encirclement & Battle Line), **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167, #168, #181; 47 trees / 2,364 missions covering all 415 countries; save format v5; Run 12 balance report), **Game icon ✅** (#169, red wax seal with G), and **Phase 19 Multiplayer ✅** (Claude, PRs #172–#180, #182; lockstep, Epic Online Services + LAN, host battle choice, multiplayer saves, Run 13 balance report) are done. Play-test build **"Fatih"** (`v0.3-fatih`) is tagged on `main` (`dd642df0`, CI run `47470578263`, with EOS staged in Mac & Windows builds) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases), replacing `v0.2-kayser`. Next: owner play-test of Fatih (single-player and Play with Friends), paintings, and raising `GameVersion.current` to `"0.4-dev"` when v0.4 work starts.
+Last updated: **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released (5 December 2026).** Play-test build **"Skanderbeg"** (`v0.4-skanderbeg`) is released (5 Dec 2026): merge commit `2eeb4d55` (PR #189, `GameVersion.current = "0.4"`, save format still v5), Mac/Windows/Linux exports from CI run `47552568095` (EOS staged in Mac and Windows, Linux export loaded the 1453 world) published at https://therealmareza.github.io (website Release `v0.4-skanderbeg`, replacing `v0.3-fatih`). Published on the owner's word before the slow `Simulation tests, debug (Linux)` job finished; every other job passed. **The game repo has no `v0.4-skanderbeg` tag yet**: the cloud session may not push tags (proxy 403); push it from the Mac: `git tag -a v0.4-skanderbeg 2eeb4d55 -m "Skanderbeg" && git push origin v0.4-skanderbeg`. Contents: the dark UI (five menu tabs, province strip, one Economy window), EU4-style alerts and outliner progress bars, trade fixes (merchant 10% cut, losing routes pause), flags for every country, multiplayer screen fixes (PRs #184–#188). Before that: Phases 0–18, 20, 20.5, 20.6, 20.7 (all Afro-Eurasia regions), 20.8 (all 6 ruling systems, screens, 9 regional flavour packs, and 58 formables), **Phase 20.9 ✅** (Languages & Culture Groups, Diplomats & Fabricated Claims, Occupation Stripes & Culture/Faith Names, Soldiers Are Real People, Encirclement & Battle Line), **Phase 21 Mission Trees ✅** (Gemini, PRs #162, #165, #166, #167, #168, #181; 47 trees / 2,364 missions covering all 415 countries; save format v5; Run 12 balance report), **Game icon ✅** (#169, red wax seal with G), and **Phase 19 Multiplayer ✅** (Claude, PRs #172–#180, #182; lockstep, Epic Online Services + LAN, host battle choice, multiplayer saves, Run 13 balance report) are done. Play-test build **"Fatih"** (`v0.3-fatih`) is tagged on `main` (`dd642df0`, CI run `47470578263`, with EOS staged in Mac & Windows builds) and published for Mac, Windows and Linux at https://therealmareza.github.io (`theRealMaReza/theRealMaReza.github.io` Releases), replacing `v0.2-kayser`. Next: owner play-test of Skanderbeg, push the missing game tag, paintings, and raising `GameVersion.current` to `"0.5-dev"` when v0.5 work starts.
 
 How to test Phase 17 by hand on Mac:
 1. `git pull`, `./godot/build_mac.sh`, Cmd+Q Godot, reopen the project.
@@ -451,8 +451,8 @@ sizes given in map pixels by `MapScale.k`.
 
 ## Website (session 6; moved to `theRealMaReza.github.io`, Nov 2026)
 
-Public site at https://therealmareza.github.io (play-test build **"Fatih"**
-`v0.3-fatih` live since 4 Dec 2026, replacing alpha **"Kayser"** `v0.2-kayser`;
+Public site at https://therealmareza.github.io (play-test build **"Skanderbeg"**
+`v0.4-skanderbeg` live since 5 Dec 2026, replacing **"Fatih"** `v0.3-fatih`;
 see "Releasing a download"), from the separate public
 repo `theRealMaReza/theRealMaReza.github.io` (plain HTML, no build; GitHub
 Pages deploys every push to `main`). Owner's choices: free github.io address;
@@ -478,7 +478,7 @@ Builds are unsigned: Mac needs right-click > Open, Windows shows
 SmartScreen (More info > Run anyway) until the Microsoft Store.
 **Before each release, raise `GameVersion.current`** in
 `Packages/GezCore/Sources/GezCore/Core/SaveGame.swift` to the release's
-name (for example "0.3"), then "0.4-dev" right after. Saves from any
+name (for example "0.4"), then the next "-dev" right after. **Tags:** the cloud session can't push tags to the game repo (proxy 403, Dec 2026); the website Release makes its own tag, and the game tag is pushed from the Mac. Saves from any
 other version are refused with a plain message and greyed out in the
 Load menu (owner, 2 Dec 2026: no backwards compatibility; "0.2-kayser"
 saves carry no version and are refused too).

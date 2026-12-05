@@ -15,6 +15,7 @@ Decided by the owner on 13 November 2026 (session 6, on claude.ai).
 - **Alpha** (the build after Phase 20.5, the balance and play-test pass): **"Kayser"**, after
   *Kayser-i Rûm* ("Caesar of Rome"), the title Mehmed II took in 1453 (`v0.2-kayser`, 2 Dec 2026).
 - **Play-test build v0.3**: **"Fatih"** ("the Conqueror", Mehmed II's title after May 1453; `v0.3-fatih`, 4 Dec 2026) — includes Phase 20.9, Phase 21 mission trees, Phase 19 multiplayer (Epic + LAN), and the red wax-seal game icon.
+- **Play-test build v0.4**: **"Skanderbeg"** (lord of Albania, holding out against Mehmed; owner's pick, `v0.4-skanderbeg`, 5 Dec 2026) — the dark UI rework, EU4-style alerts, trade fixes, flags for every country, multiplayer screen fixes.
 - **Beta builds**: each iteration gets its own name; theme not chosen yet
   (ideas offered: years after 1453 such as Belgrade 1456, Granada 1492,
   Calicut 1498; market cities; rivers). Ask the owner when a beta comes.
