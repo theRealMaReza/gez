@@ -40,16 +40,18 @@ func test_every_medallion_and_seal_exists() -> void:
 	for t in ["brave", "cruel", "scholar", "sickly", "blind", "ambitious"]:
 		runner.check(ResourceLoader.exists("res://assets/ui/seals/trait_%s.png" % t), "trait seal %s" % t)
 
-func test_ink_keeps_text_readable_on_parchment() -> void:
-	# light colours (made for dark panels) become dark; dark ones stay
-	for c in [Color(0.97, 0.90, 0.68), Color(0.95, 0.92, 0.85), Color(0.55, 0.92, 0.55), Color(0.98, 0.55, 0.50), Color(0.72, 0.68, 0.60)]:
+func test_ink_keeps_text_readable_on_dark_panels() -> void:
+	# The dark look (owner, 5 Dec 2026): light colours stay as they are;
+	# dark ones (picked for the old parchment) are lifted so they read.
+	for c in [Color(0.97, 0.90, 0.68), Color(0.95, 0.92, 0.85), Color(0.55, 0.92, 0.55), Color(0.98, 0.55, 0.50)]:
+		runner.check(GezStyle.ink(c) == c, "light colour %s is unchanged" % c)
+	for c in [Color(0.2, 0.1, 0.05), Color(0.13, 0.40, 0.12), Color(0.62, 0.13, 0.09), Color(0.42, 0.30, 0.17)]:
 		var o := GezStyle.ink(c)
 		var lum := 0.299 * o.r + 0.587 * o.g + 0.114 * o.b
-		runner.check(lum < 0.45, "ink(%s) is dark enough (lum %f)" % [c, lum])
-	runner.check(GezStyle.ink(Color(0.2, 0.1, 0.05)) == Color(0.2, 0.1, 0.05), "dark colours are unchanged")
-	var g := GezStyle.ink(Color(0.55, 0.92, 0.55))
+		runner.check(lum >= 0.45, "ink(%s) is light enough on a dark panel (lum %f)" % [c, lum])
+	var g := GezStyle.ink(Color(0.13, 0.40, 0.12))
 	runner.check(g.g > g.r and g.g > g.b, "green stays green")
-	var r := GezStyle.ink(Color(0.98, 0.55, 0.50))
+	var r := GezStyle.ink(Color(0.62, 0.13, 0.09))
 	runner.check(r.r > r.g and r.r > r.b, "red stays red")
 
 func test_every_good_and_building_has_an_icon() -> void:

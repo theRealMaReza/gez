@@ -103,7 +103,7 @@ static func ink(c: Color) -> Color:
 		return c
 	if c.s < 0.28:
 		return GezTheme.INK_SOFT if lum > 0.15 else GezTheme.INK
-	return Color.from_hsv(c.h, clampf(c.s, 0.35, 0.80), 0.88, c.a)
+	return Color.from_hsv(c.h, clampf(c.s, 0.35, 0.62), 0.95, c.a)
 
 ## Turn an existing label into a red cloth title banner (drops the old
 ## colour and size overrides so the "Title" theme style shows).
