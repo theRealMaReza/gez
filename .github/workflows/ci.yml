@@ -82,7 +82,20 @@ jobs:
       - name: Test GezCore (optimised)
         # Optimised build: several times faster than debug. The nightly
         # debug job below still runs every test with checks switched on.
+        env:
+          # Phase 19: also print monthly lockstep checksums of a 3-year bot
+          # game; the "Lockstep across platforms" job compares the printouts.
+          GEZ_LOCKSTEP_PRINT: "1"
+          GEZ_LOCKSTEP_DAYS: "1096"
+          GEZ_LOCKSTEP_OUT: ${{ runner.temp }}/lockstep-mac.txt
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
+      - name: Upload lockstep checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lockstep-mac
+          path: ${{ runner.temp }}/lockstep-*.txt
+          if-no-files-found: ignore
 
       - name: Save Swift build cache
         if: github.event_name != 'pull_request' && success()
@@ -111,7 +124,28 @@ jobs:
       - name: Test GezCore (optimised)
         # Optimised build: several times faster than debug. The nightly
         # debug job below still runs every test with checks switched on.
+        env:
+          # Phase 19: also print monthly lockstep checksums of a 3-year bot
+          # game; the "Lockstep across platforms" job compares the printouts.
+          GEZ_LOCKSTEP_PRINT: "1"
+          GEZ_LOCKSTEP_DAYS: "1096"
+          GEZ_LOCKSTEP_OUT: ${{ runner.temp }}/lockstep-linux.txt
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
+      - name: Lockstep checksums again (different hash seed)
+        # A second process hashes dictionaries and sets in a different order,
+        # so this catches game rules that depend on that order.
+        env:
+          GEZ_LOCKSTEP_PRINT: "1"
+          GEZ_LOCKSTEP_DAYS: "1096"
+          GEZ_LOCKSTEP_OUT: ${{ runner.temp }}/lockstep-linux-2.txt
+        run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore --filter testPrintLockstepFingerprints
+      - name: Upload lockstep checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lockstep-linux
+          path: ${{ runner.temp }}/lockstep-*.txt
+          if-no-files-found: ignore
 
 
       - name: Save Swift build cache
@@ -146,13 +180,45 @@ jobs:
       - name: Test GezCore (optimised)
         # Optimised build: several times faster than debug. The nightly
         # debug job below still runs every test with checks switched on.
+        env:
+          # Phase 19: also print monthly lockstep checksums of a 3-year bot
+          # game; the "Lockstep across platforms" job compares the printouts.
+          GEZ_LOCKSTEP_PRINT: "1"
+          GEZ_LOCKSTEP_DAYS: "1096"
+          GEZ_LOCKSTEP_OUT: ${{ runner.temp }}/lockstep-windows.txt
         run: swift test -c release -Xswiftc -enable-testing --package-path Packages/GezCore
+      - name: Upload lockstep checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lockstep-windows
+          path: ${{ runner.temp }}/lockstep-*.txt
+          if-no-files-found: ignore
       - name: Save Swift build cache
         if: github.event_name != 'pull_request' && success()
         uses: actions/cache/save@v4
         with:
           path: Packages/GezCore/.build
           key: core-windows-${{ hashFiles('godot/swift/Package.swift', 'Packages/GezCore/Package.swift') }}-${{ github.sha }}
+  lockstep-platforms:
+    # Phase 19: Mac, Windows and Linux (twice) must print identical monthly
+    # checksums for the same bot game, or multiplayer would drift apart.
+    # On a difference it names the date and the first differing part.
+    name: Lockstep across platforms
+    needs: [core-tests, core-tests-linux, core-tests-windows]
+    if: always() && needs.core-tests-linux.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lockstep-*
+          merge-multiple: true
+          path: lockstep
+      - name: Compare
+        run: |
+          ls -la lockstep || true
+          python3 tools/ci/compare_lockstep.py lockstep/lockstep-linux.txt lockstep/lockstep-linux-2.txt lockstep/lockstep-mac.txt lockstep/lockstep-windows.txt
   godot-extension:
     # The SwiftGodot extension that connects GezCore to the Godot screens.
     name: Godot extension (macOS)

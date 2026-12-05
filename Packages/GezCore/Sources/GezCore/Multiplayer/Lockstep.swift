@@ -177,6 +177,10 @@ public final class MultiplayerSession {
     /// swap in their own; nil uses `GameSession(tag:seed:aiSetting:)`.
     public var sessionFactory: ((GameSetup, String) throws -> GameSession)?
 
+    /// Keep every step run (tests, replays, multiplayer saves).
+    public var recordSteps = false
+    public private(set) var stepLog: [Step] = []
+
     // Host only
     private var pending: [IssuedOrder] = []
     private var pendingSystem: [SystemOrder] = []
@@ -424,30 +428,18 @@ public final class MultiplayerSession {
     /// then one day. Identical on every computer.
     private func run(_ step: Step) {
         guard let s = session else { return }
+        if recordSteps { stepLog.append(step) }
         for sys in step.system {
-            switch sys {
-            case .playerLeft(let slot):
-                guard slot >= 0 && slot < setup.players.count else { continue }
+            if case .playerLeft(let slot) = sys, slot >= 0 && slot < setup.players.count {
                 setup.players[slot].connected = false
-                if let c = s.world.countries.id(forTag: setup.players[slot].tag) {
-                    s.simulation.world.humanCountries.remove(c)
-                }
                 note("\(setup.players[slot].name) left; the AI rules \(setup.players[slot].tag) now.")
             }
         }
-        for issued in step.orders {
-            guard issued.slot >= 0 && issued.slot < setup.players.count,
-                  let country = s.world.countries.id(forTag: setup.players[issued.slot].tag) else { continue }
-            let result = OrderExecutor.execute(issued.order, by: country, in: s)
-            if issued.slot == localSlot {
-                ownResults.append((issued.order, result))
-                if ownResults.count > 50 { ownResults.removeFirst() }
-            }
+        let results = Self.apply(step, players: setup.players, to: s)
+        for (slot, order, result) in results where slot == localSlot {
+            ownResults.append((order, result))
+            if ownResults.count > 50 { ownResults.removeFirst() }
         }
-        if step.advance {
-            s.lockstepTick()
-        }
-        s.bumpRevision()
         nextStep = step.index + 1
         if step.advance && s.date.isFirstOfMonth {
             let sum = WorldChecksum(s.simulation)
@@ -460,6 +452,32 @@ public final class MultiplayerSession {
                 send(.checksum(step: step.index, sum: sum))
             }
         }
+    }
+
+    /// The heart of the lockstep, shared by live games and replays: runs one
+    /// step on one computer's game. Returns each order's result.
+    @discardableResult
+    public static func apply(_ step: Step, players: [PlayerSlot],
+                             to s: GameSession) -> [(slot: Int, order: PlayerOrder, result: OrderResult)] {
+        for sys in step.system {
+            switch sys {
+            case .playerLeft(let slot):
+                guard slot >= 0 && slot < players.count,
+                      let c = s.world.countries.id(forTag: players[slot].tag) else { continue }
+                s.simulation.world.humanCountries.remove(c)
+            }
+        }
+        var out: [(slot: Int, order: PlayerOrder, result: OrderResult)] = []
+        for issued in step.orders {
+            guard issued.slot >= 0 && issued.slot < players.count,
+                  let country = s.world.countries.id(forTag: players[issued.slot].tag) else { continue }
+            out.append((issued.slot, issued.order, OrderExecutor.execute(issued.order, by: country, in: s)))
+        }
+        if step.advance {
+            s.lockstepTick()
+        }
+        s.bumpRevision()
+        return out
     }
 
     /// Takes this player's own order results (for notices) and clears them.
