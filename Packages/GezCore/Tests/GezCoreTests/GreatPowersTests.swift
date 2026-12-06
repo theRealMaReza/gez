@@ -286,10 +286,8 @@ final class GreatPowersTests: XCTestCase {
         let simA = Simulation(world: worldA, startDate: Scenario1453.startDate, seed: 2501)
         let simB = Simulation(world: try Scenario1453.loadBundled(), startDate: Scenario1453.startDate, seed: 2501)
 
-        for _ in 0..<65 {
-            simA.stepDay()
-            simB.stepDay()
-        }
+        simA.advance(days: 65)
+        simB.advance(days: 65)
         XCTAssertEqual(WorldChecksum(simA), WorldChecksum(simB))
         XCTAssertEqual(simA.world.greatPowers, simB.world.greatPowers)
 
