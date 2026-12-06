@@ -382,8 +382,7 @@ final class ConsoleTests: XCTestCase {
         s1.advanceDays(60)
         s2.advanceDays(60)
 
-        XCTAssertEqual(WorldChecksum.hash(s1.world, date: s1.date),
-                       WorldChecksum.hash(s2.world, date: s2.date))
+        XCTAssertNil(WorldChecksum.describeFirstDifference(s1.simulation, s2.simulation))
         XCTAssertFalse(s1.isCheated)
         XCTAssertFalse(s2.isCheated)
     }
