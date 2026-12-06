@@ -14,24 +14,64 @@ extends Control
 # Use: var p := Portrait.make(character_dict, Vector2(96, 120))
 
 const PARTS_DIR := "res://assets/ui/portrait/"
+const Portrait3D := preload("res://scripts/Portrait3D.gd")
 
 static var _parts: Dictionary = {}
 
 ## Character dictionary keys used (all optional): key, characterIndex,
 ## female, age, isAlive, cultureFamily, religion, religionFamily, courtTag,
-## portraitRank ("ruler", "heir", "court", "common"), isRuler.
+## portraitRank ("ruler", "heir", "court", "common"), isRuler, genes (36 ints),
+## effectiveWeight, scarLevel, hasEyePatch, isMourning, isIll, isBlind,
+## isPrisoner, isExile, rolePose.
 static func make(ch: Dictionary, size := Vector2(96, 120)) -> Portrait:
 	var p := Portrait.new()
 	p.custom_minimum_size = size
 	p.size = size
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	p.set_character(ch)
+	p.set_character(ch, false)
 	return p
 
-func set_character(ch: Dictionary) -> void:
+## Full-body 3D portrait for big Court and Diplomacy views (Phase 29).
+static func make_full_body(ch: Dictionary, size := Vector2(130, 240)) -> Portrait:
+	var p := Portrait.new()
+	p.custom_minimum_size = size
+	p.size = size
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.set_character(ch, true)
+	return p
+
+func set_character(ch: Dictionary, full_body: bool = false) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
+
+	if full_body:
+		var panel := PanelContainer.new()
+		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.08, 0.07, 0.06)
+		sb.border_color = Color(0.76, 0.60, 0.26)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(2)
+		panel.add_theme_stylebox_override("panel", sb)
+		add_child(panel)
+
+		var rect := TextureRect.new()
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(rect)
+
+		var painting := GezStyle.painting("portraits", str(ch.get("key", "")))
+		if painting != null:
+			rect.texture = painting
+			rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		else:
+			call_deferred("_request_3d", ch.duplicate(true), rect, true)
+		return
+
 	var window := TextureRect.new()
 	window.texture = GezStyle.tex(PARTS_DIR + "mask.png")
 	window.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -50,10 +90,18 @@ func set_character(ch: Dictionary) -> void:
 		pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		window.add_child(pr)
 	else:
+		# Fast 2D manuscript layers act as immediate placeholder & headless test fallback
 		for layer in layers_for(ch):
 			_add_part(window, layer[0], layer[1])
 		if not bool(ch.get("isAlive", true)):
 			window.modulate = Color(0.78, 0.74, 0.70)
+		var rect3d := TextureRect.new()
+		rect3d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect3d.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		rect3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		rect3d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		window.add_child(rect3d)
+		call_deferred("_request_3d", ch.duplicate(true), rect3d, false)
 	var frame := TextureRect.new()
 	frame.texture = GezStyle.tex(PARTS_DIR + "frame.png")
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -61,6 +109,11 @@ func set_character(ch: Dictionary) -> void:
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
+
+func _request_3d(ch: Dictionary, target: TextureRect, full_body: bool) -> void:
+	if not is_inside_tree() or not is_instance_valid(target):
+		return
+	Portrait3D.request(self, ch, target, full_body)
 
 func _add_part(parent: Control, part: String, tint: Color) -> void:
 	var kinds: Array = _part_kinds().get(part, [])

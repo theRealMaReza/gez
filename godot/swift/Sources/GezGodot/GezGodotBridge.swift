@@ -2921,6 +2921,20 @@ public final class GezGodotController {
             let isHeirAnywhere = w.countries.ids.contains { w.countries.heir[$0.index] == x }
             let portraitRank = rulesSomewhere ? "ruler" : (isHeirAnywhere ? "heir" : (ch.court[x.index] != nil ? "court" : "common"))
 
+            // Phase 29: diploid genes, dynamic weight, overlays & congenital traits.
+            let expressedGenes = w.people.genes.expressedVector(x).map { Int($0) }
+            let effWeight = Int(w.people.genes.effectiveWeight(x))
+            let scarLevel = x.index < w.people.genes.scarLevel.count ? Int(w.people.genes.scarLevel[x.index]) : 0
+            let hasEyePatch = x.index < w.people.genes.hasEyePatch.count ? w.people.genes.hasEyePatch[x.index] : false
+            let isMourning = x.index < w.people.genes.isMourning.count ? w.people.genes.isMourning[x.index] : false
+            let isIll = ch.traits[x.index].contains { w.people.traits.key[$0.index] == "sickly" }
+            let isBlind = ch.traits[x.index].contains { w.people.traits.key[$0.index] == "blind" }
+            let isPrisoner = w.intrigue.prisoners.isImprisoned(x)
+            let isExile = w.intrigue.exiles.isExiled(x)
+            let congenitalNames = w.people.genes.congenitalTraits(x).map { $0.displayName }
+            let isCommander = w.military.armies.commander.contains { $0 == x }
+            let rolePose = (isPrisoner || isExile) ? "prisoner" : (age < 14 ? "child" : (courtTag == "PAP" && rulesSomewhere ? "cleric" : (isCommander ? "commander" : (rulesSomewhere ? "ruler" : "courtier"))))
+
             characterDict = [
                 "valid": true,
                 "characterIndex": x.index,
@@ -2930,6 +2944,17 @@ public final class GezGodotController {
                 "religionFamily": ch.religion[x.index].family.rawValue,
                 "courtTag": courtTag,
                 "portraitRank": portraitRank,
+                "genes": expressedGenes,
+                "effectiveWeight": effWeight,
+                "scarLevel": scarLevel,
+                "hasEyePatch": hasEyePatch,
+                "isMourning": isMourning,
+                "isIll": isIll,
+                "isBlind": isBlind,
+                "isPrisoner": isPrisoner,
+                "isExile": isExile,
+                "congenitalTraits": congenitalNames,
+                "rolePose": rolePose,
                 "name": ch.name[x.index],
                 "fullName": ch.fullName(x),
                 "initial": String(ch.name[x.index].prefix(1)),
@@ -4018,6 +4043,44 @@ public final class GezGodotController {
                 }
             }
 
+            var rulerPortraitDict: [String: Any] = ["valid": false]
+            if let r = w.countries.ruler[ti] {
+                let ch = w.people.characters
+                let cIdx = ch.culture[r.index].index
+                let cFam = cIdx >= 0 && cIdx < w.cultures.count ? w.cultures.family[cIdx] : ""
+                let rAge = ch.age(r, on: s.date)
+                let rTag = w.countries.tag[ti]
+                let isCmd = w.military.armies.commander.contains { $0 == r }
+                let rPrisoner = w.intrigue.prisoners.isImprisoned(r)
+                let rExile = w.intrigue.exiles.isExiled(r)
+                let rPose = (rPrisoner || rExile) ? "prisoner" : (rAge < 14 ? "child" : (rTag == "PAP" ? "cleric" : (isCmd ? "commander" : "ruler")))
+                rulerPortraitDict = [
+                    "valid": true,
+                    "characterIndex": r.index,
+                    "key": ch.key[r.index],
+                    "fullName": ch.fullName(r),
+                    "female": ch.female[r.index],
+                    "age": rAge,
+                    "isAlive": ch.isAlive(r),
+                    "cultureFamily": cFam,
+                    "religion": ch.religion[r.index].rawValue,
+                    "religionFamily": ch.religion[r.index].family.rawValue,
+                    "courtTag": rTag,
+                    "portraitRank": "ruler",
+                    "isRuler": true,
+                    "genes": w.people.genes.expressedVector(r).map { Int($0) },
+                    "effectiveWeight": Int(w.people.genes.effectiveWeight(r)),
+                    "scarLevel": r.index < w.people.genes.scarLevel.count ? Int(w.people.genes.scarLevel[r.index]) : 0,
+                    "hasEyePatch": r.index < w.people.genes.hasEyePatch.count ? w.people.genes.hasEyePatch[r.index] : false,
+                    "isMourning": r.index < w.people.genes.isMourning.count ? w.people.genes.isMourning[r.index] : false,
+                    "isIll": ch.traits[r.index].contains { w.people.traits.key[$0.index] == "sickly" },
+                    "isBlind": ch.traits[r.index].contains { w.people.traits.key[$0.index] == "blind" },
+                    "isPrisoner": rPrisoner,
+                    "isExile": rExile,
+                    "rolePose": rPose
+                ]
+            }
+
             targetInfo = [
                 "hasTarget": true,
                 "index": ti,
@@ -4025,6 +4088,7 @@ public final class GezGodotController {
                 "tag": w.countries.tag[ti],
                 "rulerIndex": w.countries.ruler[ti]?.index ?? -1,
                 "rulerName": w.countries.ruler[ti].map { w.people.characters.fullName($0) } ?? "",
+                "rulerPortrait": rulerPortraitDict,
                 "colorR": Int(rgb.r),
                 "colorG": Int(rgb.g),
                 "colorB": Int(rgb.b),

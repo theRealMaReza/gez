@@ -258,10 +258,32 @@ func _build_target_section(target: Dictionary) -> void:
 	var cg: int = int(target.get("colorG", 182))
 	var cb: int = int(target.get("colorB", 150))
 
-	# Target identity header + arms
+	# Target identity header + arms + full-body 3D ruler portrait (Phase 29)
+	var top_wrap := HBoxContainer.new()
+	top_wrap.add_theme_constant_override("separation", 10)
+	target_box.add_child(top_wrap)
+
+	var rp_var: Variant = target.get("rulerPortrait", {})
+	if rp_var is Dictionary and bool((rp_var as Dictionary).get("valid", false)):
+		var rp: Dictionary = rp_var
+		var pcol := VBoxContainer.new()
+		pcol.add_theme_constant_override("separation", 3)
+		pcol.add_child(Portrait.make_full_body(rp, Vector2(102.0, 190.0)))
+		var rlbl: Label = main.call("_make_label", str(rp.get("fullName", "")), Color(0.92, 0.86, 0.72), 11)
+		rlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rlbl.custom_minimum_size = Vector2(102.0, 0.0)
+		pcol.add_child(rlbl)
+		top_wrap.add_child(pcol)
+
+	var right_col := VBoxContainer.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.add_theme_constant_override("separation", 6)
+	top_wrap.add_child(right_col)
+
 	var id_row := HBoxContainer.new()
 	id_row.add_theme_constant_override("separation", 8)
-	target_box.add_child(id_row)
+	right_col.add_child(id_row)
 
 	var arms := TextureRect.new()
 	arms.custom_minimum_size = Vector2(36.0, 28.0)
@@ -299,7 +321,7 @@ func _build_target_section(target: Dictionary) -> void:
 	# Opinion / Trust / AE pills
 	var stats_row := HBoxContainer.new()
 	stats_row.add_theme_constant_override("separation", 10)
-	target_box.add_child(stats_row)
+	right_col.add_child(stats_row)
 	var opinion: int = int(target.get("opinion", 0))
 	var trust: int = int(target.get("trust", 50))
 	var ae: int = int(target.get("ae", 0))

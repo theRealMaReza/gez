@@ -786,6 +786,7 @@ func _run_captures() -> void:
 		["_toggle_religion_window", "godot_1280_religion.png"],
 		["_toggle_government_window", "godot_1280_government.png"],
 		["_toggle_court_window", "godot_1280_court.png"],
+		["_toggle_diplomacy_window", "godot_1280_diplomacy.png"],
 	]:
 		root_node.call(entry[0])
 		await _save_shot(entry[1])
