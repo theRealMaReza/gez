@@ -86,6 +86,7 @@ public struct CallToArmsEvaluation: Sendable, Equatable {
 public enum CallToArmsResult: Sendable, Equatable {
     case accepted
     case declined(reasons: [String])
+    case pending
 }
 
 // MARK: - Diplomacy War Declaration & Call to Arms API
@@ -644,11 +645,14 @@ extension World {
         return .success(war)
     }
 
-    /// Issues a call to arms to an ally. If accepted, ally joins the war. If declined, the alliance is broken with trust penalty.
+    /// Issues a call to arms to an ally. Human allies receive a pending call to answer;
+    /// AI allies evaluate immediately. Declining breaks the alliance with trust/opinion loss,
+    /// and Great Powers lose prestige for ignoring a call (Phase 25 duty).
     public mutating func callToArms(
         caller: CountryID,
         ally: CountryID,
-        warID: String
+        warID: String,
+        date: GameDate? = nil
     ) -> CallToArmsResult {
         guard var war = diplomacy.wars.first(where: { $0.id == warID }) else {
             return .declined(reasons: ["War not found."])
@@ -659,46 +663,108 @@ extension World {
         guard !war.isParticipant(ally) else {
             return .declined(reasons: ["Ally is already participating in this war."])
         }
-        guard diplomacy.areAllies(caller, ally) else {
+        let hasAlliance = diplomacy.areAllies(caller, ally)
+        let hasGuarantee = diplomacy.hasTreaty(.guarantee, between: ally, and: caller)
+        guard hasAlliance || hasGuarantee else {
             return .declined(reasons: ["No active alliance between caller and ally."])
         }
 
         let isDefensive = war.primaryDefender == caller || war.isDefender(caller)
+        if humanCountries.contains(ally) {
+            if !diplomacy.pendingCallsToArms.contains(where: { $0.warID == warID && $0.ally == ally }) {
+                let sent = date ?? war.startDate
+                let expires = sent.adding(days: GreatPowerRules.callToArmsTimeoutDays)
+                diplomacy.pendingCallsToArms.append(PendingCallToArms(
+                    warID: warID,
+                    caller: caller,
+                    ally: ally,
+                    isDefensive: isDefensive,
+                    sentDate: sent,
+                    expiresDate: expires
+                ))
+            }
+            return .pending
+        }
+
         let primaryEnemy = isDefensive ? war.primaryAttacker : war.primaryDefender
         let evaluation = diplomacy.evaluateCallToArms(ally: ally, caller: caller, enemy: primaryEnemy, isDefensive: isDefensive, in: self)
 
         if evaluation.willAccept {
-            // Join war side
-            if isDefensive {
-                war.addDefender(ally)
-            } else {
-                war.addAttacker(ally)
-            }
-            diplomacy.updateWar(war)
-
-            // Mutual trust boost
-            diplomacy.modifyTrust(of: ally, by: caller, delta: 10)
-            diplomacy.modifyTrust(of: caller, by: ally, delta: 10)
-
-            // Hostility with opposing side
-            let enemies = isDefensive ? war.attackers : war.defenders
-            for enemy in enemies {
-                diplomacy.setOpinion(of: enemy, by: ally, value: -100)
-                diplomacy.setOpinion(of: ally, by: enemy, value: -100)
-                diplomacy.setTrust(of: enemy, by: ally, value: min(10, diplomacy.trust(of: enemy, by: ally)))
-                diplomacy.setTrust(of: ally, by: enemy, value: min(10, diplomacy.trust(of: ally, by: enemy)))
-            }
-
+            acceptCallToArmsJoining(ally: ally, caller: caller, war: &war, isDefensive: isDefensive)
             return .accepted
         } else {
-            // Broken alliance
-            diplomacy.removeTreaty(.alliance, between: caller, and: ally)
-            diplomacy.modifyTrust(of: ally, by: caller, delta: -25)
-            diplomacy.modifyTrust(of: caller, by: ally, delta: -25)
-            diplomacy.modifyOpinion(of: ally, by: caller, delta: -50) // Dishonored alliance
-
+            applyDeclinedCallToArmsPenalties(ally: ally, caller: caller)
             let negativeReasons = evaluation.factors.filter { $0.score < 0 }.map { "\($0.name) (\($0.score))" }
             return .declined(reasons: negativeReasons)
+        }
+    }
+
+    /// Resolves a pending call to arms for `ally` (human choice or timeout).
+    @discardableResult
+    public mutating func answerCallToArms(
+        ally: CountryID,
+        warID: String,
+        accept: Bool
+    ) -> CallToArmsResult {
+        guard let idx = diplomacy.pendingCallsToArms.firstIndex(where: { $0.warID == warID && $0.ally == ally }) else {
+            return .declined(reasons: ["No pending call to arms for this war."])
+        }
+        let call = diplomacy.pendingCallsToArms.remove(at: idx)
+        guard var war = diplomacy.wars.first(where: { $0.id == warID }) else {
+            return .declined(reasons: ["War has already ended."])
+        }
+        if war.isParticipant(ally) {
+            return .accepted
+        }
+        if accept {
+            acceptCallToArmsJoining(ally: ally, caller: call.caller, war: &war, isDefensive: call.isDefensive)
+            return .accepted
+        } else {
+            applyDeclinedCallToArmsPenalties(ally: ally, caller: call.caller)
+            return .declined(reasons: ["Declined the call to arms."])
+        }
+    }
+
+    private mutating func acceptCallToArmsJoining(
+        ally: CountryID,
+        caller: CountryID,
+        war: inout War,
+        isDefensive: Bool
+    ) {
+        if isDefensive {
+            war.addDefender(ally)
+        } else {
+            war.addAttacker(ally)
+        }
+        diplomacy.updateWar(war)
+
+        // Mutual trust boost
+        diplomacy.modifyTrust(of: ally, by: caller, delta: 10)
+        diplomacy.modifyTrust(of: caller, by: ally, delta: 10)
+
+        // Hostility with opposing side
+        let enemies = isDefensive ? war.attackers : war.defenders
+        for enemy in enemies {
+            diplomacy.setOpinion(of: enemy, by: ally, value: -100)
+            diplomacy.setOpinion(of: ally, by: enemy, value: -100)
+            diplomacy.setTrust(of: enemy, by: ally, value: min(10, diplomacy.trust(of: enemy, by: ally)))
+            diplomacy.setTrust(of: ally, by: enemy, value: min(10, diplomacy.trust(of: ally, by: enemy)))
+        }
+    }
+
+    private mutating func applyDeclinedCallToArmsPenalties(ally: CountryID, caller: CountryID) {
+        diplomacy.removeTreaty(.alliance, between: caller, and: ally)
+        diplomacy.removeTreaty(.guarantee, between: ally, and: caller)
+        diplomacy.modifyTrust(of: ally, by: caller, delta: -25)
+        diplomacy.modifyTrust(of: caller, by: ally, delta: -25)
+        diplomacy.modifyOpinion(of: ally, by: caller, delta: -50) // Dishonored alliance
+
+        // Phase 25 Great Power duty: ignoring a call to arms costs prestige.
+        if greatPowers.isGreatPower(ally) {
+            countries.prestige[ally.index] = max(
+                -100.0,
+                countries.prestige[ally.index] - GreatPowerRules.dishonorCallPrestigePenalty
+            )
         }
     }
 }

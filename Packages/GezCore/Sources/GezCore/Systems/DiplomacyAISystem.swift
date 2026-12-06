@@ -1164,9 +1164,9 @@ public enum DiplomacyAISystem {
         if case .success(let war) = result {
             for other in world.countries.ids where other != attacker && other != target {
                 if world.diplomacy.areAllies(target, other) || world.diplomacy.hasTreaty(.guarantee, between: other, and: target) {
-                    _ = world.callToArms(caller: target, ally: other, warID: war.id)
+                    _ = world.callToArms(caller: target, ally: other, warID: war.id, date: date)
                 } else if world.diplomacy.areAllies(attacker, other) && world.diplomacy.activeWars(for: other).isEmpty {
-                    _ = world.callToArms(caller: attacker, ally: other, warID: war.id)
+                    _ = world.callToArms(caller: attacker, ally: other, warID: war.id, date: date)
                 }
             }
             if let latestWar = world.diplomacy.wars.first(where: { $0.id == war.id }) {

@@ -304,7 +304,8 @@ struct PlotTests {
 
         let sim = Simulation(world: world, startDate: date, seed: 1453)
         let snap = SaveSnapshot(capturing: sim)
-        #expect(snap.formatVersion == 7)
+        #expect(snap.formatVersion == SaveSnapshot.currentFormatVersion)
+        #expect(snap.formatVersion >= 7)
 
         let data = try JSONEncoder().encode(snap)
         let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)

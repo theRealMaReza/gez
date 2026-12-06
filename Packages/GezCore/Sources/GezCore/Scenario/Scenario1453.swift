@@ -61,6 +61,7 @@ public enum Scenario1453 {
         ArmySystem.settle(&world, seedPool: true)
         NavySystem.settle(&world, seedPool: true)
         AIGoalSystem.updateGoals(&world, date: startDate)
+        GreatPowersSystem.refreshRankings(&world, advanceGrace: false)
         return world
     }
 
