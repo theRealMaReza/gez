@@ -291,6 +291,8 @@ public struct GameAlertInfo: Identifiable, Sendable, Equatable {
         case armyStarving
         case claimExpiring
         case tradePaused
+        case plotSuspected
+        case plotDiscovered
     }
 
     public let id: String

@@ -100,6 +100,8 @@ struct BalanceRunTests {
     private func summary(_ sim: Simulation, tag: String) {
         let w = sim.world
         let p = "BALANCE \(tag) end"
+        let intr = w.intrigue
+        print("\(p) plots started=\(intr.totalPlotsStarted) succeeded=\(intr.totalPlotsSucceeded) discovered=\(intr.totalPlotsDiscovered) rulers_murdered=\(intr.totalRulersMurdered) coups=\(intr.totalCoupsSucceeded) secrets=\(intr.secrets.count) prisoners=\(intr.prisoners.count) exiles=\(intr.exiles.count)")
         let ev = w.history.events
         // Biggest movers over the whole run, from the Ledger's yearly stats.
         let s = w.history.stats
