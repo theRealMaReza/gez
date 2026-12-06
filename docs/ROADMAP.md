@@ -628,13 +628,13 @@ screen: mock-ups first, the owner picks.
 - [ ] D. Spies screen (mock-ups first).
 
 ### Phase 25: Great Powers and Ages
-- [ ] A. **Great Powers (EU5 + EU4 mix):** top 8 by score; perks (more
+- [x] A. **Great Powers (EU5 + EU4 mix):** top 8 by score; perks (more
   diplomats, prestige), the right to **intervene in other wars** and a
   **stronger say in peace**, and **duties** (lose prestige for ignoring
-  a call); a ranking screen.
-- [ ] B. **Ages:** Discovery, Reformation, Absolutism, Revolutions. Each
+  a call); a ranking screen (PRs #205, #211).
+- [x] B. **Ages:** Discovery, Reformation, Absolutism, Revolutions. Each
   **changes some rules** and has **goals** that earn splendor for age
-  bonuses (EU4).
+  bonuses (EU4) (PRs #210, #211; Run 17 balance 6/6 to 1550).
 
 ### Phase 26: Console and cheats
 - [ ] A. **Console on the ~ key** (EU4 style), typed commands with help

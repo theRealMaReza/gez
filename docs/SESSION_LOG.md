@@ -510,3 +510,29 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   matching cases in legacy `App/Shared/GameMenuView.swift`.
 - **Paused before UI:** per project rules, the Plots screen and "Found out"
   event UI wait on Claude's mock-ups for the owner to pick first.
+
+## Session 27 (6 Dec 2026): Phase 25 Great Powers and Ages (Gemini)
+- Audited prestige, diplomats, `WarDeclaration`, Phase 22 peace code,
+  `faith.reformationStarted`, Ledger, and top-bar medallions; settled 6 rule
+  questions + UI layout (pick A) with the owner one at a time.
+- Built in three PRs from fresh branches off `origin/main`, merging one at a
+  time and updating against `main` + raising save format before each merge:
+  **PR #205** (Great Powers engine, perks/duties, 5-year grace, balance-of-power
+  war intervention, peace clout/discounts, `PlayerOrder`s, `WorldChecksum`,
+  save v8, `GreatPowersTests`), **PR #210** (Ages engine, Reformation hook,
+  per-age rule shifts, 6 goals & 6 bonuses/age, splendor, AI spending, save v9,
+  `AgesTests`, Run 17 balance 6/6 to 1550), and **PR #211** (Godot bridge +
+  `GreatPowersAgesPanel.gd` pick A + top-bar Age pill + `GezGodotTests` +
+  1280 × 800 CI screenshots verified).
+- **Lessons:**
+  - **macOS worker-thread stack size:** combining Phase 23 `IntrigueState` and
+    Phase 25 `GreatPowersState` inline on `World` pushed `GezGodotPackageTests`
+    over macOS's 512 KB secondary-thread stack limit (`signal 10`). Backing
+    `GreatPowersState` and `AgesState` with copy-on-write heap storage (8 bytes
+    inline) fixed it completely and kept `Godot extension (macOS)` 100% green.
+  - **Hardcoded save-version checks in tests:** Phase 23's `PlotTests.swift`
+    checked `formatVersion == 7`; updated to `== SaveSnapshot.currentFormatVersion`
+    (and `>= 7`) when raising the format to v8.
+  - **Mock-ups over real 1280 × 800 screenshots:** SVG wrapped in a 1280 × 1280
+    frame rendered via macOS `qlmanage -t -s 1280` and cropped with `sips -c 800 1280`
+    produces crisp 1280 × 800 mock-ups without needing Pillow or libcairo.
