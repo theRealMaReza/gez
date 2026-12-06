@@ -25,6 +25,24 @@ extension GameSession {
                                      label: "\(enemy) declared war", warID: war.id))
         }
 
+        // Phase 23: Spymaster warnings for uncovered or suspected plots against the player.
+        let pendingDisc = w.intrigue.pendingDiscoveries.filter { $0.victimCountry == player }
+        if !pendingDisc.isEmpty {
+            out.append(GameAlertInfo(
+                id: "plot-discovered",
+                kind: .plotDiscovered,
+                label: pendingDisc.count == 1 ? "Plot Uncovered!" : "\(pendingDisc.count) Plots Uncovered!"
+            ))
+        }
+        let suspected = PlotSystem.suspectedPlots(in: w, against: player)
+        if !suspected.isEmpty {
+            out.append(GameAlertInfo(
+                id: "plot-suspected",
+                kind: .plotSuspected,
+                label: suspected.count == 1 ? "Suspected Plot at Court" : "\(suspected.count) Suspected Plots"
+            ))
+        }
+
         // Armies in a province with more men than it can feed.
         var menHere: [Int: Int] = [:]
         for a in w.military.armies(of: player) {

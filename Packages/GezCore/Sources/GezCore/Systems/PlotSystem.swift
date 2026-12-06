@@ -568,6 +568,7 @@ public enum PlotSystem {
         cleanupPrisonersAndHooks(&world, date: date)
         runSpymasterDigging(&world, date: date, random: &rng)
         advanceActivePlots(&world, date: date, random: &rng)
+        PlotAISystem.runMonthly(&world, date: date, random: &rng)
     }
 
     private static func cleanupPrisonersAndHooks(_ world: inout World, date: GameDate) {
