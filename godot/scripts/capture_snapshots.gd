@@ -157,6 +157,27 @@ func _run_captures() -> void:
 
 	root_node.call("_close_top_left_windows", "")
 
+	# Phase 22: the peace window for the player's first war (1453: the
+	# Ottomans against Albania), with one province picked so the meter moves.
+	var wd_var: Variant = bridge.call("getWarsDetails", false)
+	var wd: Dictionary = wd_var if wd_var is Dictionary else {}
+	var war_rows: Array = wd.get("wars", [])
+	if not war_rows.is_empty() and war_rows[0] is Dictionary:
+		var wid := str((war_rows[0] as Dictionary).get("warID", (war_rows[0] as Dictionary).get("id", "")))
+		if not wid.is_empty():
+			root_node.call("_open_wars_and_peace", wid)
+			await _save_shot("godot_peace.png")
+			var wui = root_node.get("wars_ui")
+			var pd_var: Variant = bridge.call("getPeaceNegotiationDetails", wid, -1, "", 0.0, false, 0, "", "", false, false)
+			var pd: Dictionary = pd_var if pd_var is Dictionary else {}
+			var cede: Array = pd.get("cedeProvinces", [])
+			if wui != null and not cede.is_empty() and cede[0] is Dictionary:
+				var sel: Dictionary = wui.get("selected_provinces")
+				sel[int((cede[0] as Dictionary).get("provinceIndex", -1))] = true
+				wui.call("_refresh_peace_modal")
+				await _save_shot("godot_peace_demand.png")
+			root_node.call("_close_top_left_windows", "")
+
 	# Nation picker & Game menu modals.
 	root_node.call("_toggle_nation_picker")
 	await _save_shot("godot_nation_picker.png")

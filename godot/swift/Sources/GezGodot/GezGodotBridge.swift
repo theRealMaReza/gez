@@ -4366,12 +4366,15 @@ public final class GezGodotController {
 
     public func peaceNegotiationDetails(
         warID: String,
+        targetIndex: Int = -1,
         provinceIndices: [Int] = [],
         indemnityAmount: Double = 0.0,
         includeReparations: Bool = false,
         subjectMode: Int = 0,
         releaseCountryIndices: [Int] = [],
-        annulPartnerIndices: [Int] = []
+        annulPartnerIndices: [Int] = [],
+        humiliate: Bool = false,
+        changeReligion: Bool = false
     ) -> [String: Any] {
         guard let s = session, let player = s.playerCountry else {
             return ["valid": false, "error": "No active game."]
@@ -4381,7 +4384,34 @@ public final class GezGodotController {
         guard let war = d.wars.first(where: { $0.id == warID }), war.isParticipant(player) else {
             return ["valid": false, "error": "War not found."]
         }
-        let loser = war.isAttacker(player) ? war.primaryDefender : war.primaryAttacker
+        // Phase 22: a war leader may pick any enemy (separate peace); an ally only the enemy leader.
+        let loser = war.peaceTarget(for: player, requested: targetIndex)
+            ?? (war.isAttacker(player) ? war.primaryDefender : war.primaryAttacker)
+        let playerLeads = player == war.primaryAttacker || player == war.primaryDefender
+        let enemySide = war.isAttacker(player) ? war.defenders : war.attackers
+        let enemyRows: [[String: Any]] = enemySide.map { cid in
+            let rgb = Self.countryRGB(w, cid)
+            let isLeader = cid == war.primaryAttacker || cid == war.primaryDefender
+            return [
+                "countryIndex": cid.index,
+                "name": w.countries.name[cid.index],
+                "tag": w.countries.tag[cid.index],
+                "colorR": Int(rgb.r),
+                "colorG": Int(rgb.g),
+                "colorB": Int(rgb.b),
+                "isLeader": isLeader,
+                "selectable": isLeader || playerLeads,
+                "selected": cid == loser
+            ]
+        }
+        let scope = d.peaceScope(winner: player, loser: loser, war: war)
+        var leaverName = ""
+        if case .separate(let leaver)? = scope { leaverName = w.countries.name[leaver.index] }
+        // An ally leaving the war can only ask for white peace (EU4 rule).
+        let whitePeaceOnly: Bool = {
+            if case .separate(let leaver)? = scope { return leaver == player }
+            return false
+        }()
         let loserRGB = Self.countryRGB(w, loser)
 
         let loserProvs = w.provinces(ownedBy: loser).sorted { a, b in
@@ -4455,19 +4485,17 @@ public final class GezGodotController {
                 ]
             }
 
-        let demands = Self.buildPeaceDemands(
-            world: w,
-            player: player,
-            loser: loser,
-            provinceIndices: provinceIndices,
-            indemnityAmount: indemnityAmount,
-            includeReparations: includeReparations,
-            subjectMode: subjectMode,
-            releaseCountryIndices: releaseCountryIndices,
-            annulPartnerIndices: annulPartnerIndices
+        let demands = whitePeaceOnly ? [] : PeaceDemand.build(
+            world: w, winner: player, loser: loser, provinceIndices: provinceIndices,
+            indemnity: indemnityAmount, reparations: includeReparations, subjectMode: subjectMode,
+            release: releaseCountryIndices, annul: annulPartnerIndices,
+            humiliate: humiliate, changeReligion: changeReligion
         )
         let offer = PeaceOffer(warID: war.id, winner: player, loser: loser, demands: demands)
-        let eval = d.evaluatePeaceOffer(offer, date: s.date, in: w)
+        let advice = d.peaceAdvice(offer, date: s.date, in: w)
+        let eval = advice.evaluation
+        let canChangeReligion = war.casusBelli == .holyWar
+            && w.countries.religion[loser.index] != w.countries.religion[player.index]
         let truceYears = d.truceDurationYears(forPeaceCost: eval.totalCost)
         let ae = Int(d.aggressiveExpansionForPeace(offer, war: war, in: w).rounded())
 
@@ -4508,23 +4536,39 @@ public final class GezGodotController {
             "ae": ae,
             "willAccept": eval.willAccept,
             "score": eval.score,
-            "factors": factors
+            "factors": factors,
+            "targetIndex": loser.index,
+            "enemies": enemyRows,
+            "isSeparatePeace": leaverName.isEmpty == false,
+            "leaverName": leaverName,
+            "whitePeaceOnly": whitePeaceOnly,
+            "humiliateCost": d.peaceDemandCost(.humiliate, loser: loser, war: war, in: w),
+            "canChangeReligion": canChangeReligion,
+            "religionCost": d.peaceDemandCost(.changeReligion, loser: loser, war: war, in: w),
+            "loserReligion": w.countries.religion[loser.index].displayName,
+            "shortBy": advice.shortBy,
+            "dropSuggestions": advice.dropDemands.map { Self.describeDemand($0, world: w) },
+            "refusesAnyTerms": advice.refusesAnyTerms
         ]
     }
 
     @discardableResult
     public func proposePeaceOffer(
         warID: String,
+        targetIndex: Int = -1,
         provinceIndices: [Int] = [],
         indemnityAmount: Double = 0.0,
         includeReparations: Bool = false,
         subjectMode: Int = 0,
         releaseCountryIndices: [Int] = [],
-        annulPartnerIndices: [Int] = []
+        annulPartnerIndices: [Int] = [],
+        humiliate: Bool = false,
+        changeReligion: Bool = false
     ) -> [String: Any] {
-        let r = act(.proposePeace(war: warID, provinces: provinceIndices, indemnity: indemnityAmount,
+        let r = act(.proposePeace(war: warID, target: targetIndex, provinces: provinceIndices, indemnity: indemnityAmount,
                                   reparations: includeReparations, subjectMode: subjectMode,
-                                  release: releaseCountryIndices, annul: annulPartnerIndices))
+                                  release: releaseCountryIndices, annul: annulPartnerIndices,
+                                  humiliate: humiliate, changeReligion: changeReligion))
         if r.ok { townIconsRevision &+= 1 }
         return ["ok": r.ok, "error": r.reason, "totalCost": r.value]
     }
@@ -4534,22 +4578,6 @@ public final class GezGodotController {
         let r = act(.respondToPeace(war: warID, accept: accept))
         if r.ok && accept { townIconsRevision &+= 1 }
         return r.ok
-    }
-
-    private static func buildPeaceDemands(
-        world w: World,
-        player: CountryID,
-        loser: CountryID,
-        provinceIndices: [Int],
-        indemnityAmount: Double,
-        includeReparations: Bool,
-        subjectMode: Int,
-        releaseCountryIndices: [Int],
-        annulPartnerIndices: [Int]
-    ) -> [PeaceDemand] {
-        PeaceDemand.build(world: w, winner: player, loser: loser, provinceIndices: provinceIndices,
-                          indemnity: indemnityAmount, reparations: includeReparations, subjectMode: subjectMode,
-                          release: releaseCountryIndices, annul: annulPartnerIndices)
     }
 
     private static func countryPill(_ cid: CountryID, world w: World) -> [String: Any] {
@@ -4603,24 +4631,7 @@ public final class GezGodotController {
     }
 
     private static func describeDemand(_ demand: PeaceDemand, world: World) -> String {
-        switch demand {
-        case .cedeProvince(let pid, let to):
-            return "Cede \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
-        case .returnCore(let pid, let to):
-            return "Return core \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
-        case .ducatIndemnity(let amount):
-            return "\(Int(amount)) Ducats Indemnity"
-        case .warReparations:
-            return "War Reparations (10% income, 10 years)"
-        case .makeVassal:
-            return "Force Vassalization"
-        case .makeTributary:
-            return "Force Tributary"
-        case .annulTreaty(let with):
-            return "Annul treaties with \(world.countries.name[with.index])"
-        case .releaseNation(let country):
-            return "Release \(world.countries.name[country.index])"
-        }
+        demand.text(in: world)
     }
 
     // MARK: - Map Texture Buffers
@@ -6296,42 +6307,54 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func getPeaceNegotiationDetails(
         warID: String,
+        targetIndex: Int,
         provinceIndicesCSV: String,
         indemnityAmount: Double,
         includeReparations: Bool,
         subjectMode: Int,
         releaseCountryIndicesCSV: String,
-        annulPartnerIndicesCSV: String
+        annulPartnerIndicesCSV: String,
+        humiliate: Bool,
+        changeReligion: Bool
     ) -> VariantDictionary {
         Self.toVariantDictionary(controller.peaceNegotiationDetails(
             warID: warID,
+            targetIndex: targetIndex,
             provinceIndices: Self.parseIntCSV(provinceIndicesCSV),
             indemnityAmount: indemnityAmount,
             includeReparations: includeReparations,
             subjectMode: subjectMode,
             releaseCountryIndices: Self.parseIntCSV(releaseCountryIndicesCSV),
-            annulPartnerIndices: Self.parseIntCSV(annulPartnerIndicesCSV)
+            annulPartnerIndices: Self.parseIntCSV(annulPartnerIndicesCSV),
+            humiliate: humiliate,
+            changeReligion: changeReligion
         ))
     }
 
     @Callable
     public func proposePeaceOffer(
         warID: String,
+        targetIndex: Int,
         provinceIndicesCSV: String,
         indemnityAmount: Double,
         includeReparations: Bool,
         subjectMode: Int,
         releaseCountryIndicesCSV: String,
-        annulPartnerIndicesCSV: String
+        annulPartnerIndicesCSV: String,
+        humiliate: Bool,
+        changeReligion: Bool
     ) -> VariantDictionary {
         Self.toVariantDictionary(controller.proposePeaceOffer(
             warID: warID,
+            targetIndex: targetIndex,
             provinceIndices: Self.parseIntCSV(provinceIndicesCSV),
             indemnityAmount: indemnityAmount,
             includeReparations: includeReparations,
             subjectMode: subjectMode,
             releaseCountryIndices: Self.parseIntCSV(releaseCountryIndicesCSV),
-            annulPartnerIndices: Self.parseIntCSV(annulPartnerIndicesCSV)
+            annulPartnerIndices: Self.parseIntCSV(annulPartnerIndicesCSV),
+            humiliate: humiliate,
+            changeReligion: changeReligion
         ))
     }
 

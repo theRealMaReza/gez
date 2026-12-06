@@ -500,24 +500,7 @@ struct WarsOverviewPanel: View {
     }
 
     private func describeDemand(_ demand: PeaceDemand, world: World) -> String {
-        switch demand {
-        case .cedeProvince(let pid, let to):
-            return "Cede \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
-        case .returnCore(let pid, let to):
-            return "Return core \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
-        case .ducatIndemnity(let amount):
-            return "\(Int(amount)) Ducats Indemnity"
-        case .warReparations:
-            return "War Reparations (10% income, 10 years)"
-        case .makeVassal:
-            return "Force Vassalization"
-        case .makeTributary:
-            return "Force Tributary"
-        case .annulTreaty(let with):
-            return "Annul treaties with \(world.countries.name[with.index])"
-        case .releaseNation(let country):
-            return "Release \(world.countries.name[country.index])"
-        }
+        demand.text(in: world)
     }
 }
 

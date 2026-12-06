@@ -72,8 +72,8 @@ public struct BotPlayer: Sendable {
             }
         default:
             for war in w.diplomacy.activeWars(for: me) where war.isParticipant(me) {
-                send(.proposePeace(war: war.id, provinces: [], indemnity: 0, reparations: false,
-                                   subjectMode: 0, release: [], annul: []), s)
+                send(.proposePeace(war: war.id, target: -1, provinces: [], indemnity: 0, reparations: false,
+                                   subjectMode: 0, release: [], annul: [], humiliate: false, changeReligion: false), s)
                 break
             }
         }

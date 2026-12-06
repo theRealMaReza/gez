@@ -12,6 +12,10 @@ var peace_box: VBoxContainer
 # Peace modal state
 var active_peace_war_id: String = ""
 var selected_provinces: Dictionary = {} # prov_idx -> true
+# Phase 22: the enemy to make peace with (-1: their war leader) and the new demands.
+var peace_target: int = -1
+var demand_humiliate: bool = false
+var demand_religion: bool = false
 var indemnity_amount: float = 0.0
 var include_reparations: bool = false
 var subject_mode: int = 0 # 0=none, 1=vassal, 2=tributary
@@ -117,6 +121,9 @@ func open_peace_for_war(war_id: String) -> void:
 		open_wars_window()
 		return
 	active_peace_war_id = war_id
+	peace_target = -1
+	demand_humiliate = false
+	demand_religion = false
 	selected_provinces.clear()
 	indemnity_amount = 0.0
 	include_reparations = false
@@ -439,7 +446,7 @@ func _refresh_peace_modal() -> void:
 	var d_var: Variant = main.call(
 		"_call_bridge",
 		"getPeaceNegotiationDetails",
-		[active_peace_war_id, prov_csv, indemnity_amount, include_reparations, subject_mode, rel_csv, ann_csv],
+		[active_peace_war_id, peace_target, prov_csv, indemnity_amount, include_reparations, subject_mode, rel_csv, ann_csv, demand_humiliate, demand_religion],
 		{}
 	)
 	var d: Dictionary = d_var if d_var is Dictionary else {}
@@ -668,7 +675,7 @@ func _refresh_peace_modal() -> void:
 		var res_var: Variant = main.call(
 			"_call_bridge",
 			"proposePeaceOffer",
-			[active_peace_war_id, prov_csv, indemnity_amount, include_reparations, subject_mode, rel_csv, ann_csv],
+			[active_peace_war_id, peace_target, prov_csv, indemnity_amount, include_reparations, subject_mode, rel_csv, ann_csv, demand_humiliate, demand_religion],
 			{}
 		)
 		var res: Dictionary = res_var if res_var is Dictionary else {}
