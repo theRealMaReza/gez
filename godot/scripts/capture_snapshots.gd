@@ -174,6 +174,8 @@ func _run_captures() -> void:
 			if wui != null and not cede.is_empty() and cede[0] is Dictionary:
 				var sel: Dictionary = wui.get("selected_provinces")
 				sel[int((cede[0] as Dictionary).get("provinceIndex", -1))] = true
+				wui.set("demand_humiliate", true)
+				wui.set("include_reparations", true)
 				wui.call("_refresh_peace_modal")
 				await _save_shot("godot_peace_demand.png")
 			root_node.call("_close_top_left_windows", "")
@@ -701,6 +703,14 @@ func _run_captures() -> void:
 	bridge.call("startNewGame", "TUR")
 	root_node.call("_after_world_replaced")
 	root_node.call("_close_top_left_windows", "")
+	# Phase 22 (owner's pick A): the peace window must fit a 1280 x 800 screen.
+	var peace_wd_var: Variant = bridge.call("getWarsDetails", false)
+	var peace_wd: Dictionary = peace_wd_var if peace_wd_var is Dictionary else {}
+	var peace_rows: Array = peace_wd.get("wars", [])
+	if not peace_rows.is_empty() and peace_rows[0] is Dictionary:
+		root_node.call("_open_wars_and_peace", str((peace_rows[0] as Dictionary).get("warID", "")))
+		await _save_shot("godot_1280_peace.png")
+		root_node.call("_close_top_left_windows", "")
 	bridge.call("completeMission", "ott_the_city_is_ours")
 	bridge.call("completeMission", "ott_janissary_corps")
 	bridge.call("completeMission", "ott_caffas_gate")
@@ -763,6 +773,14 @@ func _run_captures() -> void:
 		root_node.call(entry[0])
 		await _save_shot(entry[1])
 	root_node.call("_close_top_left_windows", "")
+	# Phase 22 (owner's pick A): the peace window must fit a 1280 x 800 screen.
+	var wd2_var: Variant = bridge.call("getWarsDetails", false)
+	var wd2: Dictionary = wd2_var if wd2_var is Dictionary else {}
+	var war_rows2: Array = wd2.get("wars", [])
+	if not war_rows2.is_empty() and war_rows2[0] is Dictionary:
+		root_node.call("_open_wars_and_peace", str((war_rows2[0] as Dictionary).get("warID", "")))
+		await _save_shot("godot_1280_peace.png")
+		root_node.call("_close_top_left_windows", "")
 	bridge.call("completeMission", "ott_the_city_is_ours")
 	bridge.call("completeMission", "ott_janissary_corps")
 	bridge.call("completeMission", "ott_caffas_gate")
