@@ -565,6 +565,7 @@ of them are reproducible (same input, byte-identical output).
 | 3D models | `python3 tools/models/build_models.py` (KayKit originals in `tools/models/kaykit/`; new kit models must be credited in `docs/CREDITS.md`) | `godot/assets/models/models.bin` |
 | `data/economy/` | `python3 tools/economy/econgen.py` (balance with `tools/economy/prototype.py`, a Python copy of the monthly market; keep constants in step) | `economy1453.json` |
 | `data/characters/` | `python3 tools/characters/chargen.py` | `characters1453.json` |
+| `data/characters/appearance_1453.txt` | `python3 tools/characters/appearancegen.py` (after chargen) | `appearances1453.json` |
 | `data/government/` | `python3 tools/government/govgen.py` | `government1453.json` |
 | `data/military/` | `python3 tools/military/milgen.py` | `military1453.json` |
 | `data/diplomacy/` | `python3 tools/diplomacy/dipgen.py` | `diplomacy1453.json` |

@@ -65,6 +65,7 @@ public enum CharacterSystem {
             || ch.children[b.index].contains(a) || ch.siblings(a).contains(b)
         if family { o += 20 }
         if ch.religion[a.index] != ch.religion[b.index] { o -= ch.religion[a.index].family == ch.religion[b.index].family ? 5 : 20 }
+        o += world.people.genes.congenitalTraits(b).reduce(0) { $0 + $1.opinionBonus }
         return max(-100, min(100, o))
     }
 
@@ -147,6 +148,11 @@ public enum CharacterSystem {
             key: "gen\(world.people.characters.count)", name: name, dynasty: dynasty, female: female, birth: birth,
             culture: culture, religion: religion, traits: traits,
             skills: skills(world, traits: traits, random: &random), court: c, invented: true)
+        var gRng = GameRandom(seed: world.people.genesRngState)
+        let fam = culture.index < world.cultures.family.count ? world.cultures.family[culture.index] : "french"
+        let (gm, gp) = CharacterGeneTable.generateRegional(cultureFamily: fam, random: &gRng)
+        world.people.genes.append(maternal: gm, paternal: gp)
+        world.people.genesRngState = gRng.rawState
         return id
     }
 
@@ -285,6 +291,7 @@ public enum CharacterSystem {
 
         // Councils lose the dead; rulers die and are succeeded.
         let deadSet = Set(died)
+        updateLifeAppearance(&world, died: died)
         for c in world.countries.ids {
             for s in CouncilSeat.allCases {
                 if let x = world.countries.council[c.index][s.rawValue], deadSet.contains(x) {
@@ -364,6 +371,23 @@ public enum CharacterSystem {
         world.people.characters.mother[id.index] = mother
         world.people.characters.children[father.index].append(id)
         world.people.characters.children[mother.index].append(id)
+        var gRng = GameRandom(seed: world.people.genesRngState)
+        if mother.index < world.people.genes.count && father.index < world.people.genes.count {
+            let (cm, cp) = CharacterGeneTable.inherit(
+                motherMaternal: world.people.genes.maternal[mother.index],
+                motherPaternal: world.people.genes.paternal[mother.index],
+                fatherMaternal: world.people.genes.maternal[father.index],
+                fatherPaternal: world.people.genes.paternal[father.index],
+                random: &gRng
+            )
+            world.people.genes.append(maternal: cm, paternal: cp)
+        } else {
+            let fam = ch.culture[father.index].index < world.cultures.family.count
+                ? world.cultures.family[ch.culture[father.index].index] : "french"
+            let (cm, cp) = CharacterGeneTable.generateRegional(cultureFamily: fam, random: &gRng)
+            world.people.genes.append(maternal: cm, paternal: cp)
+        }
+        world.people.genesRngState = gRng.rawState
 
         if let court = world.people.characters.court[id.index] {
             let ruler = world.countries.ruler[court.index]
@@ -379,6 +403,51 @@ public enum CharacterSystem {
                 )
             }
         }
+    }
+
+    /// Monthly life-driven weight drift (illness/sickly loses weight; lazy/greedy gains weight)
+    /// and mourning flags for bereaved close family members.
+    static func updateLifeAppearance(_ world: inout World, died: [CharacterID]) {
+        let ch = world.people.characters
+        let tr = world.people.traits
+        let n = min(ch.count, world.people.genes.count)
+        guard n > 0 else { return }
+
+        let sicklyID = tr.id(forKey: "sickly")
+        let lazyID = tr.id(forKey: "lazy")
+        let greedyID = tr.id(forKey: "greedy")
+        let diligentID = tr.id(forKey: "diligent")
+
+        var gRng = GameRandom(seed: world.people.genesRngState)
+        for i in 0..<n where ch.death[i] == nil {
+            let traits = ch.traits[i]
+            if let s = sicklyID, traits.contains(s) {
+                if gRng.unit() < 0.25 {
+                    world.people.genes.adjustLifeWeight(CharacterID(i), delta: -2)
+                }
+            } else if (lazyID.map { traits.contains($0) } ?? false) || (greedyID.map { traits.contains($0) } ?? false) {
+                if gRng.unit() < 0.18 {
+                    world.people.genes.adjustLifeWeight(CharacterID(i), delta: 1)
+                }
+            } else if let d = diligentID, traits.contains(d), world.people.genes.lifeWeight[i] > 0 {
+                if gRng.unit() < 0.15 {
+                    world.people.genes.adjustLifeWeight(CharacterID(i), delta: -1)
+                }
+            }
+            // Mourning fades after roughly a year (~8% monthly chance to end)
+            if world.people.genes.isMourning[i] && gRng.unit() < 0.08 {
+                world.people.genes.isMourning[i] = false
+            }
+        }
+        for d in died where d.index < ch.count {
+            for sp in ch.spouses[d.index] where sp.index < n && ch.death[sp.index] == nil {
+                world.people.genes.isMourning[sp.index] = true
+            }
+            for child in ch.children[d.index] where child.index < n && ch.death[child.index] == nil {
+                world.people.genes.isMourning[child.index] = true
+            }
+        }
+        world.people.genesRngState = gRng.rawState
     }
 
     /// Candidates for a council seat: adults of the court, not the ruler,

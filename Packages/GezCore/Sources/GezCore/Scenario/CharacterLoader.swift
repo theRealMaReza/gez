@@ -81,6 +81,7 @@ enum CharacterLoader {
                 world.countries.succession[c.index] = l
             }
         }
+        try AppearanceLoader.loadBundledAndInitialize(into: &world)
     }
 }
 
