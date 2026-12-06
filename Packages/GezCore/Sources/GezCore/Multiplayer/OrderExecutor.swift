@@ -373,6 +373,51 @@ public enum OrderExecutor {
             s.respondToPendingPeaceOffer(offer, accept: accept)
             return .done
 
+        // MARK: Plots and intrigue (Phase 23)
+        case let .startPlot(kindRaw, targetIdx, targetCountryIdx):
+            guard let kind = PlotKind(rawValue: kindRaw),
+                  let plotter = w.countries.ruler[p.index],
+                  let tid = character(targetIdx),
+                  targetCountryIdx >= 0 && targetCountryIdx < w.countries.count else { return invalid }
+            let tc = CountryID(targetCountryIdx)
+            let res = PlotSystem.startPlot(&s.simulation.world, kind: kind, plotter: plotter, plotterCountry: p, target: tid, targetCountry: tc, date: s.date)
+            if let pid = res.plotID {
+                s.bumpRevision()
+                return OrderResult(ok: true, value: pid)
+            }
+            return .refused(res.reason ?? "Cannot start plot.")
+        case let .abandonPlot(plotID):
+            let ok = PlotSystem.abandonPlot(&s.simulation.world, plotID: plotID, by: p)
+            if ok { s.bumpRevision() }
+            return ok ? .done : invalid
+        case let .invitePlotHelper(plotID, helperIdx, bribe, useHook):
+            guard let hid = character(helperIdx) else { return invalid }
+            if let err = PlotSystem.inviteHelper(&s.simulation.world, plotID: plotID, helper: hid, by: p, bribe: bribe, useHook: useHook, date: s.date) {
+                return .refused(err)
+            }
+            s.bumpRevision()
+            return .done
+        case let .setSpymasterDig(targetCountryIdx):
+            let target: CountryID? = (targetCountryIdx >= 0 && targetCountryIdx < w.countries.count) ? CountryID(targetCountryIdx) : nil
+            PlotSystem.setSpymasterDigTarget(&s.simulation.world, country: p, target: target)
+            s.bumpRevision()
+            return .done
+        case let .useHook(hookID, useRaw, plotID):
+            guard let use = HookUse(rawValue: useRaw) else { return invalid }
+            if let err = PlotSystem.useHook(&s.simulation.world, hookID: hookID, use: use, by: p, plotID: plotID > 0 ? plotID : nil, date: s.date) {
+                return .refused(err)
+            }
+            s.bumpRevision()
+            return .done
+        case let .resolvePlotDiscovery(discoveryID, punishmentRaw):
+            guard let punishment = PlotPunishment(rawValue: punishmentRaw) else { return invalid }
+            var rng = s.simulation.random
+            if let err = PlotSystem.resolveDiscovery(&s.simulation.world, discoveryID: discoveryID, punishment: punishment, by: p, date: s.date, random: &rng) {
+                return .refused(err)
+            }
+            s.bumpRevision()
+            return .done
+
         // MARK: Hand-fought battles
         case .autoResolveBattle, .leadBattle, .battleAction, .finishBattle, .battleTimeout:
             return s.executeBattleOrder(order, by: p)

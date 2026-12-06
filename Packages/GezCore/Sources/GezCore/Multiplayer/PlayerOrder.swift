@@ -107,6 +107,16 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
                       subjectMode: Int, release: [Int], annul: [Int], humiliate: Bool, changeReligion: Bool)
     case respondToPeace(war: String, accept: Bool)
 
+    // Plots and intrigue (Phase 23)
+    case startPlot(kind: String, target: Int, targetCountry: Int)
+    case abandonPlot(plotID: Int)
+    case invitePlotHelper(plotID: Int, helper: Int, bribe: Bool, useHook: Bool)
+    /// targetCountry -1 puts the Spymaster on home defense.
+    case setSpymasterDig(targetCountry: Int)
+    /// plotID -1 when unused (demand_gold, abandon_plot).
+    case useHook(hookID: Int, use: String, plotID: Int)
+    case resolvePlotDiscovery(discoveryID: Int, punishment: String)
+
     // Battles fought by hand (Phase 19 part 7)
     /// Auto-resolve the player's pending field battle.
     case autoResolveBattle(battle: String)

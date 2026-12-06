@@ -78,6 +78,7 @@ public enum VassalSystem {
 
     public static func stance(_ world: World, _ x: CharacterID, _ c: CountryID) -> VassalStance {
         if ArmySystem.isRevolting(world, x) { return .revolting }
+        if PlotSystem.isPlottingAgainst(world, character: x, country: c) { return .plotting }
         let o = opinionOfLiege(world, x, c)
         if o < VassalModel.plotBelow && world.people.characters.skill(x, .intrigue) >= VassalModel.plotIntrigue {
             return .plotting
@@ -222,45 +223,23 @@ public enum VassalSystem {
                         world.people.record(date, c, "\(world.people.characters.fullName(v)) refuses to send taxes.")
                     }
                 }
-                if s == .plotting && random.unit() < VassalModel.plotChance {
-                    plot(&world, by: v, against: c, date: date, random: &random)
+                // Phase 23: vassal plots are folded into PlotSystem (no separate flat 1% roll).
+                if s == .plotting,
+                   let ruler = world.countries.ruler[c.index],
+                   !PlotSystem.isPlottingAgainst(world, character: v, country: c) {
+                    _ = PlotSystem.startPlot(
+                        &world,
+                        kind: .murder,
+                        plotter: v,
+                        plotterCountry: c,
+                        target: ruler,
+                        targetCountry: c,
+                        date: date
+                    )
                 }
             }
         }
         world.people.refusing = refusing
-    }
-
-    /// A vassal strikes at the ruler. Their intrigue against the spymaster's
-    /// (and their gold for bribes) decides it; if caught, they lose their land.
-    static func plot(_ world: inout World, by v: CharacterID, against c: CountryID, date: GameDate, random: inout GameRandom) {
-        guard let ruler = world.countries.ruler[c.index] else { return }
-        let ch = world.people.characters
-        let guardSkill = world.countries.council[c.index][CouncilSeat.spymaster.rawValue].map { ch.skill($0, .intrigue) } ?? 4
-        let bribes = min(0.15, ch.gold[v.index] / 100 * 0.05)
-        let chance = max(0.05, min(0.6, 0.3 + Double(ch.skill(v, .intrigue) - guardSkill) * 0.05 + bribes))
-        let plotter = ch.fullName(v), victim = ch.fullName(ruler)
-        if random.unit() < chance {
-            world.people.record(date, c, "\(victim) dies, poisoned in a plot by \(plotter).")
-            CharacterSystem.kill(&world, ruler, date: date, random: &random, suppressEvent: true)
-            EventSystem.trigger(
-                &world,
-                eventID: "chronicle_vassal_plot_success",
-                for: c,
-                date: date,
-                tokens: ["victim": victim, "plotter": plotter]
-            )
-        } else {
-            world.people.record(date, c, "A plot by \(plotter) against \(victim) is uncovered.")
-            for p in holdings(world, of: v) { revoke(&world, p, date: date, justified: true) }
-            world.people.characters.favour[v.index] = -100
-            EventSystem.trigger(
-                &world,
-                eventID: "chronicle_vassal_plot_uncovered",
-                for: c,
-                date: date,
-                tokens: ["victim": victim, "plotter": plotter]
-            )
-        }
     }
 
     // MARK: Yearly

@@ -465,6 +465,8 @@ public struct World: Sendable {
     public var missions = MissionsState()
     /// Mission tree definitions loaded from `missions1453.json` (fixed data, not saved).
     public var missionRules = MissionRules()
+    /// Plots, secrets, hooks, prisoners, and exiles (Phase 23).
+    public var intrigue = IntrigueState()
 
     public init(map: MapInfo = MapInfo(width: 1, height: 1, pixelsPerDegree: 1, longitudeMin: 0, latitudeMax: 0)) {
         self.map = map
