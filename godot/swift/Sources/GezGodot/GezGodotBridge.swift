@@ -5306,6 +5306,26 @@ public final class GezGodotBridge: RefCounted {
     }
 
     @Callable
+    public func getGreatPowersAndAgesData() -> VariantDictionary {
+        Self.toVariantDictionary(controller.greatPowersAndAgesData())
+    }
+
+    @Callable
+    public func interveneInWar(_ warID: String, _ side: Int) -> Bool {
+        controller.interveneInWar(warID: warID, side: side)
+    }
+
+    @Callable
+    public func answerCallToArms(_ warID: String, _ accept: Bool) -> Bool {
+        controller.answerCallToArms(warID: warID, accept: accept)
+    }
+
+    @Callable
+    public func unlockAgeBonus(_ index: Int) -> Bool {
+        controller.unlockAgeBonus(index: index)
+    }
+
+    @Callable
     public func getPlayerTopBarDetails() -> VariantDictionary {
         Self.toVariantDictionary(controller.playerTopBarDetails())
     }

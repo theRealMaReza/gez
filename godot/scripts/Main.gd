@@ -29,6 +29,7 @@ const SejmPanelScript := preload("res://scripts/SejmPanel.gd")
 const KurultaiPanelScript := preload("res://scripts/KurultaiPanel.gd")
 const MandalaPanelScript := preload("res://scripts/MandalaPanel.gd")
 const MissionsPanelScript := preload("res://scripts/MissionsPanel.gd")
+const GreatPowersAgesPanelScript := preload("res://scripts/GreatPowersAgesPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -160,6 +161,9 @@ var missions_glow: TextureRect
 var missions_badge: PanelContainer
 var missions_badge_label: Label
 var missions_ui: PanelContainer
+var great_powers_ui: PanelContainer
+var age_pill_btn: Button
+var _last_age_pill_str: String = ""
 var menu_btn: TextureButton
 var speed_buttons: Array[Button] = []
 
@@ -636,6 +640,12 @@ func _build_scene_ui() -> void:
 	add_window(missions_ui)
 	missions_ui.call("setup", self)
 
+	great_powers_ui = PanelContainer.new()
+	great_powers_ui.name = "GreatPowersAgesUI"
+	great_powers_ui.set_script(GreatPowersAgesPanelScript)
+	add_window(great_powers_ui)
+	great_powers_ui.call("setup", self)
+
 	# 6e. Diplomacy & Wars/Peace windows
 	diplomacy_ui = PanelContainer.new()
 	diplomacy_ui.name = "DiplomacyUI"
@@ -768,6 +778,17 @@ func _build_top_bar() -> void:
 	bind_tip(play_as_btn, "Play As Selected Nation", "Take immediate control of the country owning the currently selected province.")
 	play_as_btn.pressed.connect(_on_play_as_pressed)
 	hbox.add_child(play_as_btn)
+
+	# Phase 25: compact Age pill left of the Missions medallion (opens Ages tab)
+	age_pill_btn = Button.new()
+	age_pill_btn.name = "AgePillButton"
+	age_pill_btn.text = "AGE OF DISCOVERY"
+	age_pill_btn.theme_type_variation = "BarButton"
+	age_pill_btn.custom_minimum_size = Vector2(148.0, 30.0)
+	age_pill_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bind_tip(age_pill_btn, "Current Historical Age", "Open Great Powers & Ages to view active Age rules, goals, splendor, and bonuses.")
+	age_pill_btn.pressed.connect(_toggle_ages_window)
+	hbox.add_child(age_pill_btn)
 
 	# Phase 21: Missions medallion left of the Game Menu button (glows + red count badge when ready)
 	var missions_wrap := Control.new()
@@ -1040,8 +1061,8 @@ const MENU_GROUPS := [
 		"capital", "shogunate", "mandate", "sejm", "kurultai", "mandala"]],
 	["Economy", "budget", ["budget", "trade"]],
 	["Military", "armies", ["armies", "fleets", "wars"]],
-	["Diplomacy", "diplomacy", ["diplomacy", "globe"]],
-	["Records", "chronicle", ["chronicle", "ledger", "timelapse"]],
+	["Diplomacy", "diplomacy", ["diplomacy", "great_powers", "globe"]],
+	["Records", "chronicle", ["chronicle", "ledger", "great_powers", "timelapse"]],
 ]
 var side_info: Dictionary = {}       # key -> [title, summary, on_press]
 var menu_tabs: PanelContainer
@@ -1053,6 +1074,7 @@ var _last_menu_sig := ""
 
 func _build_menu_tabs() -> void:
 	side_info["missions"] = ["Missions", "Your country's branching mission tree.", _toggle_missions_window]
+	side_info["great_powers"] = ["Great Powers & Ages", "Top 8 realms, war intervention, and historical Age goals & bonuses.", _toggle_great_powers_window]
 	menu_tabs = PanelContainer.new()
 	menu_tabs.name = "MenuTabs"
 	var sb := GezTheme.dark_box(GezTheme.PANEL_2, GezTheme.EDGE_DIM, 0, 8.0, 3.0, 4)
@@ -2098,6 +2120,7 @@ func _refresh_top_bar() -> void:
 	var cg: int = int(top.get("colorG", 140))
 	var cb: int = int(top.get("colorB", 80))
 	_refresh_missions_badge()
+	_refresh_age_pill()
 
 	var country_str := "%s (%s)" % [c_name, c_tag]
 	if country_str != _last_top_country_str:
@@ -3160,6 +3183,8 @@ func _on_speed_selected(spd: int) -> void:
 	_refresh_top_bar()
 
 func _close_top_left_windows(except_key: String = "") -> void:
+	if except_key != "great_powers" and great_powers_ui != null:
+		great_powers_ui.visible = false
 	if except_key != "missions" and missions_ui != null:
 		missions_ui.visible = false
 		if missions_btn != null:
@@ -3394,6 +3419,36 @@ func _toggle_timelapse_window() -> void:
 	if opening:
 		_close_top_left_windows("timelapse")
 	timelapse_ui.call("toggle_window")
+
+func _toggle_great_powers_window() -> void:
+	if great_powers_ui == null:
+		return
+	var opening: bool = not bool(great_powers_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("great_powers")
+	great_powers_ui.call("toggle_window", 0)
+
+func _toggle_ages_window() -> void:
+	if great_powers_ui == null:
+		return
+	var opening: bool = not bool(great_powers_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("great_powers")
+	great_powers_ui.call("toggle_window", 1)
+
+func _refresh_age_pill() -> void:
+	if bridge == null or age_pill_btn == null:
+		return
+	var d: Variant = _call_bridge("getGreatPowersAndAgesData", [], {})
+	if typeof(d) != TYPE_DICTIONARY or not bool(d.get("ready", false)):
+		return
+	var age_d: Dictionary = d.get("age", {})
+	var name_s := str(age_d.get("name", "Age of Discovery")).to_upper()
+	var can_buy := bool(age_d.get("canBuyAnyBonus", false))
+	var label_s := "%s ★" % name_s if can_buy else name_s
+	if label_s != _last_age_pill_str:
+		_last_age_pill_str = label_s
+		age_pill_btn.text = label_s
 
 func _toggle_missions_window() -> void:
 	if missions_ui == null:

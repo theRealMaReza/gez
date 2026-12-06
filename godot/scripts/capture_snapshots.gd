@@ -791,6 +791,12 @@ func _run_captures() -> void:
 		mui2.call("select_mission", "ott_kayser_i_rum")
 	await _save_shot("godot_1280_missions.png")
 	root_node.call("_close_top_left_windows", "")
+	# Phase 25 (owner's pick A): Great Powers & Ages tabbed window at 1280 x 800.
+	root_node.call("_toggle_great_powers_window")
+	await _save_shot("godot_1280_great_powers.png")
+	root_node.call("_toggle_ages_window")
+	await _save_shot("godot_1280_ages.png")
+	root_node.call("_close_top_left_windows", "")
 	for entry in [
 		["AYU", "_toggle_mandala_window", "godot_1280_mandala.png"],
 		["POL", "_toggle_sejm_window", "godot_1280_sejm.png"],

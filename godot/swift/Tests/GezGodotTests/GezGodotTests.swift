@@ -2038,4 +2038,31 @@ struct GezGodotTests {
         let city = missions.first { ($0["key"] as? String) == "ott_the_city_is_ours" }
         #expect(city?["state"] as? String == "done")
     }
+
+    @Test("Phase 25: greatPowersAndAgesData returns top 8, Discovery goals/bonuses, and unlockAgeBonus works")
+    func greatPowersAndAgesBridge() throws {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        let data = controller.greatPowersAndAgesData()
+        #expect(data["ready"] as? Bool == true)
+        #expect(data["playerIsGreatPower"] as? Bool == true)
+        let gps = data["greatPowers"] as? [[String: Any]] ?? []
+        #expect(gps.count == 8)
+        let age = data["age"] as? [String: Any] ?? [:]
+        #expect(age["key"] as? String == "discovery")
+        #expect((age["goals"] as? [[String: Any]] ?? []).count == 6)
+        #expect((age["bonuses"] as? [[String: Any]] ?? []).count == 6)
+
+        // Cannot unlock without splendor, succeeds once splendor >= 400.
+        #expect(!controller.unlockAgeBonus(index: 3))
+        if let player = controller.session?.playerCountry {
+            controller.session?.simulation.world.ages.splendor[player.index] = 450.0
+        }
+        #expect(controller.unlockAgeBonus(index: 3))
+        let after = controller.greatPowersAndAgesData()
+        let afterAge = after["age"] as? [String: Any] ?? [:]
+        let bonuses = afterAge["bonuses"] as? [[String: Any]] ?? []
+        #expect(bonuses.count == 6 && (bonuses[3]["unlocked"] as? Bool == true))
+    }
 }
