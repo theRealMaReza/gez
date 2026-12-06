@@ -340,4 +340,38 @@ struct PlotTests {
         simB.advance(days: 180)
         #expect(WorldChecksum(simA) == WorldChecksum(simB))
     }
+
+    @Test("Computer plotting AI starts plots across realms and alerts fire for suspected/discovered plots")
+    func testComputerPlottingAndPlayerAlerts() throws {
+        // 1. Over 3 years, AI countries start plots deterministically.
+        let sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 777)
+        sim.advance(days: 365 * 3)
+        #expect(sim.world.intrigue.totalPlotsStarted > 0)
+
+        // 2. Player alerts surface suspected and discovered plots.
+        let session = try GameSession(tag: "TUR", seed: 1453)
+        let tur = try #require(session.world.countries.id(forTag: "TUR"))
+        let hun = try #require(session.world.countries.id(forTag: "HUN"))
+        let turRuler = try #require(session.world.countries.ruler[tur.index])
+        let hunRuler = try #require(session.world.countries.ruler[hun.index])
+
+        let started = PlotSystem.startPlot(
+            &session.simulation.world,
+            kind: .murder,
+            plotter: hunRuler,
+            plotterCountry: hun,
+            target: turRuler,
+            targetCountry: tur,
+            date: session.date
+        )
+        let idx = try #require(started.plotID.flatMap { session.world.intrigue.plots.index(ofPlotID: $0) })
+        session.simulation.world.intrigue.plots.suspectedByTarget[idx] = true
+        let alertsSuspected = session.activeAlerts()
+        #expect(alertsSuspected.contains(where: { $0.kind == .plotSuspected }))
+
+        var rng = GameRandom(seed: 12)
+        PlotSystem.triggerDiscovery(&session.simulation.world, plotIndex: idx, date: session.date, random: &rng)
+        let alertsDiscovered = session.activeAlerts()
+        #expect(alertsDiscovered.contains(where: { $0.kind == .plotDiscovered }))
+    }
 }

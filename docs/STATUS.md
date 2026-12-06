@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 6 December 2026 (**Phase 22 Peace deals ✅** #200–#202: humiliate, change religion, status quo, EU4 separate peace, accept meter with advice, the computer offers peace, new peace window (pick A), Run 15 balance 6/6; before that **v0.5 work ✅**: province tabs #193, war preview with allies #194, fog of war #195, suggested trade #196; before that **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
+Last updated: 6 December 2026 (**Phase 23 Plots & intrigue engine & AI ✅** #204, #208: CK3-style plot engine, all 5 plot types, secrets & Spymaster digging, hooks, prisoners/exiles, folded vassal plot, 4 punishments, computer plotting AI, save v7, Run 16 balance 6/6; UI awaits Claude's mock-ups; before that **Phase 22 Peace deals ✅** #200–#202: humiliate, change religion, status quo, EU4 separate peace, accept meter with advice, the computer offers peace, new peace window (pick A), Run 15 balance 6/6; before that **v0.5 work ✅**: province tabs #193, war preview with allies #194, fog of war #195, suggested trade #196; before that **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
 released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
 and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
 Releases with EOS online play and wax-seal icon, replacing Kayser; includes
@@ -326,6 +326,21 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   allies. It also makes separate peace with beaten enemy allies. The new
   **peace window** is the owner's pick A. Run 15 balance: 6/6 games to
   1550. Details: DESIGN "Phase 22: peace deals as built".
+- **Phase 23 Plots and intrigue (engine & AI ✅; UI awaiting mock-ups)**
+  (Gemini, 6 Dec 2026, PRs #204, #208): CK3-style plot engine on its own
+  split RNG stream (`Plots.swift`, `PlotSystem.swift`, `PlotAISystem.swift`)
+  with measured pace (1–2 years, 85% max success), all five plot types
+  (murder, claim a throne, noble coup, sway/seduce, blackmail), secrets
+  from real deeds + Spymaster digging, 10-year blackmail hooks, prisoners &
+  exiles, old vassal plot folded in, four balanced "found out" punishments
+  (imprison, execute, exile, forgive) with opinion shifts, computer
+  plotting by rulers/vassals/heirs/rivals (same rules against players,
+  Spymaster suspicion/discovery alerts), multiplayer `PlayerOrder`s, save
+  format **v7**, and Run 16 balance 6/6 to 1550 (0 crashes, 0 in debt,
+  26–43 rulers murdered, 241–268 realms alive). **Next:** Claude draws
+  mock-ups for the Plots screen and "Found out" event for the owner to pick
+  before building the UI. Details: DESIGN "Phase 23: plots and intrigue as
+  built".
 
 ## Next
 0. **Planned (owner, 5 Dec 2026): Phases 22–28** in ROADMAP: peace deals

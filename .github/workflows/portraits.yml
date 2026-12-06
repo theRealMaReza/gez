@@ -1,0 +1,105 @@
+name: Portraits Workshop & Prototype
+
+# Runs Blender + MPFB2 headless to rebuild the 3D portrait base human and
+# wardrobe GLBs, then renders the 3-style prototype sheets in Godot and
+# publishes them to the ci-snapshots-preview branch (and as an artifact).
+#
+# Dispatch on any branch:
+#   gh workflow run portraits.yml --ref <branch>
+# (or REST: gh api -X POST repos/theRealMaReza/gez/actions/workflows/portraits.yml/dispatches -f ref=<branch>)
+on:
+  pull_request:
+    paths:
+      - "tools/portraits/**"
+      - "godot/tools/portrait_prototype.gd"
+      - "godot/shaders/portrait_*.gdshader"
+      - ".github/workflows/portraits.yml"
+  workflow_dispatch:
+    inputs:
+      commit_assets:
+        description: "Commit rebuilt GLB assets back to the branch (true/false)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  build-and-render:
+    name: Blender Workshop & Godot Prototype Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      BLENDER_VERSION: 4.3.2
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Install system packages (xvfb, mesa, zip)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libxi6 libxrender1 libxkbcommon0 libsm6 libfontconfig1 zip unzip xz-utils
+
+      - name: Install Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/blender"
+          curl -fsSL -o "${RUNNER_TEMP}/blender.tar.xz" \
+            "https://download.blender.org/release/Blender4.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          tar -xf "${RUNNER_TEMP}/blender.tar.xz" -C "${RUNNER_TEMP}/blender" --strip-components=1
+          "${RUNNER_TEMP}/blender/blender" --version
+
+      - name: Rebuild portrait GLB assets with Blender + MPFB2
+        run: |
+          tools/portraits/build_all.sh "${RUNNER_TEMP}/blender/blender"
+
+      - name: Commit rebuilt GLB assets (optional)
+        if: inputs.commit_assets == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add godot/assets/portraits/base_human.glb godot/assets/portraits/wardrobe.glb
+          git diff --cached --quiet && exit 0
+          git commit -m "Rebuild 3D portrait assets via Blender + MPFB2 (CI)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/godot"
+          curl -fsSL -o "${RUNNER_TEMP}/godot/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "${RUNNER_TEMP}/godot/godot.zip" -d "${RUNNER_TEMP}/godot"
+          chmod +x "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+
+      - name: Render 3-style prototype sheets in Godot
+        run: |
+          mkdir -p portrait-prototype
+          LIBGL_ALWAYS_SOFTWARE=1 GEZ_PORTRAIT_PROTO_OUT="$PWD/portrait-prototype" \
+            timeout 300 xvfb-run -a -s "-screen 0 1600x900x24" \
+            "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux.x86_64" \
+            --rendering-driver opengl3 --path godot --script res://tools/portrait_prototype.gd
+          ls -lh portrait-prototype/
+
+      - name: Upload prototype sheets artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portrait-prototype
+          path: portrait-prototype
+          if-no-files-found: error
+
+      - name: Publish prototype sheets to ci-snapshots-preview
+        run: |
+          WORKDIR="${RUNNER_TEMP}/ci-snapshots-preview"
+          rm -rf "$WORKDIR" && mkdir -p "$WORKDIR/godot"
+          cp -f portrait-prototype/*.png "$WORKDIR/godot/"
+          cd "$WORKDIR"
+          git init -q && git checkout -q --orphan ci-snapshots-preview
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Portrait prototype renders for ${GITHUB_REF_NAME} ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-snapshots-preview

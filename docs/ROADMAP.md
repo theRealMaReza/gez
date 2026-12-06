@@ -605,16 +605,17 @@ screen: mock-ups first, the owner picks.
 - [x] D. **The computer offers peace:** white peace or status quo when a
   war stalls, and sensible offers when it is losing.
 
-### Phase 23: Plots and intrigue (CK3 style)
-- [ ] A. Plot engine: monthly progress from the plotter's skill and
-  helpers, secrecy, chance of being found out (all through `GameRandom`).
-- [ ] B. **Full set of plots:** murder, claim a throne, coup by nobles,
+### Phase 23: Plots and intrigue (CK3 style) (engine & AI ✅ PRs #204, #208; UI awaiting mock-ups)
+- [x] A. Plot engine: monthly progress from the plotter's skill and
+  helpers, secrecy, chance of being found out (all through `GameRandom`,
+  own split stream).
+- [x] B. **Full set of plots:** murder, claim a throne, coup by nobles,
   sway or seduce a ruler, blackmail with secrets found.
-- [ ] C. **Everyone plots:** the player, computer rulers, nobles, heirs
+- [x] C. **Everyone plots:** the player, computer rulers, nobles, heirs
   and rivals, including against the player.
-- [ ] D. **Found out:** an event lets the victim imprison, execute,
+- [x] D. **Found out:** an event lets the victim imprison, execute,
   exile or forgive the plotter; other rulers' opinion follows the choice.
-- [ ] E. Plots screen (mock-ups first).
+- [ ] E. Plots screen and "found out" event UI (mock-ups from Claude first).
 
 ### Phase 24: Spies
 - [ ] A. **Spy networks** built in a country over months (EU4); the
@@ -667,6 +668,29 @@ screen: mock-ups first, the owner picks.
   (and not after cheats or an over-budget custom nation). An
   achievements screen; more later.
 - [ ] C. Then **play-test build v0.5** with everything since v0.4.
+
+### Phase 29: Portraits and genes (full-body 3D people)
+- [x] A. **Blender workshop and prototype:** Blender + MPFB2 (CC0 assets)
+  scripts in `tools/portraits/` + CI workflow `.github/workflows/portraits.yml`
+  exporting base human (shape keys + rig) and modular outfits/hair/beards/regalia;
+  Godot prototype rendering five characters (Mehmed II, Bayezid at 5, grandson,
+  old pope, Ming official) full-body and cropped in three visual styles for the
+  owner to pick (owner picked **Style B**, 36 diploid genes, gentle CK3-lite
+  congenital traits, and 6 role poses).
+- [ ] B. **Genes and real-people data:** pure-Swift struct-of-arrays genes in
+  `GezCore` (diploid mother/father alleles, dominant/recessive, small mutations,
+  rare inherited traits, life-driven weight, all via `GameRandom`, saved with
+  raised save format); researched historical appearance data for real 1453
+  characters with sources and confidence (`recorded`/`likely`/`unknown`),
+  unrecorded ancestor generation matching children, and regional variety;
+  unit tests in `Packages/GezCore/Tests`.
+- [ ] C. **Full-body 3D portraits & wardrobe:** full regional outfits, headwear,
+  regalia, hair, beards, poses by role, faith/rank frames and backgrounds,
+  overlays (scars, eye-patch, illness, mourning, prisoners/exiles), on-demand
+  cached SubViewport renderer in Godot measured on M1 8 GB.
+- [ ] D. **Screens & CI verification:** Court and Diplomacy full-body & cropped
+  portraits, portrait gallery (full body and small), 3-generation family shot,
+  ageing shot (5/30/70), big courts dress shots, and 1280 × 800 checks.
 
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).
