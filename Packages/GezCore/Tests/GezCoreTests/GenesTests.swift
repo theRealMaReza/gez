@@ -196,12 +196,10 @@ struct GenesTests {
     }
 
     @Test func twoGamesWithSameSeedProduceIdenticalGenes() {
-        var simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
-        var simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
-        for _ in 0..<180 {
-            simA.stepDay()
-            simB.stepDay()
-        }
+        let simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
+        let simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
+        simA.advance(days: 180)
+        simB.advance(days: 180)
         #expect(simA.world.people.characters.count == simB.world.people.characters.count)
         #expect(simA.world.people.genes == simB.world.people.genes)
         #expect(simA.world.people.genesRngState == simB.world.people.genesRngState)
