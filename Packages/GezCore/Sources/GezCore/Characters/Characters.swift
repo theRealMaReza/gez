@@ -221,12 +221,28 @@ public struct NameLists: Sendable {
 public struct People: Sendable {
     public var traits = TraitTable()
     public var characters = CharacterTable()
+    public var genes = CharacterGeneTable()
+    /// Dedicated deterministic RNG state for gene inheritance, mutations & weight drift.
+    public var genesRngState: UInt64 = 0x1453_6765_6E65_7301
     public var names = NameLists()
     /// Recent happenings at courts (newest last, kept short).
     public var chronicle: [ChronicleEntry] = []
     /// Vassals withholding their taxes this month (set by `VassalSystem`).
     public var refusing: Set<CharacterID> = []
     public init() {}
+
+    /// Effective skill including rare inherited congenital trait bonuses (Beautiful/Plain, Tall/Short, Robust/Frail).
+    public func effectiveSkill(_ c: CharacterID, _ s: Skill) -> Int {
+        let base = characters.skill(c, s)
+        let bonus = genes.congenitalTraits(c).reduce(0) { acc, t in
+            switch s {
+            case .diplomacy: return acc + t.diplomacyBonus
+            case .martial: return acc + t.martialBonus
+            default: return acc
+            }
+        }
+        return max(0, min(20, base + bonus))
+    }
 
     public mutating func record(_ date: GameDate, _ country: CountryID?, _ text: String) {
         chronicle.append(ChronicleEntry(date: date, country: country, text: text))
