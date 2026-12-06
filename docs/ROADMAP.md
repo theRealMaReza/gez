@@ -669,12 +669,13 @@ screen: mock-ups first, the owner picks.
 - [ ] C. Then **play-test build v0.5** with everything since v0.4.
 
 ### Phase 29: Portraits and genes (full-body 3D people)
-- [ ] A. **Blender workshop and prototype:** Blender + MPFB2 (CC0 assets)
+- [x] A. **Blender workshop and prototype:** Blender + MPFB2 (CC0 assets)
   scripts in `tools/portraits/` + CI workflow `.github/workflows/portraits.yml`
   exporting base human (shape keys + rig) and modular outfits/hair/beards/regalia;
   Godot prototype rendering five characters (Mehmed II, Bayezid at 5, grandson,
   old pope, Ming official) full-body and cropped in three visual styles for the
-  owner to pick.
+  owner to pick (owner picked **Style B**, 36 diploid genes, gentle CK3-lite
+  congenital traits, and 6 role poses).
 - [ ] B. **Genes and real-people data:** pure-Swift struct-of-arrays genes in
   `GezCore` (diploid mother/father alleles, dominant/recessive, small mutations,
   rare inherited traits, life-driven weight, all via `GameRandom`, saved with

@@ -1900,3 +1900,62 @@ build v0.5 after all of them.
 - **Ironman and achievements:** EU4-style ironman (one autosaved save, no
   reloading, New Game choice); about 40 achievements (easy, historical,
   very hard) that count only in ironman.
+
+## Phase 29: Portraits and genes (full-body 3D people; owner's brief & picks, 5 Dec 2026)
+
+- **Visual style (owner's pick B — Stylized Oil Realism):** balanced
+  portrait painting and 3D sculpture — smooth warm subsurface skin shading,
+  matte velvet/silk cloth with gleaming metallic gold regalia, soft three-point
+  studio lighting, and rich dark court backdrops that match Gez's gold frames.
+  Every character is rendered once as a full-body 3D still (`280×520`) in a
+  hidden Godot `SubViewport` and cached on demand (only visible characters are
+  rendered); small portraits (`120×150`) crop the head and shoulders from the
+  same render inside the gold portrait frame.
+- **Blender workshop (`tools/portraits/`):** headless Blender + MPFB2 v2.0.18
+  (MakeHuman CC0 1.0 assets) exports one rigged base human
+  (`godot/assets/portraits/base_human.glb`, 3.1 MB, 49 blend shapes,
+  `game_engine` skeleton) and modular outfits/hair/beards/headwear/regalia
+  (`godot/assets/portraits/wardrobe.glb`, rigged and shape-keyed to fit every
+  body). CI rebuilds and renders through `.github/workflows/portraits.yml`.
+- **Genes (owner's pick: 36 diploid genes in `GezCore`):** struct-of-arrays
+  storage in pure Swift (`CharacterGenes`), every random draw via `GameRandom`,
+  saved in the save file (raised save format, no fallbacks for old saves).
+  Each gene carries a **maternal** and a **paternal** allele (`UInt8`, 0–255)
+  plus dominance rules:
+  - **20 face genes:** face width, face length, face round/square, jaw width,
+    chin length, chin prominence, chin cleft, cheekbones height, cheek fullness,
+    nose length, nose width, nose bridge/aquiline, nose tip, eye size, eye tilt,
+    epicanthic fold, brow height/arch, forehead height, mouth width, lip fullness,
+    ear size/protrusion (mapped directly onto the base human's blend shapes).
+  - **6 colouring, hair & beard genes:** skin melanin, skin warmth/undertone,
+    hair colour, eye colour, hair type/curl, beard thickness/style.
+  - **4 body genes:** height, muscularity/build, genetic weight propensity,
+    frame/shoulder breadth (actual visual weight also drifts with life:
+    gluttony/feasting increases weight, illness/famine reduces it).
+  - **3 cranial/ancestry proportion genes:** Eurasian/Mediterranean, East
+    Asian, Sub-Saharan African cranial structure (blended smoothly, never
+    stereotyped; real variety within every culture).
+  - **3 rare congenital gene loci:** Beauty (Beautiful / Plain), Stature
+    (Tall / Short), Constitution (Robust / Frail).
+  - **Inheritance:** each child inherits 1 allele from mother and 1 from father
+    (randomly choosing maternal or paternal copy per locus via `GameRandom`),
+    with dominant/recessive expression so traits can skip a generation and
+    ±4% (±10/255) small mutations so siblings differ while families look alike.
+- **Rare inherited physical traits (owner's pick: gentle CK3-lite):** 3 pairs,
+  ~2–4% natural occurrence, ~35–50% inherited if a parent carries the allele:
+  - **Beautiful** (+2 Diplomacy, +10 opinion) / **Plain** (−1 Diplomacy)
+  - **Tall** (+1 Martial, +5% battle bravery) / **Short** (−1 Martial)
+  - **Robust** (+1 Martial, lower illness risk) / **Frail** (−1 Martial, higher illness risk)
+- **Still poses (owner's pick: 6 role poses):**
+  1. **Ruler** (upright 3/4 stance with regalia/sword)
+  2. **Courtier** (poised 3/4 stance, hands clasped)
+  3. **Cleric** (dignified stance with staff/book)
+  4. **Commander** (martial stance, hand on sword hilt)
+  5. **Child** (natural relaxed child stance, scaled proportions)
+  6. **Prisoner / Exile** (slumped/bound or hooded cloak, paired with cell-bars / exile overlays)
+- **Historical accuracy (`data/characters/appearance_1453.txt`):** researched
+  appearance entries for real 1453 characters with sources and per-feature
+  confidence (`recorded` / `likely` / `unknown`); unrecorded parents and
+  grandparents generated to agree genetically with their documented children;
+  doubtful cases logged in `docs/HISTORY_NOTES.md`.
+
