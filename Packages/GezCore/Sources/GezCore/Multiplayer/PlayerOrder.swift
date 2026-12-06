@@ -100,8 +100,11 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     /// callAllies: the player's allies to call to arms at once (country indices).
     case declareWar(target: Int, casusBelli: Int, breakTruce: Bool, callAllies: [Int])
     case callAllyToWar(ally: Int, war: String)
-    case proposePeace(war: String, provinces: [Int], indemnity: Double, reparations: Bool,
-                      subjectMode: Int, release: [Int], annul: [Int])
+    /// target: the enemy to make peace with (-1: the enemy war leader). Phase 22:
+    /// a war leader may pick any enemy (separate peace); humiliate and
+    /// changeReligion are the new demands.
+    case proposePeace(war: String, target: Int, provinces: [Int], indemnity: Double, reparations: Bool,
+                      subjectMode: Int, release: [Int], annul: [Int], humiliate: Bool, changeReligion: Bool)
     case respondToPeace(war: String, accept: Bool)
 
     // Battles fought by hand (Phase 19 part 7)

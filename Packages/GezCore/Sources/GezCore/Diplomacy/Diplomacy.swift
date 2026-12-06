@@ -106,6 +106,20 @@ public struct War: Sendable, Identifiable, Equatable, Codable {
     public func isDefender(_ country: CountryID) -> Bool { defenders.contains(country) }
     public func isParticipant(_ country: CountryID) -> Bool { isAttacker(country) || isDefender(country) }
 
+    /// Phase 22 (EU4 rule): whom `country` may make peace with. A war leader may
+    /// pick any enemy (`requested`, or the enemy leader when -1 or not an enemy);
+    /// anyone else may only deal with the enemy war leader.
+    public func peaceTarget(for country: CountryID, requested: Int) -> CountryID? {
+        guard isParticipant(country) else { return nil }
+        let enemyLeader = isAttacker(country) ? primaryDefender : primaryAttacker
+        let leads = country == primaryAttacker || country == primaryDefender
+        guard requested >= 0 else { return enemyLeader }
+        let want = CountryID(requested)
+        guard areEnemies(country, want) else { return nil }
+        if want == enemyLeader { return want }
+        return leads ? want : nil
+    }
+
     public func areEnemies(_ a: CountryID, _ b: CountryID) -> Bool {
         (isAttacker(a) && isDefender(b)) || (isDefender(a) && isAttacker(b))
     }

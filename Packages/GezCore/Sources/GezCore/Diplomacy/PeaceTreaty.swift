@@ -18,6 +18,40 @@ public enum PeaceDemand: Sendable, Equatable, Hashable, Codable {
     case annulTreaty(with: CountryID)
     /// Release a country holding cores inside the loser's territory as a sovereign state.
     case releaseNation(country: CountryID)
+    /// Phase 22: the loser adopts the winner's state religion (holy wars only, owner's pick).
+    case changeReligion
+    /// Phase 22: humiliate the loser: prestige moves from loser to winner, the loser
+    /// loses stability and resents the winner (owner's pick "prestige swap").
+    case humiliate
+    /// Phase 22: status quo: each of the two signatories keeps the other's provinces it
+    /// occupies, but only where it holds a core or claim; all other land goes back.
+    case statusQuo
+}
+
+/// Phase 22 numbers for the new peace terms (owner's picks, 5 Dec 2026).
+public enum PeaceModel {
+    /// War score cost of humiliating the loser.
+    public static let humiliateCost = 15
+    /// Prestige taken from the loser and given to the winner.
+    public static let humiliatePrestige = 25.0
+    /// Stability lost by the humiliated loser.
+    public static let humiliateStability = -1
+    /// Opinion change of the loser towards the winner.
+    public static let humiliateOpinion = -50
+    /// Religion change: war score per point of the loser's development, and its bounds.
+    public static let religionCostPerDev = 1.5
+    public static let religionMinCost = 15
+    public static let religionMaxCost = 75
+    /// Accept-meter reason: the loser fights for its faith when asked to change it.
+    public static let faithRefusal = -15
+}
+
+/// How a peace deal ends or changes the war (Phase 22, EU4 rule, owner's pick).
+public enum PeaceScope: Sendable, Equatable {
+    /// Both war leaders sign: the whole war ends.
+    case wholeWar
+    /// One signatory is not a war leader: that country alone leaves the war.
+    case separate(leaver: CountryID)
 }
 
 /// Proposed or enacted peace deal ending (or exiting) a war.
@@ -63,6 +97,17 @@ public struct PeaceEvaluation: Sendable, Equatable {
     }
 }
 
+/// Phase 22 accept meter: the evaluation plus what it would take to get a yes.
+public struct PeaceAdvice: Sendable, Equatable {
+    public var evaluation: PeaceEvaluation
+    /// Points missing for a yes (0 when they already accept).
+    public var shortBy: Int
+    /// Demands to drop to get a yes (one if a single one is enough, cheapest first).
+    public var dropDemands: [PeaceDemand]
+    /// True when they would refuse even with every demand dropped (white peace).
+    public var refusesAnyTerms: Bool
+}
+
 /// Failure reasons when proposing or executing a peace treaty.
 public enum PeaceTreatyError: Error, Sendable, Equatable {
     case warNotFound
@@ -70,6 +115,9 @@ public enum PeaceTreatyError: Error, Sendable, Equatable {
     case exceedsMaxCost(cost: Int)
     case invalidDemand(String)
     case rejected(evaluation: PeaceEvaluation)
+    /// Phase 22: two countries that both follow someone else's lead cannot make peace,
+    /// and an ally leaving a war can only ask for white peace (EU4 rule, owner's pick).
+    case notWarLeader
 }
 
 // MARK: - War Score, Cost, Truce & AE Helpers
@@ -149,7 +197,85 @@ extension Diplomacy {
                 sum += max(3, Int((Double(dev) * 2.0).rounded()))
             }
             return min(100, max(5, sum))
+
+        case .changeReligion:
+            let dev = Double(max(1, world.totalDevelopment(of: loser)))
+            let cost = Int((dev * PeaceModel.religionCostPerDev).rounded())
+            return min(PeaceModel.religionMaxCost, max(PeaceModel.religionMinCost, cost))
+
+        case .humiliate:
+            return PeaceModel.humiliateCost
+
+        case .statusQuo:
+            guard let winner = war.isAttacker(loser) ? war.defenders.first : war.attackers.first else { return 0 }
+            return statusQuoCost(winner: winner, loser: loser, war: war, in: world)
         }
+    }
+
+    /// Provinces that change hands under a status quo peace between `a` and `b`
+    /// (owner's pick: each keeps the other's occupied provinces where it holds a core or claim).
+    public func statusQuoTransfers(
+        between a: CountryID,
+        and b: CountryID,
+        war: War,
+        in world: World
+    ) -> [(province: ProvinceID, to: CountryID)] {
+        var out: [(province: ProvinceID, to: CountryID)] = []
+        for (owner, taker) in [(a, b), (b, a)] {
+            for pid in world.provinces(ownedBy: owner) {
+                guard let occ = world.provinces.occupiedBy[pid.index], war.areEnemies(occ, owner) else { continue }
+                if world.provinces.cores[pid.index].contains(taker) || world.provinces.claims[pid.index].contains(taker) {
+                    out.append((pid, taker))
+                }
+            }
+        }
+        return out.sorted { $0.province.index < $1.province.index }
+    }
+
+    /// War score worth of a status quo for `winner`: what it gains minus what it gives up (never below 0).
+    public func statusQuoCost(winner: CountryID, loser: CountryID, war: War, in world: World) -> Int {
+        var net = 0
+        for t in statusQuoTransfers(between: winner, and: loser, war: war, in: world) {
+            let from = t.to == winner ? loser : winner
+            let c = peaceDemandCost(.cedeProvince(province: t.province, to: t.to), loser: from, war: war, in: world)
+            net += t.to == winner ? c : -c
+        }
+        return min(100, max(0, net))
+    }
+
+    /// Phase 22 (EU4 rule, owner's pick): a deal between the two war leaders ends the war;
+    /// a deal between a war leader and an enemy who is not a leader takes that one country
+    /// out of the war. Two non-leaders cannot make peace with each other.
+    public func peaceScope(winner: CountryID, loser: CountryID, war: War) -> PeaceScope? {
+        let leaders = [war.primaryAttacker, war.primaryDefender]
+        let winnerLeads = leaders.contains(winner)
+        let loserLeads = leaders.contains(loser)
+        switch (winnerLeads, loserLeads) {
+        case (true, true): return .wholeWar
+        case (true, false): return .separate(leaver: loser)
+        case (false, true): return .separate(leaver: winner)
+        case (false, false): return nil
+        }
+    }
+
+    /// Why a demand cannot be part of this deal, or nil if it can.
+    public func peaceDemandProblem(_ demand: PeaceDemand, offer: PeaceOffer, war: War, in world: World) -> String? {
+        switch demand {
+        case .cedeProvince(let pid, _), .returnCore(let pid, _):
+            if world.provinces.owner[pid.index] != offer.loser {
+                return "\(world.countries.name[offer.loser.index]) does not own \(world.provinces.name[pid.index])."
+            }
+        case .changeReligion:
+            if war.casusBelli != .holyWar { return "A change of religion can only be demanded in a holy war." }
+            if world.countries.religion[offer.loser.index] == world.countries.religion[offer.winner.index] {
+                return "They already share your faith."
+            }
+        case .makeVassal, .makeTributary:
+            if world.countries.overlord[offer.loser.index] != nil { return "They are already someone's subject." }
+        default:
+            break
+        }
+        return nil
     }
 
     /// Total war score percentage cost across all demands in an offer.
@@ -192,7 +318,8 @@ extension Diplomacy {
                 let mod = (war.casusBelli == .subjugation) ? 0.35 : 0.60
                 totalAE += cost * mod
 
-            case .returnCore, .releaseNation, .ducatIndemnity, .warReparations, .annulTreaty, .makeTributary:
+            case .returnCore, .releaseNation, .ducatIndemnity, .warReparations, .annulTreaty, .makeTributary,
+                 .changeReligion, .humiliate, .statusQuo:
                 break
             }
         }
@@ -208,6 +335,9 @@ extension Diplomacy {
     ) -> PeaceEvaluation {
         guard let war = wars.first(where: { $0.id == offer.warID }) else {
             return PeaceEvaluation(willAccept: false, score: -100, totalCost: 0, factors: [("War Not Found", -100)])
+        }
+        guard let scope = peaceScope(winner: offer.winner, loser: offer.loser, war: war) else {
+            return PeaceEvaluation(willAccept: false, score: -100, totalCost: 0, factors: [("Not a War Leader", -100)])
         }
 
         let totalCost = totalPeaceCost(for: offer, war: war, in: world)
@@ -260,10 +390,48 @@ extension Diplomacy {
                 factors.append(("War Exhaustion", 12))
             }
 
-            // White peace bonus after stalemate
-            if offer.demands.isEmpty && abs(winnerWSPercent) < 15 && monthsFought >= 6 {
-                factors.append(("White Peace Willingness", 20))
+            // White peace (or status quo) bonus after stalemate
+            let onlyStatusQuo = offer.demands.allSatisfy { $0 == .statusQuo }
+            if onlyStatusQuo && abs(winnerWSPercent) < 15 && monthsFought >= 6 {
+                factors.append((offer.demands.isEmpty ? "White Peace Willingness" : "Status Quo Willingness", 20))
             }
+
+            // Phase 22: their allies. A loser whose side still has more soldiers
+            // than the winner's side expects its friends to turn the war.
+            let loserSide = war.isAttacker(offer.loser) ? war.attackers : war.defenders
+            let winnerSide = war.isAttacker(offer.winner) ? war.attackers : war.defenders
+            let alliedMen = loserSide.filter { $0 != offer.loser }.reduce(0) { $0 + world.totalSoldiers(of: $1) }
+            let loserSideMen = loserMen + alliedMen
+            let winnerSideMen = winnerSide.reduce(0) { $0 + world.totalSoldiers(of: $1) }
+            if alliedMen > 0 && loserSideMen > winnerSideMen {
+                factors.append(("Allies Still Fighting", -10))
+            } else if alliedMen > 0 && winnerSideMen >= loserSideMen * 2 {
+                factors.append(("Allies Losing Too", 5))
+            }
+
+            // Phase 22: their fears. A much larger enemy is not worth defying.
+            let winnerDev = world.totalDevelopment(of: offer.winner)
+            let loserDev = max(1, world.totalDevelopment(of: offer.loser))
+            if winnerDev >= loserDev * 6 {
+                factors.append(("Fear of Your Might", 10))
+            } else if winnerDev >= loserDev * 3 {
+                factors.append(("Fear of Your Might", 5))
+            }
+
+            // Phase 22: separate peace. Leaving a war you are not leading costs
+            // little; a war leader is glad to see one enemy go.
+            if case .separate(let leaver) = scope {
+                if leaver == offer.loser {
+                    factors.append(("Leaving Someone Else's War", 5))
+                } else {
+                    factors.append(("One Enemy Fewer", 10))
+                }
+            }
+        }
+
+        // Phase 22: a people does not give up its faith lightly.
+        if offer.demands.contains(.changeReligion) {
+            factors.append(("Faith at Stake", PeaceModel.faithRefusal))
         }
 
         let totalScore = factors.reduce(0) { $0 + $1.score }
@@ -273,6 +441,52 @@ extension Diplomacy {
             totalCost: totalCost,
             factors: factors
         )
+    }
+
+    /// Phase 22 accept meter: how far an offer is from a yes, and the cheapest
+    /// way to get there by dropping demands.
+    public func peaceAdvice(
+        _ offer: PeaceOffer,
+        date: GameDate,
+        in world: World
+    ) -> PeaceAdvice {
+        let eval = evaluatePeaceOffer(offer, date: date, in: world)
+        if eval.willAccept {
+            return PeaceAdvice(evaluation: eval, shortBy: 0, dropDemands: [], refusesAnyTerms: false)
+        }
+        func accepts(_ keep: [PeaceDemand]) -> Bool {
+            let o = PeaceOffer(warID: offer.warID, winner: offer.winner, loser: offer.loser, demands: keep)
+            return evaluatePeaceOffer(o, date: date, in: world).willAccept
+        }
+        let shortBy = eval.score == -999 ? max(1, eval.totalCost - 100) : -eval.score
+        guard let war = wars.first(where: { $0.id == offer.warID }) else {
+            return PeaceAdvice(evaluation: eval, shortBy: shortBy, dropDemands: [], refusesAnyTerms: true)
+        }
+        let costs = offer.demands.map { peaceDemandCost($0, loser: offer.loser, war: war, in: world) }
+        // One demand to drop: the cheapest that is enough on its own.
+        var best: Int?
+        for i in offer.demands.indices {
+            var keep = offer.demands
+            keep.remove(at: i)
+            if accepts(keep), best.map({ costs[i] < costs[$0] }) ?? true {
+                best = i
+            }
+        }
+        if let i = best {
+            return PeaceAdvice(evaluation: eval, shortBy: shortBy, dropDemands: [offer.demands[i]], refusesAnyTerms: false)
+        }
+        // Otherwise drop the dearest demands first until they say yes.
+        var keep = offer.demands
+        var dropped: [PeaceDemand] = []
+        let order = offer.demands.indices.sorted { costs[$0] != costs[$1] ? costs[$0] > costs[$1] : $0 < $1 }
+        for i in order {
+            keep.removeAll { $0 == offer.demands[i] }
+            dropped.append(offer.demands[i])
+            if accepts(keep) {
+                return PeaceAdvice(evaluation: eval, shortBy: shortBy, dropDemands: dropped, refusesAnyTerms: false)
+            }
+        }
+        return PeaceAdvice(evaluation: eval, shortBy: shortBy, dropDemands: [], refusesAnyTerms: true)
     }
 
     /// True if `country` is currently part of a coalition against `target`.
@@ -310,6 +524,15 @@ extension World {
             return .failure(.notBelligerents)
         }
 
+        guard let scope = diplomacy.peaceScope(winner: offer.winner, loser: offer.loser, war: war) else {
+            return .failure(.notWarLeader)
+        }
+        // EU4 rule: an ally leaving a war can only ask the enemy leader for white peace.
+        if case .separate(let leaver) = scope, leaver == offer.winner,
+           offer.demands.contains(where: { $0 != .statusQuo }) {
+            return .failure(.notWarLeader)
+        }
+
         let totalCost = diplomacy.totalPeaceCost(for: offer, war: war, in: self)
         if totalCost > 100 {
             return .failure(.exceedsMaxCost(cost: totalCost))
@@ -324,13 +547,8 @@ extension World {
 
         // Validate demand targets before mutating state
         for demand in offer.demands {
-            switch demand {
-            case .cedeProvince(let pid, _), .returnCore(let pid, _):
-                if provinces.owner[pid.index] != offer.loser {
-                    return .failure(.invalidDemand("Loser does not own \(provinces.name[pid.index])."))
-                }
-            default:
-                break
+            if let problem = diplomacy.peaceDemandProblem(demand, offer: offer, war: war, in: self) {
+                return .failure(.invalidDemand(problem))
             }
         }
 
@@ -392,6 +610,29 @@ extension World {
                 }
                 diplomacy.setOpinion(of: offer.winner, by: country, value: 100)
                 diplomacy.setTrust(of: offer.winner, by: country, value: 70)
+
+            case .changeReligion:
+                countries.religion[offer.loser.index] = countries.religion[offer.winner.index]
+                if offer.loser.index < government.count {
+                    GovernmentSystem.refreshEffects(&self, offer.loser)
+                }
+
+            case .humiliate:
+                let l = offer.loser.index, w = offer.winner.index
+                countries.prestige[l] = max(-100, countries.prestige[l] - PeaceModel.humiliatePrestige)
+                countries.prestige[w] = min(100, countries.prestige[w] + PeaceModel.humiliatePrestige)
+                if l < government.count {
+                    GovernmentSystem.changeStability(&self, offer.loser, by: PeaceModel.humiliateStability)
+                }
+                diplomacy.modifyOpinion(of: offer.winner, by: offer.loser, delta: PeaceModel.humiliateOpinion)
+
+            case .statusQuo:
+                for t in diplomacy.statusQuoTransfers(between: offer.winner, and: offer.loser, war: war, in: self) {
+                    let from = t.to == offer.winner ? offer.loser : offer.winner
+                    guard provinces.owner[t.province.index] == from else { continue }
+                    transferProvince(t.province, to: t.to, from: from)
+                    provinces.removeClaim(by: t.to, on: t.province)
+                }
             }
         }
 
@@ -451,10 +692,7 @@ extension World {
 
         // 3. Truce & War cleanup
         let truceExpiry = GameDate(year: date.year + truceYears, month: date.month, day: date.day)
-        let isMainPeace = (offer.winner == war.primaryAttacker && offer.loser == war.primaryDefender)
-            || (offer.winner == war.primaryDefender && offer.loser == war.primaryAttacker)
-
-        if isMainPeace {
+        if case .wholeWar = scope {
             // Establish truces across all belligerents
             for a in war.attackers {
                 for d in war.defenders where a != d {
@@ -480,23 +718,24 @@ extension World {
                 primary: war.primaryAttacker,
                 secondary: war.primaryDefender
             )
-        } else {
-            // Separate peace: loser leaves war with scaled truce against winner's side
-            let opposingSide = war.isAttacker(offer.winner) ? war.attackers : war.defenders
-            for opp in opposingSide where opp != offer.loser {
-                diplomacy.removeTreaty(.truce, between: opp, and: offer.loser)
-                diplomacy.addTreaty(Treaty(first: opp, second: offer.loser, type: .truce, expiry: truceExpiry, note: "Separate peace in \(war.name)"))
+        } else if case .separate(let leaver) = scope {
+            // Separate peace (Phase 22, EU4 rule): the signatory who is not a war
+            // leader leaves the war, with a scaled truce against the other side.
+            let opposingSide = war.isAttacker(leaver) ? war.defenders : war.attackers
+            for opp in opposingSide where opp != leaver {
+                diplomacy.removeTreaty(.truce, between: opp, and: leaver)
+                diplomacy.addTreaty(Treaty(first: opp, second: leaver, type: .truce, expiry: truceExpiry, note: "Separate peace in \(war.name)"))
             }
-            // Clear occupations involving loser
+            // Clear occupations by the leaver, and of the leaver's land
             for p in 0..<provinces.count {
-                if provinces.occupiedBy[p] == offer.loser || (provinces.owner[p] == offer.loser && provinces.occupiedBy[p] != nil) {
+                if provinces.occupiedBy[p] == leaver || (provinces.owner[p] == leaver && provinces.occupiedBy[p] != nil) {
                     provinces.occupiedBy[p] = nil
                     provinces.occupationTarget[p] = nil
                     provinces.occupationProgressDays[p] = 0
                 }
             }
-            war.attackers.removeAll { $0 == offer.loser }
-            war.defenders.removeAll { $0 == offer.loser }
+            war.attackers.removeAll { $0 == leaver }
+            war.defenders.removeAll { $0 == leaver }
             if war.attackers.isEmpty || war.defenders.isEmpty {
                 diplomacy.endWar(id: war.id)
                 HistorySystem.recordEvent(

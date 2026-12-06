@@ -352,14 +352,16 @@ public enum OrderExecutor {
             case .accepted: return OrderResult(ok: true, text: "\(w.countries.name[aid.index]) joined the war.")
             case .declined(let reasons): return .refused(reasons.isEmpty ? "Declined" : reasons.joined(separator: "; "))
             }
-        case let .proposePeace(warID, provs, indemnity, reparations, subjectMode, release, annul):
+        case let .proposePeace(warID, target, provs, indemnity, reparations, subjectMode, release, annul, humiliate, religion):
             guard let war = w.diplomacy.wars.first(where: { $0.id == warID }), war.isParticipant(p) else {
                 return .refused("War not found.")
             }
-            let loser = war.isAttacker(p) ? war.primaryDefender : war.primaryAttacker
+            guard let loser = war.peaceTarget(for: p, requested: target) else {
+                return .refused(PeaceTreatyError.notWarLeader.message)
+            }
             let demands = PeaceDemand.build(world: w, winner: p, loser: loser, provinceIndices: provs,
                                             indemnity: indemnity, reparations: reparations, subjectMode: subjectMode,
-                                            release: release, annul: annul)
+                                            release: release, annul: annul, humiliate: humiliate, changeReligion: religion)
             switch s.proposePeace(PeaceOffer(warID: war.id, winner: p, loser: loser, demands: demands)) {
             case .success(let cost): return OrderResult(ok: true, value: cost)
             case .failure(let err): return .refused(err.message)
@@ -393,16 +395,47 @@ extension PeaceTreatyError {
         case .exceedsMaxCost(let c): return "Demand cost (\(c)%) exceeds 100%."
         case .invalidDemand(let r): return r
         case .rejected(let eval): return "Peace offer refused (score \(eval.score))."
+        case .notWarLeader:
+            return "Only a war leader can make peace with an enemy's ally; an ally can only ask the enemy leader for white peace."
         }
     }
 }
 
 extension PeaceDemand {
+    /// Plain words for a demand, for the screens.
+    public func text(in world: World) -> String {
+        switch self {
+        case .cedeProvince(let pid, let to):
+            return "Cede \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
+        case .returnCore(let pid, let to):
+            return "Return core \(world.provinces.name[pid.index]) to \(world.countries.name[to.index])"
+        case .ducatIndemnity(let amount):
+            return "\(Int(amount)) Ducats Indemnity"
+        case .warReparations:
+            return "War Reparations (10% income, 10 years)"
+        case .makeVassal:
+            return "Force Vassalization"
+        case .makeTributary:
+            return "Force Tributary"
+        case .annulTreaty(let with):
+            return "Annul treaties with \(world.countries.name[with.index])"
+        case .releaseNation(let country):
+            return "Release \(world.countries.name[country.index])"
+        case .changeReligion:
+            return "Adopt our faith"
+        case .humiliate:
+            return "Humiliate"
+        case .statusQuo:
+            return "Status quo (keep occupied cores and claims)"
+        }
+    }
+
     /// Builds a peace offer's demands from the Peace window's choices
     /// (moved here from the Godot bridge so every computer builds the same list).
     public static func build(world w: World, winner: CountryID, loser: CountryID, provinceIndices: [Int],
                              indemnity: Double, reparations: Bool, subjectMode: Int,
-                             release: [Int], annul: [Int]) -> [PeaceDemand] {
+                             release: [Int], annul: [Int],
+                             humiliate: Bool = false, changeReligion: Bool = false) -> [PeaceDemand] {
         var demands: [PeaceDemand] = []
         let provs = Array(Set(provinceIndices.filter { $0 >= 0 && $0 < w.provinces.count && w.provinces.owner[$0] == loser })).sorted()
         for p in provs { demands.append(.cedeProvince(province: ProvinceID(p), to: winner)) }
@@ -414,6 +447,8 @@ extension PeaceDemand {
         }
         for c in others(release) { demands.append(.releaseNation(country: CountryID(c))) }
         for c in others(annul) { demands.append(.annulTreaty(with: CountryID(c))) }
+        if changeReligion { demands.append(.changeReligion) }
+        if humiliate { demands.append(.humiliate) }
         return demands
     }
 }

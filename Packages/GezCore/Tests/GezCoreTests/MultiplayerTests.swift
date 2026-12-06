@@ -74,8 +74,9 @@ final class MultiplayerTests: XCTestCase {
     func testMessagesSurviveTheWire() {
         let step = Step(index: 7, system: [.playerLeft(slot: 2)], orders: [
             IssuedOrder(slot: 1, order: .moveArmy(army: 3, province: 44)),
-            IssuedOrder(slot: 0, order: .proposePeace(war: "w1", provinces: [1, 2], indemnity: 12.5, reparations: true,
-                                                      subjectMode: 1, release: [3], annul: [])),
+            IssuedOrder(slot: 0, order: .proposePeace(war: "w1", target: 4, provinces: [1, 2], indemnity: 12.5, reparations: true,
+                                                      subjectMode: 1, release: [3], annul: [],
+                                                      humiliate: true, changeReligion: false)),
             IssuedOrder(slot: 1, order: .battleAction(battle: "b", tick: 12,
                                                       action: .path(units: [1, 2], points: [TacticalPoint(x: 1, y: 2)]))),
         ], advance: true)
