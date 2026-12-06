@@ -283,8 +283,8 @@ final class GreatPowersTests: XCTestCase {
 
     func testSaveLoadAndDeterminismForGreatPowers() throws {
         let worldA = try Scenario1453.loadBundled()
-        let simA = Simulation(world: worldA, date: Scenario1453.startDate, seed: 2501)
-        let simB = Simulation(world: try Scenario1453.loadBundled(), date: Scenario1453.startDate, seed: 2501)
+        let simA = Simulation(world: worldA, startDate: Scenario1453.startDate, seed: 2501)
+        let simB = Simulation(world: try Scenario1453.loadBundled(), startDate: Scenario1453.startDate, seed: 2501)
 
         for _ in 0..<65 {
             simA.stepDay()
@@ -309,8 +309,9 @@ final class GreatPowersTests: XCTestCase {
         let gp2 = world.greatPowers.topEight[1]
         let gp3 = world.greatPowers.topEight[2]
         let gp4 = world.greatPowers.topEight[3]
+        let gp4Tag = world.countries.tag[gp4.index]
 
-        let session = GameSession(world: world, date: Scenario1453.startDate, playerCountry: gp4, seed: 99)
+        let session = try GameSession(tag: gp4Tag, seed: 99)
         session.simulation.world.diplomacy.removeTreaty(.truce, between: gp4, and: gp1)
         session.simulation.world.diplomacy.removeTreaty(.truce, between: gp4, and: gp2)
 
