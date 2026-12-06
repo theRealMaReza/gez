@@ -106,48 +106,118 @@ public struct AvailableIntervention: Sendable, Equatable {
 }
 
 /// Struct-of-arrays Great Power state stored on `World` and persisted in saves.
+/// Uses copy-on-write heap storage so `World` and `SaveSnapshot` stay compact on small worker stacks.
 public struct GreatPowersState: Sendable, Equatable, Codable {
+    private final class Storage: @unchecked Sendable, Equatable, Codable {
+        var scores: [Double] = []
+        var devScores: [Double] = []
+        var armyScores: [Double] = []
+        var incomeScores: [Double] = []
+        var techScores: [Double] = []
+        var rank: [Int] = []
+        var graceMonthsLeft: [Int] = []
+        var topEight: [CountryID] = []
+
+        init() {}
+
+        init(copying other: Storage) {
+            self.scores = other.scores
+            self.devScores = other.devScores
+            self.armyScores = other.armyScores
+            self.incomeScores = other.incomeScores
+            self.techScores = other.techScores
+            self.rank = other.rank
+            self.graceMonthsLeft = other.graceMonthsLeft
+            self.topEight = other.topEight
+        }
+
+        static func == (lhs: Storage, rhs: Storage) -> Bool {
+            if lhs === rhs { return true }
+            return lhs.scores == rhs.scores
+                && lhs.devScores == rhs.devScores
+                && lhs.armyScores == rhs.armyScores
+                && lhs.incomeScores == rhs.incomeScores
+                && lhs.techScores == rhs.techScores
+                && lhs.rank == rhs.rank
+                && lhs.graceMonthsLeft == rhs.graceMonthsLeft
+                && lhs.topEight == rhs.topEight
+        }
+    }
+
+    private var storage = Storage()
+
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = Storage(copying: storage)
+        }
+    }
+
     /// Per-country total Great Power score.
-    public var scores: [Double] = []
+    public var scores: [Double] {
+        get { storage.scores }
+        set { ensureUnique(); storage.scores = newValue }
+    }
     /// Per-country development component (own dev + 50% of subjects' dev).
-    public var devScores: [Double] = []
+    public var devScores: [Double] {
+        get { storage.devScores }
+        set { ensureUnique(); storage.devScores = newValue }
+    }
     /// Per-country army component.
-    public var armyScores: [Double] = []
+    public var armyScores: [Double] {
+        get { storage.armyScores }
+        set { ensureUnique(); storage.armyScores = newValue }
+    }
     /// Per-country monthly income component.
-    public var incomeScores: [Double] = []
+    public var incomeScores: [Double] {
+        get { storage.incomeScores }
+        set { ensureUnique(); storage.incomeScores = newValue }
+    }
     /// Per-country technology component.
-    public var techScores: [Double] = []
+    public var techScores: [Double] {
+        get { storage.techScores }
+        set { ensureUnique(); storage.techScores = newValue }
+    }
     /// Per-country current top-8 rank (1...8), or 0 if outside the top 8.
-    public var rank: [Int] = []
+    public var rank: [Int] {
+        get { storage.rank }
+        set { ensureUnique(); storage.rank = newValue }
+    }
     /// Per-country remaining grace period months (1...60) after dropping out of the top 8.
-    public var graceMonthsLeft: [Int] = []
+    public var graceMonthsLeft: [Int] {
+        get { storage.graceMonthsLeft }
+        set { ensureUnique(); storage.graceMonthsLeft = newValue }
+    }
     /// Ordered list of the current top 8 Great Powers (highest score first).
-    public var topEight: [CountryID] = []
+    public var topEight: [CountryID] {
+        get { storage.topEight }
+        set { ensureUnique(); storage.topEight = newValue }
+    }
 
     public init() {}
 
     /// Ensures all per-country arrays have length `countries`.
     public mutating func resize(countries count: Int) {
-        if scores.count < count { scores.append(contentsOf: repeatElement(0.0, count: count - scores.count)) }
-        else if scores.count > count { scores.removeLast(scores.count - count) }
+        ensureUnique()
+        if storage.scores.count < count { storage.scores.append(contentsOf: repeatElement(0.0, count: count - storage.scores.count)) }
+        else if storage.scores.count > count { storage.scores.removeLast(storage.scores.count - count) }
 
-        if devScores.count < count { devScores.append(contentsOf: repeatElement(0.0, count: count - devScores.count)) }
-        else if devScores.count > count { devScores.removeLast(devScores.count - count) }
+        if storage.devScores.count < count { storage.devScores.append(contentsOf: repeatElement(0.0, count: count - storage.devScores.count)) }
+        else if storage.devScores.count > count { storage.devScores.removeLast(storage.devScores.count - count) }
 
-        if armyScores.count < count { armyScores.append(contentsOf: repeatElement(0.0, count: count - armyScores.count)) }
-        else if armyScores.count > count { armyScores.removeLast(armyScores.count - count) }
+        if storage.armyScores.count < count { storage.armyScores.append(contentsOf: repeatElement(0.0, count: count - storage.armyScores.count)) }
+        else if storage.armyScores.count > count { storage.armyScores.removeLast(storage.armyScores.count - count) }
 
-        if incomeScores.count < count { incomeScores.append(contentsOf: repeatElement(0.0, count: count - incomeScores.count)) }
-        else if incomeScores.count > count { incomeScores.removeLast(incomeScores.count - count) }
+        if storage.incomeScores.count < count { storage.incomeScores.append(contentsOf: repeatElement(0.0, count: count - storage.incomeScores.count)) }
+        else if storage.incomeScores.count > count { storage.incomeScores.removeLast(storage.incomeScores.count - count) }
 
-        if techScores.count < count { techScores.append(contentsOf: repeatElement(0.0, count: count - techScores.count)) }
-        else if techScores.count > count { techScores.removeLast(techScores.count - count) }
+        if storage.techScores.count < count { storage.techScores.append(contentsOf: repeatElement(0.0, count: count - storage.techScores.count)) }
+        else if storage.techScores.count > count { storage.techScores.removeLast(storage.techScores.count - count) }
 
-        if rank.count < count { rank.append(contentsOf: repeatElement(0, count: count - rank.count)) }
-        else if rank.count > count { rank.removeLast(rank.count - count) }
+        if storage.rank.count < count { storage.rank.append(contentsOf: repeatElement(0, count: count - storage.rank.count)) }
+        else if storage.rank.count > count { storage.rank.removeLast(storage.rank.count - count) }
 
-        if graceMonthsLeft.count < count { graceMonthsLeft.append(contentsOf: repeatElement(0, count: count - graceMonthsLeft.count)) }
-        else if graceMonthsLeft.count > count { graceMonthsLeft.removeLast(graceMonthsLeft.count - count) }
+        if storage.graceMonthsLeft.count < count { storage.graceMonthsLeft.append(contentsOf: repeatElement(0, count: count - storage.graceMonthsLeft.count)) }
+        else if storage.graceMonthsLeft.count > count { storage.graceMonthsLeft.removeLast(storage.graceMonthsLeft.count - count) }
     }
 
     /// True if `country` currently holds Great Power status (either in the top 8 or in its 5-year grace period).
