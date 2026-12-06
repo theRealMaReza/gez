@@ -491,3 +491,22 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
 - **GitHub from the cloud:** `gh pr create` is blocked (GraphQL). Use
   `gh api repos/theRealMaReza/gez/pulls -f ... -F body=@file`, and merge
   with `gh api -X PUT .../pulls/N/merge`.
+
+## Session 26 (6 Dec 2026): Phase 23 Plots and intrigue engine & AI (Gemini)
+- Audited existing pieces (`VassalSystem`, `Characters`, `Unrest`, `Diplomats`,
+  `EventSystem`) and settled 4 rule questions with the owner (measured CK3
+  pace, real deeds + Spymaster digging secrets, balanced CK3 punishments,
+  same AI rules against players with standard Spymaster odds).
+- Built in two PRs: **PR #204** (core plot engine, SoA tables, separate
+  `beginPlotRandom` stream, all 5 plot types, secrets/hooks/prisoners/exiles,
+  folded old `VassalSystem.plot`, multiplayer `PlayerOrder`s, `WorldChecksum`,
+  save format v7, `PlotTests`) and **PR #208** (`PlotAISystem` for rulers,
+  vassals, heirs, and rivals; `plotSuspected` / `plotDiscovered` alerts;
+  Run 16 balance report 6/6 to 1550: 0 crashes, 0 in debt, 26–43 rulers
+  murdered, 241–268 realms alive).
+- **Bugs caught by CI:** (1) `PlotSystem.applyPunishment` double-counted
+  `plotterCountry` in the dynasty/neighbour opinion loops — caught by
+  `PlotTests` and fixed; (2) adding new `GameAlertInfo.Kind` cases needed
+  matching cases in legacy `App/Shared/GameMenuView.swift`.
+- **Paused before UI:** per project rules, the Plots screen and "Found out"
+  event UI wait on Claude's mock-ups for the owner to pick first.

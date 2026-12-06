@@ -635,3 +635,29 @@ enemy allies, offers to players (none here: no players in balance runs).
   in the last ten years 33–58 per game.
 - Slightly more realms survive, as expected: beaten allies now leave a
   war with a separate peace and keep at least one province.
+
+## Run 16 — Plots and intrigue (Phase 23) (6 December 2026)
+
+Six AI-only games to 1550 (CI run `47621120317`, PR #208): full Phase 23
+plot engine (`PlotSystem`) and computer plotting AI (`PlotAISystem`) with
+the old vassal plot folded in and plots running on their own split RNG
+stream (`beginPlotRandom`).
+
+| Game | Alive | Pop (M) | In debt | Plots started | Succeeded | Discovered | Rulers murdered | Prisoners / Exiles |
+|---|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 255 | 419.3 | 0 | 1,734 | 479 | 557 | 43 | 243 / 134 |
+| Historical, seed 2 | 268 | 411.2 | 0 | 1,747 | 432 | 612 | 26 | 255 / 149 |
+| Historical, seed 3 | 253 | 418.1 | 0 | 1,718 | 419 | 635 | 32 | 260 / 144 |
+| Free, seed 1 | 256 | 414.9 | 0 | 1,705 | 407 | 632 | 42 | 267 / 157 |
+| Free, seed 2 | 261 | 420.1 | 0 | 1,755 | 416 | 597 | 26 | 256 / 150 |
+| Free, seed 3 | 241 | 410.6 | 0 | 1,621 | 387 | 584 | 34 | 253 / 151 |
+
+- **6/6 games reached 1550** with 0 crashes and **0 realms in debt**.
+- **Realms stay intact:** 241–268 realms alive (Run 15: 246–277), 410–420M
+  world population, Ottomans hold Konstantiniyye in 6/6 games.
+- **Measured assassination rate:** 26–43 rulers murdered by plots over 97
+  years across ~260–415 realms (~0.3–0.45 ruler murders per year worldwide),
+  keeping assassinations dramatic without collapsing dynasties.
+- **Active intrigue:** ~1,620–1,755 plots started per century (~24–28%
+  succeed, ~33–37% discovered and punished with ~250 imprisonments and ~150
+  exiles).
