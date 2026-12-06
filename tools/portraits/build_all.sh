@@ -10,11 +10,11 @@ BLEND_TMP="${TMPDIR:-/tmp}/gez_base_human.blend"
 
 "$SCRIPT_DIR/install_mpfb.sh" "$BLENDER"
 
-"$BLENDER" --background --python "$SCRIPT_DIR/build_base_human.py" -- \
+"$BLENDER" --background --python-exit-code 1 --python "$SCRIPT_DIR/build_base_human.py" -- \
   --out "$REPO_ROOT/godot/assets/portraits/base_human.glb" \
   --blend-out "$BLEND_TMP"
 
-"$BLENDER" --background "$BLEND_TMP" --python "$SCRIPT_DIR/build_wardrobe.py" -- \
+"$BLENDER" --background --python-exit-code 1 "$BLEND_TMP" --python "$SCRIPT_DIR/build_wardrobe.py" -- \
   --out "$REPO_ROOT/godot/assets/portraits/wardrobe.glb"
 
 rm -f "$BLEND_TMP"

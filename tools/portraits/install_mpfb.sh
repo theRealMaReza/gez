@@ -11,7 +11,7 @@ BLENDER="${1:-blender}"
 MPFB_TAG="v2.0.18"
 TMP_DIR="${TMPDIR:-/tmp}/gez-mpfb2-install"
 
-if "$BLENDER" --background --python-expr "import sys; assert any('mpfb' in m for m in sys.modules)" >/dev/null 2>&1; then
+if "$BLENDER" --background --python-exit-code 1 --python-expr "import sys; assert any('mpfb' in m for m in sys.modules)" >/dev/null 2>&1; then
   echo "MPFB2 already installed and enabled in $BLENDER."
   exit 0
 fi
