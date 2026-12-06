@@ -77,6 +77,21 @@ public final class GameSession {
     var localPlayerDuringOrder: CountryID?
     /// Phase 19: set while a multiplayer game runs (lockstep orders and clock).
     public internal(set) var multiplayer: MultiplayerSession?
+    /// Phase 26: typed console commands for up-arrow history (single player).
+    public internal(set) var consoleHistory: [String] = []
+
+    /// Phase 26: true once any cheat command has been used in this game.
+    public var isCheated: Bool { simulation.world.cheated }
+    /// Phase 28 hook (checked in Phase 26): true when this game is in Ironman mode.
+    public var isIronman: Bool { simulation.world.ironman }
+    /// Phase 26: console is locked in multiplayer and Ironman games.
+    public var isConsoleAllowed: Bool { !isMultiplayer && !simulation.world.ironman }
+    /// Human-readable reason the console is locked, or `nil` if allowed.
+    public var consoleBlockReason: String? {
+        if isMultiplayer { return "Console is disabled in multiplayer." }
+        if simulation.world.ironman { return "Console is disabled in Ironman mode." }
+        return nil
+    }
 
     /// Drains simulation audio event cues accumulated during recent `advanceDays` ticks.
     public func consumePendingAudioEvents() -> [String] {
@@ -104,11 +119,13 @@ public final class GameSession {
         seed: UInt64 = 1453,
         savesDirectory: URL? = nil,
         aiSetting: AIBehaviourSetting = .historical,
-        fogOfWar: Bool = true
+        fogOfWar: Bool = true,
+        ironman: Bool = false
     ) throws {
         var initialWorld = Scenario1453.makeWorld()
         initialWorld.ai.setting = aiSetting
         initialWorld.fogOfWar = fogOfWar
+        initialWorld.ironman = ironman
         let sim = Simulation(world: initialWorld, startDate: Scenario1453.startDate, seed: seed)
         let map = try ProvinceIDMap.loadBundled()
         let seas = try ProvinceIDMap.loadBundledSeas()
@@ -984,11 +1001,13 @@ public final class GameSession {
         revision &+= 1
     }
 
-    public func startNewGame(tag: String, seed: UInt64 = 1453, aiSetting: AIBehaviourSetting = .historical, fogOfWar: Bool = true) {
+    public func startNewGame(tag: String, seed: UInt64 = 1453, aiSetting: AIBehaviourSetting = .historical, fogOfWar: Bool = true, ironman: Bool = false) {
         speed = .paused
         var freshWorld = Scenario1453.makeWorld()
         freshWorld.ai.setting = aiSetting
         freshWorld.fogOfWar = fogOfWar
+        freshWorld.ironman = ironman
+        consoleHistory.removeAll()
         let sim = Simulation(world: freshWorld, startDate: Scenario1453.startDate, seed: seed)
         simulation = sim
         simulation.interceptHumanBattles = interactiveBattlesEnabled

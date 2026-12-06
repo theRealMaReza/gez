@@ -198,15 +198,18 @@ public enum EventSystem {
         for country: CountryID,
         date: GameDate,
         tokens: [String: String] = [:],
-        contextProvince: ProvinceID? = nil
+        contextProvince: ProvinceID? = nil,
+        force: Bool = false
     ) -> Bool {
         guard country.index >= 0, country.index < world.countries.count,
               let ev = world.eventRules.event(id: eventID) else {
             return false
         }
         world.events.resize(countries: world.countries.count)
-        if ev.fireOnce && world.events.firedGlobal.contains(ev.id) { return false }
-        if ev.perCountry && world.events.firedPerCountry[country.index].contains(ev.id) { return false }
+        if !force {
+            if ev.fireOnce && world.events.firedGlobal.contains(ev.id) { return false }
+            if ev.perCountry && world.events.firedPerCountry[country.index].contains(ev.id) { return false }
+        }
 
         if ev.fireOnce {
             world.events.firedGlobal.insert(ev.id)

@@ -117,6 +117,7 @@ public struct GreatPowersState: Sendable, Equatable, Codable {
         var rank: [Int] = []
         var graceMonthsLeft: [Int] = []
         var topEight: [CountryID] = []
+        var scoreBonus: [Double] = []
 
         init() {}
 
@@ -129,6 +130,7 @@ public struct GreatPowersState: Sendable, Equatable, Codable {
             self.rank = other.rank
             self.graceMonthsLeft = other.graceMonthsLeft
             self.topEight = other.topEight
+            self.scoreBonus = other.scoreBonus
         }
 
         static func == (lhs: Storage, rhs: Storage) -> Bool {
@@ -141,6 +143,7 @@ public struct GreatPowersState: Sendable, Equatable, Codable {
                 && lhs.rank == rhs.rank
                 && lhs.graceMonthsLeft == rhs.graceMonthsLeft
                 && lhs.topEight == rhs.topEight
+                && lhs.scoreBonus == rhs.scoreBonus
         }
     }
 
@@ -192,6 +195,11 @@ public struct GreatPowersState: Sendable, Equatable, Codable {
         get { storage.topEight }
         set { ensureUnique(); storage.topEight = newValue }
     }
+    /// Per-country flat score offset (0 by default; set via Phase 26 console).
+    public var scoreBonus: [Double] {
+        get { storage.scoreBonus }
+        set { ensureUnique(); storage.scoreBonus = newValue }
+    }
 
     public init() {}
 
@@ -218,6 +226,9 @@ public struct GreatPowersState: Sendable, Equatable, Codable {
 
         if storage.graceMonthsLeft.count < count { storage.graceMonthsLeft.append(contentsOf: repeatElement(0, count: count - storage.graceMonthsLeft.count)) }
         else if storage.graceMonthsLeft.count > count { storage.graceMonthsLeft.removeLast(storage.graceMonthsLeft.count - count) }
+
+        if storage.scoreBonus.count < count { storage.scoreBonus.append(contentsOf: repeatElement(0.0, count: count - storage.scoreBonus.count)) }
+        else if storage.scoreBonus.count > count { storage.scoreBonus.removeLast(storage.scoreBonus.count - count) }
     }
 
     /// True if `country` currently holds Great Power status (either in the top 8 or in its 5-year grace period).

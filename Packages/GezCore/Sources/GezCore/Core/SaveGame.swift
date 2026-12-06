@@ -80,6 +80,10 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     /// Phase 19: set for a multiplayer game (who played which country, the
     /// host's rules), so the host can continue it with the same friends.
     public var multiplayer: MultiplayerSaveInfo?
+    /// Phase 26: true once a cheat command was used in this game.
+    public var cheated: Bool
+    /// Phase 28 (hooked in Phase 26): true for Ironman saves.
+    public var ironman: Bool
 
     public init(
         formatVersion: Int = SaveSnapshot.currentFormatVersion,
@@ -90,9 +94,13 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         playerName: String?,
         savedAt: Date = Date(),
         isAutosave: Bool = false,
-        multiplayer: MultiplayerSaveInfo? = nil
+        multiplayer: MultiplayerSaveInfo? = nil,
+        cheated: Bool = false,
+        ironman: Bool = false
     ) {
         self.multiplayer = multiplayer
+        self.cheated = cheated
+        self.ironman = ironman
         self.formatVersion = formatVersion
         self.gameVersion = gameVersion
         self.name = name
@@ -104,7 +112,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave, multiplayer
+        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave, multiplayer, cheated, ironman
     }
 
     // A save without a version still lists in the Load menu, so the player
@@ -120,6 +128,8 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         savedAt = try c.decode(Date.self, forKey: .savedAt)
         isAutosave = try c.decode(Bool.self, forKey: .isAutosave)
         multiplayer = try c.decodeIfPresent(MultiplayerSaveInfo.self, forKey: .multiplayer)
+        cheated = try c.decodeIfPresent(Bool.self, forKey: .cheated) ?? false
+        ironman = try c.decodeIfPresent(Bool.self, forKey: .ironman) ?? false
     }
 
     /// False for saves from any other version of Gez.
@@ -150,7 +160,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 9
+    public static let currentFormatVersion = 10
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -335,6 +345,10 @@ public struct SaveSnapshot: Sendable, Codable {
     public var greatPowers: GreatPowersState
     /// Historical Ages, goals, splendor, and unlocked bonuses (Phase 25, format 9).
     public var ages: AgesState
+    /// True once any cheat console command has been used (Phase 26, format 10).
+    public var cheated: Bool
+    /// True when started in Ironman mode (Phase 28 hook, format 10).
+    public var ironman: Bool
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -510,6 +524,8 @@ public struct SaveSnapshot: Sendable, Codable {
         self.intrigue = w.intrigue
         self.greatPowers = w.greatPowers
         self.ages = w.ages
+        self.cheated = w.cheated
+        self.ironman = w.ironman
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -744,6 +760,8 @@ public struct SaveSnapshot: Sendable, Codable {
         w.greatPowers.resize(countries: w.countries.count)
         w.ages = ages
         w.ages.resize(countries: w.countries.count)
+        w.cheated = cheated
+        w.ironman = ironman
 
         return Simulation(
             restoringWorld: w,
@@ -795,7 +813,9 @@ public enum SaveStorage {
             playerName: playerName,
             savedAt: savedAt,
             isAutosave: isAutosave,
-            multiplayer: multiplayer
+            multiplayer: multiplayer,
+            cheated: simulation.world.cheated,
+            ironman: simulation.world.ironman
         )
         let archive = SaveArchive(
             metadata: metadata,

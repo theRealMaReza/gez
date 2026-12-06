@@ -56,7 +56,8 @@ public enum GreatPowersSystem {
                 + world.tech.level(cid, .diplomatic)
                 + world.tech.level(cid, .military)
             let tScore = isLanded ? Double(totalTech) * GreatPowerRules.techScorePerLevel : 0.0
-            let total = dScore + aScore + iScore + tScore
+            let bonus = (isLanded && c < world.greatPowers.scoreBonus.count) ? world.greatPowers.scoreBonus[c] : 0.0
+            let total = max(0.0, dScore + aScore + iScore + tScore + bonus)
 
             world.greatPowers.devScores[c] = dScore
             world.greatPowers.armyScores[c] = aScore

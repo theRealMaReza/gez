@@ -8,7 +8,7 @@
 public final class Simulation {
     public private(set) var date: GameDate
     public var world: World
-    public private(set) var random: GameRandom
+    public internal(set) var random: GameRandom
     public private(set) var ticksRun: Int = 0
     /// When enabled by an interactive front-end, newly started battles involving a human
     /// country pause before resolving day 1 so the player can choose Lead in Person vs Auto-Resolve.

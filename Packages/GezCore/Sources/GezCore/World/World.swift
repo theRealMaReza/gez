@@ -451,6 +451,12 @@ public struct World: Sendable {
     /// Fog of war on or off for human players (owner, 5 Dec 2026; chosen in
     /// New Game, saved). Display only; see `FogOfWar`.
     public var fogOfWar: Bool = true
+    /// True once any cheat console command has been used in this game (Phase 26).
+    /// Disables achievements for this save (read by Phase 28).
+    public var cheated: Bool = false
+    /// True when this game was started in Ironman mode (Phase 28; checked now
+    /// to lock the console in Phase 26).
+    public var ironman: Bool = false
     /// Game-managed trade share and aim per country (owner, 5 Dec 2026).
     public var tradeAuto = TradeAutomationState()
     /// Historical AI goal lists loaded from `ai_goals1453.json` (fixed data, not saved).
