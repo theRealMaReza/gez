@@ -353,7 +353,7 @@ jobs:
       - name: Build and test GezGodot
         run: |
           if [ -d godot/swift ]; then
-            swift test --package-path godot/swift
+            swift test -c release -Xswiftc -enable-testing --package-path godot/swift
           else
             echo "no godot/ folder on this branch"
           fi
