@@ -136,7 +136,11 @@ public enum UnrestSystem {
             relUnrest += UnrestModel.orthodoxyUnrest
         }
         out[UnrestCause.religion.rawValue] = relUnrest
-        out[UnrestCause.culture.rawValue] = culture / total
+        var culturePts = culture / total
+        if culturePts > 0 {
+            culturePts += world.ages.nonAcceptedCultureUnrestDelta()
+        }
+        out[UnrestCause.culture.rawValue] = culturePts
         out[UnrestCause.estates.rawValue] = ctx.estatePoints[o]
         out[UnrestCause.devastation.rawValue] = world.provinces.devastation[p] * UnrestModel.devastation
         out[UnrestCause.famine.rawValue] = world.provinces.famine[p] * UnrestModel.famine
@@ -148,7 +152,8 @@ public enum UnrestSystem {
         let soldiers = Double(ctx.crownSoldiers[p]) / 1000 * UnrestModel.soldiersPerThousand
         out[UnrestCause.garrison.rawValue] = -min(UnrestModel.garrisonCap,
                                                   soldiers + Double(world.provinces.fortLevel[p]) * UnrestModel.fortLevel)
-        out[UnrestCause.calm.rawValue] = p < world.unrest.calm.count ? -world.unrest.calm[p] : 0
+        let calmPts = p < world.unrest.calm.count ? -world.unrest.calm[p] : 0
+        out[UnrestCause.calm.rawValue] = calmPts + world.ages.globalUnrestDelta(for: owner)
         return out
     }
 

@@ -102,6 +102,7 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     case callAllyToWar(ally: Int, war: String)
     case answerCallToArms(war: String, accept: Bool)
     case interveneInWar(war: String, side: Int)
+    case unlockAgeBonus(index: Int)
     /// target: the enemy to make peace with (-1: the enemy war leader). Phase 22:
     /// a war leader may pick any enemy (separate peace); humiliate and
     /// changeReligion are the new demands.

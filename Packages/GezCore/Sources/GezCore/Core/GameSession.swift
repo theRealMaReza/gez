@@ -928,6 +928,14 @@ public final class GameSession {
     }
 
     @discardableResult
+    public func unlockAgeBonus(_ index: Int) -> AgeBonusValidation {
+        guard let p = playerCountry else { return .invalid(reason: "No player country") }
+        let res = AgesSystem.unlockBonus(index, for: p, in: &simulation.world)
+        revision &+= 1
+        return res
+    }
+
+    @discardableResult
     public func proposePeace(_ offer: PeaceOffer) -> Result<Int, PeaceTreatyError> {
         let res = simulation.world.executePeaceTreaty(offer, date: date, forceAccept: false)
         if case .success = res {

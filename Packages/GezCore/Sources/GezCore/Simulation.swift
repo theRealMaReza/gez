@@ -102,6 +102,7 @@ public final class Simulation {
             GreatPowersSystem.runMonthly(&world, date: date, random: &random)
             FaithSystem.runMonthly(&world, date: date, random: &random)
             MovementSystem.runMonthly(&world, date: date, random: &random)
+            AgesSystem.runMonthly(&world, date: date, random: &random)
             CultureSystem.runMonthly(&world, date: date, random: &random)
             CharacterSystem.runMonthly(&world, date: date, random: &random)
             VassalSystem.runMonthly(&world, date: date, random: &random)

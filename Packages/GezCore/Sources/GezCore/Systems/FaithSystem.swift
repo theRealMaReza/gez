@@ -224,7 +224,7 @@ public enum FaithSystem {
 
         let passiveComponent = FaithModel.basePassiveConversionRate * passiveLawFactor * dhimmi.passiveFactor
         let missionaryComponent = activeMiss
-            ? FaithModel.missionaryConversionBonus * missLawFactor * dhimmi.missionaryFactor
+            ? FaithModel.missionaryConversionBonus * missLawFactor * dhimmi.missionaryFactor * world.ages.missionaryStrengthMultiplier(for: owner)
             : 0.0
 
         let total = (passiveComponent + missionaryComponent) * clergyFactor * templeFactor * familyFactor
@@ -299,6 +299,7 @@ public enum FaithSystem {
             if let gpRank = world.greatPowers.effectiveRank(CountryID(c)) {
                 p += GreatPowerRules.monthlyPrestige(forRank: gpRank)
             }
+            p += world.ages.monthlyPrestigeBonus(for: CountryID(c))
             p -= p * FaithModel.prestigeMonthlyDecay
             world.countries.prestige[c] = max(-100, min(100, p))
         }
@@ -435,8 +436,9 @@ public enum FaithSystem {
                 let mDhimmi = isDhimmiAffected ? countryDhimmiMiss[o] : 1.0
                 let famFactor = (stateRel.family == popRel.family) ? 1.25 : 0.85
 
+                let ageMissMult = world.ages.missionaryStrengthMultiplier(for: owner)
                 let rawRate = (FaithModel.basePassiveConversionRate * passiveLawFactor * pDhimmi
-                    + (hasMiss ? FaithModel.missionaryConversionBonus * missLawFactor * mDhimmi : 0.0))
+                    + (hasMiss ? FaithModel.missionaryConversionBonus * missLawFactor * mDhimmi * ageMissMult : 0.0))
                     * clergyFactor * templeFactor * famFactor
                 let rate = min(FaithModel.maxMonthlyConversionRate, max(0, rawRate))
                 guard rate > 0 else { continue }
