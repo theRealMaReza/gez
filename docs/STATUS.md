@@ -315,6 +315,11 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   Project `claude/V05_DECISIONS.md`.
 
 ## Next
+0. **Planned (owner, 5 Dec 2026): Phases 22–28** in ROADMAP: peace deals,
+   plots, spies, Great Powers and Ages, console and cheats, custom
+   nations, ironman and achievements (in that order). The owner decides
+   who builds each; **play-test build v0.5 after all of them.** Decisions:
+   DESIGN "Phases 22–28"; Project `claude/PHASES_22_28_DECISIONS.md`.
 1. Owner, when convenient: download and play-test **Skanderbeg (`v0.4-skanderbeg`)**
    (`https://therealmareza.github.io`), including Mission Trees, Phase 20.9
    changes, and **Play with Friends** (online via Epic join code or LAN;
