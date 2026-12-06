@@ -91,13 +91,15 @@ public struct DiplomatCapacityComponents: Sendable, Equatable {
     public let chancellorBonus: Int
     public let missionBonus: Int
     public let greatPowerBonus: Int
+    public let ageBonus: Int
     public let total: Int
 
-    public init(base: Int, chancellorBonus: Int, missionBonus: Int = 0, greatPowerBonus: Int = 0, total: Int) {
+    public init(base: Int, chancellorBonus: Int, missionBonus: Int = 0, greatPowerBonus: Int = 0, ageBonus: Int = 0, total: Int) {
         self.base = base
         self.chancellorBonus = chancellorBonus
         self.missionBonus = missionBonus
         self.greatPowerBonus = greatPowerBonus
+        self.ageBonus = ageBonus
         self.total = total
     }
 }
@@ -202,7 +204,8 @@ public enum DiplomatRules {
         } else {
             distExtra = 0
         }
-        return baseFabricateDays + richExtra + distExtra
+        let raw = Double(baseFabricateDays + richExtra + distExtra) * world.ages.claimFabricateMultiplier()
+        return max(30, Int(raw.rounded()))
     }
 
     /// Monthly probability (0.01 ... 0.02) of a fabricating diplomat being caught.

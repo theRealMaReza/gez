@@ -333,12 +333,13 @@ public enum TechSystem {
                     booksMet: booksMet,
                     neighbourAhead: ahead
                 )
-                world.tech.lastMonthlyGain[slot] = bd.totalMonthlyGain
+                let gain = bd.totalMonthlyGain * world.ages.techResearchMultiplier(for: c)
+                world.tech.lastMonthlyGain[slot] = gain
                 if curLvl >= TechRules.maxLevel {
                     world.tech.progress[slot] = 0
                     continue
                 }
-                world.tech.progress[slot] += bd.totalMonthlyGain
+                world.tech.progress[slot] += gain
                 if world.tech.progress[slot] >= bd.effectiveCost {
                     let newLevel = curLvl + 1
                     world.tech.levels[slot] = newLevel

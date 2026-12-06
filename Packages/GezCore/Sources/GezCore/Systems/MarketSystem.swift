@@ -368,7 +368,8 @@ public enum MarketSystem {
                 vassalTax[o] += kept
                 income[o] += provinceTax[p] - kept
             } else {
-                income[o] += provinceTax[p]
+                let taxMult = 1.0 + world.ages.taxModifier(for: owner)
+                income[o] += provinceTax[p] * taxMult
             }
             world.countries.learning[o] += bonus.learning[p] / 12 * (1 + learningBonus[o])
         }
@@ -385,7 +386,7 @@ public enum MarketSystem {
         for c in 0..<world.countries.count {
             if tradeProfit[c] > 0 {
                 let cid = CountryID(c)
-                tradeProfit[c] *= max(0, 1 + world.government.modifier(cid, .trade) + world.techEffects(cid, track: .diplomatic).tradeEff)
+                tradeProfit[c] *= max(0, 1 + world.government.modifier(cid, .trade) + world.techEffects(cid, track: .diplomatic).tradeEff + world.ages.tradeProfitModifier(for: cid))
             }
             income[c] += tradeProfit[c] + tolls[c]
         }
