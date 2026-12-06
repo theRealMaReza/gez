@@ -1961,6 +1961,7 @@ public final class GezGodotController {
         let playerRGB = Self.countryRGB(w, player)
         return [
             "valid": true,
+            "playerCountryIndex": player.index,
             "playerTag": w.countries.tag[player.index],
             "playerName": w.countries.name[player.index],
             "playerColorR": Int(playerRGB.r),
@@ -3122,6 +3123,7 @@ public final class GezGodotController {
 
         return [
             "valid": true,
+            "playerCountryIndex": player.index,
             "playerTag": w.countries.tag[player.index],
             "playerName": w.countries.name[player.index],
             "playerColorR": Int(playerRGB.r),
@@ -4021,6 +4023,8 @@ public final class GezGodotController {
                 "index": ti,
                 "name": w.countries.name[ti],
                 "tag": w.countries.tag[ti],
+                "rulerIndex": w.countries.ruler[ti]?.index ?? -1,
+                "rulerName": w.countries.ruler[ti].map { w.people.characters.fullName($0) } ?? "",
                 "colorR": Int(rgb.r),
                 "colorG": Int(rgb.g),
                 "colorB": Int(rgb.b),
@@ -5323,6 +5327,58 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func unlockAgeBonus(_ index: Int) -> Bool {
         controller.unlockAgeBonus(index: index)
+    }
+
+    // MARK: - Phase 23: Plots and Intrigue
+
+    @Callable
+    public func getPlotsData() -> VariantDictionary {
+        Self.toVariantDictionary(controller.plotsData())
+    }
+
+    @Callable
+    public func getPendingPlotDiscovery() -> VariantDictionary {
+        Self.toVariantDictionary(controller.pendingPlotDiscoveryData())
+    }
+
+    @Callable
+    public func getPlotHelperCandidates(_ plotID: Int, _ bribe: Bool, _ useHook: Bool) -> VariantDictionary {
+        Self.toVariantDictionary(controller.plotHelperCandidates(plotID: plotID, bribe: bribe, useHook: useHook))
+    }
+
+    @Callable
+    public func startPlot(_ kind: String, _ target: Int, _ targetCountry: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.startPlot(kind: kind, target: target, targetCountry: targetCountry))
+    }
+
+    @Callable
+    public func abandonPlot(_ plotID: Int) -> Bool {
+        controller.abandonPlot(plotID: plotID)
+    }
+
+    @Callable
+    public func invitePlotHelper(_ plotID: Int, _ helper: Int, _ bribe: Bool, _ useHook: Bool) -> VariantDictionary {
+        Self.toVariantDictionary(controller.invitePlotHelper(plotID: plotID, helper: helper, bribe: bribe, useHook: useHook))
+    }
+
+    @Callable
+    public func setSpymasterDig(_ targetCountry: Int) -> Bool {
+        controller.setSpymasterDig(targetCountry: targetCountry)
+    }
+
+    @Callable
+    public func usePlotHook(_ hookID: Int, _ use: String, _ plotID: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.usePlotHook(hookID: hookID, use: use, plotID: plotID))
+    }
+
+    @Callable
+    public func resolvePlotDiscovery(_ discoveryID: Int, _ punishment: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.resolvePlotDiscovery(discoveryID: discoveryID, punishment: punishment))
+    }
+
+    @Callable
+    public func setupPlotsShowcaseForSnapshots(_ withJudgement: Bool) {
+        controller.setupPlotsShowcaseForSnapshots(withJudgement: withJudgement)
     }
 
     @Callable

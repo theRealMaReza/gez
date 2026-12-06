@@ -30,6 +30,8 @@ const KurultaiPanelScript := preload("res://scripts/KurultaiPanel.gd")
 const MandalaPanelScript := preload("res://scripts/MandalaPanel.gd")
 const MissionsPanelScript := preload("res://scripts/MissionsPanel.gd")
 const GreatPowersAgesPanelScript := preload("res://scripts/GreatPowersAgesPanel.gd")
+const PlotsPanelScript := preload("res://scripts/PlotsPanel.gd")
+const PlotJudgementModalScript := preload("res://scripts/PlotJudgementModal.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -162,6 +164,8 @@ var missions_badge: PanelContainer
 var missions_badge_label: Label
 var missions_ui: PanelContainer
 var great_powers_ui: PanelContainer
+var plots_ui: PanelContainer
+var plot_judgement_modal: Control
 var age_pill_btn: Button
 var _last_age_pill_str: String = ""
 var menu_btn: TextureButton
@@ -646,6 +650,12 @@ func _build_scene_ui() -> void:
 	add_window(great_powers_ui)
 	great_powers_ui.call("setup", self)
 
+	plots_ui = PanelContainer.new()
+	plots_ui.name = "PlotsUI"
+	plots_ui.set_script(PlotsPanelScript)
+	add_window(plots_ui)
+	plots_ui.call("setup", self)
+
 	# 6e. Diplomacy & Wars/Peace windows
 	diplomacy_ui = PanelContainer.new()
 	diplomacy_ui.name = "DiplomacyUI"
@@ -685,6 +695,12 @@ func _build_scene_ui() -> void:
 	event_popup.set_script(EventPopupScript)
 	add_child(event_popup)
 	event_popup.call("setup", self)
+
+	plot_judgement_modal = Control.new()
+	plot_judgement_modal.name = "PlotJudgementModalUI"
+	plot_judgement_modal.set_script(PlotJudgementModalScript)
+	add_child(plot_judgement_modal)
+	plot_judgement_modal.call("setup", self)
 
 	# 12. Loading screen and main menu (Phase 20 part 9), over everything
 	title_screens = TitleScreensScript.new()
@@ -1057,7 +1073,7 @@ var _last_side_sig: String = ""
 # Five named tabs under the top bar; each drops down its screens, named and
 # described, so nothing hides behind an unlabelled medallion.
 const MENU_GROUPS := [
-	["Realm", "government", ["government", "court", "religion", "rebels", "technology", "missions", "crowns",
+	["Realm", "government", ["government", "court", "plots", "religion", "rebels", "technology", "missions", "crowns",
 		"capital", "shogunate", "mandate", "sejm", "kurultai", "mandala"]],
 	["Economy", "budget", ["budget", "trade"]],
 	["Military", "armies", ["armies", "fleets", "wars"]],
@@ -1075,6 +1091,7 @@ var _last_menu_sig := ""
 func _build_menu_tabs() -> void:
 	side_info["missions"] = ["Missions", "Your country's branching mission tree.", _toggle_missions_window]
 	side_info["great_powers"] = ["Great Powers & Ages", "Top 8 realms, war intervention, and historical Age goals & bonuses.", _toggle_great_powers_window]
+	side_info["plots"] = ["Plots & Intrigue", "Start plots, recruit helpers, track Spymaster warnings and secrets.", _toggle_plots_window]
 	menu_tabs = PanelContainer.new()
 	menu_tabs.name = "MenuTabs"
 	var sb := GezTheme.dark_box(GezTheme.PANEL_2, GezTheme.EDGE_DIM, 0, 8.0, 3.0, 4)
@@ -1146,7 +1163,10 @@ func _toggle_menu(i: int) -> void:
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_child(h)
-		var ic := GezStyle.icon_rect(GezStyle.medallion(key), 36.0)
+		var m_tex: Texture2D = GezStyle.medallion(key)
+		if m_tex == null:
+			m_tex = GezStyle.medallion("court")
+		var ic := GezStyle.icon_rect(m_tex, 36.0)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(ic)
 		var tv := VBoxContainer.new()
@@ -1964,6 +1984,10 @@ func _process(delta: float) -> void:
 		_refresh_fleets()
 	if event_popup != null and bool(_call_bridge("hasPendingEvent", [], false)):
 		event_popup.call("open_pending_if_new", false)
+	if plot_judgement_modal != null:
+		plot_judgement_modal.call("open_pending_if_new", false)
+	if plots_ui != null and bool(plots_ui.call("is_open")):
+		plots_ui.call("refresh", false)
 		_refresh_top_bar()
 	if mask != 0:
 		_refresh_top_bar()
@@ -3185,6 +3209,8 @@ func _on_speed_selected(spd: int) -> void:
 func _close_top_left_windows(except_key: String = "") -> void:
 	if except_key != "great_powers" and great_powers_ui != null:
 		great_powers_ui.visible = false
+	if except_key != "plots" and plots_ui != null:
+		plots_ui.visible = false
 	if except_key != "missions" and missions_ui != null:
 		missions_ui.visible = false
 		if missions_btn != null:
@@ -3436,6 +3462,20 @@ func _toggle_ages_window() -> void:
 		_close_top_left_windows("great_powers")
 	great_powers_ui.call("toggle_window", 1)
 
+func _toggle_plots_window() -> void:
+	if plots_ui == null:
+		return
+	var opening: bool = not bool(plots_ui.call("is_open"))
+	if opening:
+		_close_top_left_windows("plots")
+	plots_ui.call("toggle_window")
+
+func _open_plots_for_character(char_idx: int, country_idx: int, default_kind: String = "murder") -> void:
+	if plots_ui == null:
+		return
+	_close_top_left_windows("plots")
+	plots_ui.call("open_start_plot_for", char_idx, country_idx, default_kind)
+
 func _refresh_age_pill() -> void:
 	if bridge == null or age_pill_btn == null:
 		return
@@ -3671,6 +3711,10 @@ func _on_event_resolved() -> void:
 		_refresh_province_panel()
 	if event_popup != null and bool(_call_bridge("hasPendingEvent", [], false)):
 		event_popup.call("open_pending_if_new", false)
+	if plot_judgement_modal != null:
+		plot_judgement_modal.call("open_pending_if_new", false)
+	if plots_ui != null and bool(plots_ui.call("is_open")):
+		plots_ui.call("refresh", false)
 
 func _on_alert_pressed(alert: Dictionary) -> void:
 	var kind: String = str(alert.get("kind", ""))
@@ -3679,6 +3723,16 @@ func _on_alert_pressed(alert: Dictionary) -> void:
 	match kind:
 		"event":
 			_open_event_popup()
+		"plotSuspected":
+			if plots_ui != null and not bool(plots_ui.call("is_open")):
+				_toggle_plots_window()
+			elif plots_ui != null:
+				plots_ui.call("refresh", true)
+		"plotDiscovered":
+			if plot_judgement_modal != null:
+				plot_judgement_modal.call("open_pending_if_new", true)
+			if plots_ui != null and not bool(plots_ui.call("is_open")):
+				_toggle_plots_window()
 		"peaceOffer":
 			_open_wars_and_peace(war_id)
 		"breach", "underSiege", "blockadedPort", "plague", "famine", "earthquake":

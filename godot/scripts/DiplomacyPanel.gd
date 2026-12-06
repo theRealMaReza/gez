@@ -369,6 +369,10 @@ func _build_target_section(target: Dictionary) -> void:
 		main.call("_call_bridge", "toggleGuarantee", [t_idx], false)
 		main.call("_after_diplomacy_action", true)
 	)
+	var ruler_idx: int = int(target.get("rulerIndex", -1))
+	_add_action_button(grid, "Start a plot", ruler_idx < 0, func() -> void:
+		main.call("_open_plots_for_character", ruler_idx, t_idx, "murder")
+	)
 	_add_action_button(grid, "Break Non-Aggression" if nap else "Non-Aggression Pact", at_war, func() -> void:
 		main.call("_call_bridge", "toggleNonAggression", [t_idx], false)
 		main.call("_after_diplomacy_action", true)
