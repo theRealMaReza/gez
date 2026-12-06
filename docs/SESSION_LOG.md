@@ -536,3 +536,24 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   - **Mock-ups over real 1280 × 800 screenshots:** SVG wrapped in a 1280 × 1280
     frame rendered via macOS `qlmanage -t -s 1280` and cropped with `sips -c 800 1280`
     produces crisp 1280 × 800 mock-ups without needing Pillow or libcairo.
+
+## Session 28 (6 Dec 2026): Phase 23 part 3 Plots & Judgement UI (Gemini)
+- Built **PR #214** matching Claude's mock-ups picked by the owner:
+  **Plots screen B** (`PlotsPanel.gd`: two columns, no tabs, Spymaster job
+  dropdown, Your Plots with gold Progress / blue Secrecy bars + helper
+  portraits + inline Start a plot / Invite helper drawers, Against You red
+  warning cards, Secrets with Use hook / Blackmail, Prisoners & Exiles) and
+  **Judgement event Y** (`PlotJudgementModal.gd`: 3-portrait stage, 4 round
+  medallions with vector glyphs and gold selection glow, `PlotModel` effects
+  in green/red, pauses single player).
+- Added `GezGodotPlotsBridge.swift` (`getPlotsData`, `getPendingPlotDiscovery`,
+  `getPlotHelperCandidates`, and all 6 actions routed through existing
+  `PlayerOrder`s), `plotsAndJudgementBridge` test in `GezGodotTests.swift`,
+  Realm menu entry, `plotSuspected` / `plotDiscovered` alerts, and
+  "Start a plot" buttons in `CourtPanel.gd` and `DiplomacyPanel.gd`.
+- **Caught by inspecting CI screenshots before merging:** `PlotsPanel`
+  started at `y = 0` under `MenuTabs` (fixed to `y = 96`), and the 1440×900
+  snapshot triggered the Judgement modal over `godot_plots.png` (fixed by
+  staging `withJudgement: false` first, then `true` for the Judgement shot).
+  All 6 screenshots (`godot_plots`, `godot_plots_invite`,
+  `godot_plot_judgement` at 1440 × 900 and 1280 × 800) verified clean.
