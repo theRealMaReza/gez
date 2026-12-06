@@ -374,10 +374,10 @@ public enum CharacterSystem {
         var gRng = GameRandom(seed: world.people.genesRngState)
         if mother.index < world.people.genes.count && father.index < world.people.genes.count {
             let (cm, cp) = CharacterGeneTable.inherit(
-                motherMaternal: world.people.genes.maternal[mother.index],
-                motherPaternal: world.people.genes.paternal[mother.index],
-                fatherMaternal: world.people.genes.maternal[father.index],
-                fatherPaternal: world.people.genes.paternal[father.index],
+                motherMaternal: world.people.genes.maternalSlice(mother.index),
+                motherPaternal: world.people.genes.paternalSlice(mother.index),
+                fatherMaternal: world.people.genes.maternalSlice(father.index),
+                fatherPaternal: world.people.genes.paternalSlice(father.index),
                 random: &gRng
             )
             world.people.genes.append(maternal: cm, paternal: cp)

@@ -40,7 +40,7 @@ enum AppearanceLoader {
         let ch = world.people.characters
         let n = ch.count
         var genes = CharacterGeneTable()
-        for _ in 0..<n { genes.appendNeutral() }
+        genes.resizeNeutral(n)
 
         var rng = GameRandom(seed: 0x1453_6765_6E65_7301)
         var resolved = [Bool](repeating: false, count: n)
@@ -63,8 +63,7 @@ enum AppearanceLoader {
                 m[gIdx] = UInt8(clamping: Int(target) + jitterM)
                 p[gIdx] = UInt8(clamping: Int(target) + jitterP)
             }
-            genes.maternal[i] = m
-            genes.paternal[i] = p
+            genes.setAlleles(for: i, maternal: m, paternal: p)
             if entry.overlays.contains("eye_patch") {
                 genes.hasEyePatch[i] = true
             }
@@ -77,17 +76,16 @@ enum AppearanceLoader {
         // Pass 2: Generate unrecorded parents & grandparents to agree with their documented children
         for _ in 0..<4 {
             var changed = false
-            for i in 0..<n where !resolved[i] {
-                // Find any resolved child of character i
+            for i in 0..<n where !resolved[i] && !ch.children[i].isEmpty {
                 var childAlleles: [UInt8]? = nil
                 for childID in ch.children[i] {
                     let ci = childID.index
                     guard ci < n, resolved[ci] else { continue }
                     if ch.father[ci] == CharacterID(i) {
-                        childAlleles = genes.paternal[ci]
+                        childAlleles = genes.paternalSlice(ci)
                         break
                     } else if ch.mother[ci] == CharacterID(i) {
-                        childAlleles = genes.maternal[ci]
+                        childAlleles = genes.maternalSlice(ci)
                         break
                     }
                 }
@@ -97,8 +95,7 @@ enum AppearanceLoader {
                         cultureFamily: cultureFamily(i),
                         random: &rng
                     )
-                    genes.maternal[i] = m
-                    genes.paternal[i] = p
+                    genes.setAlleles(for: i, maternal: m, paternal: p)
                     resolved[i] = true
                     changed = true
                 }
@@ -106,62 +103,45 @@ enum AppearanceLoader {
             if !changed { break }
         }
 
-        // Pass 3: Fill remaining relatives (children of resolved parents, then siblings)
+        // Pass 3: Fill remaining relatives (children of resolved parents)
         for _ in 0..<4 {
             var changed = false
             for i in 0..<n where !resolved[i] {
                 let f = ch.father[i]
                 let m = ch.mother[i]
+                guard f != nil || m != nil else { continue }
                 let fRes = f.map { resolved[$0.index] } ?? false
                 let mRes = m.map { resolved[$0.index] } ?? false
 
                 if fRes && mRes, let fi = f?.index, let mi = m?.index {
                     let (cm, cp) = CharacterGeneTable.inherit(
-                        motherMaternal: genes.maternal[mi], motherPaternal: genes.paternal[mi],
-                        fatherMaternal: genes.maternal[fi], fatherPaternal: genes.paternal[fi],
+                        motherMaternal: genes.maternalSlice(mi), motherPaternal: genes.paternalSlice(mi),
+                        fatherMaternal: genes.maternalSlice(fi), fatherPaternal: genes.paternalSlice(fi),
                         random: &rng
                     )
-                    genes.maternal[i] = cm
-                    genes.paternal[i] = cp
+                    genes.setAlleles(for: i, maternal: cm, paternal: cp)
                     resolved[i] = true
                     changed = true
                 } else if fRes, let fi = f?.index {
                     let reg = CharacterGeneTable.generateRegional(cultureFamily: cultureFamily(i), random: &rng)
                     let (cm, cp) = CharacterGeneTable.inherit(
                         motherMaternal: reg.maternal, motherPaternal: reg.paternal,
-                        fatherMaternal: genes.maternal[fi], fatherPaternal: genes.paternal[fi],
+                        fatherMaternal: genes.maternalSlice(fi), fatherPaternal: genes.paternalSlice(fi),
                         random: &rng
                     )
-                    genes.maternal[i] = cm
-                    genes.paternal[i] = cp
+                    genes.setAlleles(for: i, maternal: cm, paternal: cp)
                     resolved[i] = true
                     changed = true
                 } else if mRes, let mi = m?.index {
                     let reg = CharacterGeneTable.generateRegional(cultureFamily: cultureFamily(i), random: &rng)
                     let (cm, cp) = CharacterGeneTable.inherit(
-                        motherMaternal: genes.maternal[mi], motherPaternal: genes.paternal[mi],
+                        motherMaternal: genes.maternalSlice(mi), motherPaternal: genes.paternalSlice(mi),
                         fatherMaternal: reg.maternal, fatherPaternal: reg.paternal,
                         random: &rng
                     )
-                    genes.maternal[i] = cm
-                    genes.paternal[i] = cp
+                    genes.setAlleles(for: i, maternal: cm, paternal: cp)
                     resolved[i] = true
                     changed = true
-                } else {
-                    // Check for a resolved sibling
-                    let sibs = ch.siblings(CharacterID(i))
-                    if let sib = sibs.first(where: { resolved[$0.index] }) {
-                        let reg = CharacterGeneTable.generateRegional(cultureFamily: cultureFamily(i), random: &rng)
-                        let (cm, cp) = CharacterGeneTable.inherit(
-                            motherMaternal: genes.maternal[sib.index], motherPaternal: reg.maternal,
-                            fatherMaternal: genes.paternal[sib.index], fatherPaternal: reg.paternal,
-                            random: &rng
-                        )
-                        genes.maternal[i] = cm
-                        genes.paternal[i] = cp
-                        resolved[i] = true
-                        changed = true
-                    }
                 }
             }
             if !changed { break }
@@ -170,8 +150,7 @@ enum AppearanceLoader {
         // Pass 4: Remaining unrelated characters get varied regional genes
         for i in 0..<n where !resolved[i] {
             let (m, p) = CharacterGeneTable.generateRegional(cultureFamily: cultureFamily(i), random: &rng)
-            genes.maternal[i] = m
-            genes.paternal[i] = p
+            genes.setAlleles(for: i, maternal: m, paternal: p)
             resolved[i] = true
         }
 

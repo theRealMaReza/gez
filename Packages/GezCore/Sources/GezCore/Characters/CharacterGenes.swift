@@ -1,13 +1,11 @@
+import Foundation
+
 /// CK3-style diploid genetics for every character in Gez (Phase 29).
 ///
 /// Pure Swift, struct-of-arrays, deterministic via `GameRandom`.
 /// Each character carries 36 diploid gene loci (one maternal allele and one
-/// paternal allele, 0–255), plus life-driven weight drift and visual condition
-/// flags (scars, eye-patch, mourning).
-///
-/// Dominance rules let traits like hair/eye colour, aquiline nose, epicanthic
-/// fold, and rare congenital traits skip a generation while families keep a
-/// clear likeness across generations.
+/// paternal allele, 0–255) stored in two flat contiguous byte buffers
+/// (stride = 36) for minimal memory overhead and compact saves.
 
 public enum GeneIndex: Int, CaseIterable, Sendable {
     // 20 Face genes
@@ -58,8 +56,6 @@ public enum GeneIndex: Int, CaseIterable, Sendable {
 
     public static let count: Int = 36
 
-    /// Whether the higher allele acts dominantly over a much lower recessive allele
-    /// (allowing lighter/recessive traits to skip a generation).
     public var isHigherDominant: Bool {
         switch self {
         case .hairColor, .eyeColor, .noseBridge, .eyeEpicanthus, .chinCleft, .hairType:
@@ -118,7 +114,6 @@ public enum CongenitalTrait: String, CaseIterable, Sendable, Codable {
         self == .tall ? 1.05 : 1.0
     }
 
-    /// Multiplier on monthly illness / plague risk (< 1.0 = more resistant).
     public var illnessRiskMultiplier: Double {
         switch self {
         case .robust: return 0.78
@@ -130,11 +125,13 @@ public enum CongenitalTrait: String, CaseIterable, Sendable, Codable {
 
 /// Struct-of-arrays table storing diploid genetics and dynamic appearance state
 /// for every character (indexed identically to `CharacterTable`).
+/// Maternal and paternal alleles are stored in flat contiguous `[UInt8]` buffers
+/// (stride = `GeneIndex.count = 36`) and encoded compactly as `Data` in saves.
 public struct CharacterGeneTable: Sendable, Codable, Equatable {
-    /// 36 maternal alleles (0...255) per character.
-    public var maternal: [[UInt8]] = []
-    /// 36 paternal alleles (0...255) per character.
-    public var paternal: [[UInt8]] = []
+    /// Flat maternal allele buffer (`count * 36` bytes).
+    public var maternal: [UInt8] = []
+    /// Flat paternal allele buffer (`count * 36` bytes).
+    public var paternal: [UInt8] = []
     /// Dynamic life-driven weight shift (-50...50; gluttony/feasting +, illness/famine -).
     public var lifeWeight: [Int8] = []
     /// Facial scar level (0 = none, 1 = light scar, 2 = deep battle scar).
@@ -146,9 +143,26 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
 
     public init() {}
 
-    public var count: Int { maternal.count }
+    public var count: Int { lifeWeight.count }
 
-    /// Append a character's diploid genes and default dynamic appearance state.
+    public mutating func reserveCapacity(_ n: Int) {
+        maternal.reserveCapacity(n * GeneIndex.count)
+        paternal.reserveCapacity(n * GeneIndex.count)
+        lifeWeight.reserveCapacity(n)
+        scarLevel.reserveCapacity(n)
+        hasEyePatch.reserveCapacity(n)
+        isMourning.reserveCapacity(n)
+    }
+
+    public mutating func resizeNeutral(_ n: Int) {
+        maternal = [UInt8](repeating: 128, count: n * GeneIndex.count)
+        paternal = [UInt8](repeating: 128, count: n * GeneIndex.count)
+        lifeWeight = [Int8](repeating: 0, count: n)
+        scarLevel = [UInt8](repeating: 0, count: n)
+        hasEyePatch = [Bool](repeating: false, count: n)
+        isMourning = [Bool](repeating: false, count: n)
+    }
+
     public mutating func append(
         maternal m: [UInt8],
         paternal p: [UInt8],
@@ -158,46 +172,91 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         isMourning: Bool = false
     ) {
         precondition(m.count == GeneIndex.count && p.count == GeneIndex.count)
-        self.maternal.append(m)
-        self.paternal.append(p)
+        self.maternal.append(contentsOf: m)
+        self.paternal.append(contentsOf: p)
         self.lifeWeight.append(lifeWeight)
         self.scarLevel.append(scarLevel)
         self.hasEyePatch.append(hasEyePatch)
         self.isMourning.append(isMourning)
     }
 
-    /// Append neutral default genes (used only as placeholder before regional/historical init).
-    public mutating func appendNeutral() {
-        let neutral = [UInt8](repeating: 128, count: GeneIndex.count)
-        append(maternal: neutral, paternal: neutral)
+    public mutating func setAlleles(for index: Int, maternal m: [UInt8], paternal p: [UInt8]) {
+        let base = index * GeneIndex.count
+        for i in 0..<GeneIndex.count {
+            maternal[base + i] = m[i]
+            paternal[base + i] = p[i]
+        }
+    }
+
+    public func maternalAllele(_ idx: Int, _ g: Int) -> UInt8 {
+        maternal[idx * GeneIndex.count + g]
+    }
+
+    public func paternalAllele(_ idx: Int, _ g: Int) -> UInt8 {
+        paternal[idx * GeneIndex.count + g]
+    }
+
+    public func maternalSlice(_ idx: Int) -> [UInt8] {
+        let base = idx * GeneIndex.count
+        return Array(maternal[base..<(base + GeneIndex.count)])
+    }
+
+    public func paternalSlice(_ idx: Int) -> [UInt8] {
+        let base = idx * GeneIndex.count
+        return Array(paternal[base..<(base + GeneIndex.count)])
+    }
+
+    // Compact Data-backed Codable for small, fast saves
+    private enum CodingKeys: String, CodingKey {
+        case maternal, paternal, lifeWeight, scarLevel, hasEyePatch, isMourning
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        maternal = Array(try c.decode(Data.self, forKey: .maternal))
+        paternal = Array(try c.decode(Data.self, forKey: .paternal))
+        lifeWeight = try c.decode([Int8].self, forKey: .lifeWeight)
+        scarLevel = Array(try c.decode(Data.self, forKey: .scarLevel))
+        hasEyePatch = try c.decode([Bool].self, forKey: .hasEyePatch)
+        isMourning = try c.decode([Bool].self, forKey: .isMourning)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(Data(maternal), forKey: .maternal)
+        try c.encode(Data(paternal), forKey: .paternal)
+        try c.encode(lifeWeight, forKey: .lifeWeight)
+        try c.encode(Data(scarLevel), forKey: .scarLevel)
+        try c.encode(hasEyePatch, forKey: .hasEyePatch)
+        try c.encode(isMourning, forKey: .isMourning)
     }
 
     /// Expressed phenotype value (0...255) for a single gene locus.
     public func expressed(_ c: CharacterID, _ gene: GeneIndex) -> UInt8 {
         let idx = c.index
-        guard idx < maternal.count else { return 128 }
-        return Self.express(maternal: maternal[idx][gene.rawValue], paternal: paternal[idx][gene.rawValue], gene: gene)
+        let off = idx * GeneIndex.count + gene.rawValue
+        guard off < maternal.count else { return 128 }
+        return Self.express(maternal: maternal[off], paternal: paternal[off], gene: gene)
     }
 
     /// All 36 expressed gene values (0...255) for a character.
     public func expressedVector(_ c: CharacterID) -> [UInt8] {
-        let idx = c.index
-        guard idx < maternal.count else { return [UInt8](repeating: 128, count: GeneIndex.count) }
-        let m = maternal[idx]
-        let p = paternal[idx]
+        let base = c.index * GeneIndex.count
+        guard base + GeneIndex.count <= maternal.count else {
+            return [UInt8](repeating: 128, count: GeneIndex.count)
+        }
         var out = [UInt8](repeating: 128, count: GeneIndex.count)
         for g in GeneIndex.allCases {
-            out[g.rawValue] = Self.express(maternal: m[g.rawValue], paternal: p[g.rawValue], gene: g)
+            let off = base + g.rawValue
+            out[g.rawValue] = Self.express(maternal: maternal[off], paternal: paternal[off], gene: g)
         }
         return out
     }
 
-    /// Dominance-aware expression of two alleles at a locus.
     public static func express(maternal m: UInt8, paternal p: UInt8, gene: GeneIndex) -> UInt8 {
         let hi = Int(max(m, p))
         let lo = Int(min(m, p))
         if gene.isHigherDominant && (hi - lo) > 36 {
-            // Dominant allele strongly expressed while recessive allele remains hidden in genotype
             return UInt8(clamping: (hi * 85 + lo * 15) / 100)
         }
         return UInt8(clamping: (hi + lo) / 2)
@@ -205,15 +264,14 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
 
     /// Active rare congenital traits expressed by a character's genes.
     public func congenitalTraits(_ c: CharacterID) -> [CongenitalTrait] {
-        let idx = c.index
-        guard idx < maternal.count else { return [] }
-        let m = maternal[idx]
-        let p = paternal[idx]
+        let base = c.index * GeneIndex.count
+        guard base + GeneIndex.count <= maternal.count else { return [] }
         var out: [CongenitalTrait] = []
 
         func check(_ locus: GeneIndex, high: CongenitalTrait, low: CongenitalTrait) {
-            let a = Int(m[locus.rawValue])
-            let b = Int(p[locus.rawValue])
+            let off = base + locus.rawValue
+            let a = Int(maternal[off])
+            let b = Int(paternal[off])
             let avg = (a + b) / 2
             let hi = max(a, b)
             let lo = min(a, b)
@@ -230,14 +288,12 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         return out
     }
 
-    /// Combined visual weight (0...255) = genetic propensity + life-driven weight drift.
     public func effectiveWeight(_ c: CharacterID) -> UInt8 {
         let base = Int(expressed(c, .weightPropensity))
         let drift = c.index < lifeWeight.count ? Int(lifeWeight[c.index]) * 2 : 0
         return UInt8(clamping: base + drift)
     }
 
-    /// Apply a small monthly life-driven weight change (clamped to -50...50).
     public mutating func adjustLifeWeight(_ c: CharacterID, delta: Int) {
         let idx = c.index
         guard idx < lifeWeight.count else { return }
@@ -260,9 +316,6 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         Double(random.next() >> 11) / Double(1 << 53)
     }
 
-    /// Produce a child's diploid genes from mother and father using `GameRandom`.
-    /// Each locus inherits one randomly chosen allele from mother and one from father,
-    /// plus a small mutation (±4% = ±10/255).
     public static func inherit(
         motherMaternal mm: [UInt8], motherPaternal mp: [UInt8],
         fatherMaternal fm: [UInt8], fatherPaternal fp: [UInt8],
@@ -277,19 +330,13 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
             let fromFather = nextBool(&random) ? fm[i] : fp[i]
 
             if g.isCongenital {
-                // Small mutation ±6, plus ~2% spontaneous congenital shift
                 var dm = nextInt(&random, in: -6...6)
                 var dp = nextInt(&random, in: -6...6)
-                if nextUnit(&random) < 0.015 {
-                    dm += nextBool(&random) ? 65 : -65
-                }
-                if nextUnit(&random) < 0.015 {
-                    dp += nextBool(&random) ? 65 : -65
-                }
+                if nextUnit(&random) < 0.015 { dm += nextBool(&random) ? 65 : -65 }
+                if nextUnit(&random) < 0.015 { dp += nextBool(&random) ? 65 : -65 }
                 cm[i] = UInt8(clamping: Int(fromMother) + dm)
                 cp[i] = UInt8(clamping: Int(fromFather) + dp)
             } else {
-                // Standard ±4% (±10/255) mutation so siblings differ while keeping family likeness
                 let dm = nextInt(&random, in: -10...10)
                 let dp = nextInt(&random, in: -10...10)
                 cm[i] = UInt8(clamping: Int(fromMother) + dm)
@@ -299,9 +346,6 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         return (cm, cp)
     }
 
-    /// Generate an unrecorded parent whose genes genetically agree with their child's
-    /// alleles (one allele at each locus matches the child's inherited copy within ±4,
-    /// the other is drawn from the culture family's natural distribution).
     public static func generateCompatibleParent(
         childAlleles: [UInt8],
         cultureFamily: String,
@@ -324,8 +368,6 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         return (pm, pp)
     }
 
-    /// Generate natural, varied diploid genes for a culture family via `GameRandom`.
-    /// Wide intra-culture spread ensures genuine variety inside every people (no single face).
     public static func generateRegional(
         cultureFamily: String,
         random: inout GameRandom
@@ -337,7 +379,6 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         for g in GeneIndex.allCases {
             let i = g.rawValue
             if g.isCongenital {
-                // Most people sit near 128; ~3% carry a high or low congenital allele
                 m[i] = sampleCongenitalAllele(random: &random)
                 p[i] = sampleCongenitalAllele(random: &random)
             } else {
@@ -356,7 +397,6 @@ public struct CharacterGeneTable: Sendable, Codable, Equatable {
         return UInt8(nextInt(&random, in: 98...158))
     }
 
-    /// Triangular/bell-like draw in [0, 255] using two uniform `GameRandom` draws.
     private static func sampleClampedBell(mean: Int, spread: Int, random: inout GameRandom) -> UInt8 {
         guard spread > 0 else { return UInt8(clamping: mean) }
         let u1 = nextInt(&random, in: -spread...spread)
@@ -405,7 +445,6 @@ public struct RegionalGeneProfile: Sendable {
         case .height, .buildMuscle, .weightPropensity, .shoulderFrame:
             return (128, 42)
         default:
-            // All other facial geometry genes vary freely around neutral across all peoples
             return (128, 48)
         }
     }

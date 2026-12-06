@@ -9,10 +9,8 @@ struct GenesTests {
         let genes = world.people.genes
         #expect(genes.count == ch.count)
         #expect(genes.count > 1000)
-        for i in 0..<genes.count {
-            #expect(genes.maternal[i].count == GeneIndex.count)
-            #expect(genes.paternal[i].count == GeneIndex.count)
-        }
+        #expect(genes.maternal.count == ch.count * GeneIndex.count)
+        #expect(genes.paternal.count == ch.count * GeneIndex.count)
     }
 
     @Test func childInheritsFromParentsWithSmallMutations() {
@@ -140,17 +138,17 @@ struct GenesTests {
         // Murad II must carry at least one allele close to Mehmed's paternal allele at every locus
         for g in GeneIndex.allCases {
             let i = g.rawValue
-            let mp = genes.paternal[mehmed.index][i]
+            let mp = genes.paternalAllele(mehmed.index, i)
             let distMurad = min(
-                abs(Int(genes.maternal[murad.index][i]) - Int(mp)),
-                abs(Int(genes.paternal[murad.index][i]) - Int(mp))
+                abs(Int(genes.maternalAllele(murad.index, i)) - Int(mp)),
+                abs(Int(genes.paternalAllele(murad.index, i)) - Int(mp))
             )
             #expect(distMurad <= 8, "Unrecorded father Murad II should agree with Mehmed II at \(g) (dist=\(distMurad))")
 
-            let mm = genes.maternal[mehmed.index][i]
+            let mm = genes.maternalAllele(mehmed.index, i)
             let distHuma = min(
-                abs(Int(genes.maternal[huma.index][i]) - Int(mm)),
-                abs(Int(genes.paternal[huma.index][i]) - Int(mm))
+                abs(Int(genes.maternalAllele(huma.index, i)) - Int(mm)),
+                abs(Int(genes.paternalAllele(huma.index, i)) - Int(mm))
             )
             #expect(distHuma <= 8, "Unrecorded mother Huma Hatun should agree with Mehmed II at \(g) (dist=\(distHuma))")
         }
