@@ -1825,3 +1825,37 @@ Project's `claude/V05_DECISIONS.md`.
 - **Stop** (share 0): the game's routes stay and become yours.
 - Computer countries never use it (share 0), so AI-only games are
   unchanged.
+
+## Phases 22–28 (owner, 5 Dec 2026)
+Owner's answers to multiple-choice questions after v0.5's changes; plan in
+ROADMAP "Phases 22–28". Who builds each: the owner decides. Play-test
+build v0.5 after all of them.
+
+- **Order:** peace deals, plots, spies, Great Powers and Ages, console and
+  cheats, custom nations, ironman and achievements (owner's order, with
+  the two new ones placed before ironman because ironman depends on them).
+- **Peace deals:** accept/refuse meter with reasons; reparations, break
+  alliances, release nations, make subject, change religion, humiliate;
+  separate peace; the computer offers white peace or status quo when a
+  war stalls.
+- **Plots:** full CK3 set (murder, claim a throne, coup, sway or seduce,
+  blackmail); everyone plots, including against the player; when found
+  out, the victim chooses (imprison, execute, exile, forgive) and others'
+  opinion follows.
+- **Spies:** EU4 networks plus the CK3 spymaster's skill; see through fog,
+  steal technology, sabotage and unrest, help plots and claims.
+- **Great Powers:** EU5 perks and duties and ranking screen, plus EU4's
+  right to intervene in wars and a stronger say in peace.
+- **Ages:** Discovery, Reformation, Absolutism, Revolutions, each with
+  rule changes and goals that earn splendor for age bonuses.
+- **Console and cheats:** ~ key console (EU4 style); resources, map and
+  countries, characters and events, view and debug. Cheats turn off
+  achievements; console locked in ironman and multiplayer.
+- **Custom nations:** flag from patterns, emblems and colours; name and
+  map colour; religion, culture, ethnic group, court language;
+  government, rank, ruler and heir; starting tech and mission tree style.
+  Provinces taken from others; point budget with a sandbox switch;
+  allowed in multiplayer and ironman, achievements only within budget.
+- **Ironman and achievements:** EU4-style ironman (one autosaved save, no
+  reloading, New Game choice); about 40 achievements (easy, historical,
+  very hard) that count only in ironman.
