@@ -175,7 +175,7 @@ struct GenesTests {
     }
 
     @Test func saveAndLoadPreservesGenesAndRejectsOldFormat() throws {
-        var sim = Simulation(world: Scenario1453.makeWorld(), seed: 1453)
+        var sim = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 1453)
         let mehmed = try #require(sim.world.people.characters.id(forKey: "mehmed2"))
         sim.world.people.genes.adjustLifeWeight(mehmed, delta: 12)
         sim.world.people.genes.scarLevel[mehmed.index] = 1
@@ -196,8 +196,8 @@ struct GenesTests {
     }
 
     @Test func twoGamesWithSameSeedProduceIdenticalGenes() {
-        var simA = Simulation(world: Scenario1453.makeWorld(), seed: 2026)
-        var simB = Simulation(world: Scenario1453.makeWorld(), seed: 2026)
+        var simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
+        var simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 2026)
         for _ in 0..<180 {
             simA.stepDay()
             simB.stepDay()
