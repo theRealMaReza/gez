@@ -182,7 +182,7 @@ func _run_captures() -> void:
 
 	# Phase 23 (owner's picks B & Y): Plots screen with plots on both sides,
 	# invite-helper list, and the Judgement modal at 1440 x 900.
-	bridge.call("setupPlotsShowcaseForSnapshots", true)
+	bridge.call("setupPlotsShowcaseForSnapshots", false)
 	root_node.call("_toggle_plots_window")
 	await _save_shot("godot_plots.png")
 	var pui1 = root_node.get("plots_ui")
@@ -190,6 +190,7 @@ func _run_captures() -> void:
 		pui1.call("open_invite_helper_for_snapshots")
 		await _save_shot("godot_plots_invite.png")
 	root_node.call("_close_top_left_windows", "")
+	bridge.call("setupPlotsShowcaseForSnapshots", true)
 	var pjm1 = root_node.get("plot_judgement_modal")
 	if pjm1 != null:
 		pjm1.call("open_pending_if_new", true)
@@ -814,7 +815,7 @@ func _run_captures() -> void:
 	await _save_shot("godot_1280_ages.png")
 	root_node.call("_close_top_left_windows", "")
 	# Phase 23 (owner's picks B & Y): Plots, invite-helper list, and Judgement at 1280 x 800.
-	bridge.call("setupPlotsShowcaseForSnapshots", true)
+	bridge.call("setupPlotsShowcaseForSnapshots", false)
 	root_node.call("_toggle_plots_window")
 	await _save_shot("godot_1280_plots.png")
 	var pui2 = root_node.get("plots_ui")
@@ -822,6 +823,7 @@ func _run_captures() -> void:
 		pui2.call("open_invite_helper_for_snapshots")
 		await _save_shot("godot_1280_plots_invite.png")
 	root_node.call("_close_top_left_windows", "")
+	bridge.call("setupPlotsShowcaseForSnapshots", true)
 	var pjm2 = root_node.get("plot_judgement_modal")
 	if pjm2 != null:
 		pjm2.call("open_pending_if_new", true)

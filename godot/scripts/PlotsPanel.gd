@@ -222,7 +222,9 @@ func toggle_window() -> void:
 	else:
 		open_window()
 
-func open_window() -> void:
+func open_window(keep_drawer: bool = false) -> void:
+	if not keep_drawer:
+		_active_drawer = ""
 	_fit_to_viewport()
 	visible = true
 	feedback_lbl.text = ""
@@ -233,13 +235,13 @@ func open_start_plot_for(target_char_index: int, target_country_index: int, defa
 	_start_target_country = target_country_index
 	_start_kind_key = default_kind
 	_active_drawer = "start"
-	open_window()
+	open_window(true)
 
 func open_invite_helper_for_snapshots() -> void:
 	_active_drawer = "invite"
 	_invite_bribe = true
 	_invite_hook = false
-	open_window()
+	open_window(true)
 
 func close_window() -> void:
 	visible = false
@@ -249,12 +251,15 @@ func close_window() -> void:
 
 func _fit_to_viewport() -> void:
 	var vp := get_viewport_rect().size
-	if vp.x <= 0.0 or vp.y <= 0.0:
-		return
+	if vp.x <= 10.0 or vp.y <= 10.0:
+		vp = Vector2(1280.0, 800.0)
+	var top_safe := 96.0
+	var bottom_safe := 16.0
 	var w := clampf(vp.x - 310.0, 760.0, 920.0)
-	var h := clampf(vp.y - 135.0, 480.0, 680.0)
+	var h := clampf(vp.y - top_safe - bottom_safe, 480.0, 680.0)
 	custom_minimum_size = Vector2(w, h)
 	size = Vector2(w, h)
+	position = Vector2(12.0, top_safe)
 
 func refresh(force: bool = false) -> void:
 	if not visible:
