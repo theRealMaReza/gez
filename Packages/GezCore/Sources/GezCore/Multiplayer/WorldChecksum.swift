@@ -10,7 +10,7 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         "garrisons", "province holders", "religion", "treasuries", "manpower",
         "stability", "rulers and heirs", "armies", "regiments", "army routes",
         "fleets", "ships", "wars", "treaties", "opinions", "characters",
-        "market prices", "buildings", "pops", "events", "human countries", "great powers",
+        "market prices", "buildings", "pops", "events", "human countries", "intrigue", "great powers",
     ]
 
     public var parts: [UInt64]
@@ -126,6 +126,20 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         part { h in for v in w.pops.size { h.add(v) } }
         part { h in h.add(w.events.firedTotal) }
         part { h in for c in w.humanCountries.map(\.index).sorted() { h.add(c) } }
+        part { h in
+            h.add(w.intrigue.rngState)
+            h.add(w.intrigue.plots.count)
+            for i in 0..<w.intrigue.plots.count {
+                h.add(w.intrigue.plots.active[i] ? 1 : 0)
+                h.add(w.intrigue.plots.progress[i])
+                h.add(w.intrigue.plots.secrecy[i])
+            }
+            h.add(w.intrigue.secrets.count)
+            h.add(w.intrigue.hooks.count)
+            h.add(w.intrigue.prisoners.count)
+            h.add(w.intrigue.exiles.count)
+            h.add(w.intrigue.pendingDiscoveries.count)
+        }
         part { h in
             for r in w.greatPowers.rank { h.add(r) }
             for g in w.greatPowers.graceMonthsLeft { h.add(g) }

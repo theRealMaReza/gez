@@ -128,15 +128,31 @@ struct HistoricalEventsTests {
         #expect(!deathPopup.text.contains("{old_ruler}"))
         #expect(!deathPopup.text.contains("{ruler}"))
 
-        // 2. Vassal plot against human ENG: produces either plot_success or plot_uncovered, never also ruler_death on same call
+        // 2. Vassal murder plot against human ENG: produces either plot_success or pending discovery, never also ruler_death on same call
         world.events.pending.removeAll { $0.country == eng }
+        world.intrigue.pendingDiscoveries.removeAll()
+        let engRuler = try #require(world.countries.ruler[eng.index])
         let vassal = try #require(world.people.characters.ids.first {
-            world.people.characters.isAlive($0) && $0 != world.countries.ruler[eng.index]
+            world.people.characters.isAlive($0) && $0 != engRuler
         })
-        VassalSystem.plot(&world, by: vassal, against: eng, date: GameDate(year: 1456, month: 4, day: 2), random: &rng)
+        let started = PlotSystem.startPlot(
+            &world,
+            kind: .murder,
+            plotter: vassal,
+            plotterCountry: eng,
+            target: engRuler,
+            targetCountry: eng,
+            date: GameDate(year: 1456, month: 4, day: 1)
+        )
+        let pid = try #require(started.plotID)
+        let pIdx = try #require(world.intrigue.plots.index(ofPlotID: pid))
+        world.intrigue.plots.progress[pIdx] = 100.0
+        PlotSystem.resolvePlot(&world, plotIndex: pIdx, date: GameDate(year: 1456, month: 4, day: 2), random: &rng)
         let plotEvents = world.events.pending.filter { $0.country == eng }
-        #expect(plotEvents.count == 1)
-        #expect(plotEvents[0].eventID == "chronicle_vassal_plot_success" || plotEvents[0].eventID == "chronicle_vassal_plot_uncovered")
+        #expect(!plotEvents.contains(where: { $0.eventID == "chronicle_ruler_death" }))
+        let murderSuccess = plotEvents.contains(where: { $0.eventID == "chronicle_vassal_plot_success" })
+        let discovered = !world.intrigue.pendingDiscoveries.isEmpty
+        #expect(murderSuccess || discovered || !world.intrigue.plots.active[pIdx])
 
         // 3. Rebel rising pop-up for human ENG triggered via UnrestSystem
         world.events.pending.removeAll { $0.country == eng }

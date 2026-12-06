@@ -465,6 +465,8 @@ public struct World: Sendable {
     public var missions = MissionsState()
     /// Mission tree definitions loaded from `missions1453.json` (fixed data, not saved).
     public var missionRules = MissionRules()
+    /// Plots, secrets, hooks, prisoners, and exiles (Phase 23).
+    public var intrigue = IntrigueState()
     /// Phase 25: Great Powers rankings, scores, and grace periods.
     public var greatPowers = GreatPowersState()
 
