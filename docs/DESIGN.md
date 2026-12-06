@@ -1928,8 +1928,44 @@ build v0.5 after all of them.
   `invitePlotHelper`, `setSpymasterDig`, `useHook`, `resolvePlotDiscovery`)
   go through `PlayerOrder` / `OrderExecutor`, and `intrigue` is hashed in
   `WorldChecksum`.
-- **UI (pending):** Plots screen and "Found out" event pop-up await Claude's
-  mock-ups for the owner to pick first.
+- **UI (owner's picks, 6 Dec 2026): Plots screen B and "Found out" Y.**
+  Pictures: `docs/mockups/plots_B.jpg`, `docs/mockups/plot_found_out_Y.jpg`
+  (portraits there are today's stand-ins). Dark UI, same frame, fonts and
+  buttons as Court and the peace window; fits 1280 x 800.
+  - **Opening it:** a Plots medallion in the Realm menu (and the top-bar
+    alerts for `plotSuspected` / `plotDiscovered` open it); "Start a plot"
+    also on a character's page in Court and Diplomacy.
+  - **Plots screen B ("Intrigue"), two columns, no tabs:**
+    - Header: spymaster name and Intrigue, and a drop-down for his job:
+      "Guarding the court" (`setSpymasterDig` target none) or "Digging at
+      <country>" (pick a foreign court).
+    - **Left, "Your plots · n of 2":** one card per plot: target portrait,
+      kind and target name, Progress bar (gold) with %, Secrecy bar (blue)
+      with %, helpers' small portraits (up to 5), success chance when ready
+      (`PlotSystem.successChance`), monthly discovery risk on hover
+      (`monthlyDiscoveryChance`). Below: **Start a plot…** (kind, then
+      target, showing what each kind needs, e.g. blackmail needs a known
+      secret), **Invite helper…** (candidates with acceptance chance,
+      tick boxes "Bribe 25 gold" and "Use a hook"), **Abandon…**.
+    - **Right, "Against you":** a red warning card for each suspected plot
+      (`suspectedPlots`): kind if known, "suspected n months ago", plotter
+      name or "unknown: your spymaster is digging", a rough ripeness bar,
+      and **Set spymaster to guard you**. Then **Secrets you know** (owner
+      portrait, name, secret kind; **Use hook ▾**: demand gold, make them
+      abandon their plot, force them to help yours) and **Prisoners &
+      exiles** (who, where, since when).
+    - Every number explains itself on hover, like the rest of the game.
+  - **"Plot uncovered" Y (judgement scene):** a modal over the map when a
+    `PendingPlotDiscovery` is for the player. Title "Judgement", a line
+    saying what was uncovered; your portrait small on the left, the
+    plotter large in the middle (name, post, plot kind and how far it
+    got), helpers' small portraits on the right; one sentence of story.
+    Four round medallions, **Imprison, Execute, Exile, Forgive**, each
+    with its real effects under it in green/red (from `PlotModel`);
+    clicking one selects it (gold glow), then **Pass judgement** sends
+    `resolvePlotDiscovery`. "Other rulers will hear of what you choose."
+    Pausing: the game pauses while it is open in single player; in
+    multiplayer it follows the host's pause rule like other choices.
 - **Spies:** EU4 networks plus the CK3 spymaster's skill; see through fog,
   steal technology, sabotage and unrest, help plots and claims.
 - **Great Powers:** EU5 perks and duties and ranking screen, plus EU4's
