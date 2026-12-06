@@ -150,7 +150,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 9
+    public static let currentFormatVersion = 10
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -254,6 +254,8 @@ public struct SaveSnapshot: Sendable, Codable {
 
     public struct PeopleSnapshot: Sendable, Codable {
         public var characters: CharacterTable
+        public var genes: CharacterGeneTable
+        public var genesRngState: UInt64
         public var chronicle: [ChronicleEntry]
         public var refusing: Set<CharacterID>
     }
@@ -450,6 +452,8 @@ public struct SaveSnapshot: Sendable, Codable {
 
         self.people = PeopleSnapshot(
             characters: w.people.characters,
+            genes: w.people.genes,
+            genesRngState: w.people.genesRngState,
             chronicle: w.people.chronicle,
             refusing: w.people.refusing
         )
@@ -645,6 +649,8 @@ public struct SaveSnapshot: Sendable, Codable {
         w.finance.loans = finance.loans
 
         w.people.characters = people.characters
+        w.people.genes = people.genes
+        w.people.genesRngState = people.genesRngState
         w.people.chronicle = people.chronicle
         w.people.refusing = people.refusing
 
