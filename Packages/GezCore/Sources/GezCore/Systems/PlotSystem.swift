@@ -492,7 +492,7 @@ public enum PlotSystem {
                     world.people.characters.favour[v.index] = max(-100, world.people.characters.favour[v.index] + PlotModel.executeKindJustFavour)
                 }
             }
-            for other in world.countries.ids where other != victimCountry {
+            for other in world.countries.ids where other != victimCountry && other != plotterCountry {
                 if let otherRuler = world.countries.ruler[other.index] {
                     let sameDynasty = plotterDynasty != nil && world.people.characters.dynasty[otherRuler.index] == plotterDynasty
                     if sameDynasty {
@@ -531,7 +531,7 @@ public enum PlotSystem {
             }
             let plotterDynasty = world.people.characters.dynasty[plotter.index]
             if let dyn = plotterDynasty {
-                for other in world.countries.ids where other != victimCountry {
+                for other in world.countries.ids where other != victimCountry && other != plotterCountry {
                     if let otherRuler = world.countries.ruler[other.index],
                        world.people.characters.dynasty[otherRuler.index] == dyn {
                         world.diplomacy.modifyOpinion(of: victimCountry, by: other, delta: PlotModel.exileFamilyOpinion)
@@ -549,7 +549,7 @@ public enum PlotSystem {
             if plotterCountry != victimCountry {
                 world.diplomacy.modifyOpinion(of: victimCountry, by: plotterCountry, delta: PlotModel.forgiveOpinionGain)
             }
-            for other in world.countries.ids where other != victimCountry {
+            for other in world.countries.ids where other != victimCountry && other != plotterCountry {
                 if world.areNeighbors(victimCountry, other) {
                     world.diplomacy.modifyOpinion(of: victimCountry, by: other, delta: PlotModel.forgiveOpinionGain / 2)
                 }
