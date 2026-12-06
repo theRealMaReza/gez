@@ -605,16 +605,17 @@ screen: mock-ups first, the owner picks.
 - [x] D. **The computer offers peace:** white peace or status quo when a
   war stalls, and sensible offers when it is losing.
 
-### Phase 23: Plots and intrigue (CK3 style)
-- [ ] A. Plot engine: monthly progress from the plotter's skill and
-  helpers, secrecy, chance of being found out (all through `GameRandom`).
-- [ ] B. **Full set of plots:** murder, claim a throne, coup by nobles,
+### Phase 23: Plots and intrigue (CK3 style) (engine & AI ✅ PRs #204, #208; UI awaiting mock-ups)
+- [x] A. Plot engine: monthly progress from the plotter's skill and
+  helpers, secrecy, chance of being found out (all through `GameRandom`,
+  own split stream).
+- [x] B. **Full set of plots:** murder, claim a throne, coup by nobles,
   sway or seduce a ruler, blackmail with secrets found.
-- [ ] C. **Everyone plots:** the player, computer rulers, nobles, heirs
+- [x] C. **Everyone plots:** the player, computer rulers, nobles, heirs
   and rivals, including against the player.
-- [ ] D. **Found out:** an event lets the victim imprison, execute,
+- [x] D. **Found out:** an event lets the victim imprison, execute,
   exile or forgive the plotter; other rulers' opinion follows the choice.
-- [ ] E. Plots screen (mock-ups first).
+- [ ] E. Plots screen and "found out" event UI (mock-ups from Claude first).
 
 ### Phase 24: Spies
 - [ ] A. **Spy networks** built in a country over months (EU4); the

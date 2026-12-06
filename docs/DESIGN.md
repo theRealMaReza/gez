@@ -1882,7 +1882,54 @@ build v0.5 after all of them.
 - **Plots:** full CK3 set (murder, claim a throne, coup, sway or seduce,
   blackmail); everyone plots, including against the player; when found
   out, the victim chooses (imprison, execute, exile, forgive) and others'
-  opinion follows.
+  opinion follows. Engine & AI built (Phase 23, Gemini, PRs #204 & #208,
+  6 Dec 2026); UI awaits Claude's mock-ups.
+
+### Phase 23: plots and intrigue as built (owner's picks, 6 Dec 2026)
+- **Measured CK3 pace (`PlotModel`, `PlotSystem`):** base progress 4.5%/month
+  (1.5–16%/month with plotter Intrigue vs target/Spymaster defense and
+  helpers), so typical plots take 1–2 years. Success at 100% progress caps
+  at **85%** (10–85%). Secrecy starts around 85, drops by 7 per recruited
+  helper, and drives monthly discovery risk `(100 − secrecy) × 0.0018`,
+  boosted +20% when the target's Spymaster is on home defense.
+- **Own RNG stream & struct-of-arrays (`IntrigueState`):** plots, secrets,
+  hooks, prisoners, and exiles live in SoA tables and draw exclusively from
+  `World.beginPlotRandom` / `endPlotRandom`, keeping all other systems' luck
+  unchanged. Save format bumped to **v7** (older saves refused).
+- **Full set of plots:** **Murder** (kills target, creates `.murderer`
+  secret), **Claim Throne** (25-year `CasusBelli.succession` + capital
+  claim), **Noble Coup** (deposes and imprisons ruler, installs plotter,
+  −1 stability, or triggers noble revolt), **Sway** (+20 favour/opinion),
+  **Seduce** (+35 favour, +25 opinion, creates `.adulterer` secrets for
+  both), **Blackmail** (requires a known secret; grants a 10-year **Hook**
+  to demand up to 50 ducats, force target to abandon their plot against you,
+  or force them to join your plot as a helper).
+- **Secrets (real deeds + Spymaster digging):** secrets come from actual
+  deeds (murder, affair, uncovered conspiracy, illegitimate birth) and from
+  assigning your Spymaster to dig at a foreign court (`setSpymasterDigTarget`;
+  default `nil` = home defense).
+- **Folded vassal plot:** removed the old flat 1%/month `VassalSystem.plot`
+  roll; scheming vassals below −50 opinion with Intrigue 8+ now start real
+  Murder plots through `PlotSystem`.
+- **Found out punishments (balanced CK3 trade-offs):** **Imprison** (locks
+  plotter up cleanly, revokes vassal holdings if same realm, −10 foreign
+  opinion), **Execute** (kills plotter, +5 prestige, −20 dynasty/plotter
+  country opinion, −15 favour/opinion with Kind/Just vassals and rulers),
+  **Exile** (strips holdings and personal gold to crown, moves to foreign
+  court, −5 family/plotter country opinion), **Forgive** (+5 prestige, +15
+  opinion/favour with vassals and plotter country, +7 with neighbours).
+- **Computer plotting (`PlotAISystem`) & warnings:** computer rulers,
+  disgruntled great vassals, ambitious heirs, and rivals plot by the exact
+  same rules against AI and human players (no special cap). When a target's
+  Spymaster beats the suspicion roll (2.5× discovery chance at ≥ 25%
+  progress), a `plotSuspected` warning alert fires; full exposure raises
+  `plotDiscovered` and queues `PendingPlotDiscovery` for human victims.
+- **Multiplayer:** all player actions (`startPlot`, `abandonPlot`,
+  `invitePlotHelper`, `setSpymasterDig`, `useHook`, `resolvePlotDiscovery`)
+  go through `PlayerOrder` / `OrderExecutor`, and `intrigue` is hashed in
+  `WorldChecksum`.
+- **UI (pending):** Plots screen and "Found out" event pop-up await Claude's
+  mock-ups for the owner to pick first.
 - **Spies:** EU4 networks plus the CK3 spymaster's skill; see through fog,
   steal technology, sabotage and unrest, help plots and claims.
 - **Great Powers:** EU5 perks and duties and ranking screen, plus EU4's
