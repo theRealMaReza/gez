@@ -588,6 +588,86 @@ systems, claims, diplomats, cultures and languages. Moved here from Phase
      `docs/BALANCE_REPORT.md` and updated DESIGN, ROADMAP, HANDOFF, STATUS.
 - **Play-test build "Fatih" (`v0.3-fatih`, Gemini, 4 Dec 2026) ✅**: fixed the Missions window top banner clip and partial `owns_all` requirement wording and set `GameVersion.current = "0.3"` (#181); verified Mac/Windows EOS staging (`stage_eos.sh`), wax-seal icon, and startup on `main` (`dd642df0`, CI run `47470578263`, including Phase 19 multiplayer #172–#180/#182); tagged `v0.3-fatih` and published `Gez-Mac.zip` (127 MiB), `Gez-Windows.zip` (116 MiB) and `Gez-Linux.tar.gz` (102 MiB) via `theRealMaReza.github.io` Releases.
 
+### Phases 22–28: after the v0.5 changes (owner, 5 Dec 2026)
+Asked as multiple-choice questions on 5 Dec 2026; details in DESIGN
+"Phases 22–28". **Who builds each phase: the owner decides** (none
+assigned). **Play-test build v0.5 comes after all of them.** Every new
+screen: mock-ups first, the owner picks.
+
+### Phase 22: Peace deals
+- [ ] A. **Will they accept?** An accept/refuse meter with the reasons
+  (war score, who is winning, alliances, their fears) before you send.
+- [ ] B. **More demands:** money over years (reparations), break
+  alliances, release nations, make subject, change religion, humiliate,
+  alongside provinces and gold.
+- [ ] C. **Separate peace:** make peace with one enemy in a war while
+  fighting the others.
+- [ ] D. **The computer offers peace:** white peace or status quo when a
+  war stalls, and sensible offers when it is losing.
+
+### Phase 23: Plots and intrigue (CK3 style)
+- [ ] A. Plot engine: monthly progress from the plotter's skill and
+  helpers, secrecy, chance of being found out (all through `GameRandom`).
+- [ ] B. **Full set of plots:** murder, claim a throne, coup by nobles,
+  sway or seduce a ruler, blackmail with secrets found.
+- [ ] C. **Everyone plots:** the player, computer rulers, nobles, heirs
+  and rivals, including against the player.
+- [ ] D. **Found out:** an event lets the victim imprison, execute,
+  exile or forgive the plotter; other rulers' opinion follows the choice.
+- [ ] E. Plots screen (mock-ups first).
+
+### Phase 24: Spies
+- [ ] A. **Spy networks** built in a country over months (EU4); the
+  council's **spymaster's skill** makes it faster and safer (CK3).
+- [ ] B. Actions: **see through fog of war**, **steal technology**,
+  **sabotage and unrest** (back rebels, damage buildings or reputation),
+  **help plots and claims** (faster claims, better plot odds).
+- [ ] C. Being caught: opinion and trust drop; repeated spying can give
+  a reason for war.
+- [ ] D. Spies screen (mock-ups first).
+
+### Phase 25: Great Powers and Ages
+- [ ] A. **Great Powers (EU5 + EU4 mix):** top 8 by score; perks (more
+  diplomats, prestige), the right to **intervene in other wars** and a
+  **stronger say in peace**, and **duties** (lose prestige for ignoring
+  a call); a ranking screen.
+- [ ] B. **Ages:** Discovery, Reformation, Absolutism, Revolutions. Each
+  **changes some rules** and has **goals** that earn splendor for age
+  bonuses (EU4).
+
+### Phase 26: Console and cheats
+- [ ] A. **Console on the ~ key** (EU4 style), typed commands with help
+  and auto-complete.
+- [ ] B. Commands: **resources** (money, manpower, prestige, stability,
+  legitimacy, tech), **map and countries** (give or take provinces,
+  annex, release, play as any country), **characters and events** (kill
+  or make a ruler, fire any event, finish missions, start or end wars),
+  **view and debug** (reveal fog, show AI plans, speed, stats).
+- [ ] C. Rules: **using a cheat turns off achievements** for that game;
+  the console is **locked in ironman** and **in multiplayer**.
+
+### Phase 27: Custom nations
+- [ ] A. **Designer:** name, map colour, **flag from patterns, emblems
+  and colours**; **religion, culture, ethnic group, court language**;
+  **government, rank, ruler and heir** (names, skills, dynasty);
+  **starting tech and mission tree style**.
+- [ ] B. **Land taken from others:** pick provinces anywhere (up to a
+  limit); they leave their owners.
+- [ ] C. **Point budget** (provinces, ruler skill, rank, tech cost
+  points) with a **sandbox switch** to remove the limit.
+- [ ] D. Allowed **in multiplayer and ironman**; achievements only within
+  the point budget. Saved designs to reuse.
+- [ ] E. Designer screens (mock-ups first).
+
+### Phase 28: Ironman and achievements
+- [ ] A. **Ironman (EU4 style):** a New Game choice; one save, autosaved,
+  no reloading; console locked.
+- [ ] B. **About 40 achievements:** easy, historical (Restore Rome,
+  Survive as Byzantium …) and very hard; they **count only in ironman**
+  (and not after cheats or an over-budget custom nation). An
+  achievements screen; more later.
+- [ ] C. Then **play-test build v0.5** with everything since v0.4.
+
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).
 - Playable naval battles, iCloud saves, guided tutorial, music: not wanted
