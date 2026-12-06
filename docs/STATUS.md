@@ -4,7 +4,7 @@ The short version of `docs/HANDOFF.md` and `docs/ROADMAP.md`, mirrored to
 the claude.ai Project as `claude/STATUS.md`. Everything else lives in the
 repo (`theRealMaReza/gez`): read only the parts a task needs.
 
-Last updated: 5 December 2026 (**v0.5 work ✅**: province tabs #193, war preview with allies #194, fog of war #195, suggested trade #196; before that **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
+Last updated: 6 December 2026 (**Phase 22 Peace deals ✅** #200–#202: humiliate, change religion, status quo, EU4 separate peace, accept meter with advice, the computer offers peace, new peace window (pick A), Run 15 balance 6/6; before that **v0.5 work ✅**: province tabs #193, war preview with allies #194, fog of war #195, suggested trade #196; before that **Play-test build "Skanderbeg" (`v0.4-skanderbeg`) released ✅**: dark UI, alerts, trade fixes, flags, multiplayer screens; live at `https://therealmareza.github.io`; game-repo tag still to push from the Mac; before that 4 December: **Play-test build "Fatih" (`v0.3-fatih`)
 released ✅**: tagged on `main` at `dd642df0`, published for Mac, Windows
 and Linux at `https://therealmareza.github.io` / `theRealMaReza.github.io`
 Releases with EOS online play and wax-seal icon, replacing Kayser; includes
@@ -314,9 +314,22 @@ Trees ✅** Gemini PRs #162/#165/#166/#167/#168/#181, **Phase 20.9 ✅**, and
   Profit/Shortages, Stop) (#196). Decisions: DESIGN "After playing v0.4";
   Project `claude/V05_DECISIONS.md`.
 
+- **Phase 22 Peace deals ✅** (Claude, 5–6 Dec 2026, PRs #200–#202):
+  new demands **humiliate** (prestige swap, 15%), **change religion**
+  (holy wars only), **status quo** (keep occupied cores and claims);
+  **separate peace** by the EU4 rule (a leader may pick any enemy; an
+  ally only white peace with the enemy leader). This fixed an ally's
+  peace ending the whole war. An **accept meter** with reasons and advice
+  ("6 points short: drop Kruje"). The **computer offers peace** to
+  players every 6 months: white peace or status quo when stalled, two
+  thirds of the war score when losing, a way out for players fighting as
+  allies. It also makes separate peace with beaten enemy allies. The new
+  **peace window** is the owner's pick A. Run 15 balance: 6/6 games to
+  1550. Details: DESIGN "Phase 22: peace deals as built".
+
 ## Next
-0. **Planned (owner, 5 Dec 2026): Phases 22–28** in ROADMAP: peace deals,
-   plots, spies, Great Powers and Ages, console and cheats, custom
+0. **Planned (owner, 5 Dec 2026): Phases 22–28** in ROADMAP: peace deals
+   ✅, then plots, spies, Great Powers and Ages, console and cheats, custom
    nations, ironman and achievements (in that order). The owner decides
    who builds each; **play-test build v0.5 after all of them.** Decisions:
    DESIGN "Phases 22–28"; Project `claude/PHASES_22_28_DECISIONS.md`.

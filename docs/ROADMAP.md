@@ -594,15 +594,15 @@ Asked as multiple-choice questions on 5 Dec 2026; details in DESIGN
 assigned). **Play-test build v0.5 comes after all of them.** Every new
 screen: mock-ups first, the owner picks.
 
-### Phase 22: Peace deals
-- [ ] A. **Will they accept?** An accept/refuse meter with the reasons
+### Phase 22: Peace deals ✅ (Claude, PRs #200, #201, #202; 5–6 Dec 2026)
+- [x] A. **Will they accept?** An accept/refuse meter with the reasons
   (war score, who is winning, alliances, their fears) before you send.
-- [ ] B. **More demands:** money over years (reparations), break
+- [x] B. **More demands:** money over years (reparations), break
   alliances, release nations, make subject, change religion, humiliate,
   alongside provinces and gold.
-- [ ] C. **Separate peace:** make peace with one enemy in a war while
+- [x] C. **Separate peace:** make peace with one enemy in a war while
   fighting the others.
-- [ ] D. **The computer offers peace:** white peace or status quo when a
+- [x] D. **The computer offers peace:** white peace or status quo when a
   war stalls, and sensible offers when it is losing.
 
 ### Phase 23: Plots and intrigue (CK3 style)
