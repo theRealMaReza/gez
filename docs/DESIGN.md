@@ -1969,9 +1969,66 @@ build v0.5 after all of them.
 - **Spies:** EU4 networks plus the CK3 spymaster's skill; see through fog,
   steal technology, sabotage and unrest, help plots and claims.
 - **Great Powers:** EU5 perks and duties and ranking screen, plus EU4's
-  right to intervene in wars and a stronger say in peace.
+  right to intervene in wars and a stronger say in peace. **Built (Phase 25,
+  6 Dec 2026, PRs #205, #211), details below.**
 - **Ages:** Discovery, Reformation, Absolutism, Revolutions, each with
-  rule changes and goals that earn splendor for age bonuses.
+  rule changes and goals that earn splendor for age bonuses. **Built (Phase 25,
+  6 Dec 2026, PRs #210, #211), details below.**
+
+### Phase 25: Great Powers and Ages as built (owner's picks, 6 Dec 2026)
+- **Great Power score (owner's pick: balanced mix):** independent landed realms
+  only; `development (+ 50% of direct subjects' development) + army (1.5 per
+  1,000 soldiers) + monthly income (×2.0) + total tech (×8.0 per level)`.
+  Ranked monthly (`GreatPowersSystem.refreshRankings`), deterministic tie-break
+  by development then country index.
+- **Perks, duties & grace period (owner's pick):**
+  - **Diplomats:** `#1–#4` gain **+2 diplomats**, `#5–#8` gain **+1 diplomat**
+    (`DiplomatCapacityComponents.greatPowerBonus`).
+  - **Prestige:** monthly prestige scales from **+0.50/mo at #1** down to
+    **+0.15/mo at #8** (`FaithSystem.runMonthly`).
+  - **Grace period:** dropping out of the top 8 grants **60 months (5 years)**
+    of grace (effective rank `#8` perks); lost immediately if annexed or
+    subjugated.
+  - **Duty:** declining (or letting expire after 60 days) a call to arms costs
+    a Great Power **−25 prestige** on top of the broken alliance / trust loss.
+    Human allies receive a `PendingCallToArms` answered via
+    `PlayerOrder.answerCallToArms`.
+- **War intervention (owner's pick: balance of power):** a Great Power with no
+  truce against the enemy war leader may intervene via
+  `PlayerOrder.interveneInWar` when (a) both sides have Great Powers and the
+  enemy side has strictly more (e.g. 2 vs 1), OR (b) a Great Power is beating a
+  smaller non-GP realm in reach (neighbour or same region) by **25%+ war score**.
+  AI Great Powers intervene sparingly (12%/mo when not already at war, army ≥ 8k,
+  total GPs in war < 3, hostile opinion ≤ −25 or AE ≥ 25).
+- **Stronger say in peace (owner's pick):** **+10** accept-meter clout against
+  non-Great Powers (**+5** against lower-ranked Great Powers) in
+  `evaluatePeaceOffer`, plus **15% cheaper** (`#1–#3`) or **10% cheaper**
+  (`#4–#8`) war-score demand costs against non-Great Powers in
+  `peaceDemandCost`, keeping Phase 22's EU4 separate-peace rules intact.
+- **Ages & historical triggers (owner's pick):**
+  - **Age of Discovery** (1453 – Reformation): claim fabrication work time −20%,
+    trade route profits +10%.
+  - **Age of Reformation** (starts automatically when `faith.reformationStarted`
+    triggers, ~1517–1530, until 1610): Holy War peace cost −15%, Holy War AE
+    −15%, missionary strength +25%.
+  - **Age of Absolutism** (1610 – 1710): stability cost −15%, province peace
+    cost −10%, AE monthly decay +15%.
+  - **Age of Revolutions** (1710 onward): non-accepted culture unrest +1.5,
+    tech research speed +10%, army morale +15%.
+- **Goals, splendor & bonuses (owner's pick):** 6 historical goals per Age
+  (**+1 base + +2/mo per met goal** splendor); 6 bonuses per Age (**400 splendor**
+  each, resetting when a new Age starts). Players unlock bonuses via
+  `PlayerOrder.unlockAgeBonus`; AI spends splendor deterministically through
+  `GameRandom`.
+- **Saves & determinism:** `GreatPowersState` and `AgesState` use copy-on-write
+  struct-of-arrays storage (8 bytes inline on `World`), persisted in saves
+  (**format v9**, older saves refused), and hashed in `WorldChecksum`.
+- **Screens (owner's pick A, PR #211):** one tabbed **"Great Powers & Ages"**
+  window (`GreatPowersAgesPanel.gd`, fits 1280 × 800, opened from Diplomacy,
+  Records, or a compact **AGE OF ...** pill in the top bar) with score breakdown,
+  Pending Calls to Arms, Wars Open to Intervention, and the two-column Ages
+  Goals & Bonuses page. Verified in CI screenshots `godot_1280_great_powers.png`
+  and `godot_1280_ages.png`.
 - **Console and cheats:** ~ key console (EU4 style); resources, map and
   countries, characters and events, view and debug. Cheats turn off
   achievements; console locked in ironman and multiplayer.

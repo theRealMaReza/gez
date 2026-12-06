@@ -661,3 +661,30 @@ stream (`beginPlotRandom`).
 - **Active intrigue:** ~1,620–1,755 plots started per century (~24–28%
   succeed, ~33–37% discovered and punished with ~250 imprisonments and ~150
   exiles).
+
+## Run 17 — Great Powers and Ages (Phase 25) (6 December 2026)
+
+Six AI-only games to 1550 (CI run `47634057786`, PR #210): full Phase 25
+Great Powers (`GreatPowersSystem`: score, top-8 perks/duties, 5-year grace,
+balance-of-power war intervention, peace clout/discounts) and Ages
+(`AgesSystem`: Discovery → Reformation transition via `faith.reformationStarted`,
+rule shifts, 6 goals, splendor, and AI bonus spending).
+
+| Game | Alive (1550) | Pop (M) | Wars (oldest) | Max war sides | Age (1550) | Top 8 Great Powers (1550) |
+|---|---|---|---|---|---|---|
+| Historical, seed 1 | 265 | 421.2 | 0 (0y) | 0 | Reformation | MNG, FRA, MAM, VIJ, ENG, TUR, BNG, BAH |
+| Historical, seed 2 | 246 | 421.2 | 1 (1y) | 7 | Reformation | MNG, VIJ, FRA, MAM, ENG, DEL, BAH, CAS |
+| Historical, seed 3 | 255 | 424.4 | 6 (3y) | 17 | Reformation | MNG, FRA, VIJ, ENG, MAM, HOR, CAS, JNP |
+| Free, seed 1 | 256 | 406.1 | 5 (2y) | 9 | Reformation | MNG, BAH, MAM, ENG, FRA, CAS, VIJ, DEL |
+| Free, seed 2 | 247 | 412.2 | 6 (1y) | 17 | Reformation | MNG, FRA, VIJ, JNP, ENG, BAH, CAS, MTP |
+| Free, seed 3 | 250 | 415.3 | 3 (3y) | 6 | Reformation | MNG, VIJ, ENG, MAM, FRA, BNG, JNP, BAH |
+
+- **6/6 games reached 1550** with 0 crashes.
+- **Great Powers change over time:** starting from `MNG, FRA, TUR, ENG, MAM,
+  CAS, VIJ, BAH` in 1453, seven different rising realms (`DEL`, `BNG`, `JNP`,
+  `QAR`, `MTP`, `HOR`) broke into the top 8 across the 6 runs.
+- **Intervening does not create world wars:** 0–6 active wars in 1550 (oldest
+  war 0–3 years), normal belligerent sizes (0–17 including subjects/allies).
+- **Small realms survive as before:** 246–265 realms alive in 1550 (Run 16:
+  241–268), 406–424M world population, and all 6/6 games transitioned cleanly
+  from Discovery into the Age of Reformation.
