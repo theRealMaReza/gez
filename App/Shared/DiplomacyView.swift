@@ -375,7 +375,7 @@ struct WarsOverviewPanel: View {
 
     @ViewBuilder
     private func incomingOffersSection(_ player: CountryID) -> some View {
-        let offers = model.world.diplomacy.pendingPeaceOffers.filter { $0.loser == player }
+        let offers = model.world.diplomacy.pendingPeaceOffers(for: player)
         if !offers.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Incoming Peace Offers").font(.caption.bold()).foregroundStyle(.red)

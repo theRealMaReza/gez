@@ -367,7 +367,7 @@ public enum OrderExecutor {
             case .failure(let err): return .refused(err.message)
             }
         case let .respondToPeace(warID, accept):
-            guard let offer = w.diplomacy.pendingPeaceOffers.first(where: { $0.warID == warID && $0.loser == p }) else {
+            guard let offer = w.diplomacy.pendingPeaceOffers(for: p).first(where: { $0.warID == warID }) else {
                 return invalid
             }
             s.respondToPendingPeaceOffer(offer, accept: accept)

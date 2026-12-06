@@ -147,7 +147,7 @@ struct TopBar: View {
                 .buttonStyle(.plain)
                 .help("Alliances, treaties, coalitions and war declarations")
                 let playerWarsCount = model.world.diplomacy.activeWars(for: player).count
-                let pendingPeaceCount = model.world.diplomacy.pendingPeaceOffers.filter { $0.loser == player }.count
+                let pendingPeaceCount = model.world.diplomacy.pendingPeaceOffers(for: player).count
                 Button {
                     model.showDiplomacy = false
                     model.showWars.toggle()
