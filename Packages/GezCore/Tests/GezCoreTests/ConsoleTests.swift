@@ -75,13 +75,13 @@ final class ConsoleTests: XCTestCase {
     func testMapAndCountryCommands() throws {
         let s = try makeSession(tag: "TUR")
         let tur = try XCTUnwrap(s.playerCountry)
-        let byz = try XCTUnwrap(s.world.countries.id(forTag: "BYZ"))
+        let mor = try XCTUnwrap(s.world.countries.id(forTag: "MOR"))
         let ven = try XCTUnwrap(s.world.countries.id(forTag: "VEN"))
 
         // give_province / own & take_province
-        let byzProvs = s.world.provinces(ownedBy: byz)
-        XCTAssertFalse(byzProvs.isEmpty)
-        let targetProv = byzProvs[0]
+        let morProvs = s.world.provinces(ownedBy: mor)
+        XCTAssertFalse(morProvs.isEmpty)
+        let targetProv = morProvs[0]
 
         let rGive = s.executeConsoleCommand("give_province \(targetProv.index) VEN")
         XCTAssertTrue(rGive.succeeded, rGive.output)
@@ -96,19 +96,19 @@ final class ConsoleTests: XCTestCase {
         let rAnnexSelf = s.executeConsoleCommand("annex TUR")
         XCTAssertFalse(rAnnexSelf.succeeded)
 
-        // Pick a small country to annex and then release from its cores.
-        let rAnnex = s.executeConsoleCommand("annex BYZ")
-        if !s.world.provinces(ownedBy: byz).isEmpty {
+        // Annex Morea and then release it from its cores.
+        let rAnnex = s.executeConsoleCommand("annex MOR")
+        if !s.world.provinces(ownedBy: mor).isEmpty {
             XCTAssertTrue(rAnnex.succeeded, rAnnex.output)
         }
-        XCTAssertTrue(s.world.provinces(ownedBy: byz).isEmpty)
+        XCTAssertTrue(s.world.provinces(ownedBy: mor).isEmpty)
 
-        // release (BYZ has cores on its former provinces)
-        s.simulation.world.provinces.cores[targetProv.index].insert(byz)
-        let rRelease = s.executeConsoleCommand("release BYZ")
+        // release (MOR has cores on its former provinces)
+        s.simulation.world.provinces.cores[targetProv.index].insert(mor)
+        let rRelease = s.executeConsoleCommand("release MOR")
         XCTAssertTrue(rRelease.succeeded, rRelease.output)
-        XCTAssertFalse(s.world.provinces(ownedBy: byz).isEmpty)
-        XCTAssertNotNil(s.world.countries.ruler[byz.index])
+        XCTAssertFalse(s.world.provinces(ownedBy: mor).isEmpty)
+        XCTAssertNotNil(s.world.countries.ruler[mor.index])
         XCTAssertFalse(s.executeConsoleCommand("release ZZZ").succeeded)
 
         // tag / play
