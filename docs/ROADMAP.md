@@ -668,6 +668,29 @@ screen: mock-ups first, the owner picks.
   achievements screen; more later.
 - [ ] C. Then **play-test build v0.5** with everything since v0.4.
 
+### Phase 29: Portraits and genes (full-body 3D people)
+- [x] A. **Blender workshop and prototype:** Blender + MPFB2 (CC0 assets)
+  scripts in `tools/portraits/` + CI workflow `.github/workflows/portraits.yml`
+  exporting base human (shape keys + rig) and modular outfits/hair/beards/regalia;
+  Godot prototype rendering five characters (Mehmed II, Bayezid at 5, grandson,
+  old pope, Ming official) full-body and cropped in three visual styles for the
+  owner to pick (owner picked **Style B**, 36 diploid genes, gentle CK3-lite
+  congenital traits, and 6 role poses).
+- [ ] B. **Genes and real-people data:** pure-Swift struct-of-arrays genes in
+  `GezCore` (diploid mother/father alleles, dominant/recessive, small mutations,
+  rare inherited traits, life-driven weight, all via `GameRandom`, saved with
+  raised save format); researched historical appearance data for real 1453
+  characters with sources and confidence (`recorded`/`likely`/`unknown`),
+  unrecorded ancestor generation matching children, and regional variety;
+  unit tests in `Packages/GezCore/Tests`.
+- [ ] C. **Full-body 3D portraits & wardrobe:** full regional outfits, headwear,
+  regalia, hair, beards, poses by role, faith/rank frames and backgrounds,
+  overlays (scars, eye-patch, illness, mourning, prisoners/exiles), on-demand
+  cached SubViewport renderer in Godot measured on M1 8 GB.
+- [ ] D. **Screens & CI verification:** Court and Diplomacy full-body & cropped
+  portraits, portrait gallery (full body and small), 3-generation family shot,
+  ageing shot (5/30/70), big courts dress shots, and 1280 × 800 checks.
+
 ### Backlog (decide later)
 - **Windows** version: decided, through Godot (Phase 8.5).
 - Playable naval battles, iCloud saves, guided tutorial, music: not wanted

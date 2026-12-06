@@ -71,3 +71,13 @@
   licences in `data/heraldry/credits.json`) into a gold-rimmed shield of its
   region's shape. Portraits are made from parts drawn by
   `tools/uiart/portrait_art.py` (project work).
+- **3D character portraits (Phase 29):**
+  - **MakeHuman / MPFB2 (MakeHuman Plugin for Blender v2.0.18)** base human
+    mesh, rig (`game_engine`), and facial/body morph targets
+    (`https://github.com/makehumancommunity/mpfb2`), bundled assets licensed
+    under **CC0 1.0 Universal (Public Domain)** (`LICENSE.ASSETS.md`). Build
+    scripts in `tools/portraits/` run headless in Blender/CI and export only
+    the CC0 derived meshes to `godot/assets/portraits/`.
+  - **Historical outfits, headwear, hair, beards, and regalia** in
+    `tools/portraits/build_wardrobe.py`: procedurally built in code for this
+    game (project work, CC0 / MIT).
