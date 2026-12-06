@@ -491,12 +491,14 @@ public struct Diplomacy: Sendable, Codable {
         }
         let missionBonus = world.missions.extraDiplomats(for: country)
         let gpBonus = GreatPowerRules.diplomatBonus(forRank: world.greatPowers.effectiveRank(country))
+        let ageBonus = world.ages.extraDiplomats(for: country)
         return DiplomatCapacityComponents(
             base: base,
             chancellorBonus: chancellorBonus,
             missionBonus: missionBonus,
             greatPowerBonus: gpBonus,
-            total: base + chancellorBonus + missionBonus + gpBonus
+            ageBonus: ageBonus,
+            total: base + chancellorBonus + missionBonus + gpBonus + ageBonus
         )
     }
 

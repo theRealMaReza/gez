@@ -60,12 +60,13 @@ public enum DiplomacySystem {
         }
 
         // 2. Aggressive expansion decay: decay ~2.0 per year (~0.17 per month)
-        // Scaled by ruler diplomacy skill: +2% decay speed per point of diplomacy
-        var decayByCountry = [Double](repeating: 0.17, count: n)
+        // Scaled by ruler diplomacy skill: +2% decay speed per point of diplomacy, and Age of Absolutism (+15%)
+        let ageDecayMult = world.ages.aeDecayMultiplier()
+        var decayByCountry = [Double](repeating: 0.17 * ageDecayMult, count: n)
         for cid in 0..<n {
             if let rulerID = world.countries.ruler[cid] {
                 let dip = world.people.characters.skills[rulerID.index][Skill.diplomacy.rawValue]
-                decayByCountry[cid] = 0.17 * (1.0 + Double(dip) * 0.02)
+                decayByCountry[cid] = 0.17 * (1.0 + Double(dip) * 0.02) * ageDecayMult
             }
         }
         for idx in 0..<world.diplomacy.aggressiveExpansion.count {

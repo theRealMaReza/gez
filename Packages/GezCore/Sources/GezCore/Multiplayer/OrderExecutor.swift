@@ -367,6 +367,11 @@ public enum OrderExecutor {
             case .valid(let reason): return OrderResult(ok: true, text: reason)
             case .invalid(let reason): return .refused(reason)
             }
+        case let .unlockAgeBonus(index):
+            switch s.unlockAgeBonus(index) {
+            case .valid: return .done
+            case .invalid(let reason): return .refused(reason)
+            }
         case let .proposePeace(warID, target, provs, indemnity, reparations, subjectMode, release, annul, humiliate, religion):
             guard let war = w.diplomacy.wars.first(where: { $0.id == warID }), war.isParticipant(p) else {
                 return .refused("War not found.")

@@ -219,7 +219,7 @@ public enum GovernmentSystem {
         let sites = c.index < world.faith.holySiteCountHeld.count ? world.faith.holySiteCountHeld[c.index] : 0
         let lawMod = world.government.modifier(c, .stabilityCost)
         let holyDiscount = min(FaithModel.maxHolySiteStabilityDiscount, Double(sites) * FaithModel.holySiteStabilityDiscount)
-        let costFactor = max(0.3, 1 + lawMod - holyDiscount)
+        let costFactor = max(0.3, (1 + lawMod - holyDiscount) * world.ages.stabilityCostMultiplier())
         let total = base * stabilityScaling * costFactor
         return StabilityCostComponents(
             base: base,

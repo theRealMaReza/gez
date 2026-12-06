@@ -90,6 +90,9 @@ struct BalanceRunTests {
         if !techs.isEmpty {
             print("\(p) tech_total_min=\(techs.first!) median=\(techs[techs.count / 2]) max=\(techs.last!)")
         }
+        let gpTags = w.greatPowers.topEight.map { w.countries.tag[$0.index] }.joined(separator: ",")
+        let maxBelligerents = wars.map { $0.attackers.count + $0.defenders.count }.max() ?? 0
+        print("\(p) great_powers=\(gpTags) age=\(w.ages.currentAge.key) max_war_sides=\(maxBelligerents)")
         var counts = [Int](repeating: 0, count: ChronicleEventKind.allCases.count)
         let ev = w.history.events
         for i in eventsFrom..<ev.count { counts[Int(ev.kind[i])] += 1 }

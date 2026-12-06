@@ -469,6 +469,8 @@ public struct World: Sendable {
     public var intrigue = IntrigueState()
     /// Phase 25: Great Powers rankings, scores, and grace periods.
     public var greatPowers = GreatPowersState()
+    /// Phase 25: Historical Ages, goals, splendor, and unlocked bonuses.
+    public var ages = AgesState()
 
     public init(map: MapInfo = MapInfo(width: 1, height: 1, pixelsPerDegree: 1, longitudeMin: 0, latitudeMax: 0)) {
         self.map = map

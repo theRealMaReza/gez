@@ -170,6 +170,10 @@ extension Diplomacy {
                 loserRank: world.greatPowers.effectiveRank(loser)
             )
             cost *= recipientMult
+            cost *= world.ages.provincePeaceCostMultiplier(for: recipient, against: loser, in: world)
+            if war.casusBelli == .holyWar {
+                cost *= world.ages.holyWarPeaceCostMultiplier()
+            }
             return min(100, max(3, Int(cost.rounded())))
 
         case .returnCore(let pid, let recipient):
@@ -184,6 +188,10 @@ extension Diplomacy {
                 loserRank: world.greatPowers.effectiveRank(loser)
             )
             cost *= recipientMult
+            cost *= world.ages.provincePeaceCostMultiplier(for: recipient, against: loser, in: world)
+            if war.casusBelli == .holyWar {
+                cost *= world.ages.holyWarPeaceCostMultiplier()
+            }
             return min(100, max(3, Int(cost.rounded())))
 
         case .ducatIndemnity(let amount):
@@ -355,7 +363,9 @@ extension Diplomacy {
             }
         }
         let aeAdminMult = max(0.5, 1.0 - world.techEffects(offer.winner, track: .administrative).adminEff)
-        return totalAE * aeAdminMult
+        let ageAEMult = world.ages.peaceAEMultiplier(for: offer.winner)
+            * (war.casusBelli == .holyWar ? world.ages.holyWarAEMultiplier() : 1.0)
+        return totalAE * aeAdminMult * ageAEMult
     }
 
     /// Evaluates whether the losing country accepts a proposed peace offer.

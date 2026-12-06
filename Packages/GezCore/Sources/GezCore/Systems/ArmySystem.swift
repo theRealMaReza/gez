@@ -1829,7 +1829,8 @@ public enum ArmySystem {
                     for rIdx in world.military.armies.regiments[i].indices {
                         var reg = world.military.armies.regiments[i][rIdx]
                         let u = world.military.unit(reg.type)
-                        let maxMorale = u.morale + world.techEffects(owner, track: .military).landMorale
+                        let maxMorale = (u.morale + world.techEffects(owner, track: .military).landMorale)
+                            * world.ages.armyMoraleMultiplier(for: owner)
                         reg.morale = min(maxMorale, reg.morale + 0.5)
                         if isFriendly && reg.men < u.maxMen {
                             let needed = u.maxMen - reg.men
