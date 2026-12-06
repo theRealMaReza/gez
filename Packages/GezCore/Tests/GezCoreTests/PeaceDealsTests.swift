@@ -39,6 +39,8 @@ final class PeaceDealsTests: XCTestCase {
         world.countries.prestige[s.cas.index] = 10
         world.countries.prestige[s.nav.index] = 10
         world.government.stability[s.nav.index] = 1
+        // A war already leaves Navarre at the lowest opinion; start from neutral.
+        world.diplomacy.setOpinion(of: s.cas, by: s.nav, value: 0)
         let opinionBefore = world.diplomacy.opinion(of: s.cas, by: s.nav)
 
         let res = world.executePeaceTreaty(PeaceOffer(warID: s.war.id, winner: s.cas, loser: s.nav, demands: [.humiliate]),
@@ -208,8 +210,10 @@ final class PeaceDealsTests: XCTestCase {
             XCTAssertTrue(ok.dropDemands.isEmpty)
         }
 
-        // Humiliate (15) plus a vassal demand they cannot afford: dropping the vassal demand is enough.
-        let big = PeaceOffer(warID: s.war.id, winner: s.cas, loser: s.nav, demands: [.humiliate, .makeVassal])
+        // Far more than 5% war score buys (humiliate 15, vassal, reparations 10): they refuse,
+        // and the advice names what to drop.
+        let big = PeaceOffer(warID: s.war.id, winner: s.cas, loser: s.nav,
+                             demands: [.humiliate, .makeVassal, .warReparations, .ducatIndemnity(amount: 250)])
         let advice = world.diplomacy.peaceAdvice(big, date: later, in: world)
         XCTAssertFalse(advice.evaluation.willAccept)
         XCTAssertGreaterThan(advice.shortBy, 0)
