@@ -150,7 +150,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 6
+    public static let currentFormatVersion = 7
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -329,6 +329,8 @@ public struct SaveSnapshot: Sendable, Codable {
     public var fogOfWar: Bool
     /// Game-managed trade settings (v0.5, format 6).
     public var tradeAuto: TradeAutomationState
+    /// Great Powers rankings, scores, and grace periods (Phase 25, format 7).
+    public var greatPowers: GreatPowersState
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -501,6 +503,7 @@ public struct SaveSnapshot: Sendable, Codable {
         self.missions = w.missions
         self.fogOfWar = w.fogOfWar
         self.tradeAuto = w.tradeAuto
+        self.greatPowers = w.greatPowers
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -729,6 +732,8 @@ public struct SaveSnapshot: Sendable, Codable {
         FormableSystem.reapplyIdentity(&w)
         w.missions = missions
         w.missions.resize(countries: w.countries.count)
+        w.greatPowers = greatPowers
+        w.greatPowers.resize(countries: w.countries.count)
 
         return Simulation(
             restoringWorld: w,

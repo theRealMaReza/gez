@@ -350,7 +350,22 @@ public enum OrderExecutor {
             guard let aid = country(ally) else { return .refused("Invalid ally.") }
             switch s.callAllyToWar(aid, warID: war) {
             case .accepted: return OrderResult(ok: true, text: "\(w.countries.name[aid.index]) joined the war.")
+            case .pending: return OrderResult(ok: true, text: "Call to arms sent to \(w.countries.name[aid.index]).")
             case .declined(let reasons): return .refused(reasons.isEmpty ? "Declined" : reasons.joined(separator: "; "))
+            }
+        case let .answerCallToArms(war, accept):
+            switch s.answerCallToArms(warID: war, accept: accept) {
+            case .accepted: return OrderResult(ok: true, text: "Joined the war.")
+            case .pending: return .done
+            case .declined(let reasons):
+                if !accept { return OrderResult(ok: true, text: "Declined the call to arms.") }
+                return .refused(reasons.isEmpty ? "Declined" : reasons.joined(separator: "; "))
+            }
+        case let .interveneInWar(war, sideRaw):
+            guard let side = WarSide(rawValue: sideRaw) else { return .refused("Invalid war side.") }
+            switch s.interveneInWar(warID: war, side: side) {
+            case .valid(let reason): return OrderResult(ok: true, text: reason)
+            case .invalid(let reason): return .refused(reason)
             }
         case let .proposePeace(warID, target, provs, indemnity, reparations, subjectMode, release, annul, humiliate, religion):
             guard let war = w.diplomacy.wars.first(where: { $0.id == warID }), war.isParticipant(p) else {

@@ -887,11 +887,11 @@ public final class GameSession {
             for other in simulation.world.countries.ids where other != p && other != target {
                 if simulation.world.diplomacy.areAllies(target, other)
                     || simulation.world.diplomacy.hasTreaty(.guarantee, between: other, and: target) {
-                    _ = simulation.world.callToArms(caller: target, ally: other, warID: war.id)
+                    _ = simulation.world.callToArms(caller: target, ally: other, warID: war.id, date: date)
                 }
             }
             for ally in Set(callAllies).sorted(by: { $0.index < $1.index }) where ally != p && ally != target {
-                _ = simulation.world.callToArms(caller: p, ally: ally, warID: war.id)
+                _ = simulation.world.callToArms(caller: p, ally: ally, warID: war.id, date: date)
             }
             if let latest = simulation.world.diplomacy.wars.first(where: { $0.id == war.id }) {
                 for def in latest.defenders where !simulation.world.humanCountries.contains(def) {
@@ -906,7 +906,23 @@ public final class GameSession {
     @discardableResult
     public func callAllyToWar(_ ally: CountryID, warID: String) -> CallToArmsResult {
         guard let p = playerCountry else { return .declined(reasons: ["No player country"]) }
-        let res = simulation.world.callToArms(caller: p, ally: ally, warID: warID)
+        let res = simulation.world.callToArms(caller: p, ally: ally, warID: warID, date: date)
+        revision &+= 1
+        return res
+    }
+
+    @discardableResult
+    public func answerCallToArms(warID: String, accept: Bool) -> CallToArmsResult {
+        guard let p = playerCountry else { return .declined(reasons: ["No player country"]) }
+        let res = simulation.world.answerCallToArms(ally: p, warID: warID, accept: accept)
+        revision &+= 1
+        return res
+    }
+
+    @discardableResult
+    public func interveneInWar(warID: String, side: WarSide) -> InterventionValidation {
+        guard let p = playerCountry else { return .invalid(reason: "No player country") }
+        let res = GreatPowersSystem.intervene(greatPower: p, inWar: warID, onSide: side, date: date, in: &simulation.world)
         revision &+= 1
         return res
     }

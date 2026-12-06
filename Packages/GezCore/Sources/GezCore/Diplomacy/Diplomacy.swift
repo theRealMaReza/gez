@@ -179,6 +179,8 @@ public struct Diplomacy: Sendable, Codable {
     public var coalitions: [CountryID: Set<CountryID>] = [:]
     /// Pending peace offers sent to human-controlled countries awaiting acceptance/rejection.
     public var pendingPeaceOffers: [PeaceOffer] = []
+    /// Pending calls to arms sent to human-controlled countries awaiting acceptance/rejection (Phase 25).
+    public var pendingCallsToArms: [PendingCallToArms] = []
 
     /// Active diplomat missions across all countries (Phase 20.9).
     public var diplomatMissions: [DiplomatMission] = []
@@ -488,11 +490,13 @@ public struct Diplomacy: Sendable, Codable {
             }
         }
         let missionBonus = world.missions.extraDiplomats(for: country)
+        let gpBonus = GreatPowerRules.diplomatBonus(forRank: world.greatPowers.effectiveRank(country))
         return DiplomatCapacityComponents(
             base: base,
             chancellorBonus: chancellorBonus,
             missionBonus: missionBonus,
-            total: base + chancellorBonus + missionBonus
+            greatPowerBonus: gpBonus,
+            total: base + chancellorBonus + missionBonus + gpBonus
         )
     }
 

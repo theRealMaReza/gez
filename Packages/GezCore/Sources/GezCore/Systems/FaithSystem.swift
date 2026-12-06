@@ -296,6 +296,9 @@ public enum FaithSystem {
             if LanguageSystem.hasPrestigeCourtLanguage(world, CountryID(c)) {
                 p += LanguageModel.prestigeCourtMonthlyPrestige
             }
+            if let gpRank = world.greatPowers.effectiveRank(CountryID(c)) {
+                p += GreatPowerRules.monthlyPrestige(forRank: gpRank)
+            }
             p -= p * FaithModel.prestigeMonthlyDecay
             world.countries.prestige[c] = max(-100, min(100, p))
         }

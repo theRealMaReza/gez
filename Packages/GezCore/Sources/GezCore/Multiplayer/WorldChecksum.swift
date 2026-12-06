@@ -10,7 +10,7 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         "garrisons", "province holders", "religion", "treasuries", "manpower",
         "stability", "rulers and heirs", "armies", "regiments", "army routes",
         "fleets", "ships", "wars", "treaties", "opinions", "characters",
-        "market prices", "buildings", "pops", "events", "human countries",
+        "market prices", "buildings", "pops", "events", "human countries", "great powers",
     ]
 
     public var parts: [UInt64]
@@ -126,6 +126,11 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         part { h in for v in w.pops.size { h.add(v) } }
         part { h in h.add(w.events.firedTotal) }
         part { h in for c in w.humanCountries.map(\.index).sorted() { h.add(c) } }
+        part { h in
+            for r in w.greatPowers.rank { h.add(r) }
+            for g in w.greatPowers.graceMonthsLeft { h.add(g) }
+            for s in w.greatPowers.scores { h.add(s) }
+        }
         parts = out
     }
 }

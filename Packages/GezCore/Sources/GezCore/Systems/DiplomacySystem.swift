@@ -19,7 +19,21 @@ public enum DiplomacySystem {
 
         updateDiplomatsDaily(&world, date: date)
         expireFabricatedClaims(&world, date: date)
+        expirePendingCallsToArms(&world, date: date)
         updateWarScores(&world)
+    }
+
+    private static func expirePendingCallsToArms(_ world: inout World, date: GameDate) {
+        guard !world.diplomacy.pendingCallsToArms.isEmpty else { return }
+        // Remove calls for wars that already ended.
+        let activeWarIDs = Set(world.diplomacy.wars.map(\.id))
+        world.diplomacy.pendingCallsToArms.removeAll { !activeWarIDs.contains($0.warID) }
+
+        // Expire calls past their deadline (counts as declining, including Great Power prestige duty).
+        let expired = world.diplomacy.pendingCallsToArms.filter { date >= $0.expiresDate }
+        for call in expired {
+            _ = world.answerCallToArms(ally: call.ally, warID: call.warID, accept: false)
+        }
     }
 
     /// Monthly diplomatic tick convenience overload for callers without an explicit RNG stream.

@@ -144,6 +144,11 @@ extension Diplomacy {
         war: War,
         in world: World
     ) -> Int {
+        let winnerForCost: CountryID? = war.isAttacker(loser) ? war.defenders.first : war.attackers.first
+        let gpCostMult = GreatPowerRules.peaceCostMultiplier(
+            winnerRank: winnerForCost.flatMap { world.greatPowers.effectiveRank($0) },
+            loserRank: world.greatPowers.effectiveRank(loser)
+        )
         switch demand {
         case .cedeProvince(let pid, let recipient):
             let dev = max(1, world.provinces.development[pid.index])
@@ -160,6 +165,11 @@ extension Diplomacy {
                 cost *= 1.50
             }
             cost *= max(0.5, 1.0 - world.techEffects(recipient, track: .administrative).adminEff)
+            let recipientMult = GreatPowerRules.peaceCostMultiplier(
+                winnerRank: world.greatPowers.effectiveRank(recipient),
+                loserRank: world.greatPowers.effectiveRank(loser)
+            )
+            cost *= recipientMult
             return min(100, max(3, Int(cost.rounded())))
 
         case .returnCore(let pid, let recipient):
@@ -169,6 +179,11 @@ extension Diplomacy {
                 cost *= 0.75
             }
             cost *= max(0.5, 1.0 - world.techEffects(recipient, track: .administrative).adminEff)
+            let recipientMult = GreatPowerRules.peaceCostMultiplier(
+                winnerRank: world.greatPowers.effectiveRank(recipient),
+                loserRank: world.greatPowers.effectiveRank(loser)
+            )
+            cost *= recipientMult
             return min(100, max(3, Int(cost.rounded())))
 
         case .ducatIndemnity(let amount):
@@ -184,9 +199,10 @@ extension Diplomacy {
             if war.casusBelli == .subjugation {
                 cost *= 0.5
             }
-            if let winner = war.isAttacker(loser) ? war.defenders.first : war.attackers.first {
+            if let winner = winnerForCost {
                 cost *= max(0.5, 1.0 - world.techEffects(winner, track: .administrative).adminEff)
             }
+            cost *= gpCostMult
             return max(15, Int(cost.rounded()))
 
         case .makeTributary:
@@ -195,9 +211,10 @@ extension Diplomacy {
             if war.casusBelli == .tribute {
                 cost *= 0.65
             }
-            if let winner = war.isAttacker(loser) ? war.defenders.first : war.attackers.first {
+            if let winner = winnerForCost {
                 cost *= max(0.5, 1.0 - world.techEffects(winner, track: .administrative).adminEff)
             }
+            cost *= gpCostMult
             return min(85, max(12, Int(cost.rounded())))
 
         case .annulTreaty:
@@ -209,18 +226,19 @@ extension Diplomacy {
                 let dev = max(1, world.provinces.development[p.index])
                 sum += max(3, Int((Double(dev) * 2.0).rounded()))
             }
-            return min(100, max(5, sum))
+            let adjusted = Int((Double(sum) * gpCostMult).rounded())
+            return min(100, max(5, adjusted))
 
         case .changeReligion:
             let dev = Double(max(1, world.totalDevelopment(of: loser)))
-            let cost = Int((dev * PeaceModel.religionCostPerDev).rounded())
+            let cost = Int((dev * PeaceModel.religionCostPerDev * gpCostMult).rounded())
             return min(PeaceModel.religionMaxCost, max(PeaceModel.religionMinCost, cost))
 
         case .humiliate:
             return PeaceModel.humiliateCost
 
         case .statusQuo:
-            guard let winner = war.isAttacker(loser) ? war.defenders.first : war.attackers.first else { return 0 }
+            guard let winner = winnerForCost else { return 0 }
             return statusQuoCost(winner: winner, loser: loser, war: war, in: world)
         }
     }
@@ -429,6 +447,15 @@ extension Diplomacy {
                 factors.append(("Fear of Your Might", 10))
             } else if winnerDev >= loserDev * 3 {
                 factors.append(("Fear of Your Might", 5))
+            }
+
+            // Phase 25: Great Power stronger say in peace.
+            let gpClout = GreatPowerRules.peaceAcceptBonus(
+                winnerRank: world.greatPowers.effectiveRank(offer.winner),
+                loserRank: world.greatPowers.effectiveRank(offer.loser)
+            )
+            if gpClout > 0 {
+                factors.append(("Great Power Clout", gpClout))
             }
 
             // Phase 22: separate peace. Leaving a war you are not leading costs
