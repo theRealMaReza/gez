@@ -18,6 +18,7 @@ let package = Package(
                 .copy("Resources/scenario1453.json"),
                 .copy("Resources/economy1453.json"),
                 .copy("Resources/characters1453.json"),
+                .copy("Resources/appearances1453.json"),
                 .copy("Resources/government1453.json"),
                 .copy("Resources/military1453.json"),
                 .copy("Resources/navy1453.json"),
