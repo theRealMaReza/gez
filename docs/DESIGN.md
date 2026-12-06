@@ -1837,7 +1837,48 @@ build v0.5 after all of them.
 - **Peace deals:** accept/refuse meter with reasons; reparations, break
   alliances, release nations, make subject, change religion, humiliate;
   separate peace; the computer offers white peace or status quo when a
-  war stalls.
+  war stalls. Built (Phase 22, Claude, 5–6 Dec 2026), details below.
+
+### Phase 22: peace deals as built (owner's picks, 5 Dec 2026)
+- **Humiliate:** prestige swap. Loser −25 prestige and −1 stability, winner
+  +25 prestige; the loser's opinion of the winner −50. Costs 15% war score
+  (`PeaceModel`).
+- **Change religion:** only in holy wars. Costs 1.5 × the loser's
+  development (15–75%). The loser's state religion becomes the winner's;
+  its provinces keep their faith. The accept meter gives "Faith at stake"
+  −15.
+- **Status quo:** each of the two signatories keeps the other's provinces
+  it occupies, but only its own cores and claims; other land goes back.
+  Worth the war score of what the winner gains minus what it gives up
+  (never below 0).
+- **Separate peace (EU4 rule):** a deal between the two war leaders ends
+  the war. A war leader may make peace with any enemy, who leaves the
+  war. An ally may only deal with the enemy war leader, may only ask for
+  white peace (or status quo), and then the ally leaves. Two allies
+  cannot make peace with each other (`Diplomacy.peaceScope`,
+  `War.peaceTarget`).
+- **Accept meter:** new reasons are allies still fighting −10 (their
+  side has more soldiers) or allies losing too +5 (ours has twice
+  theirs); fear of your might +5 (3× their development) or +10 (6×);
+  leaving someone else's war +5; one enemy fewer +10 (an ally leaving).
+  `peaceAdvice` gives the points short of a yes and the cheapest demand
+  to drop, or the dearest ones in turn. It also says when they would
+  refuse even white peace.
+- **The computer's offers to a player:** at most one every 6 months of
+  war. A stalled war (24+ months, war score under 15% either way) gets
+  status quo when that leaves the computer better off, otherwise white
+  peace. A computer losing by 10%+ offers land the player's side occupies
+  (the player's cores and claims first, then the smallest), then gold,
+  worth about two thirds of the player's war score. A player fighting as
+  an ally in a stalled war is offered a white-peace way out. Offers can
+  give the player terms (the player is the winner).
+- **Computer separate peace:** a computer war leader takes a fully
+  occupied enemy ally out of the war (its cores and claims and gold, up
+  to 50%; it always keeps a province) and drops enemy allies with no land.
+- **Peace window (owner's pick A):** wide window over the Wars window;
+  enemy buttons; the meter with advice in words; demands left, reasons
+  and the treaty right; White peace / Cancel / Send always visible; fits
+  1280 × 800.
 - **Plots:** full CK3 set (murder, claim a throne, coup, sway or seduce,
   blackmail); everyone plots, including against the player; when found
   out, the victim chooses (imprison, execute, exile, forgive) and others'

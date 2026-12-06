@@ -464,3 +464,30 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
 - Local Godot: `--import` once (≈15 min), then `--check-only --script`
   catches parse errors; a second worktree is not imported, so copy a
   script into the imported tree under a temporary name to check it.
+
+## Session 25 (5–6 Dec 2026): Phase 22 Peace deals (Claude)
+- Much already existed (demands, `evaluatePeaceOffer`, a half-built
+  separate peace, computer offers when winning). Started with a short
+  "there / missing" list for the owner, then built only the gaps, in
+  three PRs: rules (#200), the computer's offers (#201), the window (#202).
+- **Bug found:** a non-leader's peace always removed `offer.loser`, so an
+  ally signing with the enemy leader knocked the *leader* out and ended
+  the war. Fixed by `peaceScope`: the signatory who is not a leader leaves.
+- **Offers to players need no saved timer:** "once every 6 months" uses
+  `monthsFought % 6 == 0`, deterministic and nothing new to save. Offers
+  may now have the player as winner; always look them up with
+  `pendingPeaceOffers(for:)` (either side), never `loser == player`.
+- **Tests guessed 1453 numbers wrong twice** (Navarre's opinion of
+  Castile is already −100 at war; Navarre's fear of Castile made it accept
+  terms expected to fail). Set the starting values a test depends on
+  instead of trusting the scenario.
+- **Godot syntax check in the workspace works:** download the Godot
+  release from GitHub (allowed), `--import` once, then
+  `--check-only --script res://scripts/X.gd`. The missing GDExtension and
+  PNG errors are harmless; look for `SCRIPT ERROR` lines only.
+- **The repo is huge (full clone > 18 GB):** clone with `--depth 1
+  --filter=blob:none --sparse` and leave out PNG/JPG/OGG/GLB; fetch single
+  pictures from `ci-snapshots` with `git checkout FETCH_HEAD -- path`.
+- **GitHub from the cloud:** `gh pr create` is blocked (GraphQL). Use
+  `gh api repos/theRealMaReza/gez/pulls -f ... -F body=@file`, and merge
+  with `gh api -X PUT .../pulls/N/merge`.
