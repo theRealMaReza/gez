@@ -2065,4 +2065,56 @@ struct GezGodotTests {
         let bonuses = afterAge["bonuses"] as? [[String: Any]] ?? []
         #expect(bonuses.count == 6 && (bonuses[3]["unlocked"] as? Bool == true))
     }
+
+    @Test("Phase 23: plotsData, helper candidates, PlayerOrder actions, and Judgement discovery bridge")
+    func plotsAndJudgementBridge() throws {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        let initial = controller.plotsData()
+        #expect(initial["ready"] as? Bool == true)
+        #expect((initial["maxPlots"] as? Int) == PlotModel.maxPlotsPerPlotter)
+        #expect(!((initial["plotKinds"] as? [[String: Any]] ?? []).isEmpty))
+        #expect(!((initial["plotTargets"] as? [[String: Any]] ?? []).isEmpty))
+
+        // Showcase helper populates plots on both sides, secrets, prisoner, and pending discovery.
+        controller.setupPlotsShowcaseForSnapshots(withJudgement: true)
+        let data = controller.plotsData()
+        let yourPlots = data["yourPlots"] as? [[String: Any]] ?? []
+        #expect(yourPlots.count == 2)
+        let suspected = data["suspectedAgainstYou"] as? [[String: Any]] ?? []
+        #expect(suspected.count == 1)
+        let secrets = data["knownSecrets"] as? [[String: Any]] ?? []
+        #expect(secrets.count >= 2)
+        let prisoners = data["prisonersAndExiles"] as? [[String: Any]] ?? []
+        #expect(prisoners.count >= 1)
+
+        // Helper candidates list for the first plot.
+        let firstPlotID = try #require(yourPlots.first?["id"] as? Int)
+        let cands = controller.plotHelperCandidates(plotID: firstPlotID, bribe: true, useHook: false)
+        #expect(cands["ok"] as? Bool == true)
+        #expect(!((cands["candidates"] as? [[String: Any]] ?? []).isEmpty))
+
+        // Spymaster dig action routes through PlayerOrder.
+        let digTargets = data["digTargets"] as? [[String: Any]] ?? []
+        let targetCountry = try #require(digTargets.first?["countryIndex"] as? Int)
+        #expect(controller.setSpymasterDig(targetCountry: targetCountry))
+        #expect(((controller.plotsData()["spymaster"] as? [String: Any])?["isGuarding"] as? Bool) == false)
+        #expect(controller.setSpymasterDig(targetCountry: -1))
+        #expect(((controller.plotsData()["spymaster"] as? [String: Any])?["isGuarding"] as? Bool) == true)
+
+        // Pending Judgement discovery has all 4 punishments with PlotModel numbers and resolves cleanly.
+        let disc = controller.pendingPlotDiscoveryData()
+        #expect(disc["hasPending"] as? Bool == true)
+        let punishments = disc["punishments"] as? [[String: Any]] ?? []
+        #expect(punishments.count == 4)
+        let discID = try #require(disc["id"] as? Int)
+        let resolved = controller.resolvePlotDiscovery(discoveryID: discID, punishment: "imprison")
+        #expect(resolved["ok"] as? Bool == true)
+        #expect(controller.pendingPlotDiscoveryData()["hasPending"] as? Bool == false)
+
+        // Abandon plot routes through PlayerOrder.
+        #expect(controller.abandonPlot(plotID: firstPlotID))
+        #expect((controller.plotsData()["yourPlots"] as? [[String: Any]] ?? []).count == 1)
+    }
 }

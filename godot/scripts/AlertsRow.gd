@@ -15,6 +15,8 @@ const SEVERITY := {
 	# owner's picks (5 Dec 2026): warnings…
 	"warDeclared": "danger", "armyStarving": "danger",
 	"lowManpower": "attention", "claimExpiring": "attention", "tradePaused": "attention",
+	# Phase 23: Spymaster warnings
+	"plotSuspected": "attention", "plotDiscovered": "danger",
 	# …idle helpers…
 	"idleArmy": "attention", "idleFleet": "attention", "diplomatFree": "good",
 	# …and things you can do now
@@ -60,6 +62,8 @@ const ADVICE := {
 	"missionReady": "A mission is ready to complete. Click to open your missions.",
 	"crownReady": "You meet the requirements to proclaim a new crown. Click to see it.",
 	"tradePaused": "A trade route lost money three months running, so its merchants stopped. It starts again by itself when the trip pays. Click to see your routes.",
+	"plotSuspected": "Your Spymaster has picked up whispers of a plot against your court. Click to open Intrigue and set your Spymaster to guard you.",
+	"plotDiscovered": "A hostile plot against your court has been uncovered! Click to pass judgement on the plotter.",
 }
 const SIZE := 40.0
 

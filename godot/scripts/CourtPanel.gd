@@ -306,10 +306,24 @@ func _refresh_person(d: Dictionary) -> void:
 		person_box.add_child(_make_label("Born outside marriage", Color(0.75, 0.68, 0.58), 11))
 
 	if not bool(d.get("showingRuler", true)):
+		var act_row := HBoxContainer.new()
+		act_row.add_theme_constant_override("separation", 8)
+		person_box.add_child(act_row)
+
 		var back_btn := Button.new()
 		back_btn.text = "Back to %s" % _ruler_name if not _ruler_name.is_empty() else "Back to your ruler"
 		back_btn.pressed.connect(func() -> void: _view_character(-1))
-		person_box.add_child(back_btn)
+		act_row.add_child(back_btn)
+
+		var char_idx: int = int(ch.get("characterIndex", -1))
+		if bool(ch.get("isAlive", false)) and char_idx >= 0 and main_view != null:
+			var plot_btn := Button.new()
+			plot_btn.text = "Start a plot"
+			var p_cidx: int = int(d.get("playerCountryIndex", -1))
+			plot_btn.pressed.connect(func() -> void:
+				main_view.call("_open_plots_for_character", char_idx, p_cidx, "murder")
+			)
+			act_row.add_child(plot_btn)
 
 func _add_family_links(label_txt: String, items_var: Variant) -> void:
 	var items: Array = items_var if items_var is Array else []
