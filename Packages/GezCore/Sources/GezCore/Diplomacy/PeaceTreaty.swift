@@ -69,6 +69,19 @@ public struct PeaceOffer: Sendable, Equatable, Codable {
     }
 }
 
+extension PeaceOffer {
+    /// True if `country` signs this offer (either side).
+    public func involves(_ country: CountryID) -> Bool { winner == country || loser == country }
+}
+
+extension Diplomacy {
+    /// Phase 22: peace offers waiting for `player`'s answer, whether they demand
+    /// from the player or offer the player terms.
+    public func pendingPeaceOffers(for player: CountryID) -> [PeaceOffer] {
+        pendingPeaceOffers.filter { $0.involves(player) }
+    }
+}
+
 /// Evaluation of whether the AI/target will accept a peace offer.
 public struct PeaceEvaluation: Sendable, Equatable {
     public var willAccept: Bool

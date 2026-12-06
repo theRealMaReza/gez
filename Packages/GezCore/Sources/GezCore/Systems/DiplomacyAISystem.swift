@@ -389,6 +389,18 @@ public enum DiplomacyAISystem {
     /// Months after which an AI war is settled on current terms (Phase 20.5).
     public static let exhaustedWarMonths = 96
 
+    /// Phase 22: the computer sends a new offer to a player at most once every
+    /// this many months of a war (owner's pick).
+    public static let offerToPlayerEveryMonths = 6
+    /// Phase 22: a war with a player counts as stalled after this many months
+    /// with the war score under `stalledWarScore` either way.
+    public static let stalledWarMonths = 24
+    public static let stalledWarScore = 15
+    /// Phase 22: a computer losing to a player by at least this much war score
+    /// offers terms on its own, worth this share of the player's war score.
+    public static let concedeFromWarScore = 10
+    public static let concedeShare = 2.0 / 3.0
+
     private static func resolveActiveWarsAI(
         _ world: inout World,
         ownedProvinces: [[ProvinceID]],
@@ -403,7 +415,6 @@ public enum DiplomacyAISystem {
 
             let winnerHuman = world.humanCountries.contains(winner)
             let loserHuman = world.humanCountries.contains(loser)
-            if winnerHuman { continue }
 
             let effectiveStart = max(war.startDate, Scenario1453.startDate)
             let monthsFought = max(0, (date.year - effectiveStart.year) * 12 + (date.month - effectiveStart.month))
@@ -411,12 +422,53 @@ public enum DiplomacyAISystem {
             let fullyOccupied = !loserProvs.isEmpty && loserProvs.allSatisfy { pid in
                 world.provinces.occupiedBy[pid.index].map { war.areEnemies($0, loser) } ?? false
             }
+            let offerMonth = monthsFought > 0 && monthsFought % offerToPlayerEveryMonths == 0
+            let stalled = monthsFought >= stalledWarMonths && absWS < stalledWarScore && !fullyOccupied
+
+            // Phase 22: players who are allies, not leaders, in a stalled war get
+            // an offer to leave it with a white peace from the enemy leader.
+            if offerMonth && stalled {
+                offerExitToPlayerAllies(&world, war: war)
+            }
+            // Phase 22: computer leaders make a separate peace with enemy allies
+            // that are fully occupied or have lost all their land.
+            if !winnerHuman && !loserHuman {
+                separatePeaceWithBeatenAllies(&world, warID: war.id, ownedProvinces: ownedProvinces, date: date)
+                guard world.diplomacy.wars.contains(where: { $0.id == war.id }) else { continue }
+            }
+
+            if winnerHuman && loserHuman { continue }
+            if winnerHuman {
+                // Phase 22: the computer is behind. A stalled war gets white peace
+                // or status quo; a clear loss gets terms worth two thirds of the
+                // player's war score (owner's picks), every six months.
+                guard offerMonth else { continue }
+                if stalled {
+                    queueStalledOffer(&world, war: war, computer: loser, player: winner)
+                } else if absWS >= concedeFromWarScore {
+                    let budget = Int((Double(fullyOccupied ? 100 : absWS) * concedeShare).rounded(.down))
+                    let demands = concessions(world, war: war, giver: loser, taker: winner,
+                                              givers: loserProvs, budget: budget)
+                    queueForPlayer(&world, PeaceOffer(warID: war.id, winner: winner, loser: loser, demands: demands),
+                                   player: winner)
+                }
+                continue
+            }
 
             // A main side that no longer holds land cannot fight on: end the
             // war as it stands (Phase 20.5: such wars used to last forever).
             if !loserHuman && (loserProvs.isEmpty || ownedProvinces[winner.index].isEmpty) {
                 let wp = PeaceOffer(warID: war.id, winner: winner, loser: loser, demands: [])
                 _ = world.executePeaceTreaty(wp, date: date, forceAccept: true)
+                continue
+            }
+
+            if loserHuman && stalled {
+                // Phase 22: a stalled war with a player: white peace or status
+                // quo, every six months, instead of demands.
+                if offerMonth {
+                    queueStalledOffer(&world, war: war, computer: winner, player: loser)
+                }
                 continue
             }
 
@@ -430,82 +482,14 @@ public enum DiplomacyAISystem {
             let exhausted = monthsFought >= DiplomacyAISystem.exhaustedWarMonths
             guard wantsPeace || exhausted else { continue }
 
-            var demands: [PeaceDemand] = []
-            if !isStalemate {
-                var remainingWS = fullyOccupied ? 100 : absWS
-                let winnerIsHistorical = !AIGoalSystem.isFreeMode(for: winner, in: world)
-                let winnerGoalProvs = winnerIsHistorical
-                    ? Set(AIGoalSystem.activeConquerProvinces(for: winner, date: date, in: world))
-                    : []
-                let winnerVassalGoal = winnerIsHistorical
-                    && AIGoalSystem.activeVassalizeTargets(for: winner, date: date, in: world).contains(loser)
-
-                if (war.casusBelli == .subjugation || winnerVassalGoal)
-                    && world.countries.overlord[loser.index] == nil {
-                    let vasCost = world.diplomacy.peaceDemandCost(.makeVassal, loser: loser, war: war, in: world)
-                    if vasCost <= remainingWS {
-                        demands.append(.makeVassal)
-                        remainingWS -= vasCost
-                    }
-                }
-
-                // 1. Candidate provinces owned by loser that are occupied by winner's coalition (or all loser provs if total occupation)
-                var candidateProvs: [ProvinceID] = []
-                if case .conquerProvince(let goalProv) = war.warGoal,
-                   world.provinces.owner[goalProv.index] == loser {
-                    candidateProvs.append(goalProv)
-                }
-                let otherOccupied = loserProvs
-                    .filter { pid in
-                        !candidateProvs.contains(pid) &&
-                        (fullyOccupied || (world.provinces.occupiedBy[pid.index].map { war.areEnemies($0, loser) } ?? false))
-                    }
-                    .sorted { a, b in
-                        let aGoal = winnerGoalProvs.contains(a)
-                        let bGoal = winnerGoalProvs.contains(b)
-                        if aGoal != bGoal { return aGoal }
-                        let aClaim = world.provinces.cores[a.index].contains(winner) || world.provinces.claims[a.index].contains(winner)
-                        let bClaim = world.provinces.cores[b.index].contains(winner) || world.provinces.claims[b.index].contains(winner)
-                        if aClaim != bClaim { return aClaim }
-                        return world.provinces.development[a.index] < world.provinces.development[b.index]
-                    }
-                candidateProvs.append(contentsOf: otherOccupied)
-
-                var tentativeAE = 0.0
-                for pid in candidateProvs {
-                    let demand = PeaceDemand.cedeProvince(province: pid, to: winner)
-                    let cost = world.diplomacy.peaceDemandCost(demand, loser: loser, war: war, in: world)
-                    let testOffer = PeaceOffer(warID: war.id, winner: winner, loser: loser, demands: [demand])
-                    let ae = world.diplomacy.aggressiveExpansionForPeace(testOffer, war: war, in: world)
-                    if cost <= remainingWS && (demands.isEmpty || tentativeAE + ae <= 48.0) {
-                        demands.append(demand)
-                        remainingWS -= cost
-                        tentativeAE += ae
-                    }
-                    if demands.count >= 4 { break }
-                }
-
-                // 2. War reparations if spare war score
-                if remainingWS >= 10 {
-                    demands.append(.warReparations)
-                    remainingWS -= 10
-                }
-                // 3. Ducat indemnity if treasury available
-                let availDucats = max(0.0, min(200.0, world.countries.treasury[loser.index] * 0.5))
-                if remainingWS >= 5 && availDucats >= 25.0 {
-                    let rounded = (availDucats / 25.0).rounded(.down) * 25.0
-                    let indCost = world.diplomacy.peaceDemandCost(.ducatIndemnity(amount: rounded), loser: loser, war: war, in: world)
-                    if indCost <= remainingWS {
-                        demands.append(.ducatIndemnity(amount: rounded))
-                    }
-                }
-            }
+            let demands: [PeaceDemand] = isStalemate ? [] : sizedDemands(
+                world, war: war, winner: winner, loser: loser, loserProvs: loserProvs,
+                budget: fullyOccupied ? 100 : absWS, fullyOccupied: fullyOccupied, date: date)
 
             let offer = PeaceOffer(warID: war.id, winner: winner, loser: loser, demands: demands)
             if loserHuman {
                 // Queue for human player response (replace any prior offer for same war)
-                world.diplomacy.pendingPeaceOffers.removeAll { $0.warID == war.id }
-                world.diplomacy.pendingPeaceOffers.append(offer)
+                queueForPlayer(&world, offer, player: loser)
             } else {
                 let eval = world.diplomacy.evaluatePeaceOffer(offer, date: date, in: world)
                 var ended = false
@@ -529,6 +513,208 @@ public enum DiplomacyAISystem {
                 }
             }
         }
+    }
+
+    /// The computer winner's demands, sized to `budget` war score: a subject if
+    /// that is its aim, occupied land (goals, cores and claims first), then
+    /// reparations and gold.
+    static func sizedDemands(
+        _ world: World,
+        war: War,
+        winner: CountryID,
+        loser: CountryID,
+        loserProvs: [ProvinceID],
+        budget: Int,
+        fullyOccupied: Bool,
+        date: GameDate
+    ) -> [PeaceDemand] {
+        var demands: [PeaceDemand] = []
+        var remainingWS = budget
+        let winnerIsHistorical = !AIGoalSystem.isFreeMode(for: winner, in: world)
+        let winnerGoalProvs = winnerIsHistorical
+            ? Set(AIGoalSystem.activeConquerProvinces(for: winner, date: date, in: world))
+            : []
+        let winnerVassalGoal = winnerIsHistorical
+            && AIGoalSystem.activeVassalizeTargets(for: winner, date: date, in: world).contains(loser)
+
+        if (war.casusBelli == .subjugation || winnerVassalGoal)
+            && world.countries.overlord[loser.index] == nil {
+            let vasCost = world.diplomacy.peaceDemandCost(.makeVassal, loser: loser, war: war, in: world)
+            if vasCost <= remainingWS {
+                demands.append(.makeVassal)
+                remainingWS -= vasCost
+            }
+        }
+
+        // 1. Candidate provinces owned by loser that are occupied by winner's coalition (or all loser provs if total occupation)
+        var candidateProvs: [ProvinceID] = []
+        if case .conquerProvince(let goalProv) = war.warGoal,
+           world.provinces.owner[goalProv.index] == loser {
+            candidateProvs.append(goalProv)
+        }
+        let otherOccupied = loserProvs
+            .filter { pid in
+                !candidateProvs.contains(pid) &&
+                (fullyOccupied || (world.provinces.occupiedBy[pid.index].map { war.areEnemies($0, loser) } ?? false))
+            }
+            .sorted { a, b in
+                let aGoal = winnerGoalProvs.contains(a)
+                let bGoal = winnerGoalProvs.contains(b)
+                if aGoal != bGoal { return aGoal }
+                let aClaim = world.provinces.cores[a.index].contains(winner) || world.provinces.claims[a.index].contains(winner)
+                let bClaim = world.provinces.cores[b.index].contains(winner) || world.provinces.claims[b.index].contains(winner)
+                if aClaim != bClaim { return aClaim }
+                return world.provinces.development[a.index] < world.provinces.development[b.index]
+            }
+        candidateProvs.append(contentsOf: otherOccupied)
+
+        var tentativeAE = 0.0
+        for pid in candidateProvs {
+            let demand = PeaceDemand.cedeProvince(province: pid, to: winner)
+            let cost = world.diplomacy.peaceDemandCost(demand, loser: loser, war: war, in: world)
+            let testOffer = PeaceOffer(warID: war.id, winner: winner, loser: loser, demands: [demand])
+            let ae = world.diplomacy.aggressiveExpansionForPeace(testOffer, war: war, in: world)
+            if cost <= remainingWS && (demands.isEmpty || tentativeAE + ae <= 48.0) {
+                demands.append(demand)
+                remainingWS -= cost
+                tentativeAE += ae
+            }
+            if demands.count >= 4 { break }
+        }
+
+        // 2. War reparations if spare war score
+        if remainingWS >= 10 {
+            demands.append(.warReparations)
+            remainingWS -= 10
+        }
+        // 3. Ducat indemnity if treasury available
+        let availDucats = max(0.0, min(200.0, world.countries.treasury[loser.index] * 0.5))
+        if remainingWS >= 5 && availDucats >= 25.0 {
+            let rounded = (availDucats / 25.0).rounded(.down) * 25.0
+            let indCost = world.diplomacy.peaceDemandCost(.ducatIndemnity(amount: rounded), loser: loser, war: war, in: world)
+            if indCost <= remainingWS {
+                demands.append(.ducatIndemnity(amount: rounded))
+            }
+        }
+        return demands
+    }
+
+    /// Phase 22: what a beaten computer offers a player on its own: land the
+    /// player's side occupies (the player's cores and claims first, then the
+    /// smallest), then gold, worth at most `budget` war score.
+    static func concessions(
+        _ world: World,
+        war: War,
+        giver: CountryID,
+        taker: CountryID,
+        givers: [ProvinceID],
+        budget: Int
+    ) -> [PeaceDemand] {
+        var demands: [PeaceDemand] = []
+        var left = budget
+        let occupied = givers
+            .filter { world.provinces.occupiedBy[$0.index].map { war.areEnemies($0, giver) } ?? false }
+            .sorted { a, b in
+                let aMine = world.provinces.cores[a.index].contains(taker) || world.provinces.claims[a.index].contains(taker)
+                let bMine = world.provinces.cores[b.index].contains(taker) || world.provinces.claims[b.index].contains(taker)
+                if aMine != bMine { return aMine }
+                let da = world.provinces.development[a.index], db = world.provinces.development[b.index]
+                return da != db ? da < db : a.index < b.index
+            }
+        for pid in occupied {
+            let d = PeaceDemand.cedeProvince(province: pid, to: taker)
+            let c = world.diplomacy.peaceDemandCost(d, loser: giver, war: war, in: world)
+            if c <= left {
+                demands.append(d)
+                left -= c
+            }
+            if demands.count >= 4 { break }
+        }
+        // Gold: 10 ducats per point of war score (5–25%), no more than half the treasury.
+        let affordable = max(0.0, world.countries.treasury[giver.index] * 0.5)
+        let ducats = (min(Double(min(left, 25)) * 10.0, affordable) / 25.0).rounded(.down) * 25.0
+        if left >= 5 && ducats >= 50 {
+            let d = PeaceDemand.ducatIndemnity(amount: ducats)
+            if world.diplomacy.peaceDemandCost(d, loser: giver, war: war, in: world) <= left {
+                demands.append(d)
+            }
+        }
+        return demands
+    }
+
+    /// Phase 22: in a stalled war the computer offers a player status quo when
+    /// that leaves the computer better off than white peace, otherwise white peace.
+    private static func queueStalledOffer(_ world: inout World, war: War, computer: CountryID, player: CountryID) {
+        let gain = world.diplomacy.statusQuoCost(winner: computer, loser: player, war: war, in: world)
+        let offer = gain > 0
+            ? PeaceOffer(warID: war.id, winner: computer, loser: player, demands: [.statusQuo])
+            : PeaceOffer(warID: war.id, winner: computer, loser: player, demands: [])
+        queueForPlayer(&world, offer, player: player)
+    }
+
+    /// Phase 22: a player fighting as someone's ally gets a white peace offer
+    /// from the enemy war leader (a computer) to leave a stalled war.
+    private static func offerExitToPlayerAllies(_ world: inout World, war: War) {
+        for side in [war.attackers, war.defenders] {
+            let enemyLeader = side.first.map { war.isAttacker($0) ? war.primaryDefender : war.primaryAttacker }
+            guard let leader = enemyLeader, !world.humanCountries.contains(leader) else { continue }
+            for ally in side.dropFirst() where world.humanCountries.contains(ally) {
+                queueForPlayer(&world, PeaceOffer(warID: war.id, winner: leader, loser: ally, demands: []), player: ally)
+            }
+        }
+    }
+
+    /// Phase 22: a computer war leader takes enemy allies that are fully
+    /// occupied out of the war with a separate peace (their cores and claims
+    /// and gold, up to half the war's worth), and drops allies with no land.
+    private static func separatePeaceWithBeatenAllies(
+        _ world: inout World,
+        warID: String,
+        ownedProvinces: [[ProvinceID]],
+        date: GameDate
+    ) {
+        guard let war = world.diplomacy.wars.first(where: { $0.id == warID }) else { return }
+        for (leader, enemies) in [(war.primaryAttacker, war.defenders), (war.primaryDefender, war.attackers)] {
+            guard !world.humanCountries.contains(leader) else { continue }
+            for ally in enemies.dropFirst() where !world.humanCountries.contains(ally) {
+                guard let live = world.diplomacy.wars.first(where: { $0.id == warID }), live.isParticipant(ally) else { continue }
+                let provs = world.provinces(ownedBy: ally)
+                if provs.isEmpty {
+                    _ = world.executePeaceTreaty(PeaceOffer(warID: warID, winner: leader, loser: ally, demands: []),
+                                                 date: date, forceAccept: true)
+                    continue
+                }
+                let beaten = provs.allSatisfy { pid in
+                    world.provinces.occupiedBy[pid.index].map { live.areEnemies($0, ally) } ?? false
+                }
+                guard beaten else { continue }
+                var demands: [PeaceDemand] = []
+                var left = 50
+                for pid in provs where world.provinces.cores[pid.index].contains(leader)
+                    || world.provinces.claims[pid.index].contains(leader) {
+                    let d = PeaceDemand.cedeProvince(province: pid, to: leader)
+                    let c = world.diplomacy.peaceDemandCost(d, loser: ally, war: live, in: world)
+                    if c <= left && provs.count > demands.count + 1 {
+                        demands.append(d)
+                        left -= c
+                    }
+                }
+                let ducats = (min(Double(min(left, 25)) * 10.0, world.countries.treasury[ally.index] * 0.5) / 25.0)
+                    .rounded(.down) * 25.0
+                if left >= 5 && ducats >= 50 { demands.append(.ducatIndemnity(amount: ducats)) }
+                let offer = PeaceOffer(warID: warID, winner: leader, loser: ally, demands: demands)
+                if case .failure = world.executePeaceTreaty(offer, date: date) {
+                    _ = world.executePeaceTreaty(PeaceOffer(warID: warID, winner: leader, loser: ally, demands: []),
+                                                 date: date, forceAccept: true)
+                }
+            }
+        }
+    }
+
+    /// Replaces any earlier offer in this war to the same player.
+    private static func queueForPlayer(_ world: inout World, _ offer: PeaceOffer, player: CountryID) {
+        world.diplomacy.pendingPeaceOffers.removeAll { $0.warID == offer.warID && $0.involves(player) }
+        world.diplomacy.pendingPeaceOffers.append(offer)
     }
 
     // MARK: - Peacetime Treaties & War Declaration AI

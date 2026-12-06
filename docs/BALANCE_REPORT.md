@@ -612,3 +612,26 @@ Six AI-only games to 1550 (CI run `47531222084`, PR #186): the merchant's
   links 0–3 instead of 11–14.
 - Speed: one game at 91 ms a day on a busy CI day (everything else ran at
   the same time); the others 52–70.
+
+## Run 15 — Peace deals (Phase 22) (5 December 2026)
+
+Six AI-only games to 1550 (CI run `47595709723`, PR #201): the new accept
+reasons (allies, fear, separate peace), computer separate peace with beaten
+enemy allies, offers to players (none here: no players in balance runs).
+
+| Game | Alive | Pop (M) | Median / Max treasury | In debt | Median tech | Wars | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 262 | 418.4 | 1,818 / 534,471 | 0 | 34 | 4 | 52.6 |
+| Historical, seed 2 | 277 | 420.5 | 2,157 / 492,152 | 0 | 33 | 3 | 59.5 |
+| Historical, seed 3 | 256 | 419.2 | 2,643 / 478,521 | 0 | 34 | 3 | 58.5 |
+| Free, seed 1 | 246 | 415.9 | 1,775 / 590,642 | 0 | 34 | 6 | 46.8 |
+| Free, seed 2 | 256 | 409.5 | 1,569 / 600,107 | 1 | 34 | 6 | 49.2 |
+| Free, seed 3 | 254 | 419.9 | 1,793 / 543,951 | 0 | 34 | 5 | 45.6 |
+
+- Close to Run 14: 246–277 realms alive (Run 14: 238–266), 410–421M
+  people, median tech 33–34, the Ottomans hold Konstantiniyye in all six,
+  at most one realm in debt.
+- Wars still end: 3–6 open in 1550, the oldest 1–4 years; peace treaties
+  in the last ten years 33–58 per game.
+- Slightly more realms survive, as expected: beaten allies now leave a
+  war with a separate peace and keep at least one province.

@@ -199,7 +199,14 @@ func _add_pending_offer_card(offer: Dictionary) -> void:
 	)
 	top.add_child(arms)
 
-	top.add_child(main.call("_make_label", "%s proposes peace:" % str(offer.get("senderName", "")), Color(0.97, 0.90, 0.68), 14))
+	var head := "%s proposes peace:" % str(offer.get("senderName", ""))
+	if bool(offer.get("youGain", false)) and not bool(offer.get("isWhitePeace", true)):
+		head = "%s offers you:" % str(offer.get("senderName", ""))
+	elif not bool(offer.get("isWhitePeace", true)):
+		head = "%s demands:" % str(offer.get("senderName", ""))
+	top.add_child(main.call("_make_label", head, Color(0.97, 0.90, 0.68), 14))
+	if bool(offer.get("isSeparatePeace", false)):
+		v.add_child(main.call("_make_label", "  Separate peace: only one country leaves the war.", Color(0.78, 0.74, 0.66), 12))
 
 	if bool(offer.get("isWhitePeace", true)):
 		v.add_child(main.call("_make_label", "  • White Peace", Color(0.88, 0.86, 0.80), 12))

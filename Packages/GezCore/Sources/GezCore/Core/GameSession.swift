@@ -925,9 +925,8 @@ public final class GameSession {
         if accept {
             _ = simulation.world.executePeaceTreaty(offer, date: date, forceAccept: true)
             rebuildTownIcons()
-        } else {
-            simulation.world.diplomacy.pendingPeaceOffers.removeAll { $0.warID == offer.warID }
         }
+        simulation.world.diplomacy.pendingPeaceOffers.removeAll { $0 == offer }
         revision &+= 1
     }
 
@@ -1131,7 +1130,7 @@ public final class GameSession {
         var out: [GameAlertInfo] = []
 
         // 1. Pending peace offers to player
-        let peaceOffers = w.diplomacy.pendingPeaceOffers.filter { $0.loser == player }
+        let peaceOffers = w.diplomacy.pendingPeaceOffers(for: player)
         if !peaceOffers.isEmpty {
             out.append(GameAlertInfo(
                 id: "peace-offer",
@@ -1374,7 +1373,7 @@ public final class GameSession {
         let armyMen = w.military.totalMen(of: player)
         let manpower = w.military.manpower[player.index]
         let wars = w.diplomacy.activeWars(for: player).count
-        let peace = w.diplomacy.pendingPeaceOffers.filter { $0.loser == player }.count
+        let peace = w.diplomacy.pendingPeaceOffers(for: player).count
         let inflation = c.inflation[player.index]
         return (name, treasury, net, stability, armyMen, manpower, wars, peace, inflation)
     }

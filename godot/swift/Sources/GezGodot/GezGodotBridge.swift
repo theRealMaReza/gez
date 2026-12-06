@@ -4212,18 +4212,26 @@ public final class GezGodotController {
         let w = s.world
         let d = w.diplomacy
 
-        let pendingOffers: [[String: Any]] = d.pendingPeaceOffers
-            .filter { $0.loser == player }
+        let pendingOffers: [[String: Any]] = d.pendingPeaceOffers(for: player)
             .map { offer in
-                let rgb = Self.countryRGB(w, offer.winner)
+                // Phase 22: the computer may also offer the player terms (player is the winner).
+                let sender = offer.winner == player ? offer.loser : offer.winner
+                let rgb = Self.countryRGB(w, sender)
+                var leavesWar = false
+                if let war = d.wars.first(where: { $0.id == offer.warID }),
+                   case .separate? = d.peaceScope(winner: offer.winner, loser: offer.loser, war: war) {
+                    leavesWar = true
+                }
                 return [
                     "warID": offer.warID,
-                    "senderIndex": offer.winner.index,
-                    "senderName": w.countries.name[offer.winner.index],
-                    "senderTag": w.countries.tag[offer.winner.index],
+                    "senderIndex": sender.index,
+                    "senderName": w.countries.name[sender.index],
+                    "senderTag": w.countries.tag[sender.index],
                     "senderColorR": Int(rgb.r),
                     "senderColorG": Int(rgb.g),
                     "senderColorB": Int(rgb.b),
+                    "youGain": offer.winner == player,
+                    "isSeparatePeace": leavesWar,
                     "isWhitePeace": offer.demands.isEmpty,
                     "demandLabels": offer.demands.map { Self.describeDemand($0, world: w) }
                 ]
