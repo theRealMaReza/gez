@@ -467,6 +467,8 @@ public struct World: Sendable {
     public var missionRules = MissionRules()
     /// Plots, secrets, hooks, prisoners, and exiles (Phase 23).
     public var intrigue = IntrigueState()
+    /// Phase 24: Spy networks, espionage actions, strikes, and Espionage CBs (COW, 8 bytes inline).
+    public var spies = EspionageState()
     /// Phase 25: Great Powers rankings, scores, and grace periods.
     public var greatPowers = GreatPowersState()
     /// Phase 25: Historical Ages, goals, splendor, and unlocked bonuses.

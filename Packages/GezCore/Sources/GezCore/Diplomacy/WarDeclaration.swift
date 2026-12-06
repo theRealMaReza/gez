@@ -315,6 +315,19 @@ extension Diplomacy {
             }
         }
 
+        // 7c. Espionage Casus Belli (Phase 24: repeated spying caught 2+ times within 10 years)
+        if SpySystem.hasEspionageCB(in: world, attacker: attacker, against: defender) {
+            let defName = world.countries.name[defender.index]
+            result.append(CasusBelliInstance(
+                type: .espionage,
+                target: defender,
+                warGoal: .superiority,
+                targetProvince: nil,
+                name: "Punitive Espionage War against \(defName)",
+                description: "Punish \(defName) for repeated spying (Superiority war goal, 50% less Aggressive Expansion)."
+            ))
+        }
+
         // 8. No-CB: Always available as fallback
         let defName = world.countries.name[defender.index]
         result.append(CasusBelliInstance(
@@ -466,6 +479,8 @@ extension Diplomacy {
             return "\(attackerName) War of Succession for \(defenderName)"
         case .coalition:
             return "Coalition Punitive War against \(defenderName)"
+        case .espionage:
+            return "\(attackerName) Punitive War against \(defenderName)"
         case .noCB:
             return "\(attackerName) War against \(defenderName)"
         }

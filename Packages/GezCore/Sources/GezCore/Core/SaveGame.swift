@@ -333,6 +333,8 @@ public struct SaveSnapshot: Sendable, Codable {
     public var tradeAuto: TradeAutomationState
     /// Plots, secrets, hooks, prisoners, and exiles (Phase 23, format 7).
     public var intrigue: IntrigueState
+    /// Spy networks, strikes, and Espionage CBs (Phase 24, format 10).
+    public var spies: EspionageState
     /// Great Powers rankings, scores, and grace periods (Phase 25, format 8).
     public var greatPowers: GreatPowersState
     /// Historical Ages, goals, splendor, and unlocked bonuses (Phase 25, format 9).
@@ -512,6 +514,7 @@ public struct SaveSnapshot: Sendable, Codable {
         self.fogOfWar = w.fogOfWar
         self.tradeAuto = w.tradeAuto
         self.intrigue = w.intrigue
+        self.spies = w.spies
         self.greatPowers = w.greatPowers
         self.ages = w.ages
     }
@@ -746,6 +749,7 @@ public struct SaveSnapshot: Sendable, Codable {
         w.missions.resize(countries: w.countries.count)
         w.intrigue = intrigue
         w.intrigue.resize(countries: w.countries.count)
+        w.spies = spies
         w.greatPowers = greatPowers
         w.greatPowers.resize(countries: w.countries.count)
         w.ages = ages

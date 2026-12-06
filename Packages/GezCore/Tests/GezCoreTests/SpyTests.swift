@@ -1,0 +1,234 @@
+import Foundation
+import Testing
+@testable import GezCore
+
+@Suite("Phase 24: Spy Network Engine")
+struct SpyTests {
+
+    private func makeTestWorld() -> (World, CountryID, CountryID, CountryID) {
+        let world = Scenario1453.makeWorld()
+        let tur = world.countries.id(forTag: "TUR")!
+        let ven = world.countries.id(forTag: "VEN")!
+        let fra = world.countries.id(forTag: "FRA")!
+        return (world, tur, ven, fra)
+    }
+
+    private func setSpymasterIntrigue(_ world: inout World, country: CountryID, intrigue: Int) {
+        if let spy = world.countries.council[country.index][CouncilSeat.spymaster.rawValue],
+           world.people.characters.isAlive(spy) {
+            world.people.characters.skills[spy.index][Skill.intrigue.rawValue] = intrigue
+        } else if let ch = world.people.characters.ids.first(where: {
+            world.people.characters.isAlive($0) && world.people.characters.court[$0.index] == country
+        }) {
+            world.people.characters.skills[ch.index][Skill.intrigue.rawValue] = intrigue
+            world.countries.council[country.index][CouncilSeat.spymaster.rawValue] = ch
+        }
+    }
+
+    @Test("Spy network growth scales with Spymaster Intrigue and digging synergy")
+    func networkGrowthAndSpymasterSkill() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1453, month: 6, day: 1)
+
+        setSpymasterIntrigue(&world, country: tur, intrigue: 8)
+        setSpymasterIntrigue(&world, country: ven, intrigue: 8)
+        let baseGrowth = SpySystem.monthlyGrowth(in: world, from: tur, in: ven)
+        #expect(abs(baseGrowth - SpyModel.baseMonthlyGrowth) < 0.001)
+
+        setSpymasterIntrigue(&world, country: tur, intrigue: 16)
+        let highGrowth = SpySystem.monthlyGrowth(in: world, from: tur, in: ven)
+        #expect(highGrowth > baseGrowth)
+
+        setSpymasterIntrigue(&world, country: ven, intrigue: 16)
+        let defendedGrowth = SpySystem.monthlyGrowth(in: world, from: tur, in: ven)
+        #expect(defendedGrowth < highGrowth)
+
+        // Digging in the same country adds +25% growth speed.
+        PlotSystem.setSpymasterDigTarget(&world, country: tur, target: ven)
+        let digGrowth = SpySystem.monthlyGrowth(in: world, from: tur, in: ven)
+        #expect(abs(digGrowth - min(SpyModel.maxMonthlyGrowth, defendedGrowth * SpyModel.diggingSameCountryBonus)) < 0.001)
+
+        let res = SpySystem.startNetwork(&world, from: tur, in: ven, date: date)
+        #expect(res.ok)
+        var rng = GameRandom(seed: 42)
+        SpySystem.runMonthly(&world, date: date, random: &rng)
+        #expect(abs(SpySystem.networkStrength(in: world, from: tur, in: ven) - digGrowth) < 0.001)
+    }
+
+    @Test("Network cap is 2 base, 3 with Spymaster Intrigue 14+, and stopped networks decay")
+    func networkCapAndDecay() {
+        var (world, tur, ven, fra) = makeTestWorld()
+        let hun = world.countries.id(forTag: "HUN")!
+        let pol = world.countries.id(forTag: "POL")!
+        let date = GameDate(year: 1453, month: 6, day: 1)
+
+        setSpymasterIntrigue(&world, country: tur, intrigue: 10)
+        #expect(SpySystem.networkCap(in: world, for: tur) == 2)
+        #expect(SpySystem.startNetwork(&world, from: tur, in: ven, date: date).ok)
+        #expect(SpySystem.startNetwork(&world, from: tur, in: fra, date: date).ok)
+        #expect(!SpySystem.startNetwork(&world, from: tur, in: hun, date: date).ok)
+
+        // Raise Intrigue to 14 -> cap becomes 3.
+        setSpymasterIntrigue(&world, country: tur, intrigue: 14)
+        #expect(SpySystem.networkCap(in: world, for: tur) == 3)
+        #expect(SpySystem.startNetwork(&world, from: tur, in: hun, date: date).ok)
+        #expect(!SpySystem.startNetwork(&world, from: tur, in: pol, date: date).ok)
+
+        // Stop network in VEN and verify monthly decay (-2/month).
+        if let idx = world.spies.networks.index(from: tur, in: ven) {
+            world.spies.networks.strength[idx] = 10.0
+        }
+        #expect(SpySystem.stopNetwork(&world, from: tur, in: ven))
+        var rng = GameRandom(seed: 100)
+        SpySystem.runMonthly(&world, date: date, random: &rng)
+        #expect(abs(SpySystem.networkStrength(in: world, from: tur, in: ven) - 8.0) < 0.001)
+    }
+
+    @Test("Fog of war reveals infiltrated country only to the spying player")
+    func fogOfWarPerPlayer() {
+        var (world, tur, _, fra) = makeTestWorld()
+        let mng = world.countries.id(forTag: "MNG")!
+        world.fogOfWar = true
+        let mngCap = world.countries.capital[mng.index]!
+
+        // Neither TUR nor FRA can see Ming's capital initially.
+        #expect(!FogOfWar.visibility(for: tur, in: world).canSee(mngCap))
+        #expect(!FogOfWar.visibility(for: fra, in: world).canSee(mngCap))
+
+        // Below threshold (49.9): still hidden.
+        let date = GameDate(year: 1453, month: 6, day: 1)
+        world.spies.networks.add(owner: tur, target: mng, strength: 49.9, building: true, startedDate: date)
+        #expect(!FogOfWar.visibility(for: tur, in: world).canSee(mngCap))
+
+        // At threshold (50.0): visible to TUR, still hidden from FRA.
+        world.spies.networks.strength[0] = 50.0
+        #expect(FogOfWar.visibility(for: tur, in: world).canSee(mngCap))
+        #expect(!FogOfWar.visibility(for: fra, in: world).canSee(mngCap))
+    }
+
+    @Test("Spy network speeds up fabricated claims and strengthens foreign plots")
+    func passiveClaimAndPlotBonuses() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1453, month: 6, day: 1)
+        let venProv = world.provinces(ownedBy: ven).first!
+
+        let baseClaimDays = DiplomatRules.fabricateWorkDays(from: tur, on: venProv, in: world)
+
+        // Start a foreign murder plot from TUR ruler against VEN ruler.
+        let turRuler = world.countries.ruler[tur.index]!
+        let venRuler = world.countries.ruler[ven.index]!
+        let started = PlotSystem.startPlot(
+            &world, kind: .murder, plotter: turRuler, plotterCountry: tur,
+            target: venRuler, targetCountry: ven, date: date
+        )
+        let plotIdx = world.intrigue.plots.index(ofPlotID: started.plotID!)!
+        let baseProgress = PlotSystem.monthlyProgress(world, plotIndex: plotIdx)
+        let baseSuccess = PlotSystem.successChance(world, plotIndex: plotIdx)
+
+        // Add a 100-strength spy network in VEN.
+        world.spies.networks.add(owner: tur, target: ven, strength: 100.0, building: true, startedDate: date)
+
+        let spyClaimDays = DiplomatRules.fabricateWorkDays(from: tur, on: venProv, in: world)
+        #expect(spyClaimDays < baseClaimDays)
+        #expect(abs(Double(spyClaimDays) - Double(baseClaimDays) * 0.75) <= 2.0)
+
+        let spyProgress = PlotSystem.monthlyProgress(world, plotIndex: plotIdx)
+        let spySuccess = PlotSystem.successChance(world, plotIndex: plotIdx)
+        #expect(spyProgress > baseProgress)
+        #expect(spySuccess > baseSuccess || baseSuccess >= PlotModel.maxSuccessChance)
+    }
+
+    @Test("Being caught cuts network, freezes building, drops opinion & trust, and 2 catches grant Espionage CB")
+    func caughtEffectsAndEspionageCB() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date1 = GameDate(year: 1454, month: 1, day: 1)
+        let date2 = GameDate(year: 1455, month: 1, day: 1)
+
+        // Discovery chance is higher when target Spymaster is strong and guarding at home.
+        setSpymasterIntrigue(&world, country: tur, intrigue: 8)
+        setSpymasterIntrigue(&world, country: ven, intrigue: 14)
+        PlotSystem.setSpymasterDigTarget(&world, country: ven, target: nil)
+        let guardRisk = SpySystem.monthlyDiscoveryChance(in: world, from: tur, in: ven, strength: 80.0)
+        PlotSystem.setSpymasterDigTarget(&world, country: ven, target: tur)
+        let digRisk = SpySystem.monthlyDiscoveryChance(in: world, from: tur, in: ven, strength: 80.0)
+        #expect(guardRisk > digRisk)
+
+        world.spies.networks.add(owner: tur, target: ven, strength: 60.0, building: true, startedDate: date1)
+        world.diplomacy.setOpinion(of: tur, by: ven, value: 10)
+        world.diplomacy.setTrust(of: tur, by: ven, value: 50)
+
+        // 1st catch: -25 network, 6-month freeze, -25 opinion, -10 trust, no CB yet.
+        SpySystem.recordCaught(&world, offender: tur, victim: ven, date: date1)
+        #expect(abs(SpySystem.networkStrength(in: world, from: tur, in: ven) - 35.0) < 0.001)
+        #expect(!SpySystem.isBuildingNetwork(in: world, from: tur, in: ven))
+        #expect(world.diplomacy.opinion(of: tur, by: ven) == -15)
+        #expect(world.diplomacy.trust(of: tur, by: ven) == 40)
+        #expect(!SpySystem.hasEspionageCB(in: world, attacker: ven, against: tur, on: date1))
+
+        // Cannot resume while frozen.
+        let blocked = SpySystem.startNetwork(&world, from: tur, in: ven, date: date1.adding(days: 30))
+        #expect(!blocked.ok)
+
+        // Can resume after 6 months.
+        let resumed = SpySystem.startNetwork(&world, from: tur, in: ven, date: date2)
+        #expect(resumed.ok)
+
+        // 2nd catch within 10 years -> grants 5-year Espionage CB to VEN against TUR.
+        SpySystem.recordCaught(&world, offender: tur, victim: ven, date: date2)
+        #expect(SpySystem.hasEspionageCB(in: world, attacker: ven, against: tur, on: date2))
+        let cbs = world.diplomacy.availableCasusBelli(attacker: ven, defender: tur, in: world)
+        #expect(cbs.contains(where: { $0.type == .espionage && $0.warGoal == .superiority }))
+
+        // CB expires after 5 years on monthly tick.
+        var rng = GameRandom(seed: 7)
+        let afterExpiry = GameDate(year: 1460, month: 2, day: 1)
+        SpySystem.runMonthly(&world, date: afterExpiry, random: &rng)
+        #expect(!SpySystem.hasEspionageCB(in: world, attacker: ven, against: tur, on: afterExpiry))
+    }
+
+    @Test("PlayerOrder, Save/Load round-trip, separate RNG stream, and deterministic lockstep stay identical")
+    func ordersSaveAndDeterminism() throws {
+        let session1 = try GameSession(tag: "TUR", seed: 2026)
+        let session2 = try GameSession(tag: "TUR", seed: 2026)
+        let tur = try #require(session1.world.countries.id(forTag: "TUR"))
+        let ven = try #require(session1.world.countries.id(forTag: "VEN"))
+
+        let r1 = session1.perform(.startSpyNetwork(targetCountry: ven.index))
+        let r2 = session2.perform(.startSpyNetwork(targetCountry: ven.index))
+        #expect(r1.ok && r2.ok)
+
+        // Separate RNG stream: SpySystem.runMonthly does not perturb main RNG state.
+        var testWorld = session1.simulation.world
+        var mainRng = GameRandom(seed: 12345)
+        let beforeState = mainRng.rawState
+        SpySystem.runMonthly(&testWorld, date: session1.date, random: &mainRng)
+        #expect(mainRng.rawState == beforeState)
+
+        // Advance 12 months in both games; checksums must match bit-for-bit.
+        session1.simulation.advance(days: 365)
+        session2.simulation.advance(days: 365)
+        #expect(WorldChecksum(session1.simulation) == WorldChecksum(session2.simulation))
+        #expect(SpySystem.networkStrength(in: session1.simulation.world, from: tur, in: ven) > 0)
+
+        // Save and reload round-trip preserves espionage state exactly.
+        let snap = SaveSnapshot(capturing: session1.simulation)
+        #expect(snap.formatVersion == SaveSnapshot.currentFormatVersion)
+        let data = try JSONEncoder().encode(snap)
+        let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
+        let restored = try decoded.restore()
+        #expect(restored.world.spies == session1.simulation.world.spies)
+        #expect(WorldChecksum(restored) == WorldChecksum(session1.simulation))
+
+        // Older save format version is refused (no backwards compatibility).
+        var oldSnap = decoded
+        oldSnap.formatVersion = SaveSnapshot.currentFormatVersion - 1
+        #expect(throws: SaveGameError.unsupportedFormatVersion(SaveSnapshot.currentFormatVersion - 1)) {
+            _ = try oldSnap.restore()
+        }
+
+        // Stop order works cleanly.
+        let stopRes = session1.perform(.stopSpyNetwork(targetCountry: ven.index))
+        #expect(stopRes.ok)
+        #expect(!SpySystem.isBuildingNetwork(in: session1.simulation.world, from: tur, in: ven))
+    }
+}

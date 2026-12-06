@@ -46,6 +46,8 @@ public enum FogOfWar {
         var prov = Array(repeating: false, count: pCount)
         var sea = Array(repeating: false, count: sCount)
         let friends = sharers(of: viewer, in: w)
+        // Phase 24: foreign countries infiltrated with >= 50 spy network reveal their land and forces to viewer only.
+        let spied = SpySystem.infiltratedTargets(for: viewer, in: w)
 
         // Seas touching each province (a small reverse index of the coasts).
         var seasOf = Array(repeating: [Int](), count: pCount)
@@ -66,22 +68,41 @@ public enum FogOfWar {
             for p in w.seaZones.coast[z] where p.index < pCount { prov[p.index] = true }
         }
 
-        // Own and friends' land, and everything next to it.
+        // Own and friends' land, and everything next to it; spied-on countries' own provinces.
         for p in 0..<pCount {
-            if let o = w.provinces.owner[p], friends.contains(o) { seeAround(p) }
+            if let o = w.provinces.owner[p] {
+                if friends.contains(o) {
+                    seeAround(p)
+                } else if spied.contains(o) {
+                    prov[p] = true
+                }
+            }
         }
-        // Around own and friends' armies.
+        // Around own and friends' armies; also spot armies belonging to spied-on countries.
         let armies = w.military.armies
         for a in 0..<armies.owner.count where a < armies.alive.count && armies.alive[a] {
-            if friends.contains(armies.owner[a]) { seeAround(armies.province[a].index) }
+            let owner = armies.owner[a]
+            if friends.contains(owner) {
+                seeAround(armies.province[a].index)
+            } else if spied.contains(owner) {
+                let pi = armies.province[a].index
+                if pi >= 0 && pi < pCount { prov[pi] = true }
+            }
         }
-        // Around own and friends' fleets.
+        // Around own and friends' fleets; also spot fleets belonging to spied-on countries.
         let fleets = w.navy.fleets
         for f in 0..<fleets.owner.count where f < fleets.alive.count && fleets.alive[f] {
-            guard friends.contains(fleets.owner[f]) else { continue }
-            switch fleets.location[f] {
-            case .port(let p): seeAround(p.index)
-            case .sea(let z): seeSea(z.index)
+            let owner = fleets.owner[f]
+            if friends.contains(owner) {
+                switch fleets.location[f] {
+                case .port(let p): seeAround(p.index)
+                case .sea(let z): seeSea(z.index)
+                }
+            } else if spied.contains(owner) {
+                switch fleets.location[f] {
+                case .port(let p): if p.index >= 0 && p.index < pCount { prov[p.index] = true }
+                case .sea(let z): if z.index >= 0 && z.index < sCount { sea[z.index] = true }
+                }
             }
         }
         return Visibility(provinces: prov, seas: sea)

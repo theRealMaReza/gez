@@ -10,7 +10,7 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         "garrisons", "province holders", "religion", "treasuries", "manpower",
         "stability", "rulers and heirs", "armies", "regiments", "army routes",
         "fleets", "ships", "wars", "treaties", "opinions", "characters",
-        "market prices", "buildings", "pops", "events", "human countries", "intrigue", "great powers", "ages",
+        "market prices", "buildings", "pops", "events", "human countries", "intrigue", "spies", "great powers", "ages",
     ]
 
     public var parts: [UInt64]
@@ -139,6 +139,25 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
             h.add(w.intrigue.prisoners.count)
             h.add(w.intrigue.exiles.count)
             h.add(w.intrigue.pendingDiscoveries.count)
+        }
+        part { h in
+            h.add(w.spies.rngState)
+            let n = w.spies.networks
+            h.add(n.count)
+            for i in 0..<n.count {
+                h.add(n.owner[i].index)
+                h.add(n.target[i].index)
+                h.add(n.strength[i])
+                h.add(n.building[i] ? 1 : 0)
+                h.add(n.suspectedByTarget[i] ? 1 : 0)
+            }
+            h.add(w.spies.strikes.count)
+            h.add(w.spies.espionageCBs.count)
+            for i in 0..<w.spies.espionageCBs.count {
+                h.add(w.spies.espionageCBs.victim[i].index)
+                h.add(w.spies.espionageCBs.offender[i].index)
+                h.add(w.spies.espionageCBs.expiry[i].ordinal)
+            }
         }
         part { h in
             for r in w.greatPowers.rank { h.add(r) }

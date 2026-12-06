@@ -85,6 +85,7 @@ public enum PlotSystem {
         for h in p.helpers[index] where ch.isAlive(h) && !world.intrigue.prisoners.isImprisoned(h) {
             gain += PlotModel.helperBaseProgress + Double(ch.skill(h, .intrigue)) * PlotModel.helperIntrigueProgress
         }
+        gain *= SpySystem.plotProgressMultiplier(in: world, from: p.plotterCountry[index], in: p.targetCountry[index])
         return max(PlotModel.minMonthlyProgress, min(PlotModel.maxMonthlyProgress, gain))
     }
 
@@ -106,6 +107,7 @@ public enum PlotSystem {
 
         let activeHelpers = p.helpers[index].filter { ch.isAlive($0) && !world.intrigue.prisoners.isImprisoned($0) }
         chance += min(PlotModel.maxHelperSuccessBonus, Double(activeHelpers.count) * PlotModel.helperSuccessBonus)
+        chance += SpySystem.plotSuccessBonus(in: world, from: p.plotterCountry[index], in: p.targetCountry[index])
 
         return max(PlotModel.minSuccessChance, min(PlotModel.maxSuccessChance, chance))
     }

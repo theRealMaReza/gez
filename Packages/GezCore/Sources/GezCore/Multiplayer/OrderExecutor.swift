@@ -438,6 +438,21 @@ public enum OrderExecutor {
             s.bumpRevision()
             return .done
 
+        // MARK: Spies and espionage (Phase 24)
+        case let .startSpyNetwork(targetCountryIdx):
+            guard targetCountryIdx >= 0 && targetCountryIdx < w.countries.count else { return invalid }
+            let res = SpySystem.startNetwork(&s.simulation.world, from: p, in: CountryID(targetCountryIdx), date: s.date)
+            if res.ok {
+                s.bumpRevision()
+                return .done
+            }
+            return .refused(res.reason ?? "Cannot start spy network.")
+        case let .stopSpyNetwork(targetCountryIdx):
+            guard targetCountryIdx >= 0 && targetCountryIdx < w.countries.count else { return invalid }
+            let ok = SpySystem.stopNetwork(&s.simulation.world, from: p, in: CountryID(targetCountryIdx))
+            if ok { s.bumpRevision() }
+            return ok ? .done : invalid
+
         // MARK: Hand-fought battles
         case .autoResolveBattle, .leadBattle, .battleAction, .finishBattle, .battleTimeout:
             return s.executeBattleOrder(order, by: p)

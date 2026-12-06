@@ -365,6 +365,7 @@ extension Diplomacy {
         let aeAdminMult = max(0.5, 1.0 - world.techEffects(offer.winner, track: .administrative).adminEff)
         let ageAEMult = world.ages.peaceAEMultiplier(for: offer.winner)
             * (war.casusBelli == .holyWar ? world.ages.holyWarAEMultiplier() : 1.0)
+            * (war.casusBelli == .espionage ? SpyModel.cbAEMultiplier : 1.0)
         return totalAE * aeAdminMult * ageAEMult
     }
 

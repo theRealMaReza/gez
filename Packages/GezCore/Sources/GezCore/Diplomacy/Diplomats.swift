@@ -204,7 +204,13 @@ public enum DiplomatRules {
         } else {
             distExtra = 0
         }
-        let raw = Double(baseFabricateDays + richExtra + distExtra) * world.ages.claimFabricateMultiplier()
+        let spyMult: Double
+        if let owner = world.provinces.owner[province.index] {
+            spyMult = SpySystem.claimSpeedMultiplier(in: world, from: sender, on: owner)
+        } else {
+            spyMult = 1.0
+        }
+        let raw = Double(baseFabricateDays + richExtra + distExtra) * world.ages.claimFabricateMultiplier() * spyMult
         return max(30, Int(raw.rounded()))
     }
 
