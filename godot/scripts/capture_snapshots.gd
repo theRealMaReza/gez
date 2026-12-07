@@ -874,7 +874,7 @@ func _run_captures() -> void:
 			np_panel.visible = false
 
 		# 3. Entry point: Multiplayer Lobby with "✦ Custom nation…" and custom nation player row
-		var mp_ui = root_node.get("multiplayer_ui")
+		var mp_ui = root_node.get("mp_ui")
 		if mp_ui != null:
 			bridge.call("mpHostLocal", "Player")
 			cn_ui.call("load_showcase_arborea")
@@ -891,11 +891,11 @@ func _run_captures() -> void:
 
 		# 4. Layout B Designer: centre camera over Sardinia/Corsica, capture Flag, Identity, Ruler (3D), Land (with tooltip), Budget
 		var sard_pt: Vector2 = bridge.call("getFocusPoint", 40.2, 9.0)
-		root_node.call("_focus_map_point", sard_pt, 1.35)
+		root_node.call("focus_map_point", sard_pt, 2.2 / MapScale.k)
 		cn_ui.call("load_showcase_arborea")
 		await _settle(8)
 		cn_ui.call("select_tab", "flag")
-		await _settle(8)
+		await _settle(6)
 		await _save_shot("godot_1280_custom_flag.png")
 
 		cn_ui.call("select_tab", "identity")
@@ -903,7 +903,7 @@ func _run_captures() -> void:
 		await _save_shot("godot_1280_custom_identity.png")
 
 		cn_ui.call("select_tab", "ruler")
-		await _settle(12)
+		await _settle(10)
 		await _save_shot("godot_1280_custom_ruler.png")
 
 		cn_ui.call("select_tab", "land")
@@ -920,7 +920,7 @@ func _run_captures() -> void:
 		cn_ui.call("close_designer")
 		if bool(start_res.get("ok", false)):
 			root_node.call("on_custom_nation_started", str(start_res.get("tag", "ARB")))
-			root_node.call("_focus_map_point", sard_pt, 1.35)
+			root_node.call("focus_map_point", sard_pt, 2.2 / MapScale.k)
 			await _settle(8)
 			await _save_shot("godot_1280_custom_day1.png")
 

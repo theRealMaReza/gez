@@ -121,6 +121,7 @@ var _trait_popup: PopupMenu
 var _selected_saved_index: int = -1
 
 var _syncing_ui: bool = false
+var _charge_thumb_cache: Dictionary = {}
 
 const SEG_COLORS := {
 	"land": Color(0.18, 0.62, 0.64),
@@ -1535,7 +1536,7 @@ func _refresh_flag_tab() -> void:
 			"secondaryColor": {"r": 32, "g": 27, "b": 22},
 			"chargeColor": {"r": 217, "g": 169, "b": 59},
 		}
-		var b := _make_flag_tile_btn(spec, "", ck == cur_ch, Vector2(46.0, 38.0))
+		var b := _make_flag_tile_btn(spec, "", ck == cur_ch, Vector2(46.0, 38.0), ck)
 		b.tooltip_text = cn
 		b.pressed.connect(func() -> void:
 			_design["flag"]["charge"] = ck
@@ -2387,7 +2388,7 @@ func _draw_segmented_bar(bar: Control) -> void:
 			x += sw
 
 
-func _make_flag_tile_btn(flag_spec: Dictionary, caption: String, active: bool, min_sz: Vector2) -> Button:
+func _make_flag_tile_btn(flag_spec: Dictionary, caption: String, active: bool, min_sz: Vector2, charge_cache_key: String = "") -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = min_sz
 	b.toggle_mode = true
@@ -2398,7 +2399,12 @@ func _make_flag_tile_btn(flag_spec: Dictionary, caption: String, active: bool, m
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tr := TextureRect.new()
-	tr.texture = CustomFlagRenderer.render_dict(flag_spec)
+	if not charge_cache_key.is_empty():
+		if not _charge_thumb_cache.has(charge_cache_key):
+			_charge_thumb_cache[charge_cache_key] = CustomFlagRenderer.render_dict(flag_spec, 48, 36)
+		tr.texture = _charge_thumb_cache[charge_cache_key]
+	else:
+		tr.texture = CustomFlagRenderer.render_dict(flag_spec, 48, 36)
 	tr.custom_minimum_size = Vector2(min_sz.x - 10.0, min_sz.y - (22.0 if not caption.is_empty() else 8.0))
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -22,7 +22,7 @@ static func render_from_json(flag_json: String) -> ImageTexture:
 	return render_dict(parsed)
 
 
-static func render_dict(spec: Dictionary) -> ImageTexture:
+static func render_dict(spec: Dictionary, out_w: int = W, out_h: int = H) -> ImageTexture:
 	var shape := str(spec.get("shape", "shield"))
 	var pattern := str(spec.get("pattern", "verticalSplit"))
 	var charge := str(spec.get("charge", "star"))
@@ -30,13 +30,15 @@ static func render_dict(spec: Dictionary) -> ImageTexture:
 	var c2 := _rgb_color(spec.get("secondaryColor", {}), Color(0.11, 0.20, 0.36))
 	var cc := _rgb_color(spec.get("chargeColor", {}), Color(0.85, 0.66, 0.23))
 
-	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var rw := maxi(16, out_w)
+	var rh := maxi(12, out_h)
+	var img := Image.create(rw, rh, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.0, 0.0, 0.0, 0.0))
 
-	for y in range(H):
-		var v := (float(y) + 0.5) / float(H)
-		for x in range(W):
-			var u := (float(x) + 0.5) / float(W)
+	for y in range(rh):
+		var v := (float(y) + 0.5) / float(rh)
+		for x in range(rw):
+			var u := (float(x) + 0.5) / float(rw)
 			var sd := _shape_sdf(shape, u, v)
 			if sd > 0.018:
 				continue
