@@ -260,7 +260,7 @@ final class CustomNationTests: XCTestCase {
 
         // Simulation runs 30 days without any inconsistency or crash.
         let sim = Simulation(world: world, startDate: Scenario1453.startDate, seed: 1453)
-        sim.advanceDays(30)
+        sim.advance(days: 30)
         XCTAssertEqual(sim.ticksRun, 30)
     }
 
@@ -273,7 +273,7 @@ final class CustomNationTests: XCTestCase {
         let cid = try CustomNationBuilder.apply([design], to: &world)[0]
 
         let sim = Simulation(world: world, startDate: Scenario1453.startDate, seed: 2026)
-        sim.advanceDays(15)
+        sim.advance(days: 15)
         let beforeChecksum = WorldChecksum(sim)
 
         let data = try SaveStorage.encodeArchive(sim, name: "custom_test", playerTag: "C01")
@@ -324,8 +324,8 @@ final class CustomNationTests: XCTestCase {
         try CustomNationBuilder.apply([design], to: &w2)
         let s2 = Simulation(world: w2, startDate: Scenario1453.startDate, seed: 9999)
 
-        s1.advanceDays(35)
-        s2.advanceDays(35)
+        s1.advance(days: 35)
+        s2.advance(days: 35)
         XCTAssertNil(WorldChecksum.describeFirstDifference(s1, s2))
         XCTAssertEqual(WorldChecksum(s1), WorldChecksum(s2))
     }
