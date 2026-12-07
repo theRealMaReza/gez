@@ -149,6 +149,7 @@ public enum UnrestSystem {
         out[UnrestCause.succession.rawValue] = ctx.successionPoints[o]
         out[UnrestCause.hardship.rawValue] = max(0, 0.6 - mood / total) * UnrestModel.hardship
             + (ctx.hasSerfdom[o] ? UnrestModel.serfdomUnrest : 0)
+        out[UnrestCause.espionage.rawValue] = SpySystem.spyUnrestPoints(in: world, province: ProvinceID(p))
         let soldiers = Double(ctx.crownSoldiers[p]) / 1000 * UnrestModel.soldiersPerThousand
         out[UnrestCause.garrison.rawValue] = -min(UnrestModel.garrisonCap,
                                                   soldiers + Double(world.provinces.fortLevel[p]) * UnrestModel.fortLevel)

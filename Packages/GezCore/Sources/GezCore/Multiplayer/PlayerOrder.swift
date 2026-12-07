@@ -123,6 +123,8 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     // Spies and espionage (Phase 24)
     case startSpyNetwork(targetCountry: Int)
     case stopSpyNetwork(targetCountry: Int)
+    /// province: -1 to auto-pick; techTrack: -1 to auto-pick (0=ADM, 1=DIP, 2=MIL).
+    case performSpyAction(action: String, targetCountry: Int, province: Int, techTrack: Int)
 
     // Battles fought by hand (Phase 19 part 7)
     /// Auto-resolve the player's pending field battle.

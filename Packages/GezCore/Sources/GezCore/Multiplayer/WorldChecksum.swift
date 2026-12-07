@@ -158,6 +158,13 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
                 h.add(w.spies.espionageCBs.offender[i].index)
                 h.add(w.spies.espionageCBs.expiry[i].ordinal)
             }
+            h.add(w.spies.cooldowns.count)
+            h.add(w.spies.unrestEffects.count)
+            for i in 0..<w.spies.unrestEffects.count {
+                h.add(w.spies.unrestEffects.province[i].index)
+                h.add(w.spies.unrestEffects.points[i])
+            }
+            h.add(w.spies.totalActionsRun)
         }
         part { h in
             for r in w.greatPowers.rank { h.add(r) }

@@ -169,6 +169,277 @@ public enum SpySystem {
         return out
     }
 
+    /// Active spy-fomented unrest points on `province`.
+    public static func spyUnrestPoints(in world: World, province: ProvinceID) -> Double {
+        let u = world.spies.unrestEffects
+        var sum = 0.0
+        for i in 0..<u.count where u.province[i] == province {
+            sum += u.points[i]
+        }
+        return sum
+    }
+
+    /// Immediate discovery chance when `owner` fires `action` in `target`.
+    public static func actionDiscoveryChance(
+        in world: World,
+        from owner: CountryID,
+        in target: CountryID,
+        action: SpyActionKind
+    ) -> Double {
+        var chance = action.baseDiscoveryChance
+        let ownSpy = PlotSystem.spymasterIntrigue(world, for: owner)
+        let targetSpy = PlotSystem.spymasterIntrigue(world, for: target)
+        chance += Double(targetSpy - ownSpy) * SpyModel.actionDiscoveryIntrigueStep
+        if PlotSystem.isSpymasterOnHomeDefense(world, for: target) {
+            chance *= PlotModel.homeDefenseBonus
+        }
+        return max(SpyModel.minActionDiscovery, min(SpyModel.maxActionDiscovery, chance))
+    }
+
+    /// Returns the best `TechTrack` where `target` is strictly ahead of `owner` (or nil if none).
+    public static func stealableTechTrack(
+        in world: World,
+        from owner: CountryID,
+        in target: CountryID,
+        preferred: TechTrack? = nil
+    ) -> TechTrack? {
+        if let pref = preferred {
+            if world.tech.level(target, pref) > world.tech.level(owner, pref) {
+                return pref
+            }
+            return nil
+        }
+        var best: TechTrack? = nil
+        var bestGap = 0
+        for t in TechTrack.allCases {
+            let gap = world.tech.level(target, t) - world.tech.level(owner, t)
+            if gap > bestGap {
+                bestGap = gap
+                best = t
+            }
+        }
+        return best
+    }
+
+    /// Picks a target province in `target` that has a building or active construction.
+    public static func sabotagableProvince(
+        in world: World,
+        target: CountryID,
+        preferred: ProvinceID? = nil
+    ) -> ProvinceID? {
+        func hasTargetableWork(_ p: ProvinceID) -> Bool {
+            if world.economy.buildings.constructions.contains(where: { $0.province == p }) {
+                return true
+            }
+            let T = world.economy.buildings.typeCount
+            for t in 0..<T where world.economy.buildings.level[p.index * T + t] > 0 {
+                return true
+            }
+            return false
+        }
+        if let pref = preferred {
+            guard pref.index >= 0, pref.index < world.provinces.count,
+                  world.provinces.owner[pref.index] == target,
+                  hasTargetableWork(pref) else {
+                return nil
+            }
+            return pref
+        }
+        let owned = world.provinces(ownedBy: target)
+            .filter(hasTargetableWork)
+            .sorted {
+                let d0 = world.provinces.development[$0.index]
+                let d1 = world.provinces.development[$1.index]
+                return d0 != d1 ? d0 > d1 : $0.index < $1.index
+            }
+        return owned.first
+    }
+
+    /// Validates whether `owner` can perform `action` in `target`.
+    public static func canPerformAction(
+        _ action: SpyActionKind,
+        in world: World,
+        from owner: CountryID,
+        in target: CountryID,
+        province: ProvinceID? = nil,
+        techTrack: TechTrack? = nil,
+        date: GameDate
+    ) -> (ok: Bool, reason: String?) {
+        guard owner.index >= 0, owner.index < world.countries.count,
+              target.index >= 0, target.index < world.countries.count,
+              owner != target else {
+            return (false, "Invalid target country.")
+        }
+        let strength = networkStrength(in: world, from: owner, in: target)
+        if strength < action.networkCost {
+            return (false, "Needs \(Int(action.networkCost)) spy network (currently \(Int(strength))).")
+        }
+        if action.goldCost > 0 && world.countries.treasury[owner.index] < action.goldCost {
+            return (false, "Needs \(Int(action.goldCost)) ducats.")
+        }
+        if let cd = world.spies.cooldowns.expiry(owner: owner, target: target, action: action), cd > date {
+            return (false, "On cooldown in \(world.countries.name[target.index]) until \(cd).")
+        }
+        switch action {
+        case .sabotageReputation:
+            break
+        case .backRebels:
+            if world.provinces(ownedBy: target).isEmpty {
+                return (false, "Target holds no provinces.")
+            }
+        case .sabotageBuilding:
+            if sabotagableProvince(in: world, target: target, preferred: province) == nil {
+                return (false, "No buildings or construction to sabotage there.")
+            }
+        case .stealTechnology:
+            if stealableTechTrack(in: world, from: owner, in: target, preferred: techTrack) == nil {
+                return (false, "\(world.countries.name[target.index]) is not ahead of you in technology.")
+            }
+        }
+        return (true, nil)
+    }
+
+    /// Executes an active spy action, spending network/gold, applying effects, and rolling immediate discovery.
+    @discardableResult
+    public static func performAction(
+        _ action: SpyActionKind,
+        in world: inout World,
+        from owner: CountryID,
+        in target: CountryID,
+        province: ProvinceID? = nil,
+        techTrack: TechTrack? = nil,
+        date: GameDate,
+        random: inout GameRandom
+    ) -> SpyActionOutcome {
+        let check = canPerformAction(action, in: world, from: owner, in: target, province: province, techTrack: techTrack, date: date)
+        guard check.ok else {
+            return SpyActionOutcome(ok: false, caught: false, message: check.reason ?? "Cannot perform spy action.")
+        }
+        guard let netIdx = world.spies.networks.index(from: owner, in: target) else {
+            return SpyActionOutcome(ok: false, caught: false, message: "No spy network in target country.")
+        }
+
+        // Spend network & gold.
+        world.spies.networks.strength[netIdx] = max(0.0, world.spies.networks.strength[netIdx] - action.networkCost)
+        if action.goldCost > 0 {
+            world.countries.treasury[owner.index] -= action.goldCost
+        }
+        world.spies.totalActionsRun += 1
+
+        let targetName = world.countries.name[target.index]
+        let summary: String
+
+        switch action {
+        case .sabotageReputation:
+            world.countries.prestige[target.index] = max(-100.0, world.countries.prestige[target.index] - SpyModel.sabotageReputationPrestigeLoss)
+            for other in world.countries.ids where other != target && world.areNeighbors(target, other) {
+                world.diplomacy.modifyOpinion(of: target, by: other, delta: SpyModel.sabotageReputationNeighbourOpinion)
+            }
+            let cd = GameDate(year: date.year + SpyModel.sabotageReputationCooldownYears, month: date.month, day: date.day)
+            world.spies.cooldowns.set(owner: owner, target: target, action: .sabotageReputation, until: cd)
+            summary = "Sabotaged \(targetName)'s reputation (−\(Int(SpyModel.sabotageReputationPrestigeLoss)) prestige, −20 neighbour opinion)."
+
+        case .backRebels:
+            // Boost strongest unrisen brewing rebel faction; if none, foment +10 unrest for 2 years in up to 3 provinces.
+            let brewingIdx = world.unrest.factions.indices
+                .filter { world.unrest.factions[$0].country == target && !world.unrest.factions[$0].risen }
+                .max {
+                    let p0 = world.unrest.factions[$0].progress
+                    let p1 = world.unrest.factions[$1].progress
+                    return p0 != p1 ? p0 < p1 : world.unrest.factions[$0].id > world.unrest.factions[$1].id
+                }
+            if let fIdx = brewingIdx {
+                world.unrest.factions[fIdx].progress = min(100.0, world.unrest.factions[fIdx].progress + SpyModel.backRebelsProgressGain)
+                let fName = RebelSystem.name(world, world.unrest.factions[fIdx])
+                summary = "Backed \(fName) in \(targetName) (+\(Int(SpyModel.backRebelsProgressGain))% progress)."
+            } else {
+                let targetProvs = world.provinces(ownedBy: target)
+                    .sorted {
+                        let u0 = world.unrest.unrest($0.index)
+                        let u1 = world.unrest.unrest($1.index)
+                        if u0 != u1 { return u0 > u1 }
+                        let d0 = world.provinces.development[$0.index]
+                        let d1 = world.provinces.development[$1.index]
+                        return d0 != d1 ? d0 > d1 : $0.index < $1.index
+                    }
+                    .prefix(SpyModel.backRebelsMaxProvinces)
+                let until = GameDate(year: date.year + SpyModel.backRebelsUnrestYears, month: date.month, day: date.day)
+                for p in targetProvs {
+                    world.spies.unrestEffects.add(province: p, points: SpyModel.backRebelsUnrestBoost, until: until)
+                    if p.index < world.unrest.unrest.count {
+                        world.unrest.unrest[p.index] = min(100.0, world.unrest.unrest[p.index] + SpyModel.backRebelsUnrestBoost)
+                    }
+                }
+                summary = "Fomented unrest in \(targetName) (+\(Int(SpyModel.backRebelsUnrestBoost)) unrest for \(SpyModel.backRebelsUnrestYears) years)."
+            }
+
+        case .sabotageBuilding:
+            let p = sabotagableProvince(in: world, target: target, preferred: province)!
+            let pName = world.provinces.name[p.index]
+            if let cIdx = world.economy.buildings.constructions.firstIndex(where: { $0.province == p }) {
+                let bType = world.economy.buildings.constructions[cIdx].type
+                let bName = bType.index < world.economy.buildingTypes.count ? world.economy.buildingTypes[bType.index].name : "building"
+                world.economy.buildings.constructions.remove(at: cIdx)
+                summary = "Sabotaged \(bName) construction in \(pName)."
+            } else {
+                let T = world.economy.buildings.typeCount
+                var bestType = -1
+                var bestLvl = 0
+                for t in 0..<T {
+                    let lvl = world.economy.buildings.level[p.index * T + t]
+                    if lvl > bestLvl {
+                        bestLvl = lvl
+                        bestType = t
+                    }
+                }
+                if bestType >= 0 {
+                    world.economy.buildings.setLevel(p, BuildingTypeID(bestType), max(0, bestLvl - 1))
+                    if bestType < world.economy.buildingTypes.count,
+                       case .fort = world.economy.buildingTypes[bestType].effect {
+                        world.provinces.fortLevel[p.index] = max(0, world.provinces.fortLevel[p.index] - 1)
+                    }
+                    let bName = bestType < world.economy.buildingTypes.count ? world.economy.buildingTypes[bestType].name : "building"
+                    summary = "Damaged \(bName) in \(pName) (level \(bestLvl) → \(bestLvl - 1))."
+                } else {
+                    summary = "Sabotaged infrastructure in \(pName)."
+                }
+            }
+
+        case .stealTechnology:
+            let track = stealableTechTrack(in: world, from: owner, in: target, preferred: techTrack)!
+            let nextLvl = min(TechRules.maxLevel, world.tech.level(owner, track) + 1)
+            let baseCost = world.techRules.levelDef(track, level: nextLvl)?.baseCost ?? world.techRules.params.baseCost
+            let gain = baseCost * SpyModel.stealTechProgressShare
+            let slot = world.tech.slot(owner, track)
+            if slot < world.tech.progress.count {
+                world.tech.progress[slot] += gain
+            }
+            let cd = GameDate(year: date.year + SpyModel.stealTechCooldownYears, month: date.month, day: date.day)
+            world.spies.cooldowns.set(owner: owner, target: target, action: .stealTechnology, until: cd)
+            summary = "Stole \(track.displayName) technology from \(targetName) (+\(Int(gain.rounded())) research points)."
+        }
+
+        // Immediate discovery roll on the dedicated spy RNG stream.
+        var rng = world.beginSpyRandom(random)
+        let discChance = actionDiscoveryChance(in: world, from: owner, in: target, action: action)
+        let caught = Double.random(in: 0..<1, using: &rng) < discChance
+        world.endSpyRandom(rng)
+
+        if caught {
+            recordCaught(&world, offender: owner, victim: target, date: date, networkIndex: netIdx, incidentKind: action.rawValue, incidentSummary: summary)
+            return SpyActionOutcome(ok: true, caught: true, message: "\(summary) Agents were caught!")
+        } else {
+            world.spies.incidents.append(
+                victim: target,
+                offender: nil,
+                kind: action.rawValue,
+                date: date,
+                summary: summary
+            )
+            return SpyActionOutcome(ok: true, caught: false, message: summary)
+        }
+    }
+
     // MARK: - Player & AI Actions
 
     /// Starts (or resumes) building a spy network from `owner` in `target`.
@@ -245,7 +516,9 @@ public enum SpySystem {
         offender: CountryID,
         victim: CountryID,
         date: GameDate,
-        networkIndex: Int? = nil
+        networkIndex: Int? = nil,
+        incidentKind: String = "caught_building",
+        incidentSummary: String? = nil
     ) {
         let idx = networkIndex ?? world.spies.networks.index(from: offender, in: victim)
         if let i = idx, i < world.spies.networks.count {
@@ -261,6 +534,15 @@ public enum SpySystem {
 
         world.spies.strikes.add(offender: offender, victim: victim, date: date)
         world.spies.totalCaught += 1
+
+        let offenderName = world.countries.name[offender.index]
+        world.spies.incidents.append(
+            victim: victim,
+            offender: offender,
+            kind: incidentKind,
+            date: date,
+            summary: incidentSummary ?? "Caught \(offenderName) spies building a network."
+        )
 
         let strikes = recentStrikeCount(in: world, offender: offender, victim: victim, on: date)
         if strikes >= SpyModel.strikesForCB {
@@ -296,6 +578,22 @@ public enum SpySystem {
                 world.spies.strikes.remove(at: sIdx)
             }
             sIdx -= 1
+        }
+
+        // 2b. Prune expired action cooldowns and spy-fomented unrest effects.
+        var cdIdx = world.spies.cooldowns.count - 1
+        while cdIdx >= 0 {
+            if world.spies.cooldowns.expiry[cdIdx] <= date {
+                world.spies.cooldowns.remove(at: cdIdx)
+            }
+            cdIdx -= 1
+        }
+        var uIdx = world.spies.unrestEffects.count - 1
+        while uIdx >= 0 {
+            if world.spies.unrestEffects.expiry[uIdx] <= date {
+                world.spies.unrestEffects.remove(at: uIdx)
+            }
+            uIdx -= 1
         }
 
         // Track which countries still hold at least one province.

@@ -231,4 +231,125 @@ struct SpyTests {
         #expect(stopRes.ok)
         #expect(!SpySystem.isBuildingNetwork(in: session1.simulation.world, from: tur, in: ven))
     }
+
+    @Test("Sabotage Reputation drops prestige, neighbour opinion, and enforces 3-year cooldown")
+    func sabotageReputationAction() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1454, month: 6, day: 1)
+        world.spies.networks.add(owner: tur, target: ven, strength: 80.0, building: true, startedDate: date)
+        world.countries.prestige[ven.index] = 30.0
+        let nb = world.countries.ids.first(where: { $0 != ven && world.areNeighbors(ven, $0) })!
+        world.diplomacy.setOpinion(of: ven, by: nb, value: 20)
+
+        var rng = GameRandom(seed: 501)
+        let out = SpySystem.performAction(.sabotageReputation, in: &world, from: tur, in: ven, date: date, random: &rng)
+        #expect(out.ok)
+        #expect(abs(world.countries.prestige[ven.index] - 15.0) < 0.001)
+        #expect(world.diplomacy.opinion(of: ven, by: nb) == 0)
+
+        // Cannot repeat while on 3-year cooldown.
+        world.spies.networks.strength[0] = 80.0
+        let again = SpySystem.canPerformAction(.sabotageReputation, in: world, from: tur, in: ven, date: date.adding(days: 60))
+        #expect(!again.ok)
+    }
+
+    @Test("Back Rebels boosts brewing faction or foments province unrest for 2 years")
+    func backRebelsAction() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1454, month: 6, day: 1)
+        world.spies.networks.add(owner: tur, target: ven, strength: 90.0, building: true, startedDate: date)
+        world.countries.treasury[tur.index] = 200.0
+
+        // Case A: brewing rebel faction exists -> +30% progress.
+        var faction = RebelFaction(id: 999, country: ven, kind: .peasants)
+        faction.progress = 25.0
+        world.unrest.factions.append(faction)
+
+        var rng = GameRandom(seed: 502)
+        let outA = SpySystem.performAction(.backRebels, in: &world, from: tur, in: ven, date: date, random: &rng)
+        #expect(outA.ok)
+        #expect(world.countries.treasury[tur.index] == 160.0)
+        let updated = world.unrest.factions.first(where: { $0.id == 999 })!
+        #expect(abs(updated.progress - 55.0) < 0.001)
+
+        // Case B: no brewing faction -> +10 spy unrest in up to 3 provinces, surfaced in UnrestSystem.causes.
+        world.unrest.factions.removeAll { $0.country == ven }
+        world.spies.networks.strength[0] = 90.0
+        let outB = SpySystem.performAction(.backRebels, in: &world, from: tur, in: ven, date: date, random: &rng)
+        #expect(outB.ok)
+        #expect(world.spies.unrestEffects.count > 0)
+        let affectedProv = world.spies.unrestEffects.province[0]
+        #expect(SpySystem.spyUnrestPoints(in: world, province: affectedProv) >= SpyModel.backRebelsUnrestBoost)
+        let causes = UnrestSystem.causes(world, in: affectedProv, date: date)
+        #expect(causes.contains(where: { $0.cause == .espionage && $0.points >= SpyModel.backRebelsUnrestBoost }))
+    }
+
+    @Test("Sabotage Building cancels active construction or downgrades a built level")
+    func sabotageBuildingAction() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1454, month: 6, day: 1)
+        let venProv = world.provinces(ownedBy: ven).first!
+        world.spies.networks.add(owner: tur, target: ven, strength: 100.0, building: true, startedDate: date)
+        world.countries.treasury[tur.index] = 200.0
+
+        // Ensure a level-2 building exists in venProv.
+        let bType = BuildingTypeID(0)
+        world.economy.buildings.setLevel(venProv, bType, 2)
+        // Also add an active construction first to verify construction is cancelled first.
+        world.economy.buildings.constructions.append(
+            Construction(province: venProv, type: bType, level: 3, monthsLeft: 6, totalMonths: 12)
+        )
+
+        var rng = GameRandom(seed: 503)
+        let out1 = SpySystem.performAction(.sabotageBuilding, in: &world, from: tur, in: ven, province: venProv, date: date, random: &rng)
+        #expect(out1.ok)
+        #expect(!world.economy.buildings.constructions.contains(where: { $0.province == venProv }))
+        #expect(world.economy.buildings.level(venProv, bType) == 2)
+
+        // Second sabotage downgrades the built building from 2 -> 1.
+        world.spies.networks.strength[0] = 100.0
+        let out2 = SpySystem.performAction(.sabotageBuilding, in: &world, from: tur, in: ven, province: venProv, date: date, random: &rng)
+        #expect(out2.ok)
+        #expect(world.economy.buildings.level(venProv, bType) == 1)
+    }
+
+    @Test("Steal Technology grants +25% research progress when target is ahead and enforces 5-year cooldown")
+    func stealTechnologyActionAndOrder() throws {
+        let session = try GameSession(tag: "TUR", seed: 504)
+        let tur = try #require(session.world.countries.id(forTag: "TUR"))
+        let ven = try #require(session.world.countries.id(forTag: "VEN"))
+        let date = session.date
+
+        session.simulation.world.tech.setLevel(tur, .diplomatic, 3)
+        session.simulation.world.tech.setLevel(ven, .diplomatic, 5)
+        let beforeProg = session.simulation.world.tech.progress(tur, .diplomatic)
+        session.simulation.world.spies.networks.add(owner: tur, target: ven, strength: 80.0, building: true, startedDate: date)
+
+        let res = session.perform(.performSpyAction(
+            action: SpyActionKind.stealTechnology.rawValue,
+            targetCountry: ven.index,
+            province: -1,
+            techTrack: TechTrack.diplomatic.rawValue
+        ))
+        #expect(res.ok)
+        let afterProg = session.simulation.world.tech.progress(tur, .diplomatic)
+        #expect(afterProg >= beforeProg + 100.0)
+
+        // On 5-year cooldown: second attempt is refused.
+        session.simulation.world.spies.networks.strength[0] = 80.0
+        let res2 = session.perform(.performSpyAction(
+            action: SpyActionKind.stealTechnology.rawValue,
+            targetCountry: ven.index,
+            province: -1,
+            techTrack: TechTrack.diplomatic.rawValue
+        ))
+        #expect(!res2.ok)
+
+        // Save/load round-trip preserves cooldowns & incidents cleanly.
+        let snap = SaveSnapshot(capturing: session.simulation)
+        let data = try JSONEncoder().encode(snap)
+        let decoded = try JSONDecoder().decode(SaveSnapshot.self, from: data)
+        let restored = try decoded.restore()
+        #expect(restored.world.spies == session.simulation.world.spies)
+    }
 }

@@ -5,7 +5,7 @@ import Foundation
 /// Why a province is restless (or calm). Each cause gives points; the
 /// province's unrest (0 to 100) heads for their sum.
 public enum UnrestCause: Int, CaseIterable, Sendable {
-    case tax, religion, culture, estates, devastation, famine, plague, war, succession, hardship
+    case tax, religion, culture, estates, devastation, famine, plague, war, succession, hardship, espionage
     /// Calming: soldiers and walls on the spot.
     case garrison
     /// Calming: a recent concession, or fear after a crushed rising.
@@ -23,6 +23,7 @@ public enum UnrestCause: Int, CaseIterable, Sendable {
         case .war: return "War weariness"
         case .succession: return "Stability and succession"
         case .hardship: return "Unmet needs"
+        case .espionage: return "Foreign spies"
         case .garrison: return "Soldiers and forts"
         case .calm: return "Recent settlement"
         }
