@@ -81,3 +81,9 @@
   - **Historical outfits, headwear, hair, beards, and regalia** in
     `tools/portraits/build_wardrobe.py`: procedurally built in code for this
     game (project work, CC0 / MIT).
+
+## Website trailer (`tools/trailer/`)
+- Choir: [Touchstone (vocals only)](https://freesound.org/people/SondreDrakensson/sounds/811110/)
+  by SondreDrakensson, CC BY 4.0. Sound effects: Gez's own CC0 / MIT sounds.
+- Paintings: made by the owner in the Gemini app.
+- Footage: recorded from the game by CI (`godot/tools/record_trailer.gd`).
