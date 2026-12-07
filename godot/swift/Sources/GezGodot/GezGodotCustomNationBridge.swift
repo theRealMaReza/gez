@@ -256,4 +256,106 @@ extension GezGodotController {
             "sliders": CustomCharacterLooks.sliderValues(from: updated.expressed)
         ]
     }
+
+    // MARK: - Phase 27 part 4: Random flag (GameRandom) & province lookup for Designer UI
+
+    /// Deterministically rolls a random flag through `GameRandom`.
+    public func rollCustomFlag(seed: Int) -> [String: Any] {
+        var rng = GameRandom(seed: seed > 0 ? UInt64(seed) : 1453)
+        let shapes = CustomFlagShape.allCases
+        let patterns = CustomFlagPattern.allCases
+        let charges = CustomFlagCharge.allCases
+        let palette = CustomNationCatalog.defaultPalette
+
+        let shape = shapes[Int(rng.next() % UInt64(shapes.count))]
+        let pattern = patterns[Int(rng.next() % UInt64(patterns.count))]
+        let charge = charges[Int(rng.next() % UInt64(charges.count))]
+        let i1 = Int(rng.next() % UInt64(palette.count))
+        var i2 = Int(rng.next() % UInt64(palette.count))
+        if i2 == i1 { i2 = (i1 + 3) % palette.count }
+        var i3 = Int(rng.next() % UInt64(palette.count))
+        if i3 == i1 || i3 == i2 { i3 = (i2 + 5) % palette.count }
+
+        let flag = CustomFlagDesign(
+            shape: shape,
+            pattern: pattern,
+            charge: charge,
+            primaryColor: palette[i1].rgb,
+            secondaryColor: palette[i2].rgb,
+            chargeColor: palette[i3].rgb
+        )
+        let nextSeed = Int(rng.next() & 0x7FFF_FFFF)
+        return [
+            "flagJson": flag.toJSONString(),
+            "nextSeed": max(1, nextSeed)
+        ]
+    }
+
+    /// Returns province details for the Custom Nation Designer (hover tooltip & picked-land list).
+    public func customNationProvinceInfo(provinceIndex: Int) -> [String: Any] {
+        let w = Scenario1453.makeWorld()
+        guard provinceIndex >= 0 && provinceIndex < w.provinces.count else {
+            return ["valid": false]
+        }
+        let p = ProvinceID(provinceIndex)
+        let dev = w.provinces.development[provinceIndex]
+        let ownerID = w.provinces.owner[provinceIndex]
+        let ownerTag = ownerID.map { w.countries.tag[$0.index] } ?? ""
+        let ownerName = ownerID.map { w.countries.name[$0.index] } ?? "Uncolonised"
+        let ownerCount = ownerID.map { w.provinces(ownedBy: $0).count } ?? 0
+        let cultID = w.provinces.majorityCulture[provinceIndex]
+        let cultName = cultID.index < w.cultures.count ? w.cultures.name[cultID.index] : ""
+        let relName = w.provinces.religion[provinceIndex].displayName
+        let lp = w.provinces.labelPoint[provinceIndex]
+        return [
+            "valid": true,
+            "provinceIndex": provinceIndex,
+            "name": w.provinces.name[provinceIndex],
+            "state": w.stateName(of: p),
+            "development": dev,
+            "cost": CustomNationBudget.provinceCost(development: dev),
+            "religion": relName,
+            "culture": cultName,
+            "ownerTag": ownerTag,
+            "ownerName": ownerName,
+            "ownerProvinceCount": ownerCount,
+            "labelX": lp.x,
+            "labelY": lp.y
+        ]
+    }
+
+    /// Looks up the province at map pixel `(mapX, mapY)` for Designer map clicking/hovering.
+    public func customNationProvinceAt(mapX: Int, mapY: Int) -> [String: Any] {
+        guard let s = session, let p = s.idMap.province(x: mapX, y: mapY) else {
+            return ["valid": false]
+        }
+        return customNationProvinceInfo(provinceIndex: p.index)
+    }
+
+    /// Searches 1453 provinces by name or state for the Land tab's "Find province…" popup.
+    public func searchProvincesForCustomNation(query: String, limit: Int = 20) -> [[String: Any]] {
+        let w = Scenario1453.makeWorld()
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var out: [[String: Any]] = []
+        for idx in 0..<w.provinces.count {
+            guard w.provinces.owner[idx] != nil else { continue }
+            let name = w.provinces.name[idx]
+            let state = w.stateName(of: ProvinceID(idx))
+            if q.isEmpty || name.lowercased().contains(q) || state.lowercased().contains(q) {
+                let dev = w.provinces.development[idx]
+                let lp = w.provinces.labelPoint[idx]
+                out.append([
+                    "provinceIndex": idx,
+                    "name": name,
+                    "state": state,
+                    "development": dev,
+                    "cost": CustomNationBudget.provinceCost(development: dev),
+                    "labelX": lp.x,
+                    "labelY": lp.y
+                ])
+                if out.count >= limit { break }
+            }
+        }
+        return out
+    }
 }

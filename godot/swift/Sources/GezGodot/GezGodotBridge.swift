@@ -6933,6 +6933,26 @@ public final class GezGodotBridge: RefCounted {
         ))
     }
 
+    @Callable
+    public func rollCustomFlag(seed: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.rollCustomFlag(seed: seed))
+    }
+
+    @Callable
+    public func getCustomNationProvinceInfo(provinceIndex: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.customNationProvinceInfo(provinceIndex: provinceIndex))
+    }
+
+    @Callable
+    public func getCustomNationProvinceAt(mapX: Int, mapY: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.customNationProvinceAt(mapX: mapX, mapY: mapY))
+    }
+
+    @Callable
+    public func searchProvincesForCustomNation(query: String) -> VariantArray {
+        Self.toVariantArray(controller.searchProvincesForCustomNation(query: query))
+    }
+
     private static func toVariantDictionary(_ dict: [String: Any]) -> VariantDictionary {
         let out = VariantDictionary()
         for (k, v) in dict {

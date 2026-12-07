@@ -211,33 +211,61 @@ static func _in_charge(charge: String, u: float, v: float) -> bool:
 				return true
 			return false
 		"crown":
-			if y > 0.06 and y < 0.15 and absf(x) < 0.22:
+			# Bold heraldic crown with base band, 3 prominent fleur points & finials
+			if y > 0.05 and y < 0.16 and absf(x) < 0.23:
 				return true
-			if y > -0.14 and y <= 0.06 and absf(x) < 0.22:
-				var peaks := 0.06 - absf(sin((x + 0.22) * PI / 0.146)) * 0.19
-				return y > peaks
+			if y > -0.17 and y <= 0.06 and absf(x) < 0.23:
+				var ax := absf(x)
+				var center_spike := ax < maxf(0.0, (y + 0.17) * 0.42)
+				var side_spike := absf(ax - 0.16) < maxf(0.0, (y + 0.14) * 0.48)
+				var arch := y > -0.02 and ax < 0.21
+				if center_spike or side_spike or arch:
+					return true
+			if sqrt(x * x + (y + 0.18) * (y + 0.18)) < 0.032:
+				return true
+			if sqrt((absf(x) - 0.16) * (absf(x) - 0.16) + (y + 0.15) * (y + 0.15)) < 0.028:
+				return true
 			return false
 		"eagle":
-			# Stylized heraldic spread eagle silhouette
-			if absf(x) < 0.055 and y > -0.20 and y < 0.18:
+			# Heraldic displayed eagle with curved swept wings, neck/beak, and fanned tail
+			var ax := absf(x)
+			# Body
+			if (x * x) / 0.0042 + ((y - 0.01) * (y - 0.01)) / 0.022 < 1.0:
 				return true
-			if absf(x) < 0.045 and y <= -0.18 and y > -0.25:
+			# Neck & head turned left with beak
+			if sqrt((x + 0.01) * (x + 0.01) + (y + 0.185) * (y + 0.185)) < 0.052:
 				return true
-			if absf(x) >= 0.04 and absf(x) < 0.27 and y > -0.14 and y < 0.07:
-				var wing_top := -0.14 + (absf(x) - 0.04) * 0.25
-				var wing_bot := 0.06 - (absf(x) - 0.04) * 0.35
-				return y > wing_top and y < wing_bot
-			if absf(x) < 0.12 and y >= 0.14 and y < 0.24:
-				return absf(x) < (y - 0.10) * 0.9
+			if x < -0.03 and x > -0.105 and y > -0.205 and y < -0.165 and (y + 0.185) < (x + 0.105) * 0.5:
+				return true
+			# Swept heraldic wings with notched feather undersides
+			if ax >= 0.045 and ax < 0.28 and y > -0.19 and y < 0.08:
+				var t := (ax - 0.045) / 0.235
+				var top_y := -0.06 - sin(t * PI * 0.78) * 0.125
+				var feather := sin(t * PI * 5.0) * 0.018
+				var bot_y := 0.075 - t * 0.14 + feather
+				if y > top_y and y < bot_y:
+					return true
+			# Fanned tail
+			if y >= 0.12 and y < 0.25 and ax < 0.04 + (y - 0.12) * 0.65:
+				return true
+			# Claws
+			if y >= 0.10 and y < 0.19 and absf(ax - 0.10) < 0.022:
+				return true
 			return false
 		"lion":
-			# Stylized rampant heraldic lion silhouette
-			var body := ((x * x) / 0.012 + ((y - 0.02) * (y - 0.02)) / 0.028) < 1.0
-			var head := sqrt((x + 0.03) * (x + 0.03) + (y + 0.16) * (y + 0.16)) < 0.075
-			var paw := absf(y + 0.08) < 0.035 and x > -0.20 and x < -0.02
-			var tail := absf(sqrt((x - 0.11) * (x - 0.11) + (y + 0.02) * (y + 0.02)) - 0.09) < 0.022 and x > 0.08
-			var leg := absf(x - 0.05) < 0.04 and y > 0.10 and y < 0.24
-			return body or head or paw or tail or leg
+			# Crisp heraldic lion rampant (clear upright S-posture, mane, raised forepaws, curved tail)
+			var torso := ((x - 0.01) * (x - 0.01)) / 0.0045 + ((y - 0.01) * (y - 0.01)) / 0.016 < 1.0
+			var chest := sqrt((x + 0.02) * (x + 0.02) + (y + 0.09) * (y + 0.09)) < 0.075
+			var head := sqrt((x + 0.05) * (x + 0.05) + (y + 0.175) * (y + 0.175)) < 0.062
+			var snout := x < -0.08 and x > -0.145 and y > -0.20 and y < -0.15
+			var forepaw_hi := x < -0.05 and x > -0.22 and absf(y + 0.12 - (x + 0.05) * 0.3) < 0.024
+			var forepaw_lo := x < -0.04 and x > -0.20 and absf(y + 0.03) < 0.022
+			var hind_hi := x < 0.02 and x > -0.14 and absf(y - 0.13 + (x + 0.02) * 0.35) < 0.026
+			var hind_lo := absf(x - 0.065) < 0.032 and y > 0.09 and y < 0.25
+			var tail_r := sqrt((x - 0.135) * (x - 0.135) + (y + 0.02) * (y + 0.02))
+			var tail := absf(tail_r - 0.085) < 0.024 and x > 0.08 and y < 0.08
+			var tail_tuft := sqrt((x - 0.16) * (x - 0.16) + (y + 0.13) * (y + 0.13)) < 0.036
+			return torso or chest or head or snout or forepaw_hi or forepaw_lo or hind_hi or hind_lo or tail or tail_tuft
 		"lotus":
 			if y > 0.08 and y < 0.15 and absf(x) < 0.20:
 				return true

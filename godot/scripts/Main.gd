@@ -33,6 +33,7 @@ const GreatPowersAgesPanelScript := preload("res://scripts/GreatPowersAgesPanel.
 const PlotsPanelScript := preload("res://scripts/PlotsPanel.gd")
 const PlotJudgementModalScript := preload("res://scripts/PlotJudgementModal.gd")
 const ConsolePanelScript := preload("res://scripts/ConsolePanel.gd")
+const CustomNationPanelScript := preload("res://scripts/CustomNationPanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -168,6 +169,8 @@ var great_powers_ui: PanelContainer
 var plots_ui: PanelContainer
 var plot_judgement_modal: Control
 var console_ui: Control
+var custom_nation_ui: Control
+var _picker_designs_menu: MenuButton
 var age_pill_btn: Button
 var _last_age_pill_str: String = ""
 var menu_btn: TextureButton
@@ -677,6 +680,12 @@ func _build_scene_ui() -> void:
 	console_ui.set_script(ConsolePanelScript)
 	windows_layer.add_child(console_ui)
 	console_ui.call("setup", self)
+
+	custom_nation_ui = Control.new()
+	custom_nation_ui.name = "CustomNationUI"
+	custom_nation_ui.set_script(CustomNationPanelScript)
+	windows_layer.add_child(custom_nation_ui)
+	custom_nation_ui.call("setup", self)
 
 	# 7. Market panel (bottom-right, left of zoom buttons): MarketPanel.gd
 	market_ui = Control.new()
@@ -2581,6 +2590,28 @@ func _open_nation_picker() -> void:
 		btn.pressed.connect(func() -> void: _select_picker_country(t, true))
 		picker_featured_flow.add_child(btn)
 
+	# Phase 27 (owner's pick B): "✦ Create Custom Nation…" gold button and "My designs ▾"
+	var custom_btn := Button.new()
+	custom_btn.text = "✦ Create Custom Nation…"
+	var gold_st := StyleBoxFlat.new()
+	gold_st.bg_color = Color(0.68, 0.52, 0.22, 0.95)
+	gold_st.border_color = Color(0.92, 0.78, 0.42, 1.0)
+	gold_st.set_border_width_all(1)
+	gold_st.set_corner_radius_all(3)
+	custom_btn.add_theme_stylebox_override("normal", gold_st)
+	custom_btn.add_theme_color_override("font_color", Color(0.10, 0.08, 0.05))
+	custom_btn.pressed.connect(func() -> void:
+		nation_picker_panel.visible = false
+		if custom_nation_ui != null:
+			custom_nation_ui.call("open_designer", {}, false)
+	)
+	picker_featured_flow.add_child(custom_btn)
+
+	_picker_designs_menu = MenuButton.new()
+	_picker_designs_menu.text = "My designs ▾"
+	_populate_picker_designs_menu(_picker_designs_menu)
+	picker_featured_flow.add_child(_picker_designs_menu)
+
 	cached_all_countries = _call_bridge("getAllCountries", [], [])
 	_populate_ai_setting_options()
 	_refresh_picker_country_list()
@@ -2852,6 +2883,58 @@ func screen_to_map(screen_pos: Vector2) -> Vector2:
 func map_to_screen(map_pt: Vector2) -> Vector2:
 	return projector.call("to_screen", map_pt)
 
+
+# Phase 27 Part 4: helpers used by CustomNationPanel.gd
+func map_pixel_to_screen(map_px: Vector2) -> Vector2:
+	return map_to_screen(map_px)
+
+
+func set_outliner_hidden_for_designer(hide_it: bool) -> void:
+	if outliner != null:
+		outliner.visible = not hide_it
+
+
+func _set_map_mode_by_key(mode_key: String) -> void:
+	_select_map_mode(mode_key)
+
+
+func on_custom_nation_started(_tag: String) -> void:
+	nation_picker_panel.visible = false
+	_after_world_replaced()
+	_close_top_left_windows("")
+	_refresh_top_bar()
+
+
+func _populate_picker_designs_menu(menu_btn: MenuButton) -> void:
+	var pop := menu_btn.get_popup()
+	pop.clear()
+	var saved: Array = _call_bridge("listSavedCustomNationDesigns", [], [])
+	for i in range(saved.size()):
+		var entry: Dictionary = saved[i]
+		var djson := str(entry.get("designJson", "{}"))
+		var ev: Dictionary = _call_bridge("evaluateCustomNationDesign", [djson], {})
+		var pts := int(ev.get("totalPoints", 0))
+		var ach := bool(ev.get("isAchievementEligible", false))
+		var label := "%s   %d pts%s" % [str(entry.get("name", "Design")), pts, " ★" if ach else ""]
+		pop.add_item(label, i)
+		pop.set_item_metadata(i, djson)
+	pop.add_separator()
+	var imp_id := saved.size() + 100
+	pop.add_item("Import .geznation file…", imp_id)
+	pop.id_pressed.connect(func(id: int) -> void:
+		nation_picker_panel.visible = false
+		if custom_nation_ui == null:
+			return
+		if id == imp_id:
+			custom_nation_ui.call("open_designer", {}, false)
+			custom_nation_ui.call("select_tab", "budget")
+		else:
+			var idx := pop.get_item_index(id)
+			var raw := str(pop.get_item_metadata(idx))
+			var parsed: Variant = JSON.parse_string(raw)
+			custom_nation_ui.call("open_designer", parsed if (parsed is Dictionary) else {}, false)
+	)
+
 ## The tilted camera sees more of the map's far side than the flat
 ## clamp in _clamped_offset expects, so the view could drift past the
 ## map's edge. Measure where the screen's corners land on the ground and
@@ -3067,6 +3150,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if custom_nation_ui != null and bool(custom_nation_ui.call("is_designer_open")) and zoom > 0.0:
+				var c_map: Vector2 = screen_to_map(event.position)
+				custom_nation_ui.call("handle_map_click", int(floor(c_map.x)), int(floor(c_map.y)), true)
+				get_viewport().set_input_as_handled()
+				return
 			var sel_army: int = int(_call_bridge("getSelectedArmyId", [], -1))
 			if sel_army >= 0 and zoom > 0.0:
 				var r_map: Vector2 = screen_to_map(event.position)
@@ -3104,6 +3192,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				t_drag.call("clear_canvas_tip", "map_unit")
 			_hover_map_army_id = -1
 			get_viewport().set_input_as_handled()
+		elif custom_nation_ui != null and bool(custom_nation_ui.call("is_designer_open")) and zoom > 0.0:
+			var h_map: Vector2 = screen_to_map(event.position)
+			custom_nation_ui.call("handle_map_hover", int(floor(h_map.x)), int(floor(h_map.y)), event.position)
 		elif not nation_picker_panel.visible and armies_layer != null and bridge != null:
 			var t := _tip()
 			if t != null:
@@ -3124,6 +3215,10 @@ func _handle_map_click(screen_pos: Vector2) -> void:
 	var click_map: Vector2 = screen_to_map(screen_pos)
 	var map_x := int(floor(click_map.x))
 	var map_y := int(floor(click_map.y))
+
+	if custom_nation_ui != null and bool(custom_nation_ui.call("is_designer_open")):
+		custom_nation_ui.call("handle_map_click", map_x, map_y, false)
+		return
 
 	# 1. If an army or fleet is in Move target-picking mode, clicking a province/sea orders a move there.
 	var move_army_id: int = int(_call_bridge("getMoveModeArmyId", [], -1))
