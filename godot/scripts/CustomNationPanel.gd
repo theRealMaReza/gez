@@ -190,6 +190,8 @@ func is_designer_open() -> bool:
 
 func select_tab(tab_key: String) -> void:
 	_active_tab = tab_key
+	if _hover_tip != null:
+		_hover_tip.visible = false
 	for k in _tab_buttons.keys():
 		var b: Button = _tab_buttons[k]
 		var active: bool = (k == tab_key)
@@ -1265,7 +1267,7 @@ func _build_budget_ribbon() -> void:
 	_budget_ribbon.anchor_top = 1.0
 	_budget_ribbon.anchor_bottom = 1.0
 	_budget_ribbon.offset_left = 524.0
-	_budget_ribbon.offset_right = -12.0
+	_budget_ribbon.offset_right = -62.0
 	_budget_ribbon.offset_top = -78.0
 	_budget_ribbon.offset_bottom = -12.0
 	_budget_ribbon.mouse_filter = Control.MOUSE_FILTER_STOP

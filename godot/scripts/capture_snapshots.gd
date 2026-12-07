@@ -884,6 +884,9 @@ func _run_captures() -> void:
 			mp_ui.call("_enter_lobby")
 			mp_ui.set("_last_lobby_sig", "")
 			mp_ui.call("_refresh_lobby")
+			var cw_pos = mp_ui.get("chat_window")
+			if cw_pos != null:
+				cw_pos.visible = false
 			await _settle(4)
 			await _save_shot("godot_1280_custom_lobby.png")
 			bridge.call("mpLeave")
