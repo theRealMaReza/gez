@@ -1734,6 +1734,18 @@ func _find_asset_file(rel_path: String, dev_res_path: String) -> String:
 
 # Loads arms_<TAG>.png from App/Resources/Heraldry/ (or bundled Resources/Heraldry/) or creates a fallback banner in the country's colour.
 func _get_country_arms_texture(country_tag: String, r: int = 180, g: int = 140, b: int = 80) -> Texture2D:
+	# Phase 27: custom nations render their procedural shield/flag live from design JSON.
+	if not country_tag.is_empty():
+		var custom_flag_json := str(_call_bridge("getCountryCustomFlag", [country_tag], ""))
+		if not custom_flag_json.is_empty():
+			var c_key := "custom_%s_%s" % [country_tag, str(custom_flag_json.hash())]
+			if arms_cache.has(c_key):
+				return arms_cache[c_key]
+			var c_tex: Texture2D = CustomFlagRenderer.render_from_json(custom_flag_json)
+			if c_tex != null:
+				arms_cache[c_key] = c_tex
+				return c_tex
+
 	# Phase 20.8: a country that formed a nation (Castile -> Spain) shows the
 	# formable's arms; the bridge gives the shield key (the tag otherwise).
 	var tag := country_tag

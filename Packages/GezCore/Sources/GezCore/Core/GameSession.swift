@@ -1007,12 +1007,22 @@ public final class GameSession {
         revision &+= 1
     }
 
-    public func startNewGame(tag: String, seed: UInt64 = 1453, aiSetting: AIBehaviourSetting = .historical, fogOfWar: Bool = true, ironman: Bool = false) {
+    public func startNewGame(
+        tag: String,
+        seed: UInt64 = 1453,
+        aiSetting: AIBehaviourSetting = .historical,
+        fogOfWar: Bool = true,
+        ironman: Bool = false,
+        customNations: [CustomNationDesign] = []
+    ) {
         speed = .paused
         var freshWorld = Scenario1453.makeWorld()
         freshWorld.ai.setting = aiSetting
         freshWorld.fogOfWar = fogOfWar
         freshWorld.ironman = ironman
+        if !customNations.isEmpty {
+            _ = try? CustomNationBuilder.apply(customNations, to: &freshWorld, date: Scenario1453.startDate)
+        }
         consoleHistory.removeAll()
         let sim = Simulation(world: freshWorld, startDate: Scenario1453.startDate, seed: seed)
         simulation = sim
