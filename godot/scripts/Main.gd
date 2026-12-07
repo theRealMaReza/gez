@@ -32,6 +32,7 @@ const MissionsPanelScript := preload("res://scripts/MissionsPanel.gd")
 const GreatPowersAgesPanelScript := preload("res://scripts/GreatPowersAgesPanel.gd")
 const PlotsPanelScript := preload("res://scripts/PlotsPanel.gd")
 const PlotJudgementModalScript := preload("res://scripts/PlotJudgementModal.gd")
+const ConsolePanelScript := preload("res://scripts/ConsolePanel.gd")
 const LedgerPanelScript := preload("res://scripts/LedgerPanel.gd")
 const TimelapsePanelScript := preload("res://scripts/TimelapsePanel.gd")
 const DiplomacyPanelScript := preload("res://scripts/DiplomacyPanel.gd")
@@ -166,6 +167,7 @@ var missions_ui: PanelContainer
 var great_powers_ui: PanelContainer
 var plots_ui: PanelContainer
 var plot_judgement_modal: Control
+var console_ui: Control
 var age_pill_btn: Button
 var _last_age_pill_str: String = ""
 var menu_btn: TextureButton
@@ -668,6 +670,13 @@ func _build_scene_ui() -> void:
 	wars_ui.set_script(WarsPanelScript)
 	windows_layer.add_child(wars_ui)
 	wars_ui.call("setup", self)
+
+	# 6f. Phase 26: Command console overlay (Option A — top-left drawer on ~ key)
+	console_ui = Control.new()
+	console_ui.name = "ConsoleUI"
+	console_ui.set_script(ConsolePanelScript)
+	windows_layer.add_child(console_ui)
+	console_ui.call("setup", self)
 
 	# 7. Market panel (bottom-right, left of zoom buttons): MarketPanel.gd
 	market_ui = Control.new()
@@ -2357,6 +2366,7 @@ func _refresh_game_menu() -> void:
 		var s_date: String = str(entry.get("gameDate", ""))
 		var s_player: String = str(entry.get("playerName", "Unknown"))
 		var is_auto: bool = bool(entry.get("isAutosave", false))
+		var is_cheated: bool = bool(entry.get("cheated", false))
 		var loadable: bool = bool(entry.get("loadable", true))
 		var made_with: String = str(entry.get("gameVersion", ""))
 
@@ -2368,7 +2378,7 @@ func _refresh_game_menu() -> void:
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text_col)
 
-		var title_line := s_name + (" [AUTO]" if is_auto else "")
+		var title_line := s_name + (" [AUTO]" if is_auto else "") + (" [Cheated]" if is_cheated else "")
 		text_col.add_child(_make_label(title_line, Color(0.96, 0.92, 0.82), 13))
 		var sub_line := "%s · %s" % [s_player, s_date]
 		if not loadable:
@@ -2932,7 +2942,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (battle_view != null and battle_view.visible) or (battle_choice_panel != null and battle_choice_panel.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_QUOTELEFT:
+			if console_ui != null:
+				console_ui.call("toggle_console")
+				get_viewport().set_input_as_handled()
+				return
 		if event.keycode == KEY_ESCAPE:
+			if console_ui != null and bool(console_ui.call("is_open")):
+				console_ui.call("close_console")
+				get_viewport().set_input_as_handled()
+				return
 			if int(_call_bridge("getMoveModeArmyId", [], -1)) >= 0:
 				_call_bridge("setMoveModeForArmy", [-1], false)
 				_after_army_action()
@@ -3197,6 +3216,14 @@ func _on_play_as_pressed() -> void:
 		_refresh_armies()
 		_refresh_fleets(true)
 		_after_economy_action()
+
+func _on_console_command_executed() -> void:
+	_refresh_styles_and_country_labels()
+	_refresh_top_bar()
+	_refresh_play_as_button()
+	_refresh_armies()
+	_refresh_fleets(true)
+	_after_economy_action()
 
 func _on_pause_pressed() -> void:
 	_call_bridge("togglePause")

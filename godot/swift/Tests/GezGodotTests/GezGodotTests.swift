@@ -2117,4 +2117,30 @@ struct GezGodotTests {
         #expect(controller.abandonPlot(plotID: firstPlotID))
         #expect((controller.plotsData()["yourPlots"] as? [[String: Any]] ?? []).count == 1)
     }
+
+    @Test("Phase 26 console bridge executes commands, returns auto-complete, and tracks cheated mark")
+    func consoleBridgeWorksAndTracksCheated() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        let status0 = controller.consoleStatusData()
+        #expect(status0["allowed"] as? Bool == true)
+        #expect(status0["cheated"] as? Bool == false)
+
+        // Viewing command does not mark game as cheated
+        let helpRes = controller.runConsoleCommand("help")
+        #expect(helpRes["succeeded"] as? Bool == true)
+        #expect(helpRes["cheated"] as? Bool == false)
+
+        // Auto-complete returns matches for province names
+        let sugs = controller.consoleAutocompleteData(for: "own Edir")
+        #expect(sugs.contains(where: { ($0["display"] as? String)?.lowercased().contains("edir") == true }))
+
+        // Cheat command updates state and flips cheated flag
+        let cashRes = controller.runConsoleCommand("cash 500")
+        #expect(cashRes["succeeded"] as? Bool == true)
+        #expect(cashRes["cheated"] as? Bool == true)
+        #expect(cashRes["newlyMarkedCheated"] as? Bool == true)
+        #expect(controller.consoleStatusData()["cheated"] as? Bool == true)
+    }
 }
