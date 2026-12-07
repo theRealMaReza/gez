@@ -356,4 +356,38 @@ struct SpyTests {
         let restored = try decoded.restore()
         #expect(restored.world.spies == session.simulation.world.spies)
     }
+
+    @Test("Computer spies build networks in rivals, never spy on allies, and trigger player alerts")
+    func computerSpiesAndPlayerAlerts() throws {
+        // 1. Over 3 years, AI countries build networks and remain deterministic.
+        let simA = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 888)
+        let simB = Simulation(world: Scenario1453.makeWorld(), startDate: Scenario1453.startDate, seed: 888)
+        simA.advance(days: 365 * 3)
+        simB.advance(days: 365 * 3)
+        #expect(WorldChecksum(simA) == WorldChecksum(simB))
+        #expect(simA.world.spies.networks.count > 0)
+
+        // Verify no active AI network targets an ally or subject.
+        let n = simA.world.spies.networks
+        for i in 0..<n.count where n.building[i] {
+            let o = n.owner[i]
+            let t = n.target[i]
+            #expect(!simA.world.diplomacy.areAllies(o, t))
+            #expect(simA.world.countries.overlord[t.index] != o)
+            #expect(simA.world.countries.overlord[o.index] != t)
+        }
+
+        // 2. Player alerts fire for suspected foreign networks and caught/sabotage incidents.
+        let session = try GameSession(tag: "TUR", seed: 1453)
+        let tur = try #require(session.world.countries.id(forTag: "TUR"))
+        let ven = try #require(session.world.countries.id(forTag: "VEN"))
+        let idx = session.simulation.world.spies.networks.add(
+            owner: ven, target: tur, strength: 45.0, building: true, startedDate: session.date
+        )
+        session.simulation.world.spies.networks.suspectedByTarget[idx] = true
+        #expect(session.activeAlerts().contains(where: { $0.kind == .spySuspected }))
+
+        SpySystem.recordCaught(&session.simulation.world, offender: ven, victim: tur, date: session.date, networkIndex: idx)
+        #expect(session.activeAlerts().contains(where: { $0.kind == .spyCaught }))
+    }
 }
