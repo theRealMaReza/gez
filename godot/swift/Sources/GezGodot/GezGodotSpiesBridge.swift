@@ -218,7 +218,7 @@ extension GezGodotController {
 
     public func startSpyNetwork(targetCountry: Int) -> [String: Any] {
         let res = act(.startSpyNetwork(targetCountry: targetCountry))
-        return ["ok": res.ok, "error": res.error ?? ""]
+        return ["ok": res.ok, "error": res.reason]
     }
 
     public func stopSpyNetwork(targetCountry: Int) -> Bool {
@@ -230,7 +230,7 @@ extension GezGodotController {
         return [
             "ok": res.ok,
             "caught": res.value == 1,
-            "error": res.error ?? "",
+            "error": res.reason,
         ]
     }
 
@@ -262,6 +262,5 @@ extension GezGodotController {
             date: date,
             summary: "Caught Hungary spies building a network (1/2 strikes toward Espionage CB)."
         )
-        session.bumpRevision()
     }
 }
