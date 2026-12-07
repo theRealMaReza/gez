@@ -2143,4 +2143,60 @@ struct GezGodotTests {
         #expect(cashRes["newlyMarkedCheated"] as? Bool == true)
         #expect(controller.consoleStatusData()["cheated"] as? Bool == true)
     }
+
+    @Test("Phase 27 custom nation bridge exposes catalog, evaluation, flag JSON, saved files, and game launch")
+    func customNationBridgeWorks() throws {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        let catalogJson = controller.customNationCatalogJSON()
+        #expect(catalogJson.contains("religions"))
+        #expect(catalogJson.contains("flagCharges"))
+        #expect(catalogJson.contains("missionTrees"))
+
+        let w = try #require(controller.session?.world)
+        let tur = try #require(w.countries.id(forTag: "TUR"))
+        let provs = Array(w.provinces(ownedBy: tur).prefix(2)).map(\.index)
+        let design = CustomNationDesign(
+            tag: "C01",
+            name: "Epirus Nova",
+            adjective: "Epirote",
+            mapColor: RGB(165, 42, 68),
+            flag: CustomFlagDesign(shape: .shield, pattern: .quarters, charge: .eagle),
+            religion: .orthodox,
+            cultureKey: "greek",
+            government: .monarchy,
+            rank: .duchy,
+            provinceIndices: provs,
+            capitalProvinceIndex: provs[0],
+            budgetPreset: .standard
+        )
+        let designJson = try design.toJSONString()
+
+        let eval = controller.evaluateCustomNationDesign(designJson)
+        #expect(eval["valid"] as? Bool == true)
+        #expect(eval["isWithinBudget"] as? Bool == true)
+        #expect(eval["isAchievementEligible"] as? Bool == true)
+
+        // Reusable player-folder save/list/delete
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("gez_bridge_custom_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+        let saveRes = controller.saveCustomNationDesign(designJson, in: tmpDir)
+        #expect(saveRes["ok"] as? Bool == true)
+        let listed = controller.listSavedCustomNationDesigns(in: tmpDir)
+        #expect(listed.count == 1)
+        let fname = try #require(saveRes["filename"] as? String)
+        #expect(controller.deleteSavedCustomNationDesign(filename: fname, in: tmpDir))
+        #expect(controller.listSavedCustomNationDesigns(in: tmpDir).isEmpty)
+
+        // Launch game as custom nation and verify live flag JSON lookup
+        let launch = controller.startNewGameWithCustomNation(designJSON: designJson)
+        #expect(launch["ok"] as? Bool == true)
+        #expect(launch["tag"] as? String == "C01")
+        #expect(launch["withinBudget"] as? Bool == true)
+        let flagJson = controller.countryCustomFlagJSON(tag: "C01")
+        #expect(flagJson.contains("eagle"))
+        #expect(controller.countryCustomFlagJSON(tag: "FRA").isEmpty)
+    }
 }

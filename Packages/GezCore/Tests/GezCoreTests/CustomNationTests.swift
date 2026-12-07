@@ -368,4 +368,30 @@ final class CustomNationTests: XCTestCase {
         XCTAssertNil(peer.desync)
         XCTAssertNil(WorldChecksum.describeFirstDifference(hostSession.simulation, peerSession.simulation))
     }
+
+    // MARK: - 6. Catalog, flag options & JSON round-trip (Part 2)
+
+    func testCatalogCompletenessAndJSONRoundTrip() throws {
+        let world = Scenario1453.makeWorld()
+        let catalog = CustomNationCatalog.build(from: world)
+
+        XCTAssertEqual(catalog.religions.count, Religion.allCases.count)
+        XCTAssertEqual(catalog.cultures.count, world.cultures.count)
+        XCTAssertFalse(catalog.cultureFamilies.isEmpty)
+        XCTAssertEqual(catalog.languages.count, world.languages.count)
+        XCTAssertEqual(catalog.governments.count, GovernmentType.allCases.count)
+        XCTAssertEqual(catalog.ranks.count, GovernmentRank.allCases.count)
+        XCTAssertEqual(catalog.flagShapes.count, CustomFlagShape.allCases.count)
+        XCTAssertEqual(catalog.flagPatterns.count, CustomFlagPattern.allCases.count)
+        XCTAssertEqual(catalog.flagCharges.count, CustomFlagCharge.allCases.count)
+        XCTAssertEqual(catalog.budgetPresets.count, CustomBudgetPreset.allCases.count)
+        XCTAssertGreaterThanOrEqual(catalog.missionTrees.count, 15)
+        XCTAssertGreaterThanOrEqual(catalog.palette.count, 12)
+
+        let design = try makeDesign(in: world, fromTag: "TUR", provinceCount: 2)
+        let json = try design.toJSONString()
+        let decoded = try CustomNationDesign.fromJSONString(json)
+        XCTAssertEqual(decoded, design)
+        XCTAssertTrue(design.flag.toJSONString().contains("eagle"))
+    }
 }

@@ -6828,6 +6828,48 @@ public final class GezGodotBridge: RefCounted {
         controller.localPush(kind: kind, peer: peer, data: Data(base64Encoded: data) ?? Data())
     }
 
+    // MARK: - Phase 27: Custom Nations
+
+    @Callable
+    public func getCustomNationCatalog() -> String {
+        controller.customNationCatalogJSON()
+    }
+
+    @Callable
+    public func evaluateCustomNationDesign(designJson: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.evaluateCustomNationDesign(designJson))
+    }
+
+    @Callable
+    public func getCountryCustomFlag(tag: String) -> String {
+        controller.countryCustomFlagJSON(tag: tag)
+    }
+
+    @Callable
+    public func listSavedCustomNationDesigns() -> VariantArray {
+        Self.toVariantArray(controller.listSavedCustomNationDesigns())
+    }
+
+    @Callable
+    public func saveCustomNationDesign(designJson: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.saveCustomNationDesign(designJson))
+    }
+
+    @Callable
+    public func deleteSavedCustomNationDesign(filename: String) -> Bool {
+        controller.deleteSavedCustomNationDesign(filename: filename)
+    }
+
+    @Callable
+    public func startNewGameWithCustomNation(designJson: String, aiSetting: String, fogOfWar: Bool, ironman: Bool) -> VariantDictionary {
+        Self.toVariantDictionary(controller.startNewGameWithCustomNation(
+            designJSON: designJson,
+            aiSettingKey: aiSetting,
+            fogOfWar: fogOfWar,
+            ironman: ironman
+        ))
+    }
+
     private static func toVariantDictionary(_ dict: [String: Any]) -> VariantDictionary {
         let out = VariantDictionary()
         for (k, v) in dict {
