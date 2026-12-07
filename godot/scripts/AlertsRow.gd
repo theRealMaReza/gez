@@ -15,8 +15,9 @@ const SEVERITY := {
 	# owner's picks (5 Dec 2026): warnings…
 	"warDeclared": "danger", "armyStarving": "danger",
 	"lowManpower": "attention", "claimExpiring": "attention", "tradePaused": "attention",
-	# Phase 23: Spymaster warnings
+	# Phase 23 & 24: Spymaster warnings
 	"plotSuspected": "attention", "plotDiscovered": "danger",
+	"spySuspected": "attention", "spyCaught": "danger",
 	# …idle helpers…
 	"idleArmy": "attention", "idleFleet": "attention", "diplomatFree": "good",
 	# …and things you can do now
@@ -64,6 +65,8 @@ const ADVICE := {
 	"tradePaused": "A trade route lost money three months running, so its merchants stopped. It starts again by itself when the trip pays. Click to see your routes.",
 	"plotSuspected": "Your Spymaster has picked up whispers of a plot against your court. Click to open Intrigue and set your Spymaster to guard you.",
 	"plotDiscovered": "A hostile plot against your court has been uncovered! Click to pass judgement on the plotter.",
+	"spySuspected": "Your Spymaster suspects foreign spies are operating in your realm. Click to open Spies and set your Spymaster to guard the court.",
+	"spyCaught": "Foreign spy activity or sabotage was uncovered in your realm! Click to inspect incidents and Espionage war causes.",
 }
 const SIZE := 40.0
 
