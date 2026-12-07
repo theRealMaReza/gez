@@ -395,6 +395,8 @@ public final class GezGodotController {
                 "playerTag": meta.playerTag ?? "",
                 "playerName": playerName,
                 "isAutosave": meta.isAutosave,
+                "cheated": meta.cheated,
+                "ironman": meta.ironman,
                 // Saves from other versions of Gez are listed but can't load.
                 "loadable": meta.isLoadable,
                 "gameVersion": meta.gameVersion
@@ -5390,6 +5392,23 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func unlockAgeBonus(_ index: Int) -> Bool {
         controller.unlockAgeBonus(index: index)
+    }
+
+    // MARK: - Phase 26: Console and Cheats
+
+    @Callable
+    public func getConsoleStatus() -> VariantDictionary {
+        Self.toVariantDictionary(controller.consoleStatusData())
+    }
+
+    @Callable
+    public func runConsoleCommand(_ input: String) -> VariantDictionary {
+        Self.toVariantDictionary(controller.runConsoleCommand(input))
+    }
+
+    @Callable
+    public func getConsoleAutocomplete(_ input: String) -> VariantArray {
+        Self.toVariantArray(controller.consoleAutocompleteData(for: input))
     }
 
     // MARK: - Phase 23: Plots and Intrigue

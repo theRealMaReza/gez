@@ -197,6 +197,13 @@ func _run_captures() -> void:
 		await _save_shot("godot_plot_judgement.png")
 		pjm1.visible = false
 
+	# Phase 26 (owner's pick A): Console drawer with help, cheated badge, and live auto-complete at 1440 x 900.
+	var cui1 = root_node.get("console_ui")
+	if cui1 != null:
+		cui1.call("setup_for_snapshot")
+		await _save_shot("godot_console.png")
+		cui1.call("close_console")
+
 	# Nation picker & Game menu modals.
 	root_node.call("_toggle_nation_picker")
 	await _save_shot("godot_nation_picker.png")
@@ -830,6 +837,12 @@ func _run_captures() -> void:
 		pjm2.call("open_pending_if_new", true)
 		await _save_shot("godot_1280_plot_judgement.png")
 		pjm2.visible = false
+	# Phase 26 (owner's pick A): Console drawer with help, cheated badge, and live auto-complete at 1280 x 800.
+	var cui2 = root_node.get("console_ui")
+	if cui2 != null:
+		cui2.call("setup_for_snapshot")
+		await _save_shot("godot_1280_console.png")
+		cui2.call("close_console")
 	for entry in [
 		["AYU", "_toggle_mandala_window", "godot_1280_mandala.png"],
 		["POL", "_toggle_sejm_window", "godot_1280_sejm.png"],
