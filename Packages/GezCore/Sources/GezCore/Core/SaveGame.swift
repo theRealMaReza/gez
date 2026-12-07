@@ -160,7 +160,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 11
+    public static let currentFormatVersion = 12
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]

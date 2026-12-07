@@ -452,6 +452,27 @@ public enum OrderExecutor {
             let ok = SpySystem.stopNetwork(&s.simulation.world, from: p, in: CountryID(targetCountryIdx))
             if ok { s.bumpRevision() }
             return ok ? .done : invalid
+        case let .performSpyAction(actionRaw, targetCountryIdx, provinceIdx, techTrackRaw):
+            guard let action = SpyActionKind(rawValue: actionRaw),
+                  targetCountryIdx >= 0 && targetCountryIdx < w.countries.count else { return invalid }
+            let prov: ProvinceID? = (provinceIdx >= 0 && provinceIdx < w.provinces.count) ? ProvinceID(provinceIdx) : nil
+            let track: TechTrack? = (techTrackRaw >= 0) ? TechTrack(rawValue: techTrackRaw) : nil
+            var rng = s.simulation.random
+            let outcome = SpySystem.performAction(
+                action,
+                in: &s.simulation.world,
+                from: p,
+                in: CountryID(targetCountryIdx),
+                province: prov,
+                techTrack: track,
+                date: s.date,
+                random: &rng
+            )
+            if outcome.ok {
+                s.bumpRevision()
+                return OrderResult(ok: true, value: outcome.caught ? 1 : 0)
+            }
+            return .refused(outcome.message)
 
         // MARK: Hand-fought battles
         case .autoResolveBattle, .leadBattle, .battleAction, .finishBattle, .battleTimeout:
