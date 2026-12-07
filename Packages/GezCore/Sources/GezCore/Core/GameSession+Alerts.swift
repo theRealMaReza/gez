@@ -43,6 +43,28 @@ extension GameSession {
             ))
         }
 
+        // Phase 24: Foreign spies suspected or caught / sabotage incidents in the last 90 days.
+        var recentSpyIncidents = 0
+        let inc = w.spies.incidents
+        for idx in 0..<inc.count where inc.victim[idx] == player && inc.date[idx].adding(days: 90) >= date {
+            recentSpyIncidents += 1
+        }
+        if recentSpyIncidents > 0 {
+            out.append(GameAlertInfo(
+                id: "spy-caught",
+                kind: .spyCaught,
+                label: recentSpyIncidents == 1 ? "Foreign Spy Activity!" : "\(recentSpyIncidents) Spy Incidents!"
+            ))
+        }
+        let suspectedSpies = SpySystem.suspectedForeignNetworks(in: w, in: player)
+        if !suspectedSpies.isEmpty {
+            out.append(GameAlertInfo(
+                id: "spy-suspected",
+                kind: .spySuspected,
+                label: suspectedSpies.count == 1 ? "Foreign Spies Suspected" : "\(suspectedSpies.count) Spy Networks Suspected"
+            ))
+        }
+
         // Armies in a province with more men than it can feed.
         var menHere: [Int: Int] = [:]
         for a in w.military.armies(of: player) {

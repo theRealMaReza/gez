@@ -293,6 +293,8 @@ public struct GameAlertInfo: Identifiable, Sendable, Equatable {
         case tradePaused
         case plotSuspected
         case plotDiscovered
+        case spySuspected
+        case spyCaught
     }
 
     public let id: String

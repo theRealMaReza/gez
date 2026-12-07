@@ -108,6 +108,7 @@ public final class Simulation {
             VassalSystem.runMonthly(&world, date: date, random: &random)
             PlotSystem.runMonthly(&world, date: date, random: &random)
             SpySystem.runMonthly(&world, date: date, random: &random)
+            SpyAISystem.runMonthly(&world, date: date, random: &random)
             RulingEngine.runMonthly(&world, date: date, random: &random)
             GovernmentSystem.runMonthly(&world, date: date, random: &random)
             TechSystem.runMonthly(&world, date: date, random: &random)

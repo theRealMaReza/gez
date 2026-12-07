@@ -67,10 +67,10 @@ struct AlertsBanner: View {
                 }
             case .diplomatFree, .idleArmy, .idleFleet, .canBuild, .missionReady, .crownReady,
                  .warDeclared, .lowManpower, .armyStarving, .claimExpiring, .tradePaused,
-                 .plotSuspected, .plotDiscovered:
+                 .plotSuspected, .plotDiscovered, .spySuspected, .spyCaught:
                 // Owner's picks (5 Dec 2026); the old Apple screens just point at the place.
                 systemImage = "bell.badge"
-                tint = info.kind == .warDeclared || info.kind == .armyStarving || info.kind == .plotDiscovered ? .red : .orange
+                tint = info.kind == .warDeclared || info.kind == .armyStarving || info.kind == .plotDiscovered || info.kind == .spyCaught ? .red : .orange
                 action = {
                     if let p = info.province { model.select(province: p) }
                 }
