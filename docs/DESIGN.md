@@ -2031,7 +2031,57 @@ build v0.5 after all of them.
   and `godot_1280_ages.png`.
 - **Console and cheats:** ~ key console (EU4 style); resources, map and
   countries, characters and events, view and debug. Cheats turn off
-  achievements; console locked in ironman and multiplayer.
+  achievements; console locked in ironman and multiplayer. **Built (Phase 26,
+  6 Dec 2026, PRs #216, #219), details below.**
+
+### Phase 26: console and cheats as built (owner's picks, 6 Dec 2026)
+- **Activation & locks (owner's pick):** ready right away on the `~` key in
+  any single-player non-ironman game (like EU4; no Settings switch required).
+  Locked in multiplayer (`GameSession.isMultiplayer`) and Ironman
+  (`world.ironman`, hooked now for Phase 28). All commands run through
+  `GameSession.executeConsoleCommand` in pure Swift (`ConsoleEngine.swift`),
+  never by poking data from GDScript, and all randomness goes through
+  `GameRandom`.
+- **Cheated mark & display (owner's picks):**
+  - Only commands that change the world or reveal hidden info (`fow`,
+    `ai_plans`, `reveal_secrets`, `tag`, and all mutating commands) mark
+    `world.cheated = true`. Viewing/speed commands (`help`, `stats`, `speed`)
+    and failed/bad-input commands do **not** mark the game as cheated.
+  - Shown via a one-time notice in the console (`"Achievements disabled for
+    this game."`), a quiet `CHEATED · Achievements off` pill in the console
+    header, and a `[Cheated]` tag on the save in the Load Game list.
+  - Both `cheated` and `ironman` are saved in `SaveMetadata` and
+    `SaveSnapshot` (**save format v11**, no fallbacks for old saves).
+- **Commands (28 commands + aliases, with `Tab` auto-complete & `↑/↓` history):**
+  - **Resources:** `cash <amount> [tag]` (`money`), `manpower <amount> [tag]`
+    (scales province peasant pop and refreshes Phase 20.9 real-people
+    manpower), `prestige <amount> [tag]`, `stability <amount> [tag]`,
+    `legitimacy <amount> [tag]` (adjusts crown power),
+    `tech <levels> [adm|dip|mil|all] [tag]`.
+  - **Map & countries:** `give_province <province> [tag]` (`own`),
+    `take_province <province> [tag]`, `annex <target_tag> [receiver_tag]`,
+    `release <tag>` (releases from cores or frees a subject),
+    `tag <country_tag>` (`play`).
+  - **Characters & events:** `kill_ruler [tag_or_character]` (`kill`),
+    `make_ruler [tag] [dip mar stew int lrn]` (`ruler`),
+    `event <event_id> [tag]`, `mission <mission_key> [tag]` (`finish_mission`),
+    `war <defender_tag>` / `war <attacker_tag> <defender_tag>`,
+    `peace [tag1] [tag2]` (`end_war`).
+  - **Intrigue, Great Powers & Ages:** `plot_start <kind> <target_char_or_tag>
+    [plotter_tag]`, `plot_end [plot_id|all] [tag]`, `reveal_secrets [tag]`,
+    `gp_score <amount> [tag]` (copy-on-write `GreatPowersState.scoreBonus`),
+    `age <discovery|reformation|absolutism|revolutions>`,
+    `splendor <amount> [tag]`.
+  - **View & debug:** `fow [on|off]` (`fog`, `ti`) [cheat],
+    `ai_plans [tag]` [cheat], `speed <0..5|pause>` [view],
+    `stats [tag|world]` [view], `help [command]` [view].
+- **Console screen (owner's pick A, PR #219):** EU4-style top-left floating
+  drawer (`ConsolePanel.gd`, `620 × 336 px` below the top bar) in Gez's dark
+  obsidian + gold hairline frame, scrollable colour-coded log, quiet
+  `CHEATED · Achievements off` header pill, input bar with `↑/↓` history, and
+  live clickable auto-complete dropdown below (`Tab` to accept). Verified in
+  CI screenshots `godot_console.png` (1440 × 900) and `godot_1280_console.png`
+  (1280 × 800).
 - **Custom nations:** flag from patterns, emblems and colours; name and
   map colour; religion, culture, ethnic group, court language;
   government, rank, ruler and heir; starting tech and mission tree style.

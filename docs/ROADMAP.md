@@ -638,15 +638,18 @@ screen: mock-ups first, the owner picks.
   bonuses (EU4) (PRs #210, #211; Run 17 balance 6/6 to 1550).
 
 ### Phase 26: Console and cheats
-- [ ] A. **Console on the ~ key** (EU4 style), typed commands with help
-  and auto-complete.
-- [ ] B. Commands: **resources** (money, manpower, prestige, stability,
+- [x] A. **Console on the ~ key** (EU4 style), typed commands with help
+  and auto-complete (PRs #216, #219; owner's pick A, verified at 1440 × 900
+  and 1280 × 800).
+- [x] B. Commands: **resources** (money, manpower, prestige, stability,
   legitimacy, tech), **map and countries** (give or take provinces,
   annex, release, play as any country), **characters and events** (kill
-  or make a ruler, fire any event, finish missions, start or end wars),
-  **view and debug** (reveal fog, show AI plans, speed, stats).
-- [ ] C. Rules: **using a cheat turns off achievements** for that game;
-  the console is **locked in ironman** and **in multiplayer**.
+  or make a ruler, fire any event, finish missions, start or end wars,
+  plots, secrets, Great Power score, Age, splendor),
+  **view and debug** (reveal fog, show AI plans, speed, stats) (PR #216).
+- [x] C. Rules: **using a cheat turns off achievements** for that game;
+  the console is **locked in ironman** and **in multiplayer** (PRs #216,
+  #219; save format v11).
 
 ### Phase 27: Custom nations
 - [ ] A. **Designer:** name, map colour, **flag from patterns, emblems
