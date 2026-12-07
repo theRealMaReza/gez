@@ -44,10 +44,9 @@ extension GameSession {
         }
 
         // Phase 24: Foreign spies suspected or caught / sabotage incidents in the last 90 days.
-        let recentSpyCutoff = date.adding(days: -90)
         var recentSpyIncidents = 0
         let inc = w.spies.incidents
-        for idx in 0..<inc.count where inc.victim[idx] == player && inc.date[idx] >= recentSpyCutoff {
+        for idx in 0..<inc.count where inc.victim[idx] == player && inc.date[idx].adding(days: 90) >= date {
             recentSpyIncidents += 1
         }
         if recentSpyIncidents > 0 {
