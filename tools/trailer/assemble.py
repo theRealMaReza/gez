@@ -40,7 +40,7 @@ PLAN = [
     ("clip", "07_bakufu", 4.0, "", ""),
     ("clip", "08_beijing", 2.8, "Ming China", "The Son of Heaven receives tribute"),
     ("clip", "09_tributary_court", 4.0, "", ""),
-    ("clip", "10_timelapse", 6.5, "1453 – 1600", "Write your own history"),
+    ("clip", "10_timelapse", 6.5, "1453 – 1600", "^Write your own history"),
     ("end", "painting_05_throne.jpg", 4.5, "", ""),
 ]
 XFADE = 0.45
@@ -52,7 +52,10 @@ def font(name, size):
 
 
 def caption_png(path, eyebrow, title):
-    """Bottom-left caption on a soft dark gradient (transparent elsewhere)."""
+    """Bottom-left caption on a soft dark gradient (transparent elsewhere).
+    A title starting with ^ goes at the top instead (below the game's top bar)."""
+    top = title.startswith("^")
+    title = title.lstrip("^")
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     grad = Image.new("L", (W, 360))
     gd = ImageDraw.Draw(grad)
@@ -60,8 +63,13 @@ def caption_png(path, eyebrow, title):
         gd.line([(0, y), (W, y)], fill=int(215 * (y / 359) ** 1.5))
     shade = Image.new("RGBA", (W, 360), (8, 6, 7, 255))
     shade.putalpha(grad)
-    img.alpha_composite(shade, (0, H - 360))
-    x, y = 110, H - 150
+    if top:
+        shade = shade.transpose(Image.FLIP_TOP_BOTTOM)
+        img.alpha_composite(shade, (0, 60))
+        x, y = 110, 240
+    else:
+        img.alpha_composite(shade, (0, H - 360))
+        x, y = 110, H - 150
     ef, tf = font("Cinzel.ttf", 30), font("EBGaramond.ttf", 66)
     # A soft shadow under the words so they read over bright land.
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -162,7 +170,7 @@ def main():
         parts.append(f"[a0][a1]acrossfade=d=2.5[am];[am]atrim=0:{total:.3f},"
                      f"afade=t=in:d=0.6,afade=t=out:st={total - 3.0:.3f}:d=3.0[a]")
         run(inputs + ["-filter_complex", ";".join(parts), "-map", prev, "-map", "[a]",
-                      "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p",
+                      "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p",
                       "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", "-t", f"{total:.3f}", out])
         print(f"trailer: {out} ({total:.1f} s)")
 
