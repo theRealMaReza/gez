@@ -346,6 +346,14 @@ public struct Navy: Sendable {
         lastAttritionLosses = Array(repeating: 0, count: count)
     }
 
+    /// Appends empty slots for new countries without clearing existing sailors.
+    public mutating func grow(toCountries count: Int) {
+        while sailors.count < count { sailors.append(0) }
+        while maxSailors.count < count { maxSailors.append(0) }
+        while lastNavyUpkeep.count < count { lastNavyUpkeep.append(0) }
+        while lastAttritionLosses.count < count { lastAttritionLosses.append(0) }
+    }
+
     public func shipType(_ id: ShipTypeID) -> ShipType {
         shipTypes[id.index]
     }

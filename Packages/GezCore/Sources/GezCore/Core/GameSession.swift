@@ -84,6 +84,8 @@ public final class GameSession {
     public var isCheated: Bool { simulation.world.cheated }
     /// Phase 28 hook (checked in Phase 26): true when this game is in Ironman mode.
     public var isIronman: Bool { simulation.world.ironman }
+    /// Phase 27/28: true when no custom nation exists or all custom nations stayed within 200 pts.
+    public var isCustomNationWithinBudget: Bool { simulation.world.customNationWithinBudget }
     /// Phase 26: console is locked in multiplayer and Ironman games.
     public var isConsoleAllowed: Bool { !isMultiplayer && !simulation.world.ironman }
     /// Human-readable reason the console is locked, or `nil` if allowed.
@@ -120,12 +122,16 @@ public final class GameSession {
         savesDirectory: URL? = nil,
         aiSetting: AIBehaviourSetting = .historical,
         fogOfWar: Bool = true,
-        ironman: Bool = false
+        ironman: Bool = false,
+        customNations: [CustomNationDesign] = []
     ) throws {
         var initialWorld = Scenario1453.makeWorld()
         initialWorld.ai.setting = aiSetting
         initialWorld.fogOfWar = fogOfWar
         initialWorld.ironman = ironman
+        if !customNations.isEmpty {
+            try CustomNationBuilder.apply(customNations, to: &initialWorld, date: Scenario1453.startDate)
+        }
         let sim = Simulation(world: initialWorld, startDate: Scenario1453.startDate, seed: seed)
         let map = try ProvinceIDMap.loadBundled()
         let seas = try ProvinceIDMap.loadBundledSeas()

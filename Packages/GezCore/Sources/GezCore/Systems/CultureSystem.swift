@@ -89,8 +89,14 @@ public enum CultureSystem {
             totalDev += world.provinces.development[p]
         }
         if totalDev >= 125 { return .empire }
-        if totalDev >= 45 { return .kingdom }
-        return .duchy
+        var derived: GovernmentRank = totalDev >= 45 ? .kingdom : .duchy
+        if country.index < world.countries.rankOverride.count,
+           let floorRank = world.countries.rankOverride[country.index]
+        {
+            if floorRank == .empire { return .empire }
+            if floorRank == .kingdom && derived == .duchy { derived = .kingdom }
+        }
+        return derived
     }
 
     public static func acceptedCultureSlots(_ world: World, _ country: CountryID) -> Int {
