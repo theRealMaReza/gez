@@ -688,3 +688,32 @@ rule shifts, 6 goals, splendor, and AI bonus spending).
 - **Small realms survive as before:** 246–265 realms alive in 1550 (Run 16:
   241–268), 406–424M world population, and all 6/6 games transitioned cleanly
   from Discovery into the Age of Reformation.
+
+---
+
+## Run 18 — Phase 24 Spies & Espionage (6 Dec 2026)
+
+Six AI-only games to 1550 (CI run `47737692248`, PR #223): full Phase 24 spy
+network engine (`SpySystem`: growth/decay, Spymaster Intrigue & digging synergy,
+passive claim/plot/fog perks, 4 active covert actions, discovery & 2-strike
+Espionage Casus Belli) and computer spying (`SpyAISystem`: rivals, war enemies,
+and nearby tech leaders; never allies or subjects).
+
+| Game | Alive (1550) | Pop (M) | Wars (oldest) | In debt | Tech total (min / med / max) | Konstantiniyye | Speed (ms/day) |
+|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 244 | 408.3 | 6 (3y) | 0 | 31 / 34 / 59 | TUR | 63.47 |
+| Historical, seed 2 | 240 | 403.5 | 8 (3y) | 0 | 26 / 34 / 58 | TUR | 65.16 |
+| Historical, seed 3 | 236 | 403.3 | 7 (1y) | 0 | 24 / 35 / 60 | TUR | 55.89 |
+| Free, seed 1 | 248 | 407.1 | 6 (2y) | 0 | 27 / 34 / 59 | TUR | 74.06 |
+| Free, seed 2 | 252 | 394.7 | 7 (3y) | 0 | 27 / 35 / 60 | TUR | 71.34 |
+| Free, seed 3 | 227 | 401.1 | 7 (2y) | 0 | 29 / 34 / 60 | TUR | 64.87 |
+
+- **6/6 games reached 1550** with 0 crashes and **0 countries in debt**.
+- **Tech gaps stay healthy:** total tech at 1550 sits cleanly at median 34–35
+  (min 24–31, max 58–60); Steal Technology helps lagging realms catch up
+  without flattening leaders or breaking the tech curve.
+- **Unrest & wars stay controlled:** 6–8 active wars in 1550 (oldest war
+  1–3 years), 227–252 realms alive, and Ottomans hold Konstantiniyye in 6/6
+  games — Back Rebels and Espionage CBs add organic friction without runaway
+  rebellions or endless spy wars.
+- **Tick speed stays smooth:** 55.9–74.1 ms/day across all 6 runs.
