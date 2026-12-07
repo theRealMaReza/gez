@@ -1,0 +1,1378 @@
+{
+  "entries": [
+    {
+      "id": "afonso5_p",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "25": 152,
+        "27": 206,
+        "29": 198
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "beard": "recorded",
+        "build": "recorded"
+      },
+      "sources": "Nuno Gonçalves (Saint Vincent Panels, c. 1470s)",
+      "note": "Dark hair, bearded in later portraits, vigorous martial bearing"
+    },
+    {
+      "id": "albert6",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "3": 196,
+        "5": 228,
+        "4": 198,
+        "27": 206,
+        "29": 198,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "jaw": "likely",
+        "build": "likely",
+        "beard": "recorded"
+      },
+      "sources": "Habsburg family likeness & Austrian chronicles",
+      "note": "Brother of Frederick III; more energetic and martial build"
+    },
+    {
+      "id": "albert_ach",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "26": 226,
+        "27": 206,
+        "29": 198,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "height": "recorded",
+        "build": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Contemporary Franconian chronicles & Hohenzollern portraits",
+      "note": "Nicknamed \"Achilles\" for towering height and tournament prowess"
+    },
+    {
+      "id": "alfonso5",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "24": 218,
+        "11": 232,
+        "12": 202,
+        "3": 198,
+        "5": 188,
+        "18": 62,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "hair_type": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "lips": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Pisanello (1448–1449 Louvre drawing & bronze medals); Mino da Fiesole",
+      "note": "Distinct profile: strong aquiline nose, thin lips, firm jaw, short curly hair"
+    },
+    {
+      "id": "bayezid2",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "25": 216,
+        "28": 186
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "nose": "recorded",
+        "face": "recorded",
+        "beard": "recorded",
+        "weight": "likely"
+      },
+      "sources": "Nakkaş Osman / Ottoman court miniatures; Venetian bailo reports",
+      "note": "Inherited Osmanoğlu aquiline nose and fair complexion; age 5 in 1453"
+    },
+    {
+      "id": "bessarion",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "1": 206,
+        "0": 96,
+        "9": 214,
+        "12": 184,
+        "25": 240
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "nose": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Gentile Bellini; Justus of Ghent (Studiolo of Urbino, c. 1476)",
+      "note": "Distinguished scholar-cardinal with long flowing beard and narrow scholarly face"
+    },
+    {
+      "id": "borja",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "1": 206,
+        "0": 96,
+        "9": 214,
+        "12": 184,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "face": "recorded",
+        "nose": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Contemporary Roman medals & frescoes (later Pope Callixtus III)",
+      "note": "Elderly Valencian jurist-cardinal (age 74 in 1453), thin austere face"
+    },
+    {
+      "id": "casimir4",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "1": 206,
+        "0": 96,
+        "12": 218,
+        "9": 178,
+        "27": 98,
+        "28": 82,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "face": "recorded",
+        "nose": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Forensic skull reconstruction (Wawel Cathedral tomb); Jagiellon chronicles",
+      "note": "Elongated sharp face, prominent nose, lean austere frame"
+    },
+    {
+      "id": "charles7",
+      "genes": {
+        "20": 24,
+        "21": 92,
+        "22": 194,
+        "23": 46,
+        "9": 214,
+        "12": 184,
+        "8": 44,
+        "0": 88,
+        "13": 66,
+        "18": 62,
+        "27": 46,
+        "29": 72,
+        "25": 18,
+        "33": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "likely",
+        "nose": "recorded",
+        "face": "recorded",
+        "eye_size": "recorded",
+        "lips": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "likely"
+      },
+      "sources": "Jean Fouquet (c. 1445–1450 portrait, Louvre); contemporary chronicles",
+      "note": "Pale thin face, long slightly hooked nose, heavy-lidded eyes, unprepossessing build"
+    },
+    {
+      "id": "charles_bold",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "11": 124,
+        "12": 132,
+        "3": 198,
+        "5": 188,
+        "27": 206,
+        "29": 198,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Rogier van der Weyden (c. 1460 portrait, Berlin); Philippe de Commynes",
+      "note": "Thick dark hair, strong jaw, sturdy athletic build"
+    },
+    {
+      "id": "christian1",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 28,
+        "26": 226,
+        "27": 206,
+        "29": 198,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "height": "recorded",
+        "build": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Contemporary Danish & German chronicles (1474 Rome visit)",
+      "note": "Famously towering height and imposing physique"
+    },
+    {
+      "id": "cosimo",
+      "genes": {
+        "20": 102,
+        "21": 158,
+        "22": 194,
+        "9": 214,
+        "12": 184,
+        "8": 44,
+        "0": 88,
+        "26": 58,
+        "27": 98,
+        "28": 82,
+        "25": 18,
+        "33": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "likely"
+      },
+      "sources": "Vespasiano da Bisticci; Medici bronze medals; Pontormo (after 15c original)",
+      "note": "Small, thin, earthy plain complexion, prominent nose, stooped with gout"
+    },
+    {
+      "id": "danjong",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "23": 242,
+        "27": 46,
+        "29": 72
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "eyes": "likely",
+        "build": "likely"
+      },
+      "sources": "Veritable Records of the Joseon Dynasty",
+      "note": "Boy-king (age 11 in 1453), delicate courtly bearing"
+    },
+    {
+      "id": "durad",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "1": 206,
+        "0": 96,
+        "25": 240,
+        "26": 202
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "face": "recorded",
+        "beard": "recorded",
+        "height": "likely"
+      },
+      "sources": "Esphigmenou Charter miniature (1429)",
+      "note": "Tall dignified elderly despot (age 76 in 1453) with long white beard"
+    },
+    {
+      "id": "eleanor_p",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "33": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Aeneas Silvius Piccolomini (eyewitness at Siena 1452); Pinturicchio fresco",
+      "note": "Praised by Piccolomini as graceful, fair, and strikingly beautiful"
+    },
+    {
+      "id": "f_sforza",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "3": 198,
+        "5": 188,
+        "26": 202,
+        "27": 208,
+        "29": 198,
+        "25": 18,
+        "35": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Bonifacio Bembo (c. 1460 portrait, Brera); Pisanello & Sperandio medals",
+      "note": "Tall, powerfully built soldier-duke with strong jaw and aquiline nose"
+    },
+    {
+      "id": "ferrante",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "2": 218,
+        "3": 198,
+        "5": 188,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "jaw": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Guido Mazzoni terracotta bust; Neapolitan medals",
+      "note": "Illegitimate son of Alfonso V; heavy jaw and prominent nose"
+    },
+    {
+      "id": "foscari",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "8": 44,
+        "0": 88,
+        "9": 214,
+        "12": 184,
+        "18": 62,
+        "27": 98,
+        "28": 82,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "face": "recorded",
+        "nose": "recorded",
+        "lips": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Lazzaro Bastiani (Museo Correr); Antonio Gambello medal (c. 1457)",
+      "note": "Deeply lined 80-year-old Doge, sunken cheeks, slender prominent nose"
+    },
+    {
+      "id": "frederick3",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "23": 46,
+        "9": 214,
+        "12": 184,
+        "2": 42,
+        "0": 178,
+        "8": 182,
+        "3": 196,
+        "5": 228,
+        "4": 198,
+        "13": 66,
+        "18": 62,
+        "28": 222,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "likely",
+        "nose": "recorded",
+        "face": "recorded",
+        "jaw": "recorded",
+        "eye_size": "recorded",
+        "lips": "recorded",
+        "weight": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Hans Burgkmair; contemporary Habsburg panel portraits & medals",
+      "note": "Heavy-set stolid frame, rounded face with early Habsburg jaw, small watchful eyes, thin lips"
+    },
+    {
+      "id": "galeazzo",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Piero del Pollaiuolo (c. 1471 portrait, Uffizi)",
+      "note": "Son of Francesco Sforza; inherited aquiline nose and dark eyes"
+    },
+    {
+      "id": "henry4_c",
+      "genes": {
+        "20": 24,
+        "21": 92,
+        "22": 78,
+        "10": 206,
+        "11": 96,
+        "1": 206,
+        "0": 96,
+        "26": 202,
+        "27": 168,
+        "28": 204,
+        "33": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Alonso de Palencia; Diego Enríquez del Castillo (eyewitnesses)",
+      "note": "Tall, large-boned, pale, flat/broad nose, melancholy appearance"
+    },
+    {
+      "id": "henry6",
+      "genes": {
+        "20": 24,
+        "21": 92,
+        "22": 124,
+        "23": 24,
+        "1": 206,
+        "0": 96,
+        "27": 52,
+        "29": 72,
+        "25": 18,
+        "35": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "likely",
+        "face": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "likely"
+      },
+      "sources": "Talbot Shrewsbury Book (1444–1445); John Blacman memoir",
+      "note": "Pale, slender, gentle and fragile countenance"
+    },
+    {
+      "id": "hunyadi",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "24": 128,
+        "11": 124,
+        "12": 132,
+        "27": 206,
+        "29": 198,
+        "26": 202
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "recorded",
+        "hair_type": "likely",
+        "nose": "likely",
+        "build": "recorded",
+        "height": "likely"
+      },
+      "sources": "Johannes de Thurocz; Antonio Bonfini",
+      "note": "Described as vigorous warrior with chestnut-brown hair and strong build"
+    },
+    {
+      "id": "inal",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "25": 216
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "beard": "recorded"
+      },
+      "sources": "Circassian Mamluk origin; Ibn Taghribirdi chronicles",
+      "note": "Circassian-born Sultan (age 72 in 1453), tall with white beard in old age"
+    },
+    {
+      "id": "ivan3",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "26": 202,
+        "27": 98,
+        "28": 82,
+        "25": 216
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Sigismund von Herberstein (citing Muscovite sources); 16c copies",
+      "note": "Tall, lean, slightly stooped in age, dignified bearded prince (age 13 in 1453)"
+    },
+    {
+      "id": "jahan_shah",
+      "genes": {
+        "20": 102,
+        "21": 158,
+        "22": 242,
+        "25": 216
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "beard": "likely"
+      },
+      "sources": "Unknown in detailed eyewitness text; regional Turkmen-Persianate court",
+      "note": "No detailed eyewitness portrait survives (see HISTORY_NOTES)"
+    },
+    {
+      "id": "james2_s",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 78,
+        "27": 206,
+        "29": 198,
+        "25": 18
+      },
+      "overlays": [
+        "scar"
+      ],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "build": "recorded",
+        "beard": "recorded",
+        "overlay": "recorded"
+      },
+      "sources": "Scottish chronicles (\"James of the Fiery Face\")",
+      "note": "Famous large red port-wine birthmark/scar across left cheek"
+    },
+    {
+      "id": "john2_c2",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 28,
+        "26": 202,
+        "27": 98,
+        "28": 82
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "height": "recorded",
+        "build": "recorded"
+      },
+      "sources": "Fernán Pérez de Guzmán (Generaciones y Semblanzas, eyewitness)",
+      "note": "Tall, fair-skinned, reddish-blonde hair, mild countenance"
+    },
+    {
+      "id": "kumbha",
+      "genes": {
+        "20": 166,
+        "21": 162,
+        "22": 242,
+        "23": 242,
+        "26": 226,
+        "27": 206,
+        "29": 198,
+        "25": 216,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "eyes": "likely",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "likely",
+        "congenital": "likely"
+      },
+      "sources": "Mewar chronicles & Kirti Stambha inscriptions",
+      "note": "Celebrated as tall, powerfully built Rajput warrior-scholar"
+    },
+    {
+      "id": "ladislaus5",
+      "genes": {
+        "20": 24,
+        "21": 92,
+        "22": 28,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "27": 52,
+        "29": 72,
+        "35": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "build": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Contemporary Austrian & Hungarian portraits; Aeneas Silvius Piccolomini",
+      "note": "Pale, fair-haired, delicate boy-king (age 13 in 1453)"
+    },
+    {
+      "id": "louis11",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "9": 214,
+        "12": 184,
+        "1": 206,
+        "0": 96,
+        "18": 62,
+        "27": 98,
+        "28": 82,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "lips": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Philippe de Commynes; contemporary French panels & medals",
+      "note": "Inherited Charles VII's long pointed nose and thin lips; lean restless frame"
+    },
+    {
+      "id": "ludovico_s",
+      "genes": {
+        "20": 102,
+        "21": 158,
+        "22": 242,
+        "11": 232,
+        "12": 202,
+        "2": 218,
+        "3": 196,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "face": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Giovanni Ambrogio de Predis; Giovanni Antonio Boltraffio",
+      "note": "Nicknamed \"il Moro\" for swarthy olive complexion and dark hair"
+    },
+    {
+      "id": "margaret_an",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "26": 58,
+        "33": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "height": "likely",
+        "congenital": "recorded"
+      },
+      "sources": "Milanese ambassador Raffaelo De Negra (1458 letter); Pietro da Milano medal (1463)",
+      "note": "Described as handsome though \"somewhat dark\"; called \"la petite creature\" in youth"
+    },
+    {
+      "id": "matthias",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 28,
+        "24": 128,
+        "23": 148,
+        "11": 124,
+        "12": 132,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "25": 18,
+        "26": 202,
+        "27": 208,
+        "29": 198,
+        "35": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "hair_type": "recorded",
+        "eyes": "likely",
+        "nose": "recorded",
+        "face": "recorded",
+        "beard": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "congenital": "likely"
+      },
+      "sources": "Antonio Bonfini; Andrea Mantegna portrait; marble profile reliefs",
+      "note": "Golden-brown/blonde hair, thick brows, straight nose, clean-shaven, taller than average"
+    },
+    {
+      "id": "mehmed2",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 78,
+        "23": 148,
+        "11": 232,
+        "12": 202,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "17": 208,
+        "13": 204,
+        "25": 216,
+        "26": 128,
+        "28": 186
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "likely",
+        "nose": "recorded",
+        "face": "recorded",
+        "forehead": "recorded",
+        "eye_size": "recorded",
+        "beard": "recorded",
+        "height": "recorded",
+        "weight": "recorded"
+      },
+      "sources": "Gian Maria Angiolello (eyewitness courtier); Gentile Bellini (1480 portrait); Costanzo da Ferrara (medal)",
+      "note": "Fair/sallow complexion, reddish-tinged beard, strongly hooked aquiline nose; became stocky with gout later in life"
+    },
+    {
+      "id": "montefeltro",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "3": 198,
+        "5": 188,
+        "27": 206,
+        "29": 198,
+        "25": 18
+      },
+      "overlays": [
+        "eye_patch"
+      ],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "overlay": "recorded"
+      },
+      "sources": "Piero della Francesca (1465–1472 Uffizi diptych)",
+      "note": "Lost right eye and bridge of nose in 1450 tournament; iconic broken-nose profile"
+    },
+    {
+      "id": "nicholas5",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "17": 208,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "27": 98,
+        "28": 82,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "forehead": "recorded",
+        "face": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Vespasiano da Bisticci (eyewitness); Fra Angelico / Vatican depictions",
+      "note": "Modest, lean scholar-pope with high forehead and gentle expression"
+    },
+    {
+      "id": "philip_good",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "3": 198,
+        "5": 188,
+        "1": 206,
+        "0": 96,
+        "26": 226,
+        "27": 206,
+        "29": 198,
+        "25": 18,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "face": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Rogier van der Weyden portrait; Chastellain chronicle",
+      "note": "Tall, broad-shouldered, imposing aristocratic stature, long aquiline face"
+    },
+    {
+      "id": "piero_m",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "27": 46,
+        "29": 72,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "build": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Mino da Fiesole marble bust (1453); Agnolo Bronzino",
+      "note": "Known as \"the Gouty\"; sculpted from life by Mino da Fiesole in 1453"
+    },
+    {
+      "id": "podebrady",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "2": 42,
+        "0": 178,
+        "8": 182,
+        "28": 222,
+        "26": 58
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "likely",
+        "face": "recorded",
+        "weight": "recorded",
+        "height": "recorded"
+      },
+      "sources": "Contemporary Bohemian chronicles & portrait reliefs",
+      "note": "Short, stout, square-faced, clean-shaven Bohemian regent"
+    },
+    {
+      "id": "rene",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "2": 42,
+        "0": 178,
+        "8": 182,
+        "9": 214,
+        "12": 184,
+        "28": 186,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "nose": "recorded",
+        "weight": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Nicolas Froment (Burning Bush triptych, 1476); Pietro da Milano medal",
+      "note": "Round amiable face, prominent nose, stocky build in middle/old age"
+    },
+    {
+      "id": "sigismondo",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "3": 198,
+        "5": 188,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "nose": "recorded",
+        "jaw": "recorded",
+        "beard": "recorded"
+      },
+      "sources": "Piero della Francesca (1451 fresco, Rimini); Pisanello medal",
+      "note": "Sharp aquiline profile, strong jaw, clean-shaven Renaissance condottiero"
+    },
+    {
+      "id": "sigismund_t",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 28,
+        "3": 196,
+        "5": 228,
+        "4": 198,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "jaw": "likely",
+        "beard": "recorded"
+      },
+      "sources": "Contemporary Tyrolean coins & portraits",
+      "note": "Habsburg cousin; clean-shaven Renaissance courtier"
+    },
+    {
+      "id": "skanderbeg",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "23": 242,
+        "11": 232,
+        "12": 202,
+        "17": 208,
+        "26": 226,
+        "27": 206,
+        "29": 198,
+        "25": 216,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "recorded",
+        "eyes": "likely",
+        "nose": "recorded",
+        "forehead": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Marin Barleti; 1466–1467 Rome visit accounts; Uffizi/Venetian portraits",
+      "note": "Exceptionally tall, broad-shouldered, commanding presence with high forehead"
+    },
+    {
+      "id": "stephen3_m",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "23": 148,
+        "11": 124,
+        "12": 132,
+        "26": 42,
+        "27": 206,
+        "29": 198,
+        "34": 22
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "recorded",
+        "eyes": "likely",
+        "nose": "likely",
+        "height": "recorded",
+        "build": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Grigore Ureche chronicle (drawing on 15c oral/court tradition); Humor Monastery votive fresco (1473)",
+      "note": "Short of stature, sturdy, long chestnut hair in votive fresco"
+    },
+    {
+      "id": "suyang_yi",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "23": 242,
+        "27": 206,
+        "29": 198,
+        "25": 216
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "eyes": "likely",
+        "build": "recorded",
+        "beard": "likely"
+      },
+      "sources": "Veritable Records of the Joseon Dynasty (King Sejo)",
+      "note": "Noted for martial vigour, archery skill, and robust physique"
+    },
+    {
+      "id": "thomas_p",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 194,
+        "11": 232,
+        "12": 202,
+        "25": 216
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "nose": "likely",
+        "beard": "recorded"
+      },
+      "sources": "Pisanello & Byzantine family parallels (brother John VIII Palaiologos)",
+      "note": "Palaiologos family aquiline features; bearded in Byzantine style"
+    },
+    {
+      "id": "uzun_hasan",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 194,
+        "1": 206,
+        "0": 96,
+        "26": 226,
+        "27": 98,
+        "28": 82,
+        "25": 216,
+        "34": 236
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "face": "recorded",
+        "height": "recorded",
+        "build": "recorded",
+        "beard": "recorded",
+        "congenital": "recorded"
+      },
+      "sources": "Venetian envoys Caterino Zeno & Josafa Barbaro (eyewitnesses)",
+      "note": "Tall, thin, light ruddy complexion, long face, greying beard"
+    },
+    {
+      "id": "vasily2",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "25": 216
+      },
+      "overlays": [
+        "blind"
+      ],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "beard": "likely",
+        "overlay": "recorded"
+      },
+      "sources": "Muscovite chronicles (blinded by Dmitry Shemyaka in 1446)",
+      "note": "Blinded in 1446; no surviving lifetime portrait (see HISTORY_NOTES)"
+    },
+    {
+      "id": "vlad3",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 242,
+        "24": 218,
+        "23": 86,
+        "11": 232,
+        "12": 202,
+        "13": 204,
+        "25": 78,
+        "27": 206,
+        "29": 198,
+        "26": 128
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "hair_type": "recorded",
+        "eyes": "recorded",
+        "nose": "recorded",
+        "eye_size": "recorded",
+        "beard": "recorded",
+        "build": "recorded",
+        "height": "recorded"
+      },
+      "sources": "Papal legate Niccolò de' Modrussa (eyewitness); Ambras Castle portrait (copy of 15c original)",
+      "note": "Prominent hooked nose, wide green eyes, thick brows, black curly hair, heavy moustache with shaved chin"
+    },
+    {
+      "id": "york",
+      "genes": {
+        "20": 48,
+        "21": 118,
+        "22": 124,
+        "26": 58,
+        "27": 206,
+        "29": 198,
+        "25": 18
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "height": "recorded",
+        "build": "likely",
+        "beard": "recorded"
+      },
+      "sources": "Contemporary English chronicles & Shrewsbury stained glass",
+      "note": "Short of stature, sturdy, clean-shaven Yorkist duke"
+    },
+    {
+      "id": "yoshimasa",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "23": 242,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "25": 18,
+        "27": 98,
+        "28": 82
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "recorded",
+        "face": "recorded",
+        "beard": "recorded",
+        "build": "recorded"
+      },
+      "sources": "Tosa Mitsunobu hanging scroll (Tokyo National Museum, 15c)",
+      "note": "Refined, stern aristocratic face, clean-shaven in court sokutai robes"
+    },
+    {
+      "id": "yu_qian",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "23": 242,
+        "1": 206,
+        "0": 96,
+        "25": 240,
+        "27": 98,
+        "28": 82
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "likely",
+        "hair": "likely",
+        "eyes": "recorded",
+        "face": "likely",
+        "beard": "recorded",
+        "build": "likely"
+      },
+      "sources": "Ming official ancestor portraits & Ming History",
+      "note": "Dignified scholar-general (age 55 in 1453), long official beard"
+    },
+    {
+      "id": "zara_yaqob",
+      "genes": {},
+      "overlays": [],
+      "confidence": {
+        "skin": "unknown",
+        "hair": "unknown",
+        "eyes": "unknown"
+      },
+      "sources": "No contemporary realistic portrait survives (see HISTORY_NOTES)",
+      "note": "Stylised Solomonic iconography only; regional Ethiopian genes with variety"
+    },
+    {
+      "id": "zhu_qiyu",
+      "genes": {
+        "20": 76,
+        "21": 148,
+        "22": 242,
+        "23": 242,
+        "1": 142,
+        "0": 120,
+        "2": 116,
+        "25": 78,
+        "27": 128
+      },
+      "overlays": [],
+      "confidence": {
+        "skin": "recorded",
+        "hair": "recorded",
+        "eyes": "recorded",
+        "face": "recorded",
+        "beard": "recorded",
+        "build": "likely"
+      },
+      "sources": "Ming imperial hanging scrolls (National Palace Museum); Ming Veritable Records",
+      "note": "Imperial scroll shows oval face, thin moustache and goatee; fell ill late in reign"
+    }
+  ]
+}

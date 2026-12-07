@@ -1,0 +1,84 @@
+# Historical documented appearances for 1453 characters (Phase 29).
+# Compiled from contemporary descriptions, ambassadors' reports, chronicles,
+# and portraits/medals made in their lifetime.
+#
+# Format:
+#   id | features (key=value:confidence, ...) | sources | note
+#
+# Confidence tags per feature:
+#   recorded = attested in contemporary eyewitness text, lifetime portrait, or medal
+#   likely   = strongly inferred from close contemporary depictions, family, or forensics
+#   unknown  = explicitly unrecorded in contemporary sources (left to family/regional genes)
+#
+# Generator: python3 tools/characters/appearancegen.py
+# Output:    Packages/GezCore/Sources/GezCore/Resources/appearances1453.json
+# Doubtful cases are listed in docs/HISTORY_NOTES.md.
+
+# --- Ottoman Empire & Balkans ---
+mehmed2 | skin=fair:recorded, hair=reddish_brown:recorded, eyes=hazel:likely, nose=aquiline:recorded, face=oval:recorded, forehead=high:recorded, eye_size=large:recorded, beard=full:recorded, height=medium:recorded, weight=stocky:recorded | Gian Maria Angiolello (eyewitness courtier); Gentile Bellini (1480 portrait); Costanzo da Ferrara (medal) | Fair/sallow complexion, reddish-tinged beard, strongly hooked aquiline nose; became stocky with gout later in life
+bayezid2 | skin=fair:likely, hair=dark_brown:likely, nose=aquiline:recorded, face=oval:recorded, beard=full:recorded, weight=stocky:likely | Nakkaş Osman / Ottoman court miniatures; Venetian bailo reports | Inherited Osmanoğlu aquiline nose and fair complexion; age 5 in 1453
+skanderbeg | skin=light_olive:likely, hair=dark_brown:recorded, eyes=dark_brown:likely, nose=aquiline:recorded, forehead=high:recorded, height=very_tall:recorded, build=robust:recorded, beard=full:recorded, congenital=tall:recorded | Marin Barleti; 1466–1467 Rome visit accounts; Uffizi/Venetian portraits | Exceptionally tall, broad-shouldered, commanding presence with high forehead
+vlad3 | skin=fair:recorded, hair=black:recorded, hair_type=curly:recorded, eyes=green:recorded, nose=aquiline:recorded, eye_size=large:recorded, beard=wispy:recorded, build=robust:recorded, height=medium:recorded | Papal legate Niccolò de' Modrussa (eyewitness); Ambras Castle portrait (copy of 15c original) | Prominent hooked nose, wide green eyes, thick brows, black curly hair, heavy moustache with shaved chin
+hunyadi | skin=fair:likely, hair=chestnut:recorded, hair_type=wavy:likely, nose=straight:likely, build=robust:recorded, height=tall:likely | Johannes de Thurocz; Antonio Bonfini | Described as vigorous warrior with chestnut-brown hair and strong build
+matthias | skin=fair:recorded, hair=blonde:recorded, hair_type=wavy:recorded, eyes=hazel:likely, nose=straight:recorded, face=oval:recorded, beard=none:recorded, height=tall:recorded, build=robust:recorded, congenital=robust:likely | Antonio Bonfini; Andrea Mantegna portrait; marble profile reliefs | Golden-brown/blonde hair, thick brows, straight nose, clean-shaven, taller than average
+stephen3_m | skin=fair:likely, hair=chestnut:recorded, eyes=hazel:likely, nose=straight:likely, height=short:recorded, build=robust:recorded, congenital=short:recorded | Grigore Ureche chronicle (drawing on 15c oral/court tradition); Humor Monastery votive fresco (1473) | Short of stature, sturdy, long chestnut hair in votive fresco
+durad | skin=light_olive:likely, hair=dark_brown:likely, face=long:recorded, beard=long:recorded, height=tall:likely | Esphigmenou Charter miniature (1429) | Tall dignified elderly despot (age 76 in 1453) with long white beard
+thomas_p | skin=light_olive:likely, hair=dark_brown:likely, nose=aquiline:likely, beard=full:recorded | Pisanello & Byzantine family parallels (brother John VIII Palaiologos) | Palaiologos family aquiline features; bearded in Byzantine style
+bessarion | skin=light_olive:recorded, hair=dark_brown:recorded, face=long:recorded, nose=long:recorded, beard=long:recorded | Gentile Bellini; Justus of Ghent (Studiolo of Urbino, c. 1476) | Distinguished scholar-cardinal with long flowing beard and narrow scholarly face
+
+# --- Holy Roman Empire, Austria & Bohemia ---
+frederick3 | skin=fair:recorded, hair=chestnut:recorded, eyes=grey:likely, nose=long:recorded, face=round:recorded, jaw=habsburg:recorded, eye_size=small:recorded, lips=thin:recorded, weight=heavy:recorded, beard=none:recorded | Hans Burgkmair; contemporary Habsburg panel portraits & medals | Heavy-set stolid frame, rounded face with early Habsburg jaw, small watchful eyes, thin lips
+albert6 | skin=fair:likely, hair=chestnut:likely, jaw=habsburg:likely, build=robust:likely, beard=none:recorded | Habsburg family likeness & Austrian chronicles | Brother of Frederick III; more energetic and martial build
+sigismund_t | skin=fair:likely, hair=blonde:likely, jaw=habsburg:likely, beard=none:recorded | Contemporary Tyrolean coins & portraits | Habsburg cousin; clean-shaven Renaissance courtier
+ladislaus5 | skin=very_fair:recorded, hair=blonde:recorded, face=oval:recorded, build=frail:recorded, congenital=frail:recorded | Contemporary Austrian & Hungarian portraits; Aeneas Silvius Piccolomini | Pale, fair-haired, delicate boy-king (age 13 in 1453)
+eleanor_p | skin=fair:recorded, hair=chestnut:recorded, face=oval:recorded, congenital=beautiful:recorded | Aeneas Silvius Piccolomini (eyewitness at Siena 1452); Pinturicchio fresco | Praised by Piccolomini as graceful, fair, and strikingly beautiful
+podebrady | skin=fair:recorded, hair=dark_brown:likely, face=round:recorded, weight=heavy:recorded, height=short:recorded | Contemporary Bohemian chronicles & portrait reliefs | Short, stout, square-faced, clean-shaven Bohemian regent
+albert_ach | skin=fair:likely, hair=chestnut:likely, height=very_tall:recorded, build=robust:recorded, congenital=tall:recorded | Contemporary Franconian chronicles & Hohenzollern portraits | Nicknamed "Achilles" for towering height and tournament prowess
+
+# --- Italy & Papacy ---
+nicholas5 | skin=fair:recorded, hair=dark_brown:likely, forehead=high:recorded, face=oval:recorded, build=lean:recorded, beard=none:recorded | Vespasiano da Bisticci (eyewitness); Fra Angelico / Vatican depictions | Modest, lean scholar-pope with high forehead and gentle expression
+borja | skin=light_olive:recorded, hair=dark_brown:likely, face=long:recorded, nose=long:recorded, beard=none:recorded | Contemporary Roman medals & frescoes (later Pope Callixtus III) | Elderly Valencian jurist-cardinal (age 74 in 1453), thin austere face
+f_sforza | skin=light_olive:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, jaw=strong:recorded, height=tall:recorded, build=robust:recorded, beard=none:recorded, congenital=robust:recorded | Bonifacio Bembo (c. 1460 portrait, Brera); Pisanello & Sperandio medals | Tall, powerfully built soldier-duke with strong jaw and aquiline nose
+galeazzo | skin=fair:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, face=oval:recorded, beard=none:recorded | Piero del Pollaiuolo (c. 1471 portrait, Uffizi) | Son of Francesco Sforza; inherited aquiline nose and dark eyes
+ludovico_s | skin=olive:recorded, hair=black:recorded, nose=aquiline:recorded, face=square:recorded, beard=none:recorded | Giovanni Ambrogio de Predis; Giovanni Antonio Boltraffio | Nicknamed "il Moro" for swarthy olive complexion and dark hair
+foscari | skin=fair:recorded, hair=dark_brown:likely, face=gaunt:recorded, nose=long:recorded, lips=thin:recorded, build=lean:recorded, beard=none:recorded | Lazzaro Bastiani (Museo Correr); Antonio Gambello medal (c. 1457) | Deeply lined 80-year-old Doge, sunken cheeks, slender prominent nose
+cosimo | skin=olive:recorded, hair=dark_brown:recorded, nose=long:recorded, face=gaunt:recorded, height=short:recorded, build=lean:recorded, beard=none:recorded, congenital=plain:likely | Vespasiano da Bisticci; Medici bronze medals; Pontormo (after 15c original) | Small, thin, earthy plain complexion, prominent nose, stooped with gout
+piero_m | skin=fair:recorded, hair=dark_brown:recorded, face=oval:recorded, build=frail:recorded, beard=none:recorded | Mino da Fiesole marble bust (1453); Agnolo Bronzino | Known as "the Gouty"; sculpted from life by Mino da Fiesole in 1453
+alfonso5 | skin=light_olive:recorded, hair=dark_brown:recorded, hair_type=curly:recorded, nose=aquiline:recorded, jaw=strong:recorded, lips=thin:recorded, beard=none:recorded | Pisanello (1448–1449 Louvre drawing & bronze medals); Mino da Fiesole | Distinct profile: strong aquiline nose, thin lips, firm jaw, short curly hair
+ferrante | skin=light_olive:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, face=square:recorded, jaw=strong:recorded, beard=none:recorded | Guido Mazzoni terracotta bust; Neapolitan medals | Illegitimate son of Alfonso V; heavy jaw and prominent nose
+montefeltro | skin=light_olive:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, jaw=strong:recorded, build=robust:recorded, beard=none:recorded, overlay=eye_patch:recorded | Piero della Francesca (1465–1472 Uffizi diptych) | Lost right eye and bridge of nose in 1450 tournament; iconic broken-nose profile
+sigismondo | skin=light_olive:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, jaw=strong:recorded, beard=none:recorded | Piero della Francesca (1451 fresco, Rimini); Pisanello medal | Sharp aquiline profile, strong jaw, clean-shaven Renaissance condottiero
+
+# --- Western & Northern Europe ---
+charles7 | skin=very_fair:recorded, hair=dark_brown:recorded, eyes=grey:likely, nose=long:recorded, face=gaunt:recorded, eye_size=small:recorded, lips=thin:recorded, build=frail:recorded, beard=none:recorded, congenital=plain:likely | Jean Fouquet (c. 1445–1450 portrait, Louvre); contemporary chronicles | Pale thin face, long slightly hooked nose, heavy-lidded eyes, unprepossessing build
+louis11 | skin=fair:recorded, hair=dark_brown:recorded, nose=long:recorded, face=long:recorded, lips=thin:recorded, build=lean:recorded, beard=none:recorded | Philippe de Commynes; contemporary French panels & medals | Inherited Charles VII's long pointed nose and thin lips; lean restless frame
+philip_good | skin=fair:recorded, hair=dark_brown:recorded, nose=aquiline:recorded, jaw=strong:recorded, face=long:recorded, height=tall:recorded, build=robust:recorded, beard=none:recorded, congenital=tall:recorded | Rogier van der Weyden portrait; Chastellain chronicle | Tall, broad-shouldered, imposing aristocratic stature, long aquiline face
+charles_bold | skin=light_olive:recorded, hair=black:recorded, nose=straight:recorded, jaw=strong:recorded, build=robust:recorded, beard=none:recorded | Rogier van der Weyden (c. 1460 portrait, Berlin); Philippe de Commynes | Thick dark hair, strong jaw, sturdy athletic build
+rene | skin=fair:recorded, hair=chestnut:recorded, face=round:recorded, nose=long:recorded, weight=stocky:recorded, beard=none:recorded | Nicolas Froment (Burning Bush triptych, 1476); Pietro da Milano medal | Round amiable face, prominent nose, stocky build in middle/old age
+henry6 | skin=very_fair:recorded, hair=chestnut:recorded, eyes=blue:likely, face=long:recorded, build=frail:recorded, beard=none:recorded, congenital=frail:likely | Talbot Shrewsbury Book (1444–1445); John Blacman memoir | Pale, slender, gentle and fragile countenance
+margaret_an | skin=light_olive:recorded, hair=dark_brown:recorded, face=oval:recorded, height=short:likely, congenital=beautiful:recorded | Milanese ambassador Raffaelo De Negra (1458 letter); Pietro da Milano medal (1463) | Described as handsome though "somewhat dark"; called "la petite creature" in youth
+york | skin=fair:likely, hair=chestnut:likely, height=short:recorded, build=robust:likely, beard=none:recorded | Contemporary English chronicles & Shrewsbury stained glass | Short of stature, sturdy, clean-shaven Yorkist duke
+james2_s | skin=fair:recorded, hair=reddish_brown:likely, build=robust:recorded, beard=none:recorded, overlay=scar:recorded | Scottish chronicles ("James of the Fiery Face") | Famous large red port-wine birthmark/scar across left cheek
+afonso5_p | skin=light_olive:recorded, hair=dark_brown:recorded, beard=short:recorded, build=robust:recorded | Nuno Gonçalves (Saint Vincent Panels, c. 1470s) | Dark hair, bearded in later portraits, vigorous martial bearing
+john2_c2 | skin=fair:recorded, hair=blonde:recorded, height=tall:recorded, build=lean:recorded | Fernán Pérez de Guzmán (Generaciones y Semblanzas, eyewitness) | Tall, fair-skinned, reddish-blonde hair, mild countenance
+henry4_c | skin=very_fair:recorded, hair=reddish_brown:recorded, nose=wide:recorded, face=long:recorded, height=tall:recorded, build=heavy:recorded, congenital=plain:recorded | Alonso de Palencia; Diego Enríquez del Castillo (eyewitnesses) | Tall, large-boned, pale, flat/broad nose, melancholy appearance
+christian1 | skin=fair:recorded, hair=blonde:likely, height=very_tall:recorded, build=robust:recorded, congenital=tall:recorded | Contemporary Danish & German chronicles (1474 Rome visit) | Famously towering height and imposing physique
+
+# --- Eastern Europe ---
+casimir4 | skin=fair:likely, hair=dark_brown:likely, face=long:recorded, nose=prominent:recorded, build=lean:recorded, beard=none:recorded | Forensic skull reconstruction (Wawel Cathedral tomb); Jagiellon chronicles | Elongated sharp face, prominent nose, lean austere frame
+vasily2 | skin=fair:likely, hair=chestnut:likely, beard=full:likely, overlay=blind:recorded | Muscovite chronicles (blinded by Dmitry Shemyaka in 1446) | Blinded in 1446; no surviving lifetime portrait (see HISTORY_NOTES)
+ivan3 | skin=fair:likely, hair=dark_brown:likely, height=tall:recorded, build=lean:recorded, beard=full:recorded | Sigismund von Herberstein (citing Muscovite sources); 16c copies | Tall, lean, slightly stooped in age, dignified bearded prince (age 13 in 1453)
+
+# --- Islamic World & Persia ---
+uzun_hasan | skin=fair:recorded, hair=dark_brown:recorded, face=long:recorded, height=tall:recorded, build=lean:recorded, beard=full:recorded, congenital=tall:recorded | Venetian envoys Caterino Zeno & Josafa Barbaro (eyewitnesses) | Tall, thin, light ruddy complexion, long face, greying beard
+jahan_shah | skin=olive:likely, hair=black:likely, beard=full:likely | Unknown in detailed eyewitness text; regional Turkmen-Persianate court | No detailed eyewitness portrait survives (see HISTORY_NOTES)
+inal | skin=fair:likely, hair=dark_brown:likely, beard=full:recorded | Circassian Mamluk origin; Ibn Taghribirdi chronicles | Circassian-born Sultan (age 72 in 1453), tall with white beard in old age
+
+# --- East Asia, India & Africa ---
+zhu_qiyu | skin=light_olive:recorded, hair=black:recorded, eyes=dark_brown:recorded, face=oval:recorded, beard=wispy:recorded, build=average:likely | Ming imperial hanging scrolls (National Palace Museum); Ming Veritable Records | Imperial scroll shows oval face, thin moustache and goatee; fell ill late in reign
+yu_qian | skin=light_olive:likely, hair=black:likely, eyes=dark_brown:recorded, face=long:likely, beard=long:recorded, build=lean:likely | Ming official ancestor portraits & Ming History | Dignified scholar-general (age 55 in 1453), long official beard
+yoshimasa | skin=light_olive:recorded, hair=black:recorded, eyes=dark_brown:recorded, face=oval:recorded, beard=none:recorded, build=lean:recorded | Tosa Mitsunobu hanging scroll (Tokyo National Museum, 15c) | Refined, stern aristocratic face, clean-shaven in court sokutai robes
+danjong | skin=light_olive:likely, hair=black:likely, eyes=dark_brown:likely, build=frail:likely | Veritable Records of the Joseon Dynasty | Boy-king (age 11 in 1453), delicate courtly bearing
+suyang_yi | skin=light_olive:likely, hair=black:likely, eyes=dark_brown:likely, build=robust:recorded, beard=full:likely | Veritable Records of the Joseon Dynasty (King Sejo) | Noted for martial vigour, archery skill, and robust physique
+kumbha | skin=brown:likely, hair=black:likely, eyes=dark_brown:likely, height=tall:recorded, build=robust:recorded, beard=full:likely, congenital=tall:likely | Mewar chronicles & Kirti Stambha inscriptions | Celebrated as tall, powerfully built Rajput warrior-scholar
+zara_yaqob | skin=dark_brown:unknown, hair=black:unknown, eyes=dark_brown:unknown | No contemporary realistic portrait survives (see HISTORY_NOTES) | Stylised Solomonic iconography only; regional Ethiopian genes with variety
