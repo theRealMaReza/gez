@@ -557,3 +557,34 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   staging `withJudgement: false` first, then `true` for the Judgement shot).
   All 6 screenshots (`godot_plots`, `godot_plots_invite`,
   `godot_plot_judgement` at 1440 × 900 and 1280 × 800) verified clean.
+
+## Session 29 (5–6 Dec 2026): Phase 29 Portraits and genes (full-body 3D people) (Gemini)
+- **Blender + MPFB2 headless workshop (#206):** `tools/portraits/install_mpfb.sh`
+  installs MPFB2 v2.0.18 (bundled MakeHuman assets CC0 1.0) into Blender's
+  `user_default` repo; `build_base_human.py` exports `base_human.glb` (3.1 MB,
+  13,524 verts, 49 blend shapes, `game_engine` rig with eyeballs weighted to
+  `head` and macro-tracked via KDTree); `build_wardrobe.py` transfers rig
+  weights and macro/face shape keys via k-NN (`KDTree`) onto 41 procedural
+  outfits, headwear, hair, beards, props, and overlays (`wardrobe.glb`, 9.1 MB).
+  **Gotcha:** Blender returns exit code 0 on uncaught Python exceptions unless
+  `--python-exit-code 1` is passed; added to both `install_mpfb.sh` and
+  `build_all.sh`.
+- **Owner picks from CI-rendered 3-style prototype (`.github/workflows/portraits.yml`):**
+  Style **B** (Stylized Oil Realism), **36 diploid genes**, **gentle CK3-lite**
+  congenital trait pairs (Beautiful/Plain, Tall/Short, Robust/Frail), and
+  **6 role poses** (Ruler, Courtier, Cleric, Commander, Child, Prisoner/Exile).
+- **GezCore diploid genes & 1453 appearances (#207, save v10):**
+  `CharacterGeneTable` initially stored `[[UInt8]]` (~6,000 small arrays per
+  `World`), which pushed `Godot extension (macOS)`'s 37 parallel debug bridge
+  tests over the macOS runner's memory limit (`SIGBUS`, signal 10). Flattening
+  to two contiguous `[UInt8]` buffers (`Data`-backed in `Codable`) and running
+  `GezGodot` bridge tests with `-c release -Xswiftc -enable-testing` fixed it
+  cleanly (16/16 CI jobs green).
+- **Full-body portraits & screens (#218):** `Portrait3D.gd` renders once on
+  demand in a hidden `SubViewport` (280×520 full-body, cropped to 120×150 for
+  small gold-framed portraits, 128-entry LRU cache ≈ 70 MB RAM max on M1 8 GB,
+  ~25–30 ms warm render); wired into `Portrait.gd`, `CourtPanel.gd`,
+  `DiplomacyPanel.gd`, `GezGodotBridge.swift` (including Phase 23's
+  `isImprisoned`/`isExiled`), and `portrait_gallery.gd` (big courts, 3-gen
+  family, ageing 5/30/70, plus `godot_1280_diplomacy.png`).
+

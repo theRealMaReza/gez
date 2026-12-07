@@ -206,8 +206,8 @@ func _refresh_person(d: Dictionary) -> void:
 	top.add_theme_constant_override("separation", 10)
 	person_box.add_child(top)
 
-	# Phase 20 part 3: the owner's painting, or a generated manuscript portrait.
-	top.add_child(Portrait.make(ch, Vector2(96.0, 120.0)))
+	# Phase 29: full-body 3D portrait in the big Court view.
+	top.add_child(Portrait.make_full_body(ch, Vector2(126.0, 234.0)))
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

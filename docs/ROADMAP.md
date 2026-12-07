@@ -678,18 +678,20 @@ screen: mock-ups first, the owner picks.
   old pope, Ming official) full-body and cropped in three visual styles for the
   owner to pick (owner picked **Style B**, 36 diploid genes, gentle CK3-lite
   congenital traits, and 6 role poses).
-- [ ] B. **Genes and real-people data:** pure-Swift struct-of-arrays genes in
+- [x] B. **Genes and real-people data:** pure-Swift struct-of-arrays genes in
   `GezCore` (diploid mother/father alleles, dominant/recessive, small mutations,
   rare inherited traits, life-driven weight, all via `GameRandom`, saved with
-  raised save format); researched historical appearance data for real 1453
-  characters with sources and confidence (`recorded`/`likely`/`unknown`),
+  raised save format v10); researched historical appearance data for 55 real
+  1453 characters with sources and confidence (`recorded`/`likely`/`unknown`),
   unrecorded ancestor generation matching children, and regional variety;
-  unit tests in `Packages/GezCore/Tests`.
-- [ ] C. **Full-body 3D portraits & wardrobe:** full regional outfits, headwear,
-  regalia, hair, beards, poses by role, faith/rank frames and backgrounds,
-  overlays (scars, eye-patch, illness, mourning, prisoners/exiles), on-demand
-  cached SubViewport renderer in Godot measured on M1 8 GB.
-- [ ] D. **Screens & CI verification:** Court and Diplomacy full-body & cropped
+  unit tests in `Packages/GezCore/Tests/GezCoreTests/GenesTests.swift` (PR #207).
+- [x] C. **Full-body 3D portraits & wardrobe:** 41-mesh regional outfits,
+  headwear, regalia, hair, beards, 6 poses by role, faith/rank frames and
+  backgrounds, overlays (scars, eye-patch, illness, mourning, Phase 23's
+  prisoners/exiles), on-demand LRU-cached SubViewport renderer (`Portrait3D.gd`,
+  Style B) measured on M1 8 GB (~25–30 ms/frame warm, 128-entry cap ≈ 70 MB RAM,
+  12.2 MB uncompressed GLBs / ~4.5 MB zipped).
+- [x] D. **Screens & CI verification:** Court and Diplomacy full-body & cropped
   portraits, portrait gallery (full body and small), 3-generation family shot,
   ageing shot (5/30/70), big courts dress shots, and 1280 × 800 checks.
 
