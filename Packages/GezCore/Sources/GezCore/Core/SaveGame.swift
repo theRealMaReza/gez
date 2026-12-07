@@ -160,7 +160,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 10
+    public static let currentFormatVersion = 11
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -347,9 +347,9 @@ public struct SaveSnapshot: Sendable, Codable {
     public var greatPowers: GreatPowersState
     /// Historical Ages, goals, splendor, and unlocked bonuses (Phase 25, format 9).
     public var ages: AgesState
-    /// True once any cheat console command has been used (Phase 26, format 10).
+    /// True once any cheat console command has been used (Phase 26, format 11).
     public var cheated: Bool
-    /// True when started in Ironman mode (Phase 28 hook, format 10).
+    /// True when started in Ironman mode (Phase 28 hook, format 11).
     public var ironman: Bool
 
     public init(capturing simulation: Simulation) {
