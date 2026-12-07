@@ -14,6 +14,9 @@ on:
       balance_end:
         description: "Balance runs: last year to simulate"
         default: "1550"
+      trailer_shots:
+        description: "Trailer: re-record only these shots, e.g. 10,03 (empty = all)"
+        default: ""
   schedule:
     - cron: '17 11 * * *'
 
@@ -842,6 +845,7 @@ jobs:
       - name: Record the shots
         env:
           GEZ_TRAILER_DIR: ${{ github.workspace }}/trailer-frames
+          GEZ_TRAILER_SHOTS: ${{ inputs.trailer_shots }}
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           GODOT_BIN="${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
@@ -858,12 +862,20 @@ jobs:
           cp trailer-frames/shots.txt trailer-clips/ || true
           ls -la trailer-clips
       - name: Publish clips to the trailer-footage branch
+        # Re-recorded shots replace their old clips; the others are kept.
         run: |
-          cd trailer-clips
-          git init -q && git checkout -q --orphan trailer-footage
-          git add -A
+          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          WORKDIR="${RUNNER_TEMP}/trailer-footage"
+          if ! git clone -q --depth 1 --branch trailer-footage "$REPO_URL" "$WORKDIR" 2>/dev/null; then
+            git init -q "$WORKDIR"
+            git -C "$WORKDIR" checkout -q --orphan trailer-footage
+          fi
+          cp -f trailer-clips/*.mp4 "$WORKDIR/"
+          cd "$WORKDIR"
+          # One commit only, so old clips do not pile up in the branch history.
+          git checkout -q --orphan fresh && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -q -m "Trailer footage for ${GITHUB_REF_NAME} ${GITHUB_SHA}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" trailer-footage
+          git push -q -f "$REPO_URL" HEAD:trailer-footage
 
   profile:
     # Times each system of the daily tick (ProfileTests). By hand only:

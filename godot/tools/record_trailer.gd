@@ -67,10 +67,32 @@ func _hud(top_bar: bool) -> void:
 		var c := _node(n)
 		if c is CanvasItem:
 			(c as CanvasItem).visible = false
+	for key in ["event_popup", "plot_judgement_modal"]:
+		var pv = root_node.get(key)
+		if pv is CanvasItem:
+			(pv as CanvasItem).visible = false
 	var tb := _node("TopBar")
 	if tb is CanvasItem:
 		(tb as CanvasItem).visible = top_bar
 	for key in ["alerts_row", "fps_label", "province_panel", "market_panel"]:
+		var v = root_node.get(key)
+		if v is CanvasItem:
+			(v as CanvasItem).visible = false
+
+## Answers every waiting event and plot judgement so no pop-up covers a shot.
+func _clear_popups() -> void:
+	for _i in range(60):
+		if not bool(bridge.call("hasPendingEvent")):
+			break
+		var ev: Dictionary = bridge.call("getPendingEventDetails")
+		bridge.call("chooseEventOption", int(ev.get("instanceID", -1)), 0)
+	if bridge.has_method("getPendingPlotDiscovery"):
+		for _i in range(60):
+			var d: Dictionary = bridge.call("getPendingPlotDiscovery")
+			if not bool(d.get("hasPending", false)):
+				break
+			bridge.call("resolvePlotDiscovery", int(d.get("id", -1)), "imprison")
+	for key in ["event_popup", "plot_judgement_modal"]:
 		var v = root_node.get(key)
 		if v is CanvasItem:
 			(v as CanvasItem).visible = false
@@ -85,12 +107,24 @@ func _new_game(tag: String) -> void:
 	root_node.call("_select_map_mode", "political")
 	root_node.call("_refresh_styles_and_country_labels")
 	root_node.call("_refresh_armies", true)
+	_clear_popups()
 	await _settle(6)
 
 ## Records one shot. `move` gets t from 0 to 1 and sets the camera (and
 ## anything else) for that frame. A few frames before the first saved one
 ## let models, labels and the camera tilt settle.
+func _wanted(name: String) -> bool:
+	var only := OS.get_environment("GEZ_TRAILER_SHOTS").strip_edges()
+	if only.is_empty():
+		return true
+	for p in only.split(",", false):
+		if name.begins_with(p.strip_edges()):
+			return true
+	return false
+
 func _shot(name: String, seconds: float, move: Callable, top_bar: bool = false) -> void:
+	if not _wanted(name):
+		return
 	var dir := out_dir.path_join(name)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var frames := int(round(seconds * FPS))
@@ -173,40 +207,37 @@ func _run() -> void:
 	root_node.call("_close_top_left_windows", "")
 
 	# 7. The map timelapse, 1453 to 1600 (or as far as the time budget allows).
-	await _new_game("TUR")
-	var t0 := Time.get_ticks_msec()
-	var yr := 1453
-	while yr < TIMELAPSE_END_YEAR and Time.get_ticks_msec() - t0 < SIM_BUDGET_MSEC:
-		bridge.call("advanceSimulationDays", 365)
-		var top: Dictionary = bridge.call("getPlayerTopBarDetails")
-		yr = int(top.get("year", yr))
-		if yr % 10 == 0:
-			print("trailer: simulated to %d" % yr)
-	print("trailer: timelapse runs to %d (%d s)" % [yr, (Time.get_ticks_msec() - t0) / 1000])
-	for _i in range(60):
-		if not bool(bridge.call("hasPendingEvent")):
-			break
-		var ev: Dictionary = bridge.call("getPendingEventDetails")
-		bridge.call("chooseEventOption", int(ev.get("instanceID", -1)), 0)
-	root_node.call("_after_world_replaced")
-	root_node.call("_select_map_mode", "political")
-	root_node.call("_show_whole_map")
-	root_node.call("_toggle_timelapse_window")
-	var tl = root_node.get("timelapse_ui")
-	var years: int = 0
-	if tl != null:
-		tl.call("refresh")
-		years = int((tl.get("_years") as Array).size())
-	var europe := _pt(46.0, 25.0)
-	var wz: float = root_node.get("zoom")
-	var tl_move := func(t: float) -> void:
-		var e := _ease(t)
-		root_node.call("focus_map_point", map_size * 0.5 + (europe - map_size * 0.5) * 0.35 * e, wz * lerpf(1.0, 1.25, e))
-		if tl != null and years > 1:
-			# Hold the first and last years a moment.
-			var u := clampf((t - 0.08) / 0.84, 0.0, 1.0)
-			tl.call("_on_slider_changed", float(int(round(u * float(years - 1)))))
-	await _shot("10_timelapse", 7.0, tl_move, true)
+	if _wanted("10_timelapse"):
+		await _new_game("TUR")
+		var t0 := Time.get_ticks_msec()
+		var yr := 1453
+		while yr < TIMELAPSE_END_YEAR and Time.get_ticks_msec() - t0 < SIM_BUDGET_MSEC:
+			bridge.call("advanceSimulationDays", 365)
+			var top: Dictionary = bridge.call("getPlayerTopBarDetails")
+			yr = int(top.get("year", yr))
+			if yr % 10 == 0:
+				print("trailer: simulated to %d" % yr)
+		print("trailer: timelapse runs to %d (%d s)" % [yr, (Time.get_ticks_msec() - t0) / 1000])
+		_clear_popups()
+		root_node.call("_after_world_replaced")
+		root_node.call("_select_map_mode", "political")
+		root_node.call("_show_whole_map")
+		root_node.call("_toggle_timelapse_window")
+		var tl = root_node.get("timelapse_ui")
+		var years: int = 0
+		if tl != null:
+			tl.call("refresh")
+			years = int((tl.get("_years") as Array).size())
+		var europe := _pt(46.0, 25.0)
+		var wz: float = root_node.get("zoom")
+		var tl_move := func(t: float) -> void:
+			var e := _ease(t)
+			root_node.call("focus_map_point", map_size * 0.5 + (europe - map_size * 0.5) * 0.35 * e, wz * lerpf(1.0, 1.25, e))
+			if tl != null and years > 1:
+				# Hold the first and last years a moment.
+				var u := clampf((t - 0.08) / 0.84, 0.0, 1.0)
+				tl.call("_on_slider_changed", float(int(round(u * float(years - 1)))))
+		await _shot("10_timelapse", 7.0, tl_move, true)
 
 	var f := FileAccess.open(out_dir.path_join("shots.txt"), FileAccess.WRITE)
 	if f != null:
