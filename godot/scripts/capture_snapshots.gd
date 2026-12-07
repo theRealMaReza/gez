@@ -887,7 +887,12 @@ func _run_captures() -> void:
 			await _settle(4)
 			await _save_shot("godot_1280_custom_lobby.png")
 			bridge.call("mpLeave")
-			mp_ui.call("_hide_all")
+			var lp = mp_ui.get("lobby_panel")
+			if lp != null:
+				lp.visible = false
+			var cw = mp_ui.get("chat_window")
+			if cw != null:
+				cw.visible = false
 
 		# 4. Layout B Designer: centre camera over Sardinia/Corsica, capture Flag, Identity, Ruler (3D), Land (with tooltip), Budget
 		var sard_pt: Vector2 = bridge.call("getFocusPoint", 40.2, 9.0)
