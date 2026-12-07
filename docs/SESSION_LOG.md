@@ -588,3 +588,13 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   `isImprisoned`/`isExiled`), and `portrait_gallery.gd` (big courts, 3-gen
   family, ageing 5/30/70, plus `godot_1280_diplomacy.png`).
 
+## Session 30 (6 Dec 2026): Phase 26 Console and cheats (Gemini)
+- Audited `GezCore` / `GameSession` / `FogOfWar` / `PlotSystem` / `GreatPowersSystem` / `AgesSystem` / `AIGoalSystem` and settled 3 rule questions + console layout (**Option A**: EU4-style top-left floating drawer with auto-complete dropdown below) with the owner one at a time.
+- Built in two PRs from fresh branches off `origin/main`, checking `origin/main` before each merge:
+  - **PR #216** (`ConsoleEngine.swift`, `ConsoleTests.swift`, `World.cheated`/`ironman`, `GreatPowersState.scoreBonus` in CoW heap storage, `EventSystem.trigger(force:)`, `MissionSystem.completeMission(force:)`): updated from `origin/main` after Phase 29 (#207) landed save v10 and raised save format cleanly to **v11** before merging.
+  - **PR #219** (`GezGodotConsoleBridge.swift`, `ConsolePanel.gd` pick A, `Main.gd` `~` key + Load Game `[Cheated]` tag, `GezGodotTests.swift`, `capture_snapshots.gd`): visually verified `godot_console.png` (1440 × 900) and `godot_1280_console.png` (1280 × 800) from CI artifacts before merging.
+- **Lessons:**
+  - `WorldChecksum` uses `WorldChecksum.describeFirstDifference(s1.simulation, s2.simulation)` (not `.hash`), and 30 May 1453 uses `MOR` (Morea), not `BYZ`.
+  - When `origin/ci-snapshots` is force-pushed by a concurrent branch, download the exact PR's `godot-snapshots` artifact with `gh run download <run_id> -n godot-snapshots`.
+
+
