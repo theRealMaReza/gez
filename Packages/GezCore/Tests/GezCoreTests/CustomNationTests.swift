@@ -223,7 +223,7 @@ final class CustomNationTests: XCTestCase {
             name: "Free Swabia",
             adjective: "Swabian",
             religion: .catholic,
-            cultureKey: "german"
+            cultureKey: "swabian"
         )
         hreCustom.provinceIndices = smallProvs
         hreCustom.capitalProvinceIndex = smallProvs[0]
