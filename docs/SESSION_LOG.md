@@ -580,7 +580,7 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   to two contiguous `[UInt8]` buffers (`Data`-backed in `Codable`) and running
   `GezGodot` bridge tests with `-c release -Xswiftc -enable-testing` fixed it
   cleanly (16/16 CI jobs green).
-- **Full-body portraits & screens (#216):** `Portrait3D.gd` renders once on
+- **Full-body portraits & screens (#218):** `Portrait3D.gd` renders once on
   demand in a hidden `SubViewport` (280×520 full-body, cropped to 120×150 for
   small gold-framed portraits, 128-entry LRU cache ≈ 70 MB RAM max on M1 8 GB,
   ~25–30 ms warm render); wired into `Portrait.gd`, `CourtPanel.gd`,

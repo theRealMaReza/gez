@@ -2933,7 +2933,7 @@ public final class GezGodotController {
             let isExile = w.intrigue.exiles.isExiled(x)
             let congenitalNames = w.people.genes.congenitalTraits(x).map { $0.displayName }
             let isCommander = w.military.armies.commander.contains { $0 == x }
-            let rolePose = (isPrisoner || isExile) ? "prisoner" : (age < 14 ? "child" : (courtTag == "PAP" && rulesSomewhere ? "cleric" : (isCommander ? "commander" : (rulesSomewhere ? "ruler" : "courtier"))))
+            let rolePose = (isPrisoner || isExile) ? "prisoner" : (age < 14 ? "child" : (courtTag == "PAP" && rulesSomewhere ? "cleric" : (rulesSomewhere ? "ruler" : (isCommander ? "commander" : "courtier"))))
 
             characterDict = [
                 "valid": true,
@@ -4050,10 +4050,9 @@ public final class GezGodotController {
                 let cFam = cIdx >= 0 && cIdx < w.cultures.count ? w.cultures.family[cIdx] : ""
                 let rAge = ch.age(r, on: s.date)
                 let rTag = w.countries.tag[ti]
-                let isCmd = w.military.armies.commander.contains { $0 == r }
                 let rPrisoner = w.intrigue.prisoners.isImprisoned(r)
                 let rExile = w.intrigue.exiles.isExiled(r)
-                let rPose = (rPrisoner || rExile) ? "prisoner" : (rAge < 14 ? "child" : (rTag == "PAP" ? "cleric" : (isCmd ? "commander" : "ruler")))
+                let rPose = (rPrisoner || rExile) ? "prisoner" : (rAge < 14 ? "child" : (rTag == "PAP" ? "cleric" : "ruler"))
                 rulerPortraitDict = [
                     "valid": true,
                     "characterIndex": r.index,
