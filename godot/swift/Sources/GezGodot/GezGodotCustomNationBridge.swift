@@ -170,4 +170,90 @@ extension GezGodotController {
             "error": ""
         ]
     }
+
+    // MARK: - Phase 27 part 3: Ruler & Heir Looks (Phase 29 Genes + Live 3D Portrait Preview)
+
+    /// Deterministically rolls culture-matched 36 diploid genes via `GameRandom` for "Roll again".
+    public func rollCustomCharacterGenes(cultureKey: String, seed: Int) -> [String: Any] {
+        let baseWorld = session?.world ?? Scenario1453.makeWorld()
+        let cid = baseWorld.cultures.id(forKey: cultureKey) ?? CultureID(0)
+        let family = cid.index < baseWorld.cultures.count ? baseWorld.cultures.family[cid.index] : "western"
+        let uSeed = seed > 0 ? UInt64(seed) : 1453
+        let rolled = CustomCharacterLooks.roll(cultureFamily: family, seed: uSeed)
+        return [
+            "cultureFamily": family,
+            "nextSeed": Int(rolled.nextSeed & 0x7FFF_FFFF),
+            "maternalGenes": rolled.maternal.map { Int($0) },
+            "paternalGenes": rolled.paternal.map { Int($0) },
+            "genes": rolled.expressed.map { Int($0) },
+            "sliders": rolled.sliders
+        ]
+    }
+
+    /// Builds a `Portrait3D.gd`-compatible dictionary for live 3D ruler/heir preview in the designer.
+    public func buildCustomCharacterPortraitData(
+        characterJSON: String,
+        cultureKey: String,
+        religionKey: String,
+        rankKey: String,
+        isHeir: Bool
+    ) -> [String: Any] {
+        let baseWorld = session?.world ?? Scenario1453.makeWorld()
+        let character: CustomCharacterDesign
+        if let data = characterJSON.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(CustomCharacterDesign.self, from: data)
+        {
+            character = decoded
+        } else {
+            character = CustomCharacterDesign()
+        }
+        let religion = Religion(rawValue: religionKey) ?? .catholic
+        let rank = GovernmentRank(rawValue: rankKey) ?? .duchy
+        return CustomCharacterLooks.portraitPreviewPayload(
+            character: character,
+            cultureKey: cultureKey,
+            religion: religion,
+            rank: rank,
+            isHeir: isHeir,
+            in: baseWorld
+        )
+    }
+
+    /// Applies slider changes (JSON `{sliderKey: 0..255}`) onto a `CustomCharacterDesign`'s genes
+    /// and returns the updated maternal, paternal, and expressed gene arrays.
+    public func applyCustomCharacterSliders(
+        characterJSON: String,
+        cultureKey: String,
+        slidersJSON: String
+    ) -> [String: Any] {
+        let baseWorld = session?.world ?? Scenario1453.makeWorld()
+        let cid = baseWorld.cultures.id(forKey: cultureKey) ?? CultureID(0)
+        let family = cid.index < baseWorld.cultures.count ? baseWorld.cultures.family[cid.index] : "western"
+        let character: CustomCharacterDesign
+        if let data = characterJSON.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(CustomCharacterDesign.self, from: data)
+        {
+            character = decoded
+        } else {
+            character = CustomCharacterDesign()
+        }
+        var overrides: [String: Int] = [:]
+        if let sData = slidersJSON.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode([String: Int].self, from: sData)
+        {
+            overrides = decoded
+        }
+        let basePair = character.resolvedGenes(cultureFamily: family)
+        let updated = CustomCharacterLooks.applyingSliders(
+            overrides,
+            toMaternal: basePair.maternal,
+            paternal: basePair.paternal
+        )
+        return [
+            "maternalGenes": updated.maternal.map { Int($0) },
+            "paternalGenes": updated.paternal.map { Int($0) },
+            "genes": updated.expressed.map { Int($0) },
+            "sliders": CustomCharacterLooks.sliderValues(from: updated.expressed)
+        ]
+    }
 }
