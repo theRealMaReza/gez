@@ -189,6 +189,12 @@ func _run_captures() -> void:
 	if pui1 != null:
 		pui1.call("open_invite_helper_for_snapshots")
 		await _save_shot("godot_plots_invite.png")
+	# Phase 24 (owner's pick B): Spies tab inside Intrigue window at 1440 x 900.
+	bridge.call("setupSpiesShowcaseForSnapshots")
+	if pui1 != null:
+		pui1.call("open_spies_tab", -1)
+		await _save_shot("godot_spies.png")
+		pui1.call("switch_tab", "plots")
 	root_node.call("_close_top_left_windows", "")
 	bridge.call("setupPlotsShowcaseForSnapshots", true)
 	var pjm1 = root_node.get("plot_judgement_modal")
@@ -830,6 +836,12 @@ func _run_captures() -> void:
 	if pui2 != null:
 		pui2.call("open_invite_helper_for_snapshots")
 		await _save_shot("godot_1280_plots_invite.png")
+	# Phase 24 (owner's pick B): Spies tab inside the tabbed Intrigue window at 1280 x 800.
+	bridge.call("setupSpiesShowcaseForSnapshots")
+	if pui2 != null:
+		pui2.call("open_spies_tab", -1)
+		await _save_shot("godot_1280_spies.png")
+		pui2.call("switch_tab", "plots")
 	root_node.call("_close_top_left_windows", "")
 	bridge.call("setupPlotsShowcaseForSnapshots", true)
 	var pjm2 = root_node.get("plot_judgement_modal")

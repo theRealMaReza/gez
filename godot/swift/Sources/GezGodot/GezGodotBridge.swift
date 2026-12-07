@@ -4118,7 +4118,10 @@ public final class GezGodotController {
                 "claimableProvinces": claimableProvinces,
                 "casusBelli": cbs,
                 "warValidationStatus": validationStatus,
-                "warValidationMessage": validationMessage
+                "warValidationMessage": validationMessage,
+                "spyNetworkStrength": Int(SpySystem.networkStrength(in: w, from: player, in: target).rounded()),
+                "spyBuilding": SpySystem.isBuildingNetwork(in: w, from: player, in: target),
+                "spyFogActive": SpySystem.networkStrength(in: w, from: player, in: target) >= SpyModel.fogOfWarThreshold
             ]
         }
 
@@ -5461,6 +5464,31 @@ public final class GezGodotBridge: RefCounted {
     @Callable
     public func setupPlotsShowcaseForSnapshots(_ withJudgement: Bool) {
         controller.setupPlotsShowcaseForSnapshots(withJudgement: withJudgement)
+    }
+
+    @Callable
+    public func getSpiesData() -> VariantDictionary {
+        Self.toVariantDictionary(controller.spiesData())
+    }
+
+    @Callable
+    public func startSpyNetwork(_ targetCountry: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.startSpyNetwork(targetCountry: targetCountry))
+    }
+
+    @Callable
+    public func stopSpyNetwork(_ targetCountry: Int) -> Bool {
+        controller.stopSpyNetwork(targetCountry: targetCountry)
+    }
+
+    @Callable
+    public func performSpyAction(_ action: String, _ targetCountry: Int, _ province: Int, _ techTrack: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.performSpyAction(action: action, targetCountry: targetCountry, province: province, techTrack: techTrack))
+    }
+
+    @Callable
+    public func setupSpiesShowcaseForSnapshots() {
+        controller.setupSpiesShowcaseForSnapshots()
     }
 
     @Callable

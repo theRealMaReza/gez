@@ -2226,4 +2226,29 @@ struct GezGodotTests {
         #expect((portrait["genes"] as? [Int])?.count == 36)
         #expect(portrait["portraitRank"] as? String == "king")
     }
+
+    @Test("Phase 24 spies bridge exposes networks, showcase, and executes covert actions via PlayerOrders")
+    func spiesBridgeWorksAndExecutesActions() {
+        let controller = GezGodotController()
+        #expect(controller.setup(dataDirectoryPath: "", tag: "TUR"))
+
+        controller.setupSpiesShowcaseForSnapshots()
+        let data = controller.spiesData()
+        #expect(data["ready"] as? Bool == true)
+        #expect(data["activeCount"] as? Int == 2)
+        let nets = data["networks"] as? [[String: Any]] ?? []
+        #expect(nets.count == 2)
+        let venNet = nets.first(where: { ($0["tag"] as? String) == "VEN" })
+        #expect(venNet?["fogActive"] as? Bool == true)
+        let venIdx = venNet?["countryIndex"] as? Int ?? -1
+        #expect(venIdx >= 0)
+
+        // Execute Sabotage Reputation via PlayerOrder.
+        let actRes = controller.performSpyAction(action: "sabotage_reputation", targetCountry: venIdx, province: -1, techTrack: -1)
+        #expect(actRes["ok"] as? Bool == true)
+
+        // Stop network via PlayerOrder.
+        #expect(controller.stopSpyNetwork(targetCountry: venIdx))
+        #expect(controller.spiesData()["activeCount"] as? Int == 1)
+    }
 }

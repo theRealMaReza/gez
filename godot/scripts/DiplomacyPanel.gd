@@ -395,6 +395,14 @@ func _build_target_section(target: Dictionary) -> void:
 	_add_action_button(grid, "Start a plot", ruler_idx < 0, func() -> void:
 		main.call("_open_plots_for_character", ruler_idx, t_idx, "murder")
 	)
+	var spy_str: int = int(target.get("spyNetworkStrength", 0))
+	var spy_bld: bool = bool(target.get("spyBuilding", false))
+	var spy_label := "Spy Network (%d/100)" % spy_str if (spy_bld or spy_str > 0) else "Build Spy Network"
+	_add_action_button(grid, spy_label, false, func() -> void:
+		if not spy_bld and spy_str == 0:
+			main.call("_call_bridge", "startSpyNetwork", [t_idx], {})
+		main.call("_open_spies_window", t_idx)
+	)
 	_add_action_button(grid, "Break Non-Aggression" if nap else "Non-Aggression Pact", at_war, func() -> void:
 		main.call("_call_bridge", "toggleNonAggression", [t_idx], false)
 		main.call("_after_diplomacy_action", true)

@@ -3515,6 +3515,12 @@ func _open_plots_for_character(char_idx: int, country_idx: int, default_kind: St
 	_close_top_left_windows("plots")
 	plots_ui.call("open_start_plot_for", char_idx, country_idx, default_kind)
 
+func _open_spies_window(focus_country_idx: int = -1) -> void:
+	if plots_ui == null:
+		return
+	_close_top_left_windows("plots")
+	plots_ui.call("open_spies_tab", focus_country_idx)
+
 func _refresh_age_pill() -> void:
 	if bridge == null or age_pill_btn == null:
 		return
@@ -3772,6 +3778,8 @@ func _on_alert_pressed(alert: Dictionary) -> void:
 				plot_judgement_modal.call("open_pending_if_new", true)
 			if plots_ui != null and not bool(plots_ui.call("is_open")):
 				_toggle_plots_window()
+		"spySuspected", "spyCaught":
+			_open_spies_window(-1)
 		"peaceOffer":
 			_open_wars_and_peace(war_id)
 		"breach", "underSiege", "blockadedPort", "plague", "famine", "earthquake":

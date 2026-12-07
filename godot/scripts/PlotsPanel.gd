@@ -36,6 +36,25 @@ var _start_target_country: int = -1
 var _last_sig: String = ""
 var _last_data: Dictionary = {}
 
+# Phase 24 (owner's pick B): Spies tab inside the tabbed Intrigue window.
+var _active_tab: String = "plots" # "plots" | "spies"
+var tab_plots_btn: Button
+var tab_spies_btn: Button
+var plots_columns: HBoxContainer
+var spies_columns: HBoxContainer
+var spies_networks_heading: Label
+var spies_networks_box: VBoxContainer
+var spies_start_btn: Button
+var spies_start_drawer: VBoxContainer
+var spies_against_box: VBoxContainer
+var spies_actions_heading: Label
+var spies_actions_box: VBoxContainer
+var spies_incidents_box: VBoxContainer
+var _selected_spy_target: int = -1
+var _spy_start_open: bool = false
+var _last_spies_sig: String = ""
+var _last_spies_data: Dictionary = {}
+
 func setup(host: Control) -> void:
 	main_view = host
 	name = "PlotsPanel"
@@ -91,8 +110,23 @@ func _build_ui() -> void:
 	title_col.add_theme_constant_override("separation", 2)
 	header.add_child(title_col)
 
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 10)
+	title_col.add_child(title_row)
+
 	var title := GezStyle.as_title(_make_label("INTRIGUE", GezTheme.ACCENT, 18))
-	title_col.add_child(title)
+	title_row.add_child(title)
+
+	tab_plots_btn = Button.new()
+	tab_plots_btn.text = "Plots (0/2)"
+	tab_plots_btn.pressed.connect(func() -> void: switch_tab("plots"))
+	title_row.add_child(tab_plots_btn)
+
+	tab_spies_btn = Button.new()
+	tab_spies_btn.text = "Spies (0/2)"
+	tab_spies_btn.pressed.connect(func() -> void: switch_tab("spies"))
+	title_row.add_child(tab_spies_btn)
+	_style_tabs()
 
 	var spy_row := HBoxContainer.new()
 	spy_row.add_theme_constant_override("separation", 6)
@@ -115,11 +149,12 @@ func _build_ui() -> void:
 	var sep := HSeparator.new()
 	outer.add_child(sep)
 
-	# Two-column body (no tabs — pick B)
-	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 14)
-	outer.add_child(columns)
+	# Two-column body for Plots tab
+	plots_columns = HBoxContainer.new()
+	plots_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	plots_columns.add_theme_constant_override("separation", 14)
+	outer.add_child(plots_columns)
+	var columns := plots_columns
 
 	# Left column: YOUR PLOTS
 	left_scroll = ScrollContainer.new()
@@ -203,6 +238,88 @@ func _build_ui() -> void:
 	prisoners_box.add_theme_constant_override("separation", 6)
 	right_col.add_child(prisoners_box)
 
+	# Two-column body for Spies tab (Phase 24, owner's pick B)
+	spies_columns = HBoxContainer.new()
+	spies_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spies_columns.add_theme_constant_override("separation", 14)
+	spies_columns.visible = false
+	outer.add_child(spies_columns)
+
+	var spies_left_scroll := ScrollContainer.new()
+	spies_left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spies_left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spies_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	spies_columns.add_child(spies_left_scroll)
+
+	var spies_left_col := VBoxContainer.new()
+	spies_left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spies_left_col.add_theme_constant_override("separation", 8)
+	spies_left_scroll.add_child(spies_left_col)
+
+	spies_networks_heading = GezStyle.as_heading(_make_label("YOUR SPY NETWORKS · 0 OF 2", GezTheme.ACCENT, 13))
+	spies_left_col.add_child(spies_networks_heading)
+
+	spies_networks_box = VBoxContainer.new()
+	spies_networks_box.add_theme_constant_override("separation", 8)
+	spies_left_col.add_child(spies_networks_box)
+
+	var spy_start_row := HBoxContainer.new()
+	spy_start_row.add_theme_constant_override("separation", 8)
+	spies_left_col.add_child(spy_start_row)
+
+	spies_start_btn = Button.new()
+	spies_start_btn.text = "+ Build Spy Network..."
+	_style_button(spies_start_btn, true)
+	spies_start_btn.pressed.connect(func() -> void:
+		_spy_start_open = not _spy_start_open
+		_rebuild_spies_start_drawer(_last_spies_data)
+	)
+	spy_start_row.add_child(spies_start_btn)
+
+	var cap_hint := _make_label("Spymaster Intrigue 14+ adds a 3rd slot", GezTheme.INK_SOFT, 11)
+	cap_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	spy_start_row.add_child(cap_hint)
+
+	spies_start_drawer = VBoxContainer.new()
+	spies_start_drawer.add_theme_constant_override("separation", 4)
+	spies_start_drawer.visible = false
+	spies_left_col.add_child(spies_start_drawer)
+
+	var spy_against_heading := GezStyle.as_heading(_make_label("AGAINST YOU · COUNTER-ESPIONAGE", GezTheme.ACCENT, 13))
+	spies_left_col.add_child(spy_against_heading)
+
+	spies_against_box = VBoxContainer.new()
+	spies_against_box.add_theme_constant_override("separation", 6)
+	spies_left_col.add_child(spies_against_box)
+
+	var spies_vsep := VSeparator.new()
+	spies_columns.add_child(spies_vsep)
+
+	var spies_right_scroll := ScrollContainer.new()
+	spies_right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spies_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spies_right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	spies_columns.add_child(spies_right_scroll)
+
+	var spies_right_col := VBoxContainer.new()
+	spies_right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spies_right_col.add_theme_constant_override("separation", 8)
+	spies_right_scroll.add_child(spies_right_col)
+
+	spies_actions_heading = GezStyle.as_heading(_make_label("COVERT ACTIONS", GezTheme.ACCENT, 13))
+	spies_right_col.add_child(spies_actions_heading)
+
+	spies_actions_box = VBoxContainer.new()
+	spies_actions_box.add_theme_constant_override("separation", 8)
+	spies_right_col.add_child(spies_actions_box)
+
+	var spy_inc_heading := GezStyle.as_heading(_make_label("RECENT INCIDENTS & ESPIONAGE WAR CAUSES", GezTheme.ACCENT, 13))
+	spies_right_col.add_child(spy_inc_heading)
+
+	spies_incidents_box = VBoxContainer.new()
+	spies_incidents_box.add_theme_constant_override("separation", 4)
+	spies_right_col.add_child(spies_incidents_box)
+
 	# Footer
 	var footer_row := HBoxContainer.new()
 	outer.add_child(footer_row)
@@ -266,9 +383,29 @@ func refresh(force: bool = false) -> void:
 		return
 	_fit_to_viewport()
 	var d_var: Variant = _call_bridge("getPlotsData", [], {})
-	if not (d_var is Dictionary):
+	var s_var: Variant = _call_bridge("getSpiesData", [], {})
+	var d: Dictionary = d_var if (d_var is Dictionary) else {}
+	var s: Dictionary = s_var if (s_var is Dictionary) else {}
+	if bool(d.get("ready", false)):
+		var plots_arr: Array = d.get("plots", [])
+		var max_p: int = int(d.get("maxPlots", 2))
+		tab_plots_btn.text = "Plots (%d/%d)" % [plots_arr.size(), max_p]
+	if bool(s.get("ready", false)):
+		tab_spies_btn.text = "Spies (%d/%d)" % [int(s.get("activeCount", 0)), int(s.get("networkCap", 2))]
+
+	if _active_tab == "spies":
+		if not bool(s.get("ready", false)):
+			return
+		var s_sig := "%s|%d|%s" % [str(s.get("signature", "")), _selected_spy_target, str(_spy_start_open)]
+		if not force and s_sig == _last_spies_sig:
+			return
+		_last_spies_sig = s_sig
+		_last_spies_data = s
+		if bool(d.get("ready", false)):
+			_rebuild_spymaster(d)
+		_rebuild_spies_tab(s)
 		return
-	var d: Dictionary = d_var
+
 	if not bool(d.get("ready", false)):
 		return
 	var sig := "%s|%d|%s|%s|%s" % [str(d.get("signature", "")), selected_plot_id, _active_drawer, str(_invite_bribe), str(_invite_hook)]
@@ -283,6 +420,288 @@ func refresh(force: bool = false) -> void:
 	_rebuild_secrets(d)
 	_rebuild_prisoners(d)
 	_rebuild_sub_drawer(d)
+
+func _style_tabs() -> void:
+	if tab_plots_btn == null or tab_spies_btn == null:
+		return
+	_style_button(tab_plots_btn, _active_tab == "plots")
+	_style_button(tab_spies_btn, _active_tab == "spies")
+
+func switch_tab(tab: String) -> void:
+	_active_tab = "spies" if tab == "spies" else "plots"
+	if plots_columns != null:
+		plots_columns.visible = (_active_tab == "plots")
+	if spies_columns != null:
+		spies_columns.visible = (_active_tab == "spies")
+	_style_tabs()
+	feedback_lbl.text = ""
+	refresh(true)
+
+func open_spies_tab(focus_country_idx: int = -1) -> void:
+	if focus_country_idx >= 0:
+		_selected_spy_target = focus_country_idx
+	_active_tab = "spies"
+	if plots_columns != null:
+		plots_columns.visible = false
+	if spies_columns != null:
+		spies_columns.visible = true
+	_style_tabs()
+	visible = true
+	feedback_lbl.text = ""
+	_fit_to_viewport()
+	refresh(true)
+	if main_view != null and main_view.has_method("_sync_side_bar"):
+		main_view.call("_sync_side_bar")
+
+func _rebuild_spies_tab(s: Dictionary) -> void:
+	var active_c := int(s.get("activeCount", 0))
+	var cap := int(s.get("networkCap", 2))
+	spies_networks_heading.text = "YOUR SPY NETWORKS · %d OF %d" % [active_c, cap]
+
+	_clear(spies_networks_box)
+	var nets: Array = s.get("networks", [])
+	var selected_net: Dictionary = {}
+	for n_v in nets:
+		if n_v is Dictionary and int((n_v as Dictionary).get("countryIndex", -1)) == _selected_spy_target:
+			selected_net = n_v
+			break
+	if selected_net.is_empty() and not nets.is_empty() and nets[0] is Dictionary:
+		selected_net = nets[0]
+		_selected_spy_target = int(selected_net.get("countryIndex", -1))
+
+	if nets.is_empty():
+		var empty := _make_label("No active spy networks. Click '+ Build Spy Network...' below or open any foreign country's Diplomacy screen.", GezTheme.INK_SOFT, 12)
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		spies_networks_box.add_child(empty)
+	else:
+		for n_v in nets:
+			if not (n_v is Dictionary):
+				continue
+			var net: Dictionary = n_v
+			var c_idx := int(net.get("countryIndex", -1))
+			var is_sel := (c_idx == _selected_spy_target)
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", GezTheme.dark_box(GezTheme.PANEL_2, GezTheme.ACCENT if is_sel else GezTheme.EDGE_DIM, 2 if is_sel else 1, 10.0, 8.0, 6))
+			spies_networks_box.add_child(card)
+
+			var cv := VBoxContainer.new()
+			cv.add_theme_constant_override("separation", 4)
+			card.add_child(cv)
+
+			var top := HBoxContainer.new()
+			top.add_theme_constant_override("separation", 6)
+			cv.add_child(top)
+
+			var sel_btn := Button.new()
+			sel_btn.text = str(net.get("name", "Country"))
+			sel_btn.flat = true
+			sel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sel_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sel_btn.add_theme_color_override("font_color", GezTheme.ACCENT if is_sel else GezTheme.INK)
+			sel_btn.add_theme_font_size_override("font_size", GezStyle.fs(14))
+			sel_btn.pressed.connect(func() -> void:
+				_selected_spy_target = c_idx
+				refresh(true)
+			)
+			top.add_child(sel_btn)
+
+			var building := bool(net.get("building", false))
+			var frozen := bool(net.get("frozen", false))
+			var toggle_btn := Button.new()
+			toggle_btn.text = "Stop" if building else ("Frozen" if frozen else "Resume")
+			toggle_btn.disabled = (not building and frozen)
+			_style_button(toggle_btn, false)
+			toggle_btn.pressed.connect(func() -> void:
+				if building:
+					_call_bridge("stopSpyNetwork", [c_idx], false)
+				else:
+					var res: Variant = _call_bridge("startSpyNetwork", [c_idx], {})
+					if res is Dictionary and not bool((res as Dictionary).get("ok", false)):
+						feedback_lbl.text = str((res as Dictionary).get("error", "Cannot resume network."))
+				refresh(true)
+			)
+			top.add_child(toggle_btn)
+
+			var rate := float(net.get("monthlyGrowth", 0.0))
+			var dig_b := bool(net.get("diggingBonus", false))
+			var status_txt := ("Building +%.1f/mo%s" % [rate, " (+25% digging here)" if dig_b else ""]) if building else ("Frozen until %s" % str(net.get("frozenUntil", "")) if frozen else "Decaying %.1f/mo" % rate)
+			var status_col := Color(0.43, 0.75, 0.47) if building else Color(0.85, 0.55, 0.35)
+			cv.add_child(_make_label(status_txt, status_col, 11))
+
+			var strength := int(net.get("strength", 0))
+			var bar_row := HBoxContainer.new()
+			bar_row.add_theme_constant_override("separation", 6)
+			cv.add_child(bar_row)
+			bar_row.add_child(_make_meter_bar(strength, Color(0.75, 0.58, 0.24), 240.0))
+			bar_row.add_child(_make_label("%d / 100" % strength, GezTheme.INK, 11))
+
+			var fog_ok := bool(net.get("fogActive", false))
+			var claim_pct := int(net.get("claimBonusPct", 0))
+			var plot_pct := int(net.get("plotProgressPct", 0))
+			var risk_pct := float(net.get("discoveryPercent", 0.0))
+			var strikes := int(net.get("strikes", 0))
+			var perk_line := "%s · Claims −%d%% · Plots +%d%% · Risk %.1f%%/mo · Strikes %d/2" % [
+				"Fog Cleared" if fog_ok else "Fog at 50",
+				claim_pct, plot_pct, risk_pct, strikes
+			]
+			var perk_lbl := _make_label(perk_line, Color(0.55, 0.76, 0.92) if fog_ok else GezTheme.INK_SOFT, 11)
+			perk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cv.add_child(perk_lbl)
+
+	_rebuild_spies_start_drawer(s)
+
+	# Counter-espionage section
+	_clear(spies_against_box)
+	var suspected: Array = s.get("suspectedForeign", [])
+	if suspected.is_empty():
+		spies_against_box.add_child(_make_label("No foreign spy networks suspected in your realm.", GezTheme.INK_SOFT, 11))
+	else:
+		for su_v in suspected:
+			if not (su_v is Dictionary):
+				continue
+			var su: Dictionary = su_v
+			var warn := PanelContainer.new()
+			warn.add_theme_stylebox_override("panel", GezTheme.dark_box(Color(0.22, 0.10, 0.09, 1.0), Color(0.85, 0.35, 0.30), 1, 10.0, 8.0, 6))
+			spies_against_box.add_child(warn)
+			var wv := VBoxContainer.new()
+			wv.add_theme_constant_override("separation", 4)
+			warn.add_child(wv)
+			wv.add_child(_make_label("Foreign Spies Suspected: %s" % str(su.get("name", "Unknown")), Color(0.95, 0.50, 0.44), 12))
+			wv.add_child(_make_label("Guarding the court boosts counter-espionage catch odds by +20%.", GezTheme.INK_SOFT, 11))
+			var guard_btn := Button.new()
+			guard_btn.text = "Set Spymaster to Guard Court"
+			_style_button(guard_btn, false)
+			guard_btn.pressed.connect(func() -> void:
+				_call_bridge("setSpymasterDig", [-1], false)
+				refresh(true)
+			)
+			wv.add_child(guard_btn)
+
+	# Right column: Covert Actions in selected network
+	_clear(spies_actions_box)
+	if selected_net.is_empty():
+		spies_actions_heading.text = "COVERT ACTIONS"
+		spies_actions_box.add_child(_make_label("Select or start a spy network on the left to unlock covert actions.", GezTheme.INK_SOFT, 12))
+	else:
+		var t_name := str(selected_net.get("name", ""))
+		var t_idx := int(selected_net.get("countryIndex", -1))
+		var t_str := int(selected_net.get("strength", 0))
+		spies_actions_heading.text = "COVERT ACTIONS IN %s (%d NETWORK)" % [t_name.to_upper(), t_str]
+		var actions: Array = selected_net.get("actions", [])
+		for a_v in actions:
+			if not (a_v is Dictionary):
+				continue
+			var act: Dictionary = a_v
+			var acard := PanelContainer.new()
+			acard.add_theme_stylebox_override("panel", GezTheme.dark_box(GezTheme.PANEL_2, GezTheme.EDGE_DIM, 1, 10.0, 8.0, 6))
+			spies_actions_box.add_child(acard)
+
+			var ah := HBoxContainer.new()
+			ah.add_theme_constant_override("separation", 8)
+			acard.add_child(ah)
+
+			var av := VBoxContainer.new()
+			av.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			av.add_theme_constant_override("separation", 2)
+			ah.add_child(av)
+
+			av.add_child(_make_label(str(act.get("name", "")), GezTheme.INK, 13))
+			var d_lbl := _make_label(str(act.get("description", "")), GezTheme.INK_SOFT, 11)
+			d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			av.add_child(d_lbl)
+			var g_cost := int(act.get("goldCost", 0))
+			var cost_txt := "Cost: %d network%s · Catch risk: %d%%" % [
+				int(act.get("networkCost", 0)),
+				(" · %d ducats" % g_cost) if g_cost > 0 else "",
+				int(act.get("riskPercent", 15))
+			]
+			av.add_child(_make_label(cost_txt, GezTheme.ACCENT, 11))
+
+			var can_run := bool(act.get("canRun", false))
+			var act_key := str(act.get("key", ""))
+			var exec_btn := Button.new()
+			exec_btn.text = "Execute"
+			exec_btn.disabled = not can_run
+			if not can_run:
+				exec_btn.tooltip_text = str(act.get("reason", ""))
+			_style_button(exec_btn, can_run)
+			exec_btn.pressed.connect(func() -> void:
+				var res: Variant = _call_bridge("performSpyAction", [act_key, t_idx, -1, -1], {})
+				if res is Dictionary:
+					var ok := bool((res as Dictionary).get("ok", false))
+					var caught := bool((res as Dictionary).get("caught", false))
+					if ok:
+						feedback_lbl.text = "%s executed%s." % [str(act.get("name", "Action")), " — agents were caught!" if caught else " cleanly!"]
+					else:
+						feedback_lbl.text = str((res as Dictionary).get("error", "Cannot execute action."))
+				refresh(true)
+			)
+			ah.add_child(exec_btn)
+
+	# Recent Incidents & Espionage CBs
+	_clear(spies_incidents_box)
+	var cbs: Array = s.get("espionageCBs", [])
+	for cb_v in cbs:
+		if not (cb_v is Dictionary):
+			continue
+		var cb: Dictionary = cb_v
+		var lbl := _make_label("• Espionage War Cause against %s (until %s)" % [str(cb.get("name", "")), str(cb.get("expiry", ""))], Color(0.95, 0.65, 0.35), 11)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		spies_incidents_box.add_child(lbl)
+
+	var incs: Array = s.get("incidents", [])
+	if incs.is_empty() and cbs.is_empty():
+		spies_incidents_box.add_child(_make_label("No recent espionage incidents.", GezTheme.INK_SOFT, 11))
+	else:
+		for inc_v in incs:
+			if not (inc_v is Dictionary):
+				continue
+			var inc: Dictionary = inc_v
+			var ilbl := _make_label("• %s: %s" % [str(inc.get("date", "")), str(inc.get("summary", ""))], GezTheme.INK_SOFT, 11)
+			ilbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			spies_incidents_box.add_child(ilbl)
+
+func _rebuild_spies_start_drawer(s: Dictionary) -> void:
+	_clear(spies_start_drawer)
+	spies_start_drawer.visible = _spy_start_open
+	if not _spy_start_open:
+		return
+	var cands: Array = s.get("candidates", [])
+	if cands.is_empty():
+		spies_start_drawer.add_child(_make_label("No eligible foreign realms right now.", GezTheme.INK_SOFT, 11))
+		return
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(240.0, 26.0)
+	var cand_ids: Array[int] = []
+	for c_v in cands:
+		if not (c_v is Dictionary):
+			continue
+		var c: Dictionary = c_v
+		var ci := int(c.get("countryIndex", -1))
+		var tag_note := " [War]" if bool(c.get("atWar", false)) else (" [Tech ahead]" if bool(c.get("techAhead", false)) else "")
+		picker.add_item("%s%s" % [str(c.get("name", "")), tag_note])
+		cand_ids.append(ci)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	spies_start_drawer.add_child(row)
+	row.add_child(picker)
+	var go_btn := Button.new()
+	go_btn.text = "Send Spies"
+	_style_button(go_btn, true)
+	go_btn.pressed.connect(func() -> void:
+		var idx := picker.selected
+		if idx >= 0 and idx < cand_ids.size():
+			var ci := cand_ids[idx]
+			var res: Variant = _call_bridge("startSpyNetwork", [ci], {})
+			if res is Dictionary and bool((res as Dictionary).get("ok", false)):
+				_selected_spy_target = ci
+				_spy_start_open = false
+				feedback_lbl.text = "Spy network started."
+			elif res is Dictionary:
+				feedback_lbl.text = str((res as Dictionary).get("error", "Cannot start spy network."))
+			refresh(true)
+	)
+	row.add_child(go_btn)
 
 func _rebuild_spymaster(d: Dictionary) -> void:
 	var spy: Dictionary = d.get("spymaster", {})
