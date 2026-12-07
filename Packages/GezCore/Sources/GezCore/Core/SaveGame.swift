@@ -84,6 +84,9 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     public var cheated: Bool
     /// Phase 28 (hooked in Phase 26): true for Ironman saves.
     public var ironman: Bool
+    /// Phase 27/28: true when no custom nation exists or all custom nations stayed
+    /// within the standard 200-point budget (read by Phase 28 achievements).
+    public var customNationWithinBudget: Bool
 
     public init(
         formatVersion: Int = SaveSnapshot.currentFormatVersion,
@@ -96,11 +99,13 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         isAutosave: Bool = false,
         multiplayer: MultiplayerSaveInfo? = nil,
         cheated: Bool = false,
-        ironman: Bool = false
+        ironman: Bool = false,
+        customNationWithinBudget: Bool = true
     ) {
         self.multiplayer = multiplayer
         self.cheated = cheated
         self.ironman = ironman
+        self.customNationWithinBudget = customNationWithinBudget
         self.formatVersion = formatVersion
         self.gameVersion = gameVersion
         self.name = name
@@ -112,7 +117,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave, multiplayer, cheated, ironman
+        case formatVersion, gameVersion, name, gameDate, playerTag, playerName, savedAt, isAutosave, multiplayer, cheated, ironman, customNationWithinBudget
     }
 
     // A save without a version still lists in the Load menu, so the player
@@ -130,6 +135,7 @@ public struct SaveMetadata: Equatable, Sendable, Codable {
         multiplayer = try c.decodeIfPresent(MultiplayerSaveInfo.self, forKey: .multiplayer)
         cheated = try c.decodeIfPresent(Bool.self, forKey: .cheated) ?? false
         ironman = try c.decodeIfPresent(Bool.self, forKey: .ironman) ?? false
+        customNationWithinBudget = try c.decodeIfPresent(Bool.self, forKey: .customNationWithinBudget) ?? true
     }
 
     /// False for saves from any other version of Gez.
@@ -160,7 +166,7 @@ public struct SaveArchive: Sendable, Codable {
 
 /// Complete deterministic snapshot of every mutable field in a running simulation.
 public struct SaveSnapshot: Sendable, Codable {
-    public static let currentFormatVersion = 12
+    public static let currentFormatVersion = 13
 
     public struct ProvincesSnapshot: Sendable, Codable {
         public var owner: [CountryID?]
@@ -226,6 +232,8 @@ public struct SaveSnapshot: Sendable, Codable {
         public var courtLanguage: [String]
         public var courtLanguageTransitionMonths: [Int]
         public var courtLanguageChangedOn: [GameDate?]
+        public var adjective: [String]
+        public var rankOverride: [GovernmentRank?]
     }
 
     public struct PopsSnapshot: Sendable, Codable {
@@ -353,6 +361,10 @@ public struct SaveSnapshot: Sendable, Codable {
     public var cheated: Bool
     /// True when started in Ironman mode (Phase 28 hook, format 11).
     public var ironman: Bool
+    /// Custom nations created at game start (Phase 27, format 12).
+    public var customNations: [CustomNationDesign]
+    /// True when no custom nation exists or all custom nations stayed within 200 pts (Phase 27/28, format 12).
+    public var customNationWithinBudget: Bool
 
     public init(capturing simulation: Simulation) {
         let w = simulation.world
@@ -427,7 +439,9 @@ public struct SaveSnapshot: Sendable, Codable {
                 $0.index >= 0 && $0.index < w.languages.count ? w.languages.key[$0.index] : ""
             },
             courtLanguageTransitionMonths: w.countries.courtLanguageTransitionMonths,
-            courtLanguageChangedOn: w.countries.courtLanguageChangedOn
+            courtLanguageChangedOn: w.countries.courtLanguageChangedOn,
+            adjective: w.countries.adjective,
+            rankOverride: w.countries.rankOverride
         )
 
         self.pops = PopsSnapshot(
@@ -533,6 +547,8 @@ public struct SaveSnapshot: Sendable, Codable {
         self.ages = w.ages
         self.cheated = w.cheated
         self.ironman = w.ironman
+        self.customNations = w.customNations
+        self.customNationWithinBudget = w.customNationWithinBudget
     }
 
     /// Rebuilds an identical `Simulation` using a freshly created static base `World`.
@@ -541,6 +557,11 @@ public struct SaveSnapshot: Sendable, Codable {
             throw SaveGameError.unsupportedFormatVersion(formatVersion)
         }
         var w = try baseWorldFactory()
+
+        // Phase 27: recreate any custom-nation country slots before validating array counts.
+        if !customNations.isEmpty {
+            CustomNationBuilder.appendEmptySlots(for: customNations, to: &w)
+        }
 
         guard provinces.owner.count == w.provinces.count else {
             throw SaveGameError.incompatibleWorldData("province count mismatch (\(provinces.owner.count) vs \(w.provinces.count))")
@@ -631,6 +652,8 @@ public struct SaveSnapshot: Sendable, Codable {
         }
         w.countries.courtLanguageTransitionMonths = countries.courtLanguageTransitionMonths
         w.countries.courtLanguageChangedOn = countries.courtLanguageChangedOn
+        w.countries.adjective = countries.adjective
+        w.countries.rankOverride = countries.rankOverride
 
         w.pops.restore(
             provinceCount: w.provinces.count,
@@ -772,6 +795,8 @@ public struct SaveSnapshot: Sendable, Codable {
         w.ages.resize(countries: w.countries.count)
         w.cheated = cheated
         w.ironman = ironman
+        w.customNations = customNations
+        w.customNationWithinBudget = customNationWithinBudget
 
         return Simulation(
             restoringWorld: w,
@@ -825,7 +850,8 @@ public enum SaveStorage {
             isAutosave: isAutosave,
             multiplayer: multiplayer,
             cheated: simulation.world.cheated,
-            ironman: simulation.world.ironman
+            ironman: simulation.world.ironman,
+            customNationWithinBudget: simulation.world.customNationWithinBudget
         )
         let archive = SaveArchive(
             metadata: metadata,

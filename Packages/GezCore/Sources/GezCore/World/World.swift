@@ -258,8 +258,12 @@ public struct CountryTable: Sendable {
     public private(set) var tag: [String] = []
     /// Shown name; a formable changes it (`FormableSystem`). The tag never changes.
     public internal(set) var name: [String] = []
+    /// Demonym / adjective (e.g. "Ottoman", "Byzantine"); defaults to `name` if unset.
+    public internal(set) var adjective: [String] = []
     /// Picture key for the shield (`arms_<shield>.png`): the tag, or a formable's shield.
     public internal(set) var shield: [String] = []
+    /// Optional minimum realm rank (set by Phase 27 custom nations).
+    public var rankOverride: [GovernmentRank?] = []
     public var color: [RGB] = []
     public var government: [GovernmentType] = []
     public var religion: [Religion] = []
@@ -351,7 +355,9 @@ public struct CountryTable: Sendable {
         let id = CountryID(count)
         self.tag.append(tag)
         self.name.append(name)
+        self.adjective.append(name)
         self.shield.append(tag)
+        self.rankOverride.append(nil)
         self.color.append(color)
         self.government.append(government)
         self.religion.append(religion)
@@ -457,6 +463,11 @@ public struct World: Sendable {
     /// True when this game was started in Ironman mode (Phase 28; checked now
     /// to lock the console in Phase 26).
     public var ironman: Bool = false
+    /// Phase 27: custom nations added at game start (empty for standard 1453 games).
+    public var customNations: [CustomNationDesign] = []
+    /// Phase 27/28: true when no custom nation exists or every custom nation stayed
+    /// within the standard 200-point budget and 25-province cap (not Infinite/sandbox).
+    public var customNationWithinBudget: Bool = true
     /// Game-managed trade share and aim per country (owner, 5 Dec 2026).
     public var tradeAuto = TradeAutomationState()
     /// Historical AI goal lists loaded from `ai_goals1453.json` (fixed data, not saved).

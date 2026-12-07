@@ -10,7 +10,7 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
         "garrisons", "province holders", "religion", "treasuries", "manpower",
         "stability", "rulers and heirs", "armies", "regiments", "army routes",
         "fleets", "ships", "wars", "treaties", "opinions", "characters",
-        "market prices", "buildings", "pops", "events", "human countries", "intrigue", "spies", "great powers", "ages",
+        "market prices", "buildings", "pops", "events", "human countries", "intrigue", "spies", "great powers", "ages", "custom nations",
     ]
 
     public var parts: [UInt64]
@@ -177,6 +177,17 @@ public struct WorldChecksum: Equatable, Sendable, Codable {
             for sp in w.ages.splendor { h.add(sp) }
             for m in w.ages.metGoalsMask { h.add(Int(m)) }
             for b in w.ages.unlockedBonusesMask { h.add(Int(b)) }
+        }
+        part { h in
+            h.add(w.customNationWithinBudget ? 1 : 0)
+            h.add(w.customNations.count)
+            for cn in w.customNations {
+                h.add(cn.tag)
+                h.add(cn.name)
+                h.add(cn.flag.shape.rawValue)
+                h.add(cn.flag.pattern.rawValue)
+                h.add(cn.flag.charge.rawValue)
+            }
         }
         parts = out
     }

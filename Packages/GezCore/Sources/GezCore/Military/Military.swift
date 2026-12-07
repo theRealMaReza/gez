@@ -476,6 +476,14 @@ public struct Military: Sendable {
         lastAttritionLosses = Array(repeating: 0, count: n)
     }
 
+    /// Appends empty slots for new countries without clearing existing manpower.
+    public mutating func grow(toCountries n: Int) {
+        while manpower.count < n { manpower.append(0) }
+        while maxManpower.count < n { maxManpower.append(0) }
+        while lastArmyUpkeep.count < n { lastArmyUpkeep.append(0) }
+        while lastAttritionLosses.count < n { lastAttritionLosses.append(0) }
+    }
+
     public func unit(_ key: String) -> UnitType? {
         guard let id = unitByKey[key] else { return nil }
         return unitTypes[Int(id.rawValue)]

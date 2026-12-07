@@ -64,10 +64,14 @@ public struct GameSetup: Codable, Equatable, Sendable {
     public var save: Data?
     /// The first step number of this game (0, or the saved game's next step).
     public var firstStep: Int
+    /// Phase 27: custom nations included in this multiplayer game (every peer
+    /// builds the exact same world from this list before Day 1).
+    public var customNations: [CustomNationDesign]
 
     public init(seed: UInt64 = 1453, aiSetting: String = AIBehaviourSetting.historical.rawValue,
                 battleMode: BattleMode = .pause, battleTimeLimit: Int = 300,
-                players: [PlayerSlot] = [], save: Data? = nil, firstStep: Int = 0) {
+                players: [PlayerSlot] = [], save: Data? = nil, firstStep: Int = 0,
+                customNations: [CustomNationDesign] = []) {
         self.seed = seed
         self.aiSetting = aiSetting
         self.battleMode = battleMode
@@ -76,6 +80,7 @@ public struct GameSetup: Codable, Equatable, Sendable {
         self.gameVersion = GameVersion.current
         self.save = save
         self.firstStep = firstStep
+        self.customNations = customNations
     }
 }
 
@@ -255,6 +260,13 @@ public final class MultiplayerSession {
         broadcastLobby()
     }
 
+    /// Sets the custom nations for this lobby and broadcasts the updated setup (Phase 27).
+    public func setCustomNations(_ designs: [CustomNationDesign]) {
+        guard role == .host, phase == .lobby else { return }
+        setup.customNations = designs
+        broadcastLobby()
+    }
+
     /// Continue a multiplayer save instead of a new game (part 8).
     public func setSave(_ data: Data?, firstStep: Int) {
         guard role == .host, phase == .lobby else { return }
@@ -298,8 +310,12 @@ public final class MultiplayerSession {
         if let factory = sessionFactory {
             game = try factory(s, myTag)
         } else {
-            game = try GameSession(tag: myTag, seed: s.seed,
-                                   aiSetting: AIBehaviourSetting(rawValue: s.aiSetting) ?? .historical)
+            game = try GameSession(
+                tag: myTag,
+                seed: s.seed,
+                aiSetting: AIBehaviourSetting(rawValue: s.aiSetting) ?? .historical,
+                customNations: s.save == nil ? s.customNations : []
+            )
         }
         if let save = s.save {
             try game.loadMultiplayerSave(save, playerTag: myTag)

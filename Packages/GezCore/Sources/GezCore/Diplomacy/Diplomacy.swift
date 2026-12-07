@@ -198,6 +198,29 @@ public struct Diplomacy: Sendable, Codable {
         self.aggressiveExpansion = Array(repeating: 0.0, count: size)
     }
 
+    /// Grows the N×N diplomatic matrices to `newCount` countries while preserving
+    /// every existing country pair's opinion, trust, and aggressive expansion.
+    public mutating func grow(toCountries newCount: Int) {
+        guard newCount > countryCount else { return }
+        let oldN = countryCount
+        var newOpinions = Array(repeating: Int16(0), count: newCount * newCount)
+        var newTrusts = Array(repeating: Int8(50), count: newCount * newCount)
+        var newAE = Array(repeating: Float(0.0), count: newCount * newCount)
+        for row in 0..<oldN {
+            let oldBase = row * oldN
+            let newBase = row * newCount
+            for col in 0..<oldN {
+                newOpinions[newBase + col] = opinions[oldBase + col]
+                newTrusts[newBase + col] = trusts[oldBase + col]
+                newAE[newBase + col] = aggressiveExpansion[oldBase + col]
+            }
+        }
+        self.countryCount = newCount
+        self.opinions = newOpinions
+        self.trusts = newTrusts
+        self.aggressiveExpansion = newAE
+    }
+
     private func index(observer: CountryID, target: CountryID) -> Int {
         precondition(observer.index < countryCount && target.index < countryCount, "CountryID out of bounds")
         return observer.index * countryCount + target.index
