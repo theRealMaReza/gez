@@ -26,7 +26,7 @@ public final class GezGodotController {
     /// Phase 19: the multiplayer game being set up or played, if any.
     let hub = MultiplayerHub()
     public var mapMode: MapModeKind = .political
-    public private(set) var townIconsRevision: Int = 0
+    public internal(set) var townIconsRevision: Int = 0
     public var timelapseActive: Bool = false
     public var timelapseYearIndex: Int = 0
     public var timelapseShowReligion: Bool = false
