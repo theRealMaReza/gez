@@ -170,7 +170,8 @@ public enum MissionSystem {
         _ world: inout World,
         key: String,
         for country: CountryID,
-        date: GameDate
+        date: GameDate,
+        force: Bool = false
     ) -> Bool {
         guard country.index >= 0, country.index < world.countries.count,
               let tree = activeTree(for: country, in: world),
@@ -178,9 +179,15 @@ public enum MissionSystem {
             return false
         }
         world.missions.resize(countries: world.countries.count)
-        let ctx = EventEvalContext(world)
-        guard quickState(of: mission, in: tree, world: world, country: country, date: date, ctx: ctx) == .ready else {
-            return false
+        if force {
+            if world.missions.completed[country.index][mission.key] != nil {
+                return false
+            }
+        } else {
+            let ctx = EventEvalContext(world)
+            guard quickState(of: mission, in: tree, world: world, country: country, date: date, ctx: ctx) == .ready else {
+                return false
+            }
         }
 
         let ci = country.index
