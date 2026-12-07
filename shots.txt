@@ -1,0 +1,10 @@
+01_chart_zoom 210
+02_constantinople 150
+03_venice 120
+04_cologne 90
+05_imperial_diet 135
+06_kyoto 90
+07_bakufu 135
+08_beijing 90
+09_tributary_court 135
+10_timelapse 210
