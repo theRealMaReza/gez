@@ -2154,6 +2154,96 @@ build v0.5 after all of them.
   reloading, New Game choice); about 40 achievements (easy, historical,
   very hard) that count only in ironman.
 
+### Phase 27: Custom Nation Designer screens (owner's pick B, 7 Dec 2026)
+Pictures (drawn over real `ci-snapshots` shots, 1280 × 800):
+`docs/mockups/custom_nation_entry_new_game.jpg`, `custom_nation_entry_lobby.jpg`,
+`custom_nation_B1_flag.jpg` … `custom_nation_B5_budget.jpg`. Example design in
+the pictures: Kingdom of Arborea (Sardinia + Corsica, capital Oristano,
+148 / 200 pts). Flags in the pictures come from a straight port of
+`CustomFlagRenderer.gd`, so they are what the game draws today.
+Options A (workshop window) and C (two pages) were not picked.
+
+- **Entry points.** New Game → Choose Nation: a gold **✦ Create Custom
+  Nation…** button after the featured powers, and **My designs ▾** (saved
+  designs with flag, points and ★ if within 200, plus "Import .geznation
+  file…"). Multiplayer Lobby: **✦ Custom nation…** next to "Click your
+  country on the map, or search"; the player's row then shows the custom
+  flag and "Arborea (custom · 148 pts ★)", and chat says "<player> chose a
+  custom nation: <name>". The design travels with the lobby's game settings.
+- **Layout B: map sidebar.** A 500 px panel on the left over the live map,
+  same frame as Choose Nation and the Lobby (12 px from the left, from below
+  the menu bar to 12 px from the bottom). Header: small live flag, nation
+  name ("Kingdom of Arborea"), "Custom nation · click the map any time to
+  add land", close ×. Under it five tabs with symbols: **Flag, Identity,
+  Ruler, Land, Budget**. Footer on every tab: **Save · Load ▾ · Share… ·
+  Start Game** (gold; disabled with the reason on hover while the design is
+  invalid, e.g. no capital or over budget).
+  The map stays clickable on every tab: clicking a province adds or removes
+  it, right-click marks the capital (gold ★ on the map). Picked land is
+  tinted in the nation's map colour, hatched, with a gold outline. When the
+  designer opens, the camera centres on the picked land (or the player's
+  last view) to the right of the panel.
+- **Preview stand** (top right, where the outliner is; the outliner hides
+  while the designer is open): 240 px wide, "Preview": big live flag ("As
+  shown on the map, shields & diplomacy") and ruler and heir full-body 3D
+  portraits. On the Ruler tab it grows to ~400 px tall with a large ruler
+  (live, drag to turn, scroll to zoom) and a smaller heir.
+- **Budget ribbon** (bottom of the map, right of the panel, ~744 × 66):
+  "Budget 148 / 200", ★ Achievements allowed badge (only when ≤ 200 pts),
+  limit presets **200 · 400 · 600 · 800 · ∞**, a coloured meter and chips
+  Land · Rank · Ruler · Heir · Traits · Tech, and "4 / 25 prov.". Over the
+  limit: the total and meter turn red. Always visible.
+- **Flag tab (B1).** Shape: 5 tiles with names (Heater Shield, Banner,
+  Swallowtail, Pennant, Square Crest). Pattern · 12: 6 × 2 tiles drawn with
+  the current colours. Emblem · 18: 9 × 2 tiles (first is None). Colours:
+  three rows **Field, Pattern, Emblem**, each the 16 swatches of
+  `CustomNationCatalog.defaultPalette`. Buttons **⟳ Random flag** (through
+  `GameRandom`), **Swap colours**; note "Flags cost no points".
+- **Identity tab (B3).** Name, Adjective, Tag (3 letters, checked against
+  existing tags); Map colour (16 swatches); Religion, Court language,
+  Culture, Culture group (drop-downs from the catalog; picking a culture
+  sets its group and language, still changeable); Government (all 5
+  buttons); Rank (Duchy 0, Kingdom 25, Empire 60 pts); Starting technology
+  ADM/DIP/MIL steppers showing the base from the capital's 1453 owner and
+  +20 pts a level; Mission tree style drop-down (regional trees with mission
+  count) and **Preview…** (opens the missions screen read-only).
+- **Ruler tab (B2).** Ruler | Heir toggle and **⟳ Roll again**. Name,
+  Dynasty, Sex (Male/Female), Age; Skills Dip/Mar/Ste/Int/Lea with − +
+  ("+4 pts per point above 5"); Traits up to 3 with **+ Add trait** (costs
+  shown); Looks with **Face / Colouring & Hair / Body** sub-tabs holding the
+  `CustomLooksSlider` sliders of that group ("From <culture> genes"). A line
+  at the bottom sums up the heir (skills, trait, points). The Heir toggle
+  and line hide for Republic and Theocracy.
+- **Land tab (B4).** How-to line; "4 / 25 provinces" with a bar and the
+  points; list of picked provinces (★ capital, dev, pts, ✕ to remove);
+  **Taken from** (country · n provinces · keeps m); **Map shows**
+  Political / Development / Culture / Religion; **Undo · Clear all · Find
+  province…**. Hovering a province on the map shows a tooltip: name ·
+  state, development, religion, culture, "+n pts → total / limit", "Click
+  to add · right-click for capital"; already-owned-by-another-player
+  provinces in multiplayer cannot be picked (tooltip says why).
+- **Budget tab (B5).** The full itemised list with the meter; "Flag, names,
+  culture, religion, looks — free"; ★ badge with "only at 200 points or
+  less"; limit presets as five buttons with names (Standard, Generous,
+  Grand, Imperial, Sandbox) and "Sandbox removes the point and 25-province
+  limits"; **Saved designs** (flag, name, points, ★, provinces) with
+  **Load · Delete · Share .geznation · Import…**.
+- **Bridge:** everything above uses `GezGodotCustomNationBridge`
+  (`customNationCatalogJSON`, `evaluateCustomNationDesign`,
+  `list/save/deleteSavedCustomNationDesign`, `rollCustomCharacterGenes`,
+  `applyCustomCharacterSliders`, `buildCustomCharacterPortraitData`,
+  `startNewGameWithCustomNation`); flags via `CustomFlagRenderer`.
+- **CI screenshots (1280 × 800, checked before merging):**
+  `godot_1280_custom_entry` (Choose Nation with the button and My designs
+  open), `godot_1280_custom_lobby`, `godot_1280_custom_flag`,
+  `godot_1280_custom_identity`, `godot_1280_custom_ruler` (3D portraits
+  showing), `godot_1280_custom_land` (picked land, capital ★, tooltip),
+  `godot_1280_custom_budget`, and `godot_1280_custom_day1` (first day of a
+  game as the custom nation: its flag in the top bar, land on the map).
+- **Seen while drawing (optional polish):** in `CustomFlagRenderer` the
+  Lion and Eagle silhouettes read poorly at tile size (the eagle looks like
+  an aeroplane) and the Crown's points are faint.
+
 ## Phase 29: Portraits and genes (full-body 3D people; owner's brief & picks, 5 Dec 2026)
 
 - **Visual style (owner's pick B — Stylized Oil Realism):** balanced
