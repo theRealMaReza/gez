@@ -6870,6 +6870,41 @@ public final class GezGodotBridge: RefCounted {
         ))
     }
 
+    @Callable
+    public func rollCustomCharacterGenes(cultureKey: String, seed: Int) -> VariantDictionary {
+        Self.toVariantDictionary(controller.rollCustomCharacterGenes(cultureKey: cultureKey, seed: seed))
+    }
+
+    @Callable
+    public func buildCustomCharacterPortraitData(
+        characterJson: String,
+        cultureKey: String,
+        religionKey: String,
+        rankKey: String,
+        isHeir: Bool
+    ) -> VariantDictionary {
+        Self.toVariantDictionary(controller.buildCustomCharacterPortraitData(
+            characterJSON: characterJson,
+            cultureKey: cultureKey,
+            religionKey: religionKey,
+            rankKey: rankKey,
+            isHeir: isHeir
+        ))
+    }
+
+    @Callable
+    public func applyCustomCharacterSliders(
+        characterJson: String,
+        cultureKey: String,
+        slidersJson: String
+    ) -> VariantDictionary {
+        Self.toVariantDictionary(controller.applyCustomCharacterSliders(
+            characterJSON: characterJson,
+            cultureKey: cultureKey,
+            slidersJSON: slidersJson
+        ))
+    }
+
     private static func toVariantDictionary(_ dict: [String: Any]) -> VariantDictionary {
         let out = VariantDictionary()
         for (k, v) in dict {

@@ -394,4 +394,56 @@ final class CustomNationTests: XCTestCase {
         XCTAssertEqual(decoded, design)
         XCTAssertTrue(design.flag.toJSONString().contains("eagle"))
     }
+
+    // MARK: - 7. Ruler & heir looks: gene rolling, sliders & 3D portrait preview (Part 3)
+
+    func testDeterministicGeneRollingAndSliders() throws {
+        let world = Scenario1453.makeWorld()
+
+        // Same culture family + same seed produces identical 36-gene diploid vectors.
+        let rollA1 = CustomCharacterLooks.roll(cultureFamily: "greek", seed: 1453)
+        let rollA2 = CustomCharacterLooks.roll(cultureFamily: "greek", seed: 1453)
+        let rollB = CustomCharacterLooks.roll(cultureFamily: "greek", seed: rollA1.nextSeed)
+        XCTAssertEqual(rollA1, rollA2)
+        XCTAssertNotEqual(rollA1.expressed, rollB.expressed)
+        XCTAssertEqual(rollA1.maternal.count, GeneIndex.count)
+        XCTAssertEqual(rollA1.paternal.count, GeneIndex.count)
+        XCTAssertEqual(rollA1.expressed.count, GeneIndex.count)
+        XCTAssertEqual(rollA1.sliders.count, CustomLooksSlider.allCases.count)
+
+        // Applying Face / Colouring / Body sliders updates expressed genes cleanly.
+        let updated = CustomCharacterLooks.applyingSliders(
+            [
+                CustomLooksSlider.noseBridge.rawValue: 220,
+                CustomLooksSlider.skinMelanin.rawValue: 90,
+                CustomLooksSlider.height.rawValue: 205
+            ],
+            toMaternal: rollA1.maternal,
+            paternal: rollA1.paternal
+        )
+        XCTAssertEqual(updated.expressed[GeneIndex.noseBridge.rawValue], 220)
+        XCTAssertEqual(updated.expressed[GeneIndex.skinMelanin.rawValue], 90)
+        XCTAssertEqual(updated.expressed[GeneIndex.height.rawValue], 205)
+
+        // Portrait preview payload matches Portrait3D.gd requirements.
+        let ruler = CustomCharacterDesign(
+            name: "Ioannes",
+            dynasty: "Angelos",
+            age: 34,
+            maternalGenes: updated.maternal,
+            paternalGenes: updated.paternal,
+            geneSeed: 555
+        )
+        let payload = CustomCharacterLooks.portraitPreviewPayload(
+            character: ruler,
+            cultureKey: "greek",
+            religion: .orthodox,
+            rank: .empire,
+            isHeir: false,
+            in: world
+        )
+        XCTAssertEqual((payload["genes"] as? [Int])?.count, GeneIndex.count)
+        XCTAssertEqual(payload["portraitRank"] as? String, "emperor")
+        XCTAssertEqual(payload["religionFamily"] as? String, Religion.orthodox.family.rawValue)
+    }
 }

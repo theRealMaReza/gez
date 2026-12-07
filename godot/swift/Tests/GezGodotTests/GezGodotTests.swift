@@ -2198,5 +2198,32 @@ struct GezGodotTests {
         let flagJson = controller.countryCustomFlagJSON(tag: "C01")
         #expect(flagJson.contains("eagle"))
         #expect(controller.countryCustomFlagJSON(tag: "FRA").isEmpty)
+
+        // Phase 27 part 3: deterministic gene rolling, slider application & live 3D portrait payload
+        let roll1 = controller.rollCustomCharacterGenes(cultureKey: "greek", seed: 1453)
+        let roll2 = controller.rollCustomCharacterGenes(cultureKey: "greek", seed: 1453)
+        #expect((roll1["genes"] as? [Int])?.count == 36)
+        #expect(roll1["genes"] as? [Int] == roll2["genes"] as? [Int])
+
+        let charData = try JSONEncoder().encode(design.ruler)
+        let charJson = String(data: charData, encoding: .utf8) ?? "{}"
+        let slidersRes = controller.applyCustomCharacterSliders(
+            characterJSON: charJson,
+            cultureKey: "greek",
+            slidersJSON: "{\"height\":210,\"hairColor\":45}"
+        )
+        let sDict = slidersRes["sliders"] as? [String: Any]
+        #expect(sDict?["height"] as? Int == 210)
+        #expect(sDict?["hairColor"] as? Int == 45)
+
+        let portrait = controller.buildCustomCharacterPortraitData(
+            characterJSON: charJson,
+            cultureKey: "greek",
+            religionKey: "orthodox",
+            rankKey: "kingdom",
+            isHeir: false
+        )
+        #expect((portrait["genes"] as? [Int])?.count == 36)
+        #expect(portrait["portraitRank"] as? String == "king")
     }
 }

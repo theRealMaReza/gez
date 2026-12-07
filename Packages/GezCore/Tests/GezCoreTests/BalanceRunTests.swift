@@ -55,6 +55,81 @@ struct BalanceRunTests {
         summary(sim, tag: tag)
     }
 
+    @Test("Phase 27: AI-only game to 1550 with a full 200-pt custom nation", .enabled(if: BalanceRunTests.enabled))
+    func balanceRunCustomNation() throws {
+        let seed = UInt64(Self.env["GEZ_BALANCE_SEED"] ?? "1") ?? 1
+        let ai = AIBehaviourSetting(rawValue: Self.env["GEZ_BALANCE_AI"] ?? "historical") ?? .historical
+        let endYear = Int(Self.env["GEZ_BALANCE_END"] ?? "1550") ?? 1550
+        let tag = "custom_seed=\(seed) ai=\(ai.rawValue)"
+
+        var world = Scenario1453.makeWorld()
+        world.ai.setting = ai
+        let start = GameDate(year: 1453, month: 5, day: 30)
+
+        // Build a near-full-budget (~190–200 pt) custom Kingdom in Italy/Balkans (6 provinces from NAP/VEN)
+        // so it is a solid regional power without wiping out a major empire's capital.
+        let nap = try #require(world.countries.id(forTag: "NAP"))
+        let napProvs = world.provinces(ownedBy: nap).sorted { $0.index < $1.index }
+        let picked = Array(napProvs.prefix(min(6, napProvs.count))).map(\.index)
+        let design = CustomNationDesign(
+            tag: "C01",
+            name: "Magna Graecia",
+            adjective: "Magna Graecian",
+            mapColor: RGB(48, 108, 168),
+            flag: CustomFlagDesign(shape: .shield, pattern: .quarters, charge: .eagle),
+            religion: .orthodox,
+            cultureKey: "greek",
+            government: .monarchy,
+            rank: .kingdom,
+            ruler: CustomCharacterDesign(
+                name: "Leon",
+                dynasty: "Basilikos",
+                age: 26,
+                diplomacy: 8,
+                martial: 8,
+                stewardship: 7,
+                intrigue: 6,
+                learning: 6,
+                geneSeed: 1453
+            ),
+            heir: CustomCharacterDesign(
+                name: "Nikephoros",
+                dynasty: "Basilikos",
+                age: 8,
+                diplomacy: 7,
+                martial: 7,
+                stewardship: 6,
+                intrigue: 5,
+                learning: 6,
+                geneSeed: 1454
+            ),
+            provinceIndices: picked,
+            capitalProvinceIndex: picked[0],
+            budgetPreset: .standard
+        )
+        let breakdown = CustomNationBudget.calculate(design, in: world)
+        #expect(breakdown.isAchievementEligible, "Balance test custom nation must stay within 200 pts (got \(breakdown.totalPoints))")
+        let cid = try CustomNationBuilder.apply([design], to: &world, date: start)[0]
+
+        let sim = Simulation(world: world, startDate: start, seed: seed)
+        HistorySystem.ensureInitialized(&sim.world, date: start)
+
+        let clock = ContinuousClock()
+        let began = clock.now
+        var nextReport = 1460
+        while sim.date.year < endYear {
+            while sim.date.year < nextReport { sim.advance(days: 30) }
+            nextReport += 10
+        }
+        let total = clock.now - began
+        let cProvs = sim.world.provinces(ownedBy: cid).count
+        let cDev = sim.world.totalDevelopment(of: cid)
+        let cMen = sim.world.totalSoldiers(of: cid)
+        let cGold = Int(sim.world.countries.treasury[cid.index].rounded())
+        print("BALANCE \(tag) CUSTOM C01(Magna Graecia) budget=\(breakdown.totalPoints)/200 provs=\(cProvs) dev=\(cDev) army=\(cMen) gold=\(cGold) done in \(total.components.seconds) s")
+        summary(sim, tag: tag)
+    }
+
     private func report(_ sim: Simulation, tag: String, eventsFrom: Int) {
         let w = sim.world
         let rows = HistoryQueries.ledgerRows(in: w).filter { $0.provinces > 0 }
