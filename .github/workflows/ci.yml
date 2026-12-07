@@ -9,7 +9,7 @@ on:
       only:
         description: "Run only one job (profile = time each system of the daily tick)"
         type: choice
-        options: [all, profile, windows, balance, trade]
+        options: [all, profile, windows, balance, trade, trailer]
         default: all
       balance_end:
         description: "Balance runs: last year to simulate"
@@ -65,7 +65,7 @@ jobs:
   core-tests:
     name: Simulation tests
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.sim == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.sim == 'true'
     runs-on: macos-15
     timeout-minutes: 75
     steps:
@@ -108,7 +108,7 @@ jobs:
     # the simulation has no Apple-only code (a Windows port depends on it).
     name: Simulation tests (Linux)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.sim == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.sim == 'true'
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 75
@@ -159,7 +159,7 @@ jobs:
     # runs this same Swift code. A red job here is a real portability bug.
     name: Simulation tests (Windows)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.sim == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.sim == 'true'
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -224,7 +224,7 @@ jobs:
     # Linux, without the Epic SDK.
     name: Network tests (Linux)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.sim == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.sim == 'true'
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 60
@@ -241,7 +241,7 @@ jobs:
     name: Multiplayer through Epic (${{ matrix.side }})
     needs: changes
     if: >-
-      github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' &&
+      github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' &&
       needs.changes.outputs.sim == 'true' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
@@ -341,7 +341,7 @@ jobs:
     # The SwiftGodot extension that connects GezCore to the Godot screens.
     name: Godot extension (macOS)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.native == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.native == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -362,7 +362,7 @@ jobs:
     # Every test in debug mode (with assertions on), on main and nightly,
     # so the optimised pull-request runs above miss nothing for long.
     name: Simulation tests, debug (Linux)
-    if: (github.event_name == 'push' || github.event_name == 'schedule') && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade'
+    if: (github.event_name == 'push' || github.event_name == 'schedule') && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer'
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 120
@@ -375,7 +375,7 @@ jobs:
     # The decade-long simulations (skipped in the jobs above). Runs daily, on
     # every push to main, and by hand, so pull requests stay fast.
     name: Long simulation tests (Linux)
-    if: github.event_name != 'pull_request' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade'
+    if: github.event_name != 'pull_request' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer'
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 150
@@ -391,7 +391,7 @@ jobs:
     # Intel Mac runners: arm64 ones are often queued for a long time. The
     # snapshot job below still needs arm64 for Metal.
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.native == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.native == 'true'
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
@@ -413,7 +413,7 @@ jobs:
   snapshots:
     name: Render map snapshots
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.native == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.native == 'true'
     runs-on: macos-15
     permissions:
       contents: write
@@ -464,7 +464,7 @@ jobs:
   godot-build-mac:
     name: Build & export Godot game (macOS)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.native == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.native == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -630,7 +630,7 @@ jobs:
   godot-build-windows:
     name: Build & export Godot game (Windows)
     needs: changes
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.native == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.native == 'true'
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -730,7 +730,7 @@ jobs:
     name: Render Godot screenshots
     needs: [changes, godot-build-linux]
     timeout-minutes: 40
-    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && needs.changes.outputs.godot == 'true'
+    if: github.event_name != 'schedule' && inputs.only != 'profile' && inputs.only != 'windows' && inputs.only != 'balance' && inputs.only != 'trade' && inputs.only != 'trailer' && needs.changes.outputs.godot == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -808,6 +808,62 @@ jobs:
             git push -q origin ci-snapshots && break
             git fetch -q origin ci-snapshots && git rebase -q origin/ci-snapshots
           done
+
+  trailer:
+    # Records the website trailer's game footage with the real game (owner,
+    # 1 Dec 2026: "remade each release"). By hand only:
+    #   gh workflow run ci.yml --ref <branch> -f only=trailer
+    # Each shot becomes its own clip on the trailer-footage branch; the
+    # paintings, captions and choir are added by tools/trailer/assemble.sh.
+    name: Record trailer footage
+    needs: [changes, godot-build-linux]
+    if: github.event_name == 'workflow_dispatch' && inputs.only == 'trailer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download Linux GDExtension binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: gez-gdextension-linux
+          path: godot/bin
+      - name: Install Godot & Xvfb OpenGL deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libfontconfig1 libfreetype6 libx11-6 libxcursor1 libxext6 libxfixes3 libxi6 libxinerama1 libxrandr2 libxrender1 ffmpeg >/dev/null
+          mkdir -p "${RUNNER_TEMP}/godot"
+          curl -fsSL -o "${RUNNER_TEMP}/godot/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "${RUNNER_TEMP}/godot/godot.zip" -d "${RUNNER_TEMP}/godot"
+          chmod +x "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+      - name: Record the shots
+        env:
+          GEZ_TRAILER_DIR: ${{ github.workspace }}/trailer-frames
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          GODOT_BIN="${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          "$GODOT_BIN" --headless --path godot --import
+          timeout 8000 xvfb-run -a -s "-screen 0 1920x1080x24" \
+            "$GODOT_BIN" --rendering-driver opengl3 --fixed-fps 30 --path godot --script res://tools/record_trailer.gd
+      - name: Encode one clip per shot
+        run: |
+          mkdir -p trailer-clips
+          for d in trailer-frames/*/; do
+            n=$(basename "$d")
+            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.png" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "trailer-clips/$n.mp4"
+          done
+          cp trailer-frames/shots.txt trailer-clips/ || true
+          ls -la trailer-clips
+      - name: Publish clips to the trailer-footage branch
+        run: |
+          cd trailer-clips
+          git init -q && git checkout -q --orphan trailer-footage
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -q -m "Trailer footage for ${GITHUB_REF_NAME} ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" trailer-footage
 
   profile:
     # Times each system of the daily tick (ProfileTests). By hand only:
