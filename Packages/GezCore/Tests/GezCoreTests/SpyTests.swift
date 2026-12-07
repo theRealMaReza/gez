@@ -292,7 +292,11 @@ struct SpyTests {
         world.spies.networks.add(owner: tur, target: ven, strength: 100.0, building: true, startedDate: date)
         world.countries.treasury[tur.index] = 200.0
 
-        // Ensure a level-2 building exists in venProv.
+        // Clear any 1453 starting buildings in venProv, then place a level-2 building.
+        let T = world.economy.buildings.typeCount
+        for t in 0..<T {
+            world.economy.buildings.setLevel(venProv, BuildingTypeID(t), 0)
+        }
         let bType = BuildingTypeID(0)
         world.economy.buildings.setLevel(venProv, bType, 2)
         // Also add an active construction first to verify construction is cancelled first.
