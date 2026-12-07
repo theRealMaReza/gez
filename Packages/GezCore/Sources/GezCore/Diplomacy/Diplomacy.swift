@@ -40,6 +40,7 @@ public enum CasusBelli: String, Codable, Sendable, CaseIterable {
     case tribute
     case succession
     case coalition
+    case espionage
     case noCB
 }
 

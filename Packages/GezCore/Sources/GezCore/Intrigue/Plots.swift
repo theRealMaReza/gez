@@ -406,41 +406,174 @@ public struct PendingPlotDiscovery: Sendable, Codable, Equatable, Identifiable {
     }
 }
 
-/// All intrigue state stored on `World` and saved in format v7+.
+/// All intrigue state stored on `World` and saved in format v7+ (copy-on-write heap storage, 8 bytes inline).
 public struct IntrigueState: Sendable, Codable, Equatable {
+    private final class Storage: @unchecked Sendable, Codable, Equatable {
+        var rngState: UInt64 = 0
+        var seeded: Bool = false
+
+        var nextPlotID: Int = 1
+        var nextSecretID: Int = 1
+        var nextHookID: Int = 1
+        var nextDiscoveryID: Int = 1
+
+        var plots = PlotTable()
+        var secrets = SecretTable()
+        var hooks = HookTable()
+        var prisoners = PrisonerTable()
+        var exiles = ExileTable()
+
+        var pendingDiscoveries: [PendingPlotDiscovery] = []
+        var spymasterDigTarget: [CountryID?] = []
+
+        var totalPlotsStarted: Int = 0
+        var totalPlotsSucceeded: Int = 0
+        var totalPlotsDiscovered: Int = 0
+        var totalRulersMurdered: Int = 0
+        var totalCoupsSucceeded: Int = 0
+
+        init() {}
+
+        init(copying other: Storage) {
+            self.rngState = other.rngState
+            self.seeded = other.seeded
+            self.nextPlotID = other.nextPlotID
+            self.nextSecretID = other.nextSecretID
+            self.nextHookID = other.nextHookID
+            self.nextDiscoveryID = other.nextDiscoveryID
+            self.plots = other.plots
+            self.secrets = other.secrets
+            self.hooks = other.hooks
+            self.prisoners = other.prisoners
+            self.exiles = other.exiles
+            self.pendingDiscoveries = other.pendingDiscoveries
+            self.spymasterDigTarget = other.spymasterDigTarget
+            self.totalPlotsStarted = other.totalPlotsStarted
+            self.totalPlotsSucceeded = other.totalPlotsSucceeded
+            self.totalPlotsDiscovered = other.totalPlotsDiscovered
+            self.totalRulersMurdered = other.totalRulersMurdered
+            self.totalCoupsSucceeded = other.totalCoupsSucceeded
+        }
+
+        static func == (lhs: Storage, rhs: Storage) -> Bool {
+            if lhs === rhs { return true }
+            return lhs.rngState == rhs.rngState
+                && lhs.seeded == rhs.seeded
+                && lhs.nextPlotID == rhs.nextPlotID
+                && lhs.nextSecretID == rhs.nextSecretID
+                && lhs.nextHookID == rhs.nextHookID
+                && lhs.nextDiscoveryID == rhs.nextDiscoveryID
+                && lhs.plots == rhs.plots
+                && lhs.secrets == rhs.secrets
+                && lhs.hooks == rhs.hooks
+                && lhs.prisoners == rhs.prisoners
+                && lhs.exiles == rhs.exiles
+                && lhs.pendingDiscoveries == rhs.pendingDiscoveries
+                && lhs.spymasterDigTarget == rhs.spymasterDigTarget
+                && lhs.totalPlotsStarted == rhs.totalPlotsStarted
+                && lhs.totalPlotsSucceeded == rhs.totalPlotsSucceeded
+                && lhs.totalPlotsDiscovered == rhs.totalPlotsDiscovered
+                && lhs.totalRulersMurdered == rhs.totalRulersMurdered
+                && lhs.totalCoupsSucceeded == rhs.totalCoupsSucceeded
+        }
+    }
+
+    private var storage = Storage()
+
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = Storage(copying: storage)
+        }
+    }
+
     /// Separate RNG stream for plots so other systems' luck never shifts.
-    public var rngState: UInt64 = 0
-    public var seeded: Bool = false
+    public var rngState: UInt64 {
+        get { storage.rngState }
+        set { ensureUnique(); storage.rngState = newValue }
+    }
+    public var seeded: Bool {
+        get { storage.seeded }
+        set { ensureUnique(); storage.seeded = newValue }
+    }
 
-    public var nextPlotID: Int = 1
-    public var nextSecretID: Int = 1
-    public var nextHookID: Int = 1
-    public var nextDiscoveryID: Int = 1
+    public var nextPlotID: Int {
+        get { storage.nextPlotID }
+        set { ensureUnique(); storage.nextPlotID = newValue }
+    }
+    public var nextSecretID: Int {
+        get { storage.nextSecretID }
+        set { ensureUnique(); storage.nextSecretID = newValue }
+    }
+    public var nextHookID: Int {
+        get { storage.nextHookID }
+        set { ensureUnique(); storage.nextHookID = newValue }
+    }
+    public var nextDiscoveryID: Int {
+        get { storage.nextDiscoveryID }
+        set { ensureUnique(); storage.nextDiscoveryID = newValue }
+    }
 
-    public var plots = PlotTable()
-    public var secrets = SecretTable()
-    public var hooks = HookTable()
-    public var prisoners = PrisonerTable()
-    public var exiles = ExileTable()
+    public var plots: PlotTable {
+        get { storage.plots }
+        set { ensureUnique(); storage.plots = newValue }
+    }
+    public var secrets: SecretTable {
+        get { storage.secrets }
+        set { ensureUnique(); storage.secrets = newValue }
+    }
+    public var hooks: HookTable {
+        get { storage.hooks }
+        set { ensureUnique(); storage.hooks = newValue }
+    }
+    public var prisoners: PrisonerTable {
+        get { storage.prisoners }
+        set { ensureUnique(); storage.prisoners = newValue }
+    }
+    public var exiles: ExileTable {
+        get { storage.exiles }
+        set { ensureUnique(); storage.exiles = newValue }
+    }
 
     /// Unresolved "found out" events waiting for a human victim's punishment choice.
-    public var pendingDiscoveries: [PendingPlotDiscovery] = []
+    public var pendingDiscoveries: [PendingPlotDiscovery] {
+        get { storage.pendingDiscoveries }
+        set { ensureUnique(); storage.pendingDiscoveries = newValue }
+    }
 
     /// Per-country Spymaster secret-digging target (nil = home defense).
-    public var spymasterDigTarget: [CountryID?] = []
+    public var spymasterDigTarget: [CountryID?] {
+        get { storage.spymasterDigTarget }
+        set { ensureUnique(); storage.spymasterDigTarget = newValue }
+    }
 
     /// Balance & chronicle telemetry.
-    public var totalPlotsStarted: Int = 0
-    public var totalPlotsSucceeded: Int = 0
-    public var totalPlotsDiscovered: Int = 0
-    public var totalRulersMurdered: Int = 0
-    public var totalCoupsSucceeded: Int = 0
+    public var totalPlotsStarted: Int {
+        get { storage.totalPlotsStarted }
+        set { ensureUnique(); storage.totalPlotsStarted = newValue }
+    }
+    public var totalPlotsSucceeded: Int {
+        get { storage.totalPlotsSucceeded }
+        set { ensureUnique(); storage.totalPlotsSucceeded = newValue }
+    }
+    public var totalPlotsDiscovered: Int {
+        get { storage.totalPlotsDiscovered }
+        set { ensureUnique(); storage.totalPlotsDiscovered = newValue }
+    }
+    public var totalRulersMurdered: Int {
+        get { storage.totalRulersMurdered }
+        set { ensureUnique(); storage.totalRulersMurdered = newValue }
+    }
+    public var totalCoupsSucceeded: Int {
+        get { storage.totalCoupsSucceeded }
+        set { ensureUnique(); storage.totalCoupsSucceeded = newValue }
+    }
 
     public init() {}
 
     public mutating func resize(countries: Int) {
-        if spymasterDigTarget.count < countries {
-            spymasterDigTarget.append(contentsOf: repeatElement(nil, count: countries - spymasterDigTarget.count))
+        ensureUnique()
+        if storage.spymasterDigTarget.count < countries {
+            storage.spymasterDigTarget.append(contentsOf: repeatElement(nil, count: countries - storage.spymasterDigTarget.count))
         }
     }
 }

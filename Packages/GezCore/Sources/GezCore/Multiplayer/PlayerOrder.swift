@@ -120,6 +120,10 @@ public enum PlayerOrder: Codable, Equatable, Sendable {
     case useHook(hookID: Int, use: String, plotID: Int)
     case resolvePlotDiscovery(discoveryID: Int, punishment: String)
 
+    // Spies and espionage (Phase 24)
+    case startSpyNetwork(targetCountry: Int)
+    case stopSpyNetwork(targetCountry: Int)
+
     // Battles fought by hand (Phase 19 part 7)
     /// Auto-resolve the player's pending field battle.
     case autoResolveBattle(battle: String)

@@ -1114,6 +1114,7 @@ public enum DiplomacyAISystem {
             case .claim: 400
             case .coalition: 350
             case .subjugation: 300
+            case .espionage: 250
             case .holyWar: 200
             case .tribute: 100
             case .succession: 100
@@ -1138,6 +1139,7 @@ public enum DiplomacyAISystem {
 
         var chance: Double = switch best.cb.type {
         case .reconquest, .claim, .coalition: 0.22
+        case .espionage: 0.12
         case .holyWar: 0.08
         case .subjugation, .tribute, .succession: 0.04
         case .noCB: 0.0
