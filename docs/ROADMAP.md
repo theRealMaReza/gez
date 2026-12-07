@@ -619,14 +619,16 @@ screen: mock-ups first, the owner picks.
   verified with 1440 × 900 and 1280 × 800 CI screenshots.
 
 ### Phase 24: Spies
-- [ ] A. **Spy networks** built in a country over months (EU4); the
-  council's **spymaster's skill** makes it faster and safer (CK3).
-- [ ] B. Actions: **see through fog of war**, **steal technology**,
+- [x] A. **Spy networks** built in a country over months (EU4); the
+  council's **spymaster's skill** makes it faster and safer (CK3) (PR #217).
+- [x] B. Actions: **see through fog of war**, **steal technology**,
   **sabotage and unrest** (back rebels, damage buildings or reputation),
-  **help plots and claims** (faster claims, better plot odds).
-- [ ] C. Being caught: opinion and trust drop; repeated spying can give
-  a reason for war.
-- [ ] D. Spies screen (mock-ups first).
+  **help plots and claims** (faster claims, better plot odds) (PRs #217, #221).
+- [x] C. Being caught: opinion and trust drop; repeated spying can give
+  a reason for war (PRs #217, #223; Run 18 balance 6/6 to 1550).
+- [x] D. Spies screen (pick B: tabbed Intrigue window with Plots | Spies tabs,
+  Diplomacy shortcut, top-bar spy alerts, verified at 1440 × 900 and
+  1280 × 800, PR #226).
 
 ### Phase 25: Great Powers and Ages
 - [x] A. **Great Powers (EU5 + EU4 mix):** top 8 by score; perks (more

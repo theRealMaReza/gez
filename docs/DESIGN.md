@@ -1967,7 +1967,70 @@ build v0.5 after all of them.
     Pausing: the game pauses while it is open in single player; in
     multiplayer it follows the host's pause rule like other choices.
 - **Spies:** EU4 networks plus the CK3 spymaster's skill; see through fog,
-  steal technology, sabotage and unrest, help plots and claims.
+  steal technology, sabotage and unrest, help plots and claims. **Built (Phase 24,
+  6–7 Dec 2026, PRs #217, #221, #223, #226), details below.**
+
+### Phase 24: spies and espionage as built (owner's picks, 6 Dec 2026)
+- **Spy networks & Spymaster integration (`Spies.swift`, `SpySystem.swift`):**
+  - EU4-style **0–100** network strength growing at **+2.5/month** base
+    (`+0.20` per own Spymaster Intrigue above 8, `−0.15` per target Spymaster
+    Intrigue above 8, clamped to `0.5–6.0/month`).
+  - **Fits with Phase 23's Spymaster jobs:** your Spymaster oversees all spy
+    networks alongside `Guarding the court` or `Digging for secrets`; digging
+    at the same country where you have a network gives that network **+25%
+    growth speed**.
+  - **Cap & decay:** up to **2 active networks** (**3** if Spymaster Intrigue
+    ≥ 14). Stopped networks decay **−2.0/month** until removed at 0.
+  - **Storage & RNG:** copy-on-write heap-backed struct-of-arrays
+    (`EspionageState`, 8 bytes inline on `World`; `IntrigueState` also moved
+    to CoW heap storage in #217 for macOS thread stack headroom), dedicated
+    split RNG stream (`World.beginSpyRandom` / `endSpyRandom`), hashed in
+    `WorldChecksum`, saved with no old-save fallbacks.
+- **Passive perks (no spend):**
+  - **See through fog of war:** automatically reveals an infiltrated country's
+    provinces, armies, and fleets while network strength is **≥ 50**
+    (`FogOfWar.visibility(for:in:)` — per-player, display-only, lockstep-safe).
+  - **Faster claims:** up to **−25%** claim fabrication work days at 100
+    network (`Diplomats.swift`).
+  - **Stronger foreign plots:** up to **+15%** monthly plot progress and
+    **+10%** plot success chance at 100 network (`PlotSystem.swift`, still
+    respecting the 85% cap).
+- **Active covert actions (owner's pick: balanced EU4 mix):**
+  - **Sabotage Reputation** (35 network): −15 prestige and −20 opinion from all
+    neighbouring countries (3-year cooldown per target).
+  - **Back Rebels** (45 network + 40 ducats): +30% progress to the target's
+    strongest brewing rebel faction, or +10 spy-fomented unrest for 2 years in
+    up to 3 restless provinces (`UnrestCause.espionage` / `"Foreign spies"`).
+  - **Sabotage Building** (55 network + 30 ducats): cancels active construction
+    in the chosen province or downgrades its highest-level building by 1 level.
+  - **Steal Technology** (60 network, 5-year cooldown): when the target is ahead
+    on a track, grants **+25%** of one tech level's research points on that track.
+- **Discovery, penalties & Espionage Casus Belli:**
+  - While building (at ≥ 25 strength): **1.5%–3.5%/month** base risk; active
+    actions roll **15%–25%** immediately. Both shift by own vs target Spymaster
+    Intrigue and rise **+20%** when the victim's Spymaster is guarding the court.
+  - Being caught cuts network **−25**, freezes building for **6 months**, and
+    drops victim **opinion −25** and **trust −10**.
+  - **2 catches within 10 years** grant a **5-year Espionage Casus Belli**
+    (`CasusBelli.espionage`): Superiority war goal, no stability hit, **50% less
+    Aggressive Expansion** on peace demands.
+- **Computer spies & player warnings (`SpyAISystem.swift`):**
+  - AI realms follow the exact same rules and odds against players and AI alike,
+    targeting war enemies, hostile neighbours/rivals, and nearby tech leaders
+    (never allies, subjects, or overlords), firing actions sparingly.
+  - Top-bar alerts `spySuspected` (whispers of a foreign network ≥ 30) and
+    `spyCaught` (caught spies or sabotage in the last 90 days) warn human
+    victims just like Phase 23's plot alerts.
+- **UI (owner's pick B, PR #226):**
+  - One tabbed **Intrigue** window (`PlotsPanel.gd`) with pressed-gold
+    **Plots** and **Spies** tabs sharing the Spymaster header and job picker;
+    left column shows network cards, passive perks, `+ Build Spy Network...`,
+    and the red **Against You · Counter-Espionage** card; right column shows
+    the 4 covert actions and recent incidents / Espionage war causes.
+  - `DiplomacyPanel.gd` adds a `Build Spy Network` / `Spy Network (N/100)`
+    button on every foreign country; `spySuspected` / `spyCaught` alerts jump
+    straight to the Spies tab. Verified in CI screenshots `godot_spies.png`
+    (1440 × 900) and `godot_1280_spies.png` (1280 × 800).
 - **Great Powers:** EU5 perks and duties and ranking screen, plus EU4's
   right to intervene in wars and a stronger say in peace. **Built (Phase 25,
   6 Dec 2026, PRs #205, #211), details below.**

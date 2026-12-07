@@ -597,4 +597,16 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   - `WorldChecksum` uses `WorldChecksum.describeFirstDifference(s1.simulation, s2.simulation)` (not `.hash`), and 30 May 1453 uses `MOR` (Morea), not `BYZ`.
   - When `origin/ci-snapshots` is force-pushed by a concurrent branch, download the exact PR's `godot-snapshots` artifact with `gh run download <run_id> -n godot-snapshots`.
 
+## Session 31 (6–7 Dec 2026): Phase 24 Spies (Gemini)
+- Audited Phase 23 `PlotSystem`/`Plots.swift`, `FogOfWar.swift`, `Diplomats.swift`, `Technology.swift`, `Buildings.swift`, `Unrest.swift`, and `Diplomacy.swift`/`WarDeclaration.swift`; settled all 6 rule questions + UI mock-up (**Option B**: tabbed Intrigue window with `Plots | Spies` tabs sharing the Spymaster header, plus Diplomacy shortcut) with the owner one at a time.
+- Built in four PRs from fresh branches off `origin/main`, updating from `origin/main` and bumping save format cleanly alongside Phases 26, 27, and 29:
+  - **PR #217** (`Spies.swift`, `SpySystem.swift`, `FogOfWar.swift`, `Diplomats.swift`, `PlotSystem.swift`, `CasusBelli.espionage`, `PlayerOrder`, `WorldChecksum`, `SpyTests.swift`): spy network engine, passive perks, discovery & 2-strike Espionage CB; moved `IntrigueState` to CoW heap storage to give macOS worker-thread stack plenty of headroom; raised save format to v11.
+  - **PR #221**: all 4 active covert actions (`Sabotage Reputation`, `Back Rebels` + `UnrestCause.espionage`, `Sabotage Building`, `Steal Technology`), immediate action discovery rolls, cooldowns, incidents, `PlayerOrder.performSpyAction`, save format v12.
+  - **PR #223**: `SpyAISystem.swift` (rivals, war enemies, tech leaders; never allies/subjects), `spySuspected`/`spyCaught` alerts, and **Run 18 balance report** (6/6 games to 1550, 0 crashes, 0 in debt, median tech 34–35, 6–8 active wars).
+  - **PR #226**: `GezGodotSpiesBridge.swift`, tabbed `PlotsPanel.gd` (Option B), `DiplomacyPanel.gd` shortcut, `AlertsRow.gd` + `Main.gd` alert wiring, `GezGodotTests.swift`, and CI screenshots `godot_spies.png` (1440 × 900) & `godot_1280_spies.png` (1280 × 800) downloaded and visually verified before merging.
+- **Lessons:**
+  - `GameDate.adding(days:)` enforces `precondition(days >= 0)`: always write lookbacks as `eventDate.adding(days: N) >= currentDate`, never `currentDate.adding(days: -N)`.
+  - Don't assume 1453 starting provinces have empty building slots in unit tests: clear starting buildings in the test province first.
+  - Avoid building `SwiftGodot` locally in extra worktrees on a tight disk; let CI compile `GezGodot` while verifying `GezCore` locally.
+
 
