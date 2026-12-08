@@ -115,6 +115,9 @@ func _build_ui() -> void:
 	title_col.add_child(title_row)
 
 	var title := GezStyle.as_title(_make_label("INTRIGUE", GezTheme.ACCENT, 18))
+	title.clip_text = false
+	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title_row.add_child(title)
 
 	tab_plots_btn = Button.new()
