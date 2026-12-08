@@ -296,7 +296,11 @@ func _build_lobby() -> void:
 	_button(r, "Copy", func() -> void: DisplayServer.clipboard_set(code_label.text), 0, 15)
 	var pc := _card(col)
 	players_box = pc
-	_label(col, "Click your country on the map, or search:", 16, GezTheme.INK_SOFT)
+	var pick_row := _row(col, 8)
+	var pick_lbl := _label(pick_row, "Click your country on the map, or search:", 16, GezTheme.INK_SOFT)
+	pick_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var custom_lobby_btn := _button(pick_row, "✦ Custom nation…", _open_lobby_custom_designer, 0, 15)
+	custom_lobby_btn.tooltip_text = "Design or load a custom nation for this multiplayer game."
 	search_field = LineEdit.new()
 	search_field.placeholder_text = "Search all countries by name or tag…"
 	search_field.add_theme_font_size_override("font_size", GezStyle.fs(17))
@@ -383,6 +387,19 @@ func lobby_open() -> bool:
 	return lobby_panel != null and lobby_panel.visible
 
 ## Main.gd: a country was clicked on the map while the lobby is open.
+func _open_lobby_custom_designer() -> void:
+	if main == null:
+		return
+	var ui = main.get("custom_nation_ui")
+	if ui == null:
+		return
+	ui.call("open_designer", {}, true, func(design_json: String) -> void:
+		_bridge("mpLobbyCommand", ["custom_nation", design_json, 0])
+		_last_lobby_sig = ""
+		_refresh_lobby()
+	)
+
+
 func pick_country(tag: String) -> void:
 	if tag.is_empty():
 		return
@@ -522,11 +539,30 @@ func _refresh_lobby() -> void:
 		var r := _row(players_box, 8)
 		_swatch(r, GezTheme.GOOD if bool(p.get("connected", true)) else GezTheme.BAD, Vector2(12, 12))
 		var tag := str(p.get("tag", ""))
-		_swatch(r, _countries[tag]["color"] if _countries.has(tag) else Color(0.55, 0.50, 0.40))
+		var is_custom := bool(p.get("isCustom", false))
+		if is_custom:
+			var c_flag_tex := CustomFlagRenderer.render_from_json(str(p.get("customFlagJson", "")))
+			if c_flag_tex != null:
+				var tr := TextureRect.new()
+				tr.texture = c_flag_tex
+				tr.custom_minimum_size = Vector2(24, 18)
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				r.add_child(tr)
+			else:
+				_swatch(r, Color(0.55, 0.50, 0.40))
+		else:
+			_swatch(r, _countries[tag]["color"] if _countries.has(tag) else Color(0.55, 0.50, 0.40))
 		var nm := _label(r, str(p.get("name", "")) + ("  (host)" if bool(p.get("isHost", false)) else ""), 17)
 		nm.custom_minimum_size = Vector2(150, 0)
-		var cname: String = _countries[tag]["name"] if _countries.has(tag) else "— picking —"
-		_label(r, cname, 17, GezTheme.ACCENT if _countries.has(tag) else GezTheme.INK_SOFT)
+		var cname: String
+		if is_custom:
+			var pts := int(p.get("customPoints", 0))
+			var star := " ★" if bool(p.get("customWithinBudget", false)) else ""
+			cname = "%s (custom · %d pts%s)" % [str(p.get("country", tag)), pts, star]
+		else:
+			cname = _countries[tag]["name"] if _countries.has(tag) else "— picking —"
+		_label(r, cname, 17, GezTheme.ACCENT if (is_custom or _countries.has(tag)) else GezTheme.INK_SOFT)
 	var seats: Array = d.get("savedSeats", [])
 	if not seats.is_empty():
 		var names: PackedStringArray = []

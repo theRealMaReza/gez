@@ -2225,6 +2225,19 @@ struct GezGodotTests {
         )
         #expect((portrait["genes"] as? [Int])?.count == 36)
         #expect(portrait["portraitRank"] as? String == "king")
+
+        // Phase 27 part 4: deterministic random flag & province lookup for Designer UI
+        let rf1 = controller.rollCustomFlag(seed: 1453)
+        let rf2 = controller.rollCustomFlag(seed: 1453)
+        #expect(rf1["flagJson"] as? String == rf2["flagJson"] as? String)
+        #expect(!(rf1["flagJson"] as? String ?? "").isEmpty)
+        let hits = controller.searchProvincesForCustomNation(query: "Oristano")
+        #expect(!hits.isEmpty)
+        if let firstIdx = hits.first?["provinceIndex"] as? Int {
+            let pInfo = controller.customNationProvinceInfo(provinceIndex: firstIdx)
+            #expect(pInfo["valid"] as? Bool == true)
+            #expect((pInfo["cost"] as? Int ?? 0) >= 3)
+        }
     }
 
     @Test("Phase 24 spies bridge exposes networks, showcase, and executes covert actions via PlayerOrders")

@@ -855,6 +855,87 @@ func _run_captures() -> void:
 		cui2.call("setup_for_snapshot")
 		await _save_shot("godot_1280_console.png")
 		cui2.call("close_console")
+
+	# Phase 27 (owner's pick B): Custom Nation Designer entry points, all 5 tabs, and Day 1 playing as custom nation at 1280 x 800.
+	var cn_ui = root_node.get("custom_nation_ui")
+	if cn_ui != null:
+		# 1. Seed a saved design so "My designs ▾" and Budget tab show saved entries cleanly
+		cn_ui.call("load_showcase_arborea")
+		cn_ui.call("_on_save_design")
+		cn_ui.call("close_designer")
+
+		# 2. Entry point: Choose Nation with "✦ Create Custom Nation…" & "My designs ▾"
+		root_node.call("_close_top_left_windows", "")
+		root_node.call("_open_nation_picker")
+		await _settle(4)
+		await _save_shot("godot_1280_custom_entry.png")
+		var np_panel = root_node.get("nation_picker_panel")
+		if np_panel != null:
+			np_panel.visible = false
+
+		# 3. Entry point: Multiplayer Lobby with "✦ Custom nation…" and custom nation player row
+		var mp_ui = root_node.get("mp_ui")
+		if mp_ui != null:
+			bridge.call("mpHostLocal", "Player")
+			cn_ui.call("load_showcase_arborea")
+			var arb_json := JSON.stringify(cn_ui.get("_design"))
+			cn_ui.call("close_designer")
+			bridge.call("mpLobbyCommand", "custom_nation", arb_json, 0)
+			mp_ui.call("_enter_lobby")
+			mp_ui.set("_last_lobby_sig", "")
+			mp_ui.call("_refresh_lobby")
+			var cw_pos = mp_ui.get("chat_window")
+			if cw_pos != null:
+				cw_pos.visible = false
+			await _settle(4)
+			await _save_shot("godot_1280_custom_lobby.png")
+			bridge.call("mpLeave")
+			var lp = mp_ui.get("lobby_panel")
+			if lp != null:
+				lp.visible = false
+			var cw = mp_ui.get("chat_window")
+			if cw != null:
+				cw.visible = false
+
+		# 4. Layout B Designer: centre camera over Sardinia/Corsica, capture Flag, Identity, Ruler (3D), Land (with tooltip), Budget
+		var sard_pt: Vector2 = bridge.call("getFocusPoint", 40.2, 9.0)
+		root_node.call("focus_map_point", sard_pt, 2.2 / MapScale.k)
+		cn_ui.call("load_showcase_arborea")
+		await _settle(8)
+		cn_ui.call("select_tab", "flag")
+		await _settle(6)
+		await _save_shot("godot_1280_custom_flag.png")
+
+		cn_ui.call("select_tab", "identity")
+		await _settle(4)
+		await _save_shot("godot_1280_custom_identity.png")
+
+		cn_ui.call("select_tab", "ruler")
+		await _settle(10)
+		await _save_shot("godot_1280_custom_ruler.png")
+
+		cn_ui.call("select_tab", "land")
+		cn_ui.call("show_hover_tooltip_for_province_name", "Grosseto", Vector2(920, 490))
+		await _settle(4)
+		await _save_shot("godot_1280_custom_land.png")
+
+		cn_ui.call("select_tab", "budget")
+		await _settle(4)
+		await _save_shot("godot_1280_custom_budget.png")
+
+		# 5. Day 1 playing as the custom nation (flag in top bar, land on the map)
+		var start_res: Dictionary = cn_ui.call("start_current_design")
+		cn_ui.call("close_designer")
+		if bool(start_res.get("ok", false)):
+			root_node.call("on_custom_nation_started", str(start_res.get("tag", "ARB")))
+			root_node.call("focus_map_point", sard_pt, 2.2 / MapScale.k)
+			await _settle(8)
+			await _save_shot("godot_1280_custom_day1.png")
+
+		# Restore standard 1453 Ottoman Empire for subsequent snapshots
+		bridge.call("startNewGame", "TUR")
+		root_node.call("_after_world_replaced")
+		root_node.call("_close_top_left_windows", "")
 	for entry in [
 		["AYU", "_toggle_mandala_window", "godot_1280_mandala.png"],
 		["POL", "_toggle_sejm_window", "godot_1280_sejm.png"],

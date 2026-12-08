@@ -218,6 +218,24 @@ extension GezGodotController {
             }
         case "chat": mp.sendChat(value)
         case "pause": mp.requestPause(number != 0)
+        case "custom_nation":
+            guard var design = try? CustomNationDesign.fromJSONString(value) else { return false }
+            let baseWorld = Scenario1453.makeWorld()
+            var existing = mp.setup.customNations.filter { $0.tag != design.tag }
+            if design.tag.isEmpty || baseWorld.countries.id(forTag: design.tag) != nil {
+                design.tag = CustomNationValidator.nextAvailableTag(in: baseWorld, usedTags: Set(existing.map(\.tag)))
+            }
+            let errs = CustomNationValidator.validate(design, in: baseWorld, existingDesigns: existing)
+            guard errs.isEmpty else {
+                hub.notices.append(errs[0].description)
+                return false
+            }
+            existing.append(design)
+            mp.setCustomNations(existing)
+            mp.pickCountry(design.tag)
+            let playerName = mp.localSlot >= 0 && mp.localSlot < mp.setup.players.count
+                ? mp.setup.players[mp.localSlot].name : "Player"
+            mp.sendChat("\(playerName) chose a custom nation: \(design.name)")
         default: return false
         }
         return true
@@ -234,11 +252,25 @@ extension GezGodotController {
         case .playing: phase = "playing"
         case .ended(let why): phase = "ended: \(why)"
         }
+        let baseWorld = Scenario1453.makeWorld()
         let players: [[String: Any]] = mp.setup.players.enumerated().map { i, p in
+            if let cn = mp.setup.customNations.first(where: { $0.tag == p.tag }) {
+                let b = CustomNationBudget.calculate(cn, in: baseWorld)
+                return [
+                    "name": p.name, "tag": p.tag, "connected": p.connected, "isMe": i == mp.localSlot,
+                    "isHost": i == 0,
+                    "country": cn.name,
+                    "isCustom": true,
+                    "customFlagJson": cn.flag.toJSONString(),
+                    "customPoints": b.totalPoints,
+                    "customWithinBudget": b.isAchievementEligible
+                ]
+            }
             let id = session?.world.countries.id(forTag: p.tag)
             return ["name": p.name, "tag": p.tag, "connected": p.connected, "isMe": i == mp.localSlot,
                     "isHost": i == 0,
-                    "country": id.map { session?.world.countries.name[$0.index] ?? p.tag } ?? ""]
+                    "country": id.map { session?.world.countries.name[$0.index] ?? p.tag } ?? "",
+                    "isCustom": false]
         }
         return [
             "active": true,
