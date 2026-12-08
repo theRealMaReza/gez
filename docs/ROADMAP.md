@@ -16,7 +16,7 @@ Decided by the owner on 13 November 2026 (session 6, on claude.ai).
   *Kayser-i Rûm* ("Caesar of Rome"), the title Mehmed II took in 1453 (`v0.2-kayser`, 2 Dec 2026).
 - **Play-test build v0.3**: **"Fatih"** ("the Conqueror", Mehmed II's title after May 1453; `v0.3-fatih`, 4 Dec 2026) — includes Phase 20.9, Phase 21 mission trees, Phase 19 multiplayer (Epic + LAN), and the red wax-seal game icon.
 - **Play-test build v0.4**: **"Skanderbeg"** (lord of Albania, holding out against Mehmed; owner's pick, `v0.4-skanderbeg`, 5 Dec 2026) — the dark UI rework, EU4-style alerts, trade fixes, flags for every country, multiplayer screen fixes.
-- **Next play-test build v0.5**: name not chosen yet; will include the province tabs, war preview with allies, fog of war and suggested trade (5 Dec 2026).
+- **Play-test build v0.5**: **"Borgia"** (Renaissance house of plots and intrigue, 1450s–1500s; owner's pick, `v0.5-borgia`, 7 Dec 2026) — province tabs, declare-war ally preview, fog of war, suggested trade, Peace deals (Phase 22), Plots & Intrigue (Phase 23), Spies (Phase 24), Great Powers & Ages (Phase 25), Console & Cheats (Phase 26), Custom Nations (Phase 27), and Full-body 3D Portraits & Genes (Phase 29); shipped without Phase 28 per owner's call.
 - **Beta builds**: each iteration gets its own name; theme not chosen yet
   (ideas offered: years after 1453 such as Belgrade 1456, Granada 1492,
   Calicut 1498; market cities; rivers). Ask the owner when a beta comes.
@@ -680,7 +680,7 @@ screen: mock-ups first, the owner picks.
   Survive as Byzantium …) and very hard; they **count only in ironman**
   (and not after cheats or an over-budget custom nation). An
   achievements screen; more later.
-- [ ] C. Then **play-test build v0.5** with everything since v0.4.
+- [x] C. **Play-test build v0.5 "Borgia" (`v0.5-borgia`, 7 Dec 2026)** released without Phase 28 (owner's call); Ironman and achievements will follow in the next build.
 
 ### Phase 29: Portraits and genes (full-body 3D people)
 - [x] A. **Blender workshop and prototype:** Blender + MPFB2 (CC0 assets)

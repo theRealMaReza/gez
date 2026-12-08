@@ -451,8 +451,8 @@ sizes given in map pixels by `MapScale.k`.
 
 ## Website (session 6; moved to `theRealMaReza.github.io`, Nov 2026)
 
-Public site at https://therealmareza.github.io (play-test build **"Skanderbeg"**
-`v0.4-skanderbeg` live since 5 Dec 2026, replacing **"Fatih"** `v0.3-fatih`;
+Public site at https://therealmareza.github.io (play-test build **"Borgia"**
+`v0.5-borgia` live since 7 Dec 2026, replacing **"Skanderbeg"** `v0.4-skanderbeg`;
 see "Releasing a download"), from the separate public
 repo `theRealMaReza/theRealMaReza.github.io` (plain HTML, no build; GitHub
 Pages deploys every push to `main`). Owner's choices: free github.io address;
