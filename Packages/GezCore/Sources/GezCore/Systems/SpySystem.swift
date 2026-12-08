@@ -397,6 +397,10 @@ public enum SpySystem {
                     if bestType < world.economy.buildingTypes.count,
                        case .fort = world.economy.buildingTypes[bestType].effect {
                         world.provinces.fortLevel[p.index] = max(0, world.provinces.fortLevel[p.index] - 1)
+                        world.provinces.fortGarrison[p.index] = min(
+                            world.provinces.fortGarrison[p.index],
+                            world.provinces.maxGarrison(of: p)
+                        )
                     }
                     let bName = bestType < world.economy.buildingTypes.count ? world.economy.buildingTypes[bestType].name : "building"
                     summary = "Damaged \(bName) in \(pName) (level \(bestLvl) → \(bestLvl - 1))."
