@@ -317,6 +317,40 @@ struct SpyTests {
         #expect(world.economy.buildings.level(venProv, bType) == 1)
     }
 
+    @Test("Sabotage Building on a fort clamps fortGarrison to maxGarrison")
+    func sabotageFortClampsGarrison() {
+        var (world, tur, ven, _) = makeTestWorld()
+        let date = GameDate(year: 1454, month: 6, day: 1)
+        let venProv = world.provinces(ownedBy: ven).first!
+        world.spies.networks.add(owner: tur, target: ven, strength: 100.0, building: true, startedDate: date)
+        world.countries.treasury[tur.index] = 200.0
+
+        let T = world.economy.buildings.typeCount
+        for t in 0..<T {
+            world.economy.buildings.setLevel(venProv, BuildingTypeID(t), 0)
+        }
+        world.economy.buildings.constructions.removeAll { $0.province == venProv }
+
+        guard let fortIdx = world.economy.buildingTypes.firstIndex(where: {
+            if case .fort = $0.effect { return true }
+            return false
+        }) else {
+            Issue.record("No fort building type found")
+            return
+        }
+        let fortType = BuildingTypeID(fortIdx)
+        world.economy.buildings.setLevel(venProv, fortType, 2)
+        world.provinces.fortLevel[venProv.index] = 2
+        world.provinces.fortGarrison[venProv.index] = 2000
+
+        var rng = GameRandom(seed: 505)
+        let out = SpySystem.performAction(.sabotageBuilding, in: &world, from: tur, in: ven, province: venProv, date: date, random: &rng)
+        #expect(out.ok)
+        #expect(world.provinces.fortLevel[venProv.index] == 1)
+        #expect(world.provinces.fortGarrison[venProv.index] <= world.provinces.maxGarrison(of: venProv))
+        #expect(world.provinces.fortGarrison[venProv.index] == 1000)
+    }
+
     @Test("Steal Technology grants +25% research progress when target is ahead and enforces 5-year cooldown")
     func stealTechnologyActionAndOrder() throws {
         let session = try GameSession(tag: "TUR", seed: 504)
