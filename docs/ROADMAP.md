@@ -654,17 +654,24 @@ screen: mock-ups first, the owner picks.
   #219; save format v11).
 
 ### Phase 27: Custom nations
-- [ ] A. **Designer:** name, map colour, **flag from patterns, emblems
+- [x] A. **Designer:** name, map colour, **flag from patterns, emblems
   and colours**; **religion, culture, ethnic group, court language**;
-  **government, rank, ruler and heir** (names, skills, dynasty);
-  **starting tech and mission tree style**.
-- [ ] B. **Land taken from others:** pick provinces anywhere (up to a
-  limit); they leave their owners.
-- [ ] C. **Point budget** (provinces, ruler skill, rank, tech cost
-  points) with a **sandbox switch** to remove the limit.
-- [ ] D. Allowed **in multiplayer and ironman**; achievements only within
-  the point budget. Saved designs to reuse.
-- [ ] E. Designer screens (mock-ups first).
+  **government, rank, ruler and heir** (names, skills, dynasty, Phase 29
+  genes & 3D portraits); **starting tech and mission tree style**
+  (PRs #220, #225, #227).
+- [x] B. **Land taken from others:** pick provinces anywhere (up to 25 in
+  budgeted mode, unlimited in sandbox); they leave their owners cleanly
+  with ruling systems updated (PR #220).
+- [x] C. **Point budget** (200 / 400 / 600 / 800 / Infinite presets;
+  provinces, ruler & heir skills, traits, rank, tech cost points) with a
+  **sandbox switch** to remove the limit (PR #220).
+- [x] D. Allowed **in multiplayer and ironman**; achievements only within
+  the 200-point budget (`customNationWithinBudget` mark in save format v13).
+  Saved `.geznation` designs to reuse and share (PRs #220, #225, #230).
+- [x] E. Designer screens (owner's pick B: 500 px left sidebar, Preview
+  stand with live 3D portraits, bottom budget ribbon, Choose Nation &
+  Multiplayer Lobby entry points, all 8 `1280 × 800` CI screenshots
+  verified, PR #230).
 
 ### Phase 28: Ironman and achievements
 - [ ] A. **Ironman (EU4 style):** a New Game choice; one save, autosaved,
