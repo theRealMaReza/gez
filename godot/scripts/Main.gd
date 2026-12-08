@@ -796,7 +796,7 @@ func _build_top_bar() -> void:
 	bind_breakdown(fleets_btn, func() -> Variant: return _call_bridge("getSailorsBreakdown", [], {}), "Fleets & Maximum Sailors")
 
 	selection_label = Label.new()
-	selection_label.text = "Click a province to inspect"
+	selection_label.text = ""
 	selection_label.theme_type_variation = "BarLabel"
 	selection_label.add_theme_font_size_override("font_size", 15)
 	selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2774,7 +2774,7 @@ func _clear_selection() -> void:
 	map_material.set_shader_parameter("selected_sea", 0)
 	province_panel.visible = false
 	sea_panel.visible = false
-	selection_label.text = "Click a province to inspect"
+	selection_label.text = ""
 	_refresh_play_as_button()
 
 # MARK: - Camera & Input (matches App/Shared/Map/MapCanvasView.swift)
