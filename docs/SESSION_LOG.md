@@ -609,4 +609,17 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   - Don't assume 1453 starting provinces have empty building slots in unit tests: clear starting buildings in the test province first.
   - Avoid building `SwiftGodot` locally in extra worktrees on a tight disk; let CI compile `GezGodot` while verifying `GezCore` locally.
 
+## Session 32 (6–7 Dec 2026): Phase 27 Custom nations (Gemini)
+- Audited `Scenario1453.makeWorld`, `CountryTable`, `FormableSystem`, `design_arms.py`, `CharacterGenes`, `Portrait3D.gd`, `Lockstep.swift`, and `Missions.swift`; settled all 6 rule questions with the owner one at a time, then built Layout B after Claude's mock-ups (`custom_nation_B1_flag.jpg` … `B5_budget.jpg`, `custom_nation_entry_new_game.jpg`, `custom_nation_entry_lobby.jpg`).
+- Built in four PRs from fresh branches off `origin/main`, checking `origin/main` and bumping save format cleanly alongside Phases 24 and 26:
+  - **PR #220** (`CustomNation.swift`, `CustomNationBuilder.swift`, `Diplomacy.grow`, `Military.grow`, `Navy.grow`, `SaveGame.swift` v13, `Lockstep.swift`, `WorldChecksum.swift`, `CustomNationTests.swift`): pure-Swift custom nation engine, 200/400/600/800/Infinite budget presets, 25-province cap, `customNationWithinBudget` mark for Phase 28, ruling-system & wiped-out country cleanup, save v13 round-trip, `.geznation` store, determinism, and multiplayer lobby lockstep sync.
+  - **PR #225** (`CustomNationCatalog.swift`, `GezGodotCustomNationBridge.swift`, `CustomFlagRenderer.gd`, `Main.gd`, `GezGodotTests.swift`): full 1453 catalog, live procedural heraldry renderer (5 shapes, 12 patterns, 18 charges, 16 swatches) wired into `_get_country_arms_texture`, and Godot bridge.
+  - **PR #227** (`CustomCharacterLooks.swift`, `BalanceRunTests.swift`): 17 Phase 29 diploid gene sliders, deterministic `GameRandom` "Roll again", live 3D portrait preview bridge, and **Run 19 balance** (`balanceRunCustomNation`, 6/6 games to 1550, 0 crashes).
+  - **PR #230** (`CustomNationPanel.gd`, `Main.gd`, `Multiplayer.gd`, `GezGodotMultiplayerBridge.swift`, `CustomFlagRenderer.gd` Lion/Eagle/Crown polish, `capture_snapshots.gd`): Layout B designer, Choose Nation & Multiplayer Lobby entry points, and all 8 `1280 × 800` CI screenshots (`godot_1280_custom_entry` … `_day1`) downloaded and visually verified before merging.
+- **Lessons:**
+  - `Diplomacy.resize`, `Military.resize`, and `Navy.resize` zero out existing arrays; use `grow(toCountries:)` when appending countries so 1453 starting opinions, manpower, and sailors stay intact.
+  - In pure GDScript procedural flag grids (35 tiles), render small thumbnails at `48 × 36` and cache static emblem tiles to keep the Flag tab instant and prevent software-rendering timeouts in CI snapshots.
+  - Always inspect `godot-snapshots` artifacts at `1280 × 800`: caught the Budget ribbon overlapping the bottom-right zoom buttons (`offset_right = -62`), lingering hover tooltip on tab switch, and stray lobby chat box before merging.
+
+
 

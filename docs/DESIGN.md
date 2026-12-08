@@ -2154,6 +2154,47 @@ build v0.5 after all of them.
   reloading, New Game choice); about 40 achievements (easy, historical,
   very hard) that count only in ironman.
 
+### Phase 27: custom nations as built (owner's picks, 6–7 Dec 2026)
+- **Point budget & presets (`CustomNationBudget`):** selectable presets **200
+  (Standard) / 400 (Generous) / 600 (Grand) / 800 (Imperial) / Infinite
+  (Sandbox)**. Point costs: provinces `2 + development`, rank `0 / 25 / 60`
+  (Duchy / Kingdom / Empire), ruler & heir skills above `5` at `4 pts` each,
+  traits `+5` to `+15`, starting tech above capital's regional baseline
+  `20 pts` per level. Soft cap of **25 provinces** in budgeted modes,
+  unlimited in Infinite (sandbox). Achievement eligibility
+  (`world.customNationWithinBudget`, saved in `SaveMetadata` and `SaveSnapshot`
+  for Phase 28) is `true` only when every custom nation stays within **200
+  points**, **25 provinces**, and is not Infinite.
+- **Governments, ranks & characters:** all 5 governments (Monarchy, Republic,
+  Theocracy, Steppe Horde, Tribal) and all 3 ranks (Duchy, Kingdom, Empire via
+  `CountryTable.rankOverride`) allowed; republics and theocracies skip the
+  heir. Ruler & heir use Phase 29 diploid genes (`CustomCharacterLooks.swift`:
+  17 Face / Colouring & Hair / Body sliders, deterministic "Roll again" via
+  `GameRandom`, live full-body 3D preview via `Portrait3D.gd`) plus 5
+  deterministic starting council advisors.
+- **Starting forces, people & diplomacy:** treasury `max(50, 3 × totalDev)`,
+  standing army (~60% force limit at capital, min 3,000 men), and a small
+  coastal fleet if holding coastal ports. The **capital** converts to the
+  custom nation's culture and religion; other picked provinces keep their 1453
+  pops. Displaced owners lose cores on taken provinces with no Day-1 grudge,
+  relocate capitals/armies/fleets, and wiped-out tags clean up via
+  `RulingEngine.countryVanished`. If the capital belonged to an HRE, Shogunate,
+  or Mandala member, the custom nation joins as an ordinary member.
+- **Flags, saves, multiplayer & shareable files:** `CustomFlagRenderer.gd`
+  draws 5 shapes × 12 patterns × 18 charges (with polished Lion/Eagle/Crown
+  silhouettes) × 16 heraldic swatches live in Godot for both the designer and
+  in-game shields (`Main.gd:_get_country_arms_texture`). Save format bumped to
+  **v13** (no old-save fallbacks); `GameSetup.customNations` travels with the
+  multiplayer lobby so every peer builds the identical world (`WorldChecksum`
+  verified). Reusable `.geznation` files live in the player's own
+  `CustomNations/` folder (`CustomNationStore`).
+- **Balance (Run 19, 6/6 games to 1550):** `balanceRunCustomNation` simulated
+  a budgeted custom Kingdom (`Magna Graecia`, `C01`, 127/200 pts in Southern
+  Italy) across 3 Historical and 3 Free seeds to 1550 with 0 crashes; it
+  expanded to 13 provinces / 43 dev / 14k soldiers in Free seed 3 and fell to
+  neighbours in 5/6 games, confirming custom nations are neither unbeatable
+  nor destabilising.
+
 ### Phase 27: Custom Nation Designer screens (owner's pick B, 7 Dec 2026)
 Pictures (drawn over real `ci-snapshots` shots, 1280 × 800):
 `docs/mockups/custom_nation_entry_new_game.jpg`, `custom_nation_entry_lobby.jpg`,
