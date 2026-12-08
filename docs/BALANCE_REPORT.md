@@ -717,3 +717,21 @@ and nearby tech leaders; never allies or subjects).
   games — Back Rebels and Espionage CBs add organic friction without runaway
   rebellions or endless spy wars.
 - **Tick speed stays smooth:** 55.9–74.1 ms/day across all 6 runs.
+
+---
+
+## Run 20 — Pre-release v0.5 "Borgia" full-stack check (7 Dec 2026)
+
+Six AI-only games to 1550 (CI run `47959003263`, on `main` after PR #232 fort-garrison fix) with every system since v0.4 active together: Peace deals (Phase 22), Plots & Intrigue (Phase 23), Spies (Phase 24), Great Powers & Ages (Phase 25), Portraits & Genes (Phase 29), and Custom Nations (Phase 27 — each seed also ran the 200-pt custom-nation 1550 game, 12 full 1550 runs in total).
+
+| Game | Alive (1550) | Pop (M) | Wars (oldest) | In debt | Age | Great Powers (1550) | Konstantiniyye |
+|---|---|---|---|---|---|---|---|
+| Historical, seed 1 | 244 | 409.7 | 6 (2y) | 0 | Reformation | MNG, VIJ, FRA, JNP, ENG, DEL, MAM, MAL | RAG |
+| Historical, seed 2 | 240 | 401.3 | 9 (2y) | 1 | Reformation | MNG, FRA, BNG, BAH, DEL, ENG, VIJ, CAS | TUR |
+| Historical, seed 3 | 240 | 409.1 | 4 (3y) | 0 | Reformation | MNG, FRA, JNP, CAS, ENG, BAH, MAM, BNG | TUR |
+| Free, seed 1 | 250 | 407.7 | 8 (2y) | 0 | Reformation | MNG, VIJ, FRA, JNP, ENG, MAM, DEL, MAJ | TUR |
+| Free, seed 2 | 246 | 397.3 | 7 (2y) | 0 | Reformation | MNG, ENG, MAM, FRA, BNG, VIJ, CAS, DEL | TUR |
+| Free, seed 3 | 239 | 401.6 | 10 (2y) | 0 | Reformation | MNG, BAH, ENG, VIJ, FRA, BNG, JNP, MAL | TUR |
+
+- **6/6 jobs (12/12 1550 runs including 200-pt custom nation) passed** with 0 crashes and 0 assertion failures.
+- **Stable world & economy:** 239–250 realms alive, 397.3–409.7M population, 0–1 realms in debt, 4–10 active wars (oldest 2–3 years), all 6/6 games advancing cleanly into the Age of Reformation.

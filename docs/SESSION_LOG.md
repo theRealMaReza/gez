@@ -621,5 +621,16 @@ truce (Galata surrendered on 1 June 1453, two days after the start).
   - In pure GDScript procedural flag grids (35 tiles), render small thumbnails at `48 × 36` and cache static emblem tiles to keep the Flag tab instant and prevent software-rendering timeouts in CI snapshots.
   - Always inspect `godot-snapshots` artifacts at `1280 × 800`: caught the Budget ribbon overlapping the bottom-right zoom buttons (`offset_right = -62`), lingering hover tooltip on tab switch, and stray lobby chat box before merging.
 
+## Session 33 (7 Dec 2026): Play-test build "Borgia" (`v0.5-borgia`) (Gemini)
+- First check: Phase 28 (Ironman and achievements) was not merged yet; PR #224 (`claude/trailer-recorder`) was open and green; `main` CI was red on `Long simulation tests (Linux)` (`TenYearBalanceTests`: `fortGarrison > maxGarrison`). Owner chose to build v0.5 without Phase 28 and named it **"Borgia"** (`v0.5-borgia`).
+- **PR #232** (`SpySystem.swift`, `SpyTests.swift`): fixed `SpySystem.performAction(.sabotageBuilding)` to clamp `fortGarrison` to `maxGarrison(of:)` when downgrading a fort building, plus `sabotageFortClampsGarrison` unit test; fixed the red `main` `Long simulation tests (Linux)` failure.
+- Pre-release screen check across all new screens since v0.4 at `1440 × 900` and `1280 × 800` (Peace, Plots, Plot Judgement, Spies, Great Powers & Ages, Console, Custom Nation Designer all 8 shots, Court & Diplomacy full-body 3D portraits):
+  - **PR #233** (`Main.gd`): cleared idle `"Click a province to inspect"` top-bar hint that was being cut to `"Click a p..."` beside `AGE OF DISCOVERY`.
+  - **PR #234** (`PlotsPanel.gd`): disabled `clip_text` / overrun trimming on the `INTRIGUE` header label inside `title_row` so it no longer collapsed to 0 px beside the `Plots` and `Spies` tabs.
+- **Run 20 balance** (`47959003263`, 6/6 jobs / 12 full 1550 runs including 200-pt custom nations): 0 crashes, 239–250 realms alive, 397.3–409.7M pop, 0–1 in debt, oldest wars 2–3 years, all 6/6 transitioning cleanly to Age of Reformation.
+- **PR #235** (`SaveGame.swift`): bumped `GameVersion.current` to `"0.5"` (save format v13 unchanged); merged to `main` at `ac03ed7b`.
+- Main CI run `47974026918`: all 17 non-debug jobs passed (including `Long simulation tests (Linux)`, Epic multiplayer Mac host + Windows guest + compare, Lockstep, and all three Godot exports; owner called publish without waiting on the slow Linux debug job). Verified `"Online play (Epic) is in this build."` in Mac & Windows export logs and `"Gez: 1453 world loaded"` in all three.
+- Published `v0.5-borgia` via `theRealMaReza.github.io` Release workflow (`47986100787`): `Gez-Mac.zip` (152 MB), `Gez-Windows.zip` (141 MB), `Gez-Linux.tar.gz` (128 MB), live at `https://therealmareza.github.io`. Gave owner the Mac git commands to tag `v0.5-borgia` (`ac03ed7b`) and `v0.4-skanderbeg` (`2eeb4d55`).
+
 
 
